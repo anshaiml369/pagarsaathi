@@ -109,7 +109,8 @@ def _context(text):
 
 
 def _clauses(text):
-    return [c for c in re.split(r"[,.;!?।]|\s(?:par|lekin|but|magar)\s", _norm(text)) if c.strip()]
+    t = re.sub(r"(?<=\d),(?=\d{2,3}\b)", "", _norm(text))          # 90,300 -> 90300 before splitting
+    return [c for c in re.split(r"[,.;!?।]|\s(?:par|lekin|but|magar)\s", t) if c.strip()]
 
 
 def extract(text, frame=None):
@@ -120,7 +121,8 @@ def extract(text, frame=None):
     words = set(tokens(text))
     obs = []
     has_week = bool(words & WEEK)
-    correcting = bool(words & CORRECTION) and len(_number_groups(t)) >= 2 and "nahi" in t
+    _groups = _number_groups(t)
+    correcting = any(set(a[:2]) & N("nahi", "nahin", "नहीं") for _, _, a in _groups[:-1])
 
     # weekly frequency: "hafte mein 5 din", "har hafte ke paanch din", "7 din mein se 5 din"
     freq = None

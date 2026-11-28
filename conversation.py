@@ -1225,6 +1225,12 @@ def _confirm_pending(session, prefix=None, also=None):
             o["confirmed"] = True
     session["facts"][p["slot"]] = p["value"]
     session["turns"][-1]["derived_confirmed"] = dict(p)
+    _refresh(session)            # "…130 din, roz 700, advance nahi, 90,300 mila": keep the rest of the bundle
+    also = dict(also or {})
+    for slot in ("days", "rate", "advance", "payments"):
+        e = session["derivation"].get(slot)
+        if slot not in session["facts"] and slot not in also and e and e["confirmed"]:
+            also[slot] = e["value"]
     said = (f"Theek hai, {p['value']} {'din' if p['slot'] == 'days' else 'rupaye roz'}. ",
             f"ठीक है, {p['value']} {'दिन' if p['slot'] == 'days' else 'रुपये रोज़'}। ")
     for slot, v in (also or {}).items():

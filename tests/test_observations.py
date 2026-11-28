@@ -224,3 +224,15 @@ def test_context_phrases_missed_in_held_out_run_1():                      # X13,
     assert not any(o["type"] == "context" for o in observe.extract("700 ki dar se"))   # "dar" = rate
     s = started()
     assert c.step(s, "thekedar bhaag gaya", c.local_extract)["agent_text"].startswith("Thekedar gayab ho to bhi")
+
+
+def test_bundle_with_context_and_derivation_reaches_700():               # Phase 21b, live
+    s, out = _play(["thekedar bhaag gaya, 5-6 mahine hafte mein 5 din kaam kiya, roz 700, advance nahi, 90,300 mila",
+                    "haan", "haan"])
+    assert out[0]["agent_text"].startswith("Thekedar gayab ho to bhi") and "130 din" in out[0]["agent_text"]
+    assert s["case"]["outstanding"] == 700
+
+
+def test_comma_amount_and_advance_nahi_are_not_split_or_corrections():
+    obs = observe.extract("roz 700, advance nahi, 90,300 mila")
+    assert {"type": "payment", "value": 90300} in obs and not any(o.get("correction") for o in obs)
