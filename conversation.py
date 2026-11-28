@@ -1290,6 +1290,8 @@ def derive_turn(session, text, llm_observations=None):
     new = _valid_llm_observations(llm_observations, text, rules_obs) if llm_observations else []
     have = {o["type"] for o in new}
     new += [o for o in rules_obs if o["type"] not in have]          # rules fill what the LLM did not tag
+    cats = {o.get("category") for o in new if o["type"] == "context"}
+    new += [o for o in rules_obs if o["type"] == "context" and "context" in have and o.get("category") not in cats]
     fixes = _value_corrections(session, text)
     if fixes:
         new = [o for o in new if o["type"] not in FACT_TYPES] + fixes
@@ -1312,7 +1314,7 @@ def derive_turn(session, text, llm_observations=None):
     session["_turn_context"] = contexts
     for c in contexts:
         _note(session, CONTEXT_NOTES.get(c.get("category")))
-    prefix = _ack_for(contexts[0]) if contexts else None
+    prefix = next((a for a in map(_ack_for, contexts) if a), None)   # the first context Python has a line for
 
     # the answer to "Kya woh 5000 mazdoori mein se kaate gaye?"
     if session.get("last_question_type") == "clarify:is_advance":
@@ -1625,7 +1627,7 @@ def _post(session, text, reply, before_state, policy=False):
                     session["turns"][-1]["guarded"] = "rephrase changed type" if same_type else "near-repeat"
                     break
     if contexts and before_state in COLLECT:
-        ack = _ack_for(contexts[0])
+        ack = next((a for a in map(_ack_for, contexts) if a), None)
         if ack and not any(m in reply["agent_text"].lower() for m in ACK_MARKERS) and \
                 session.get("language", "hi") in ("hi", "en-mix", "bho"):
             body = (reply["agent_text"], reply["speak_text"])

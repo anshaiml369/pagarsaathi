@@ -236,3 +236,12 @@ def test_bundle_with_context_and_derivation_reaches_700():               # Phase
 def test_comma_amount_and_advance_nahi_are_not_split_or_corrections():
     obs = observe.extract("roz 700, advance nahi, 90,300 mila")
     assert {"type": "payment", "value": 90300} in obs and not any(o.get("correction") for o in obs)
+
+
+def test_llm_context_with_unknown_category_still_gets_pythons_line():    # Phase 21a, live "shikayat karni hai"
+    s = started()
+    r = c.step_policy(s, "shikayat karni hai", decided(
+        "Ji, aapki shikayat samajh mein aayi. Kya aap bata sakte hain ki aapne kitne din kaam kiya tha?",
+        [{"type": "context", "category": "complaint", "text": "shikayat"}], "follow_up"))
+    assert r["agent_text"] == ("Pehle pakka hisaab banate hain; usi se shikayat ka draft banega. "
+                               "Kya aap bata sakte hain ki aapne kitne din kaam kiya tha?")
