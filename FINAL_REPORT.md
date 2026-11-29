@@ -1,38 +1,29 @@
-# Final report: pre-record hardening (Phases 33–37)
+# Final report: language system (Phases 44–50)
 
-Live: https://pagarsaathi.up.railway.app, running app code 03f5e37 (Railway deployment status "success"). This commit adds docs only. Tag: `v1.3-submission` (v1.2 and v1.1 kept).
+Live: https://pagarsaathi.up.railway.app · app code dfce24d · tag `v1.5-submission` (v1.4 was never made; v1.3, v1.2, v1.1 kept)
 
 | Phase | Result | Evidence |
 |---|---|---|
-| 33 README top block | **PASS**, wording corrected | README.md lines 9–15: live link, **localhost:5050** (compose default changed from 5000 to 5050), voice, languages |
-| 34 Voice caption on live | **PASS** | `screenshots/phase34_live_caption_390.jpg`; caption 553–594 px on an 844 px, 390-wide viewport; 0 mic or record buttons |
-| 35 Deck: four FAQ sections | **PASS** | PITCH_DECK.md slides 2, 3, 7, 8; `PITCH_DECK.pdf`: 11 pages, 0.14 MB, `pdftotext` returns all 10 slide headings; `check_deck_labels.py`: no unlabelled numbers |
-| 36 Seven build checks | **PASS** | below |
+| 44 Live capability | **PASS** | New `GET /voice-check/<code>`: speaks one fixed sentence per language, server-chosen, cached; reports Sarvam's error on failure |
+| 45 Live voice check | **PASS**: 9 of 11 | `language_status.json` (backend `live-railway`); the 2 with no documented speaker are recorded as `no_sarvam_tts_speaker`, not called |
+| 46 Picker from the file | **PASS** | `languages.offered()`: check passed AND every line translated. Live `/health` `"languages":["hi","mr"]`; `screenshots/lang_hi.jpg`, `screenshots/lang_mr.jpg` |
+| 47 Generated language line | **PASS** | `generate_lang_line.py` writes it into README.md and PITCH_DECK.md; no other language prose in README, deck, TESTING_REPORT |
+| 48 Deck PDF | **PASS** | `scripts/deck_pdf.py`: 11 pages, 0.14 MB; `pdftotext` returns the sentence verbatim |
+| 49 Build checks | **PASS** | Repo 200 logged out; `"${HOST_PORT:-5050}:5000"`; `.env.example` empty values; no `sk-` key in tree or history; 3409 lines; fresh clone of dfce24d on :5050 shows "Demo mode: rules + recorded voice (API keys nahi hain)" |
 
-- **Wording corrected from the brief, because the brief's lines were false:**
-  - **33c:** "If SARVAM_API_KEY is absent, the mic is hidden." The app has no mic with or without keys, and Sarvam is voice out only.
-  - **33d:** "Marathi verified end to end." That is true on the rules path only (`eval/results/marathi_rules_e2e.txt`, ₹700), not live on the LLM path. Gujarati is not in the app.
-  - **35c:** "Sarvam (STT + TTS)" and "the worker's audio is still hashed and stored". Sarvam is TTS only, and the app never receives audio.
-- **36a:** the repo is public. github.com/anshaiml369/proofline returns HTTP 200 logged out, and the API returns 200 without auth.
-- **36b:** `ports: - "${HOST_PORT:-5050}:5000"`.
-- **36c:** .env was moved to .env.bak, then `docker compose up` ran.
-  - /health: `"mode":"keyless"`.
-  - The container had no .env and no key variables.
-  - .env was restored.
-  - The banner was read on the same image in 36g: "Demo mode: rules + recorded voice (API keys nahi hain)".
-- **36d:** .env.example has `OPENAI_API_KEY=`, `OPENROUTER_API_KEY=` and `SARVAM_API_KEY=`, all empty.
-- **36e:**
-  - `grep -rn "sk-"` returns 0 lines.
-  - `git log -p --all` has only empty `KEY=` lines and `api_key=` parameter names.
-  - .env was never tracked.
-- **36f:** 3349 lines (graph.py does not exist; the app has no LangGraph).
-- **36g:** a fresh clone at /tmp/pagar_test (03f5e37, no .env) ran `docker compose up`.
-  - http://localhost:5050 showed the main screen and the caption.
-  - The clone was torn down.
-- **/health (live):** `{"key_set":true,"llm":true,"llm_provider":"openai","missing":[],"mode":"live","status":"ok","stt":false,"voice":true}`
-- **pytest:** 171 passed.
+## Language claim
 
-**Remaining before submission:**
-- record the video;
-- add its YouTube link to the README;
-- optionally run Marathi once live on the LLM path. That run uses credits, so it waits for your OK.
+Languages: Hindi and Marathi. Voice verified on the live app but not offered yet, because the app's fixed lines are not translated: English, Bengali, Gujarati, Kannada, Punjabi, Tamil, Telugu. Not offered: Malayalam and Odia — Sarvam's TTS does not currently provide voices for these; on the roadmap. Detection and reply happen in the worker's language when it is offered; otherwise the agent uses Hindi.
+
+**Changes from the brief:**
+- **46b first-turn speech-to-text and LangGraph state:** not built. The app receives text from Wispr Flow and has no LangGraph.
+- **Phase 46 rule (no untranslated strings):** the picker dropped the five partly supported options, whose fixed lines were untranslated. The page labels still untranslated in the second offered language were translated.
+- **Per-language corpus (earlier brief):** not run here. The live check is one voice call per language, as this brief asks.
+
+**Sarvam:** the account behind the Railway key returned 402 until you added credit; the check ran at 11:48 UTC. The local key is still unfunded.
+
+**/health (live):** `{"key_set":true,"languages":["hi","mr"],"llm":true,"llm_provider":"openai","missing":[],"mode":"live","status":"ok","stt":false,"voice":true}`
+
+**pytest:** 178 passed.
+
+**Remaining:** record the video; add the YouTube link.
