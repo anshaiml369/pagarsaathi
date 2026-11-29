@@ -1,0 +1,24 @@
+# Live mirror-en, LLM path, https://pagarsaathi.up.railway.app, one session, no resends, start {}
+Agent [fallback] Latin=1.00: Namaste, main PagarSaathi hoon. Bataiye, paise ko lekar kya pareshani hai?
+
+Worker: My contractor did not pay me fully.
+Agent  (4.9s, state=ASK_DAYS, lang=en-mix, source=llm, Latin=1.00): I'm sorry to hear that. To help you, please tell me how many days you worked in that period?
+
+Worker: I worked 6 days.
+Agent  (5.1s, state=ASK_RATE, lang=en-mix, source=llm, Latin=1.00): Thank you for telling me you worked 6 days. Now, what was your agreed daily wage rate?
+
+Worker: 700 per day.
+Agent  (6.1s, state=ASK_ADVANCE, lang=en-mix, source=llm, Latin=1.00): Thank you for telling me your daily wage rate is ₹700. Did you receive any advance or loan cut from your wages for this work period?
+
+Worker: No advance.
+Agent  (6.5s, state=ASK_PAYMENTS, lang=en-mix, source=llm, Latin=1.00): Theek hai, aapko koi advance nahi mila. Ab tak aapko kitne paise mile hain is kaam ke liye?
+
+Worker: 3000 received.
+Agent  (6.7s, state=CONFIRM, lang=en-mix, source=llm, Latin=1.00): Theek hai, ₹3,000 mila. Ab main aapke hisaab ko aage badhaata hoon. Let me confirm: 6 days, 700 rupees a day, no advance, 3000 rupees received. Is that correct? If there was overtime or a deduction, say that too.
+
+Worker: Yes.
+Agent  (6.9s, state=ASK_SEND, lang=en-mix, source=llm, Latin=1.00): Total earned 4200 rupees. Advance 0 rupees, received so far 3000 rupees, total received 3000 rupees. Outstanding 1200 rupees. What should I do now: send the message, file a complaint, or only save the case?
+
+outstanding: 1200 (expected 1200) | days: 6 | state: ASK_SEND
+agent lines in Latin (>60% of letters): 7 of 7
+RESULT: PASS

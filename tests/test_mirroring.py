@@ -70,3 +70,16 @@ def test_decide_mirrored_reprompts_once_and_logs_it():
     d = conversation.decide_mirrored(s, "I worked 6 days", fake)
     assert d["agent_text"] == "All right, 6 days." and calls == [None, conversation.LANG_NUDGE["latin"]]
     assert s["mirror_retry"] == {"nudge": conversation.LANG_NUDGE["latin"], "fixed": True}
+
+
+def test_script_nudge_catches_hinglish_in_reply_to_english():
+    import conversation
+    s = {"language": "en-mix"}
+    # the two lines the first live mirror-en run returned
+    for bad in ("Theek hai, aapko koi advance nahi mila. Ab tak aapko kitne paise mile hain is kaam ke liye?",
+                "Theek hai, ₹3,000 mila. Ab main aapke hisaab ko aage badhaata hoon."):
+        assert conversation.script_nudge(s, "No advance.", {"agent_text": bad}) == conversation.LANG_NUDGE["english"]
+    ok = "Okay, no advance received. How much payment have you received so far for this work?"
+    assert conversation.script_nudge(s, "No advance.", {"agent_text": ok}) is None
+    h = {"language": "hi"}                    # a Hinglish worker getting Hinglish is fine
+    assert conversation.script_nudge(h, "advance nahi mila", {"agent_text": "Theek hai, koi advance nahi mila."}) is None

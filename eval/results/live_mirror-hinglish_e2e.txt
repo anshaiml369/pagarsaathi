@@ -1,0 +1,24 @@
+# Live mirror-hinglish, LLM path, https://pagarsaathi.up.railway.app, one session, no resends, start {}
+Agent [fallback] Latin=1.00: Namaste, main PagarSaathi hoon. Bataiye, paise ko lekar kya pareshani hai?
+
+Worker: mere paise poore nahi mile
+Agent  (4.1s, state=ASK_DAYS, lang=hi, source=llm, Latin=1.00): Aapne kitne din kaam kiya tha jiski mazdoori abhi tak poori nahi mili?
+
+Worker: maine 6 din kaam kiya
+Agent  (4.8s, state=ASK_RATE, lang=hi, source=llm, Latin=1.00): Theek hai, aapne 6 din kaam kiya. Rozana kitne rupaye milte the?
+
+Worker: 700 roz
+Agent  (4.8s, state=ASK_ADVANCE, lang=hi, source=llm, Latin=1.00): Theek hai, ₹700 rozana the. Aapko kitna advance mila tha ya koi paisa pehle diya gaya tha?
+
+Worker: advance nahi mila
+Agent  (4.4s, state=ASK_PAYMENTS, lang=hi, source=llm, Latin=1.00): Theek hai, koi advance nahi mila. Ab tak aapko kitna paisa mila hai, bataiye?
+
+Worker: 3000 mile
+Agent  (7.1s, state=CONFIRM, lang=hi, source=llm, Latin=1.00): Theek hai, ₹3,000 mila. Ab main aapke hisaab ko aage badhata hoon. Confirm karta hoon: chhe din, saat sau roz, koi advance nahi, teen hazaar paid. Sahi hai? Overtime ya katauti thi to woh bhi bataiye.
+
+Worker: haan
+Agent  (6.8s, state=ASK_SEND, lang=hi, source=llm, Latin=1.00): Kul kamaai chaar hazaar do sau. Advance shunya, ab tak mila teen hazaar, kul mila teen hazaar. Baaki ek hazaar do sau rupaye. Ab kya karun: message bhejun, escalate karun, ya sirf case save karun?
+
+outstanding: 1200 (expected 1200) | days: 6 | state: ASK_SEND
+agent lines in Latin (>60% of letters): 7 of 7
+RESULT: PASS

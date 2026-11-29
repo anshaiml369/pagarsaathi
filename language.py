@@ -99,3 +99,13 @@ def mirror(text, current, current_script="roman"):
         if code == "mr" and conf >= MIN_CONFIDENCE:
             return "mr", "roman"
     return keep
+
+
+_HINGLISH = _MARKERS["hi"] - {"the"} | _N("theek", "aapko", "aapne", "kitne", "kitna", "mila", "nahi", "hai", "koi",
+                                         "ab", "tak", "bataiye", "rupaye", "paisa", "kaam", "kiya", "aap")
+
+
+def hinglish_words(text):
+    """How many Hinglish words a Latin-script line has: English and Hinglish share the script, so the
+    script check alone cannot tell an English reply from a Hinglish one."""
+    return sum(w in _HINGLISH for w in _WORD.findall(unicodedata.normalize("NFC", (text or "").lower())))

@@ -569,7 +569,8 @@ def _script_ok(session, line):
 # script and the policy's reply (the field that will be shown) is mostly not, ask the LLM once more.
 LANG_NUDGE = {"latin": "Reply in English or Hinglish, not in Devanagari.",
               "deva": "Reply in Devanagari (Hindi or Marathi, as the worker wrote), not in Latin script.",
-              "gu": "Reply in Gujarati script, not in Latin or Devanagari."}
+              "gu": "Reply in Gujarati script, not in Latin or Devanagari.",
+              "english": "The worker wrote in English. Reply in English, not in Hinglish."}
 
 
 def script_nudge(session, text, decision):
@@ -580,7 +581,12 @@ def script_nudge(session, text, decision):
         if worker[k] > 0.6:
             hindi_deva = k == "deva" and session.get("language") == "hi"
             shown = decision.get("agent_text_hi" if hindi_deva else "agent_text") or ""
-            return LANG_NUDGE[k] if language.script_mix(shown)[k] < 0.4 else None
+            if language.script_mix(shown)[k] < 0.4:
+                return LANG_NUDGE[k]
+            # same script, wrong language: an English worker answered in Hinglish
+            if k == "latin" and session.get("language") == "en-mix" and language.hinglish_words(shown) >= 2:
+                return LANG_NUDGE["english"]
+            return None
     return None
 
 

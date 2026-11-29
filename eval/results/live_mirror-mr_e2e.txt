@@ -1,0 +1,24 @@
+# Live mirror-mr, LLM path, https://pagarsaathi.up.railway.app, one session, no resends, start {}
+Agent [fallback] Devanagari=0.00: Namaste, main PagarSaathi hoon. Bataiye, paise ko lekar kya pareshani hai?
+
+Worker: मला पूर्ण पैसे मिळाले नाहीत.
+Agent  (6.3s, state=ASK_DAYS, lang=mr, source=llm, Devanagari=1.00): मला समजले की तुम्हाला पूर्ण पैसे मिळाले नाहीत. कृपया सांगा, तुम्ही किती दिवस काम केले?
+
+Worker: मी सहा दिवस काम केलं.
+Agent  (4.7s, state=ASK_RATE, lang=mr, source=llm, Devanagari=1.00): ठीक आहे, तुम्ही सहा दिवस काम केलं. रोजची मजुरी किती ठरली होती?
+
+Worker: रोज 700
+Agent  (5.6s, state=ASK_ADVANCE, lang=mr, source=llm, Devanagari=0.84): ठीक आहे, रोजची मजुरी 700 रुपये आहे. तुम्हाला कामाच्या आधी किंवा दरम्यान काही advance मिळाला का?
+
+Worker: ॲडव्हान्स नाही
+Agent  (5.2s, state=ASK_PAYMENTS, lang=mr, source=llm, Devanagari=0.83): ठीक आहे, तुम्हाला कोणताही advance मिळाला नाही. आता, तुम्हाला कामासाठी किती पैसे मिळाले?
+
+Worker: 3000 मिळाले
+Agent  (6.5s, state=CONFIRM, lang=mr, source=llm, Devanagari=1.00): ठीक आहे, तुम्हाला 3000 रुपये मिळाले. मी तुमचा हिशेब तयार करतो. कन्फर्म करतो: 6 दिवस, रोज 700 रुपये, ॲडव्हान्स नाही, 3000 रुपये मिळाले. बरोबर आहे का? ओव्हरटाइम किंवा कपात असेल तर तीही सांगा.
+
+Worker: हो
+Agent  (6.7s, state=ASK_SEND, lang=mr, source=llm, Devanagari=1.00): एकूण कमाई 4200 रुपये. ॲडव्हान्स 0 रुपये, आतापर्यंत मिळाले 3000 रुपये, एकूण मिळाले 3000 रुपये. बाकी 1200 रुपये. आता काय करू: मेसेज पाठवू, तक्रार करू, की फक्त केस सेव्ह करू?
+
+outstanding: 1200 (expected 1200) | days: 6 | state: ASK_SEND
+agent lines in Devanagari (>60% of letters): 6 of 7
+RESULT: PASS

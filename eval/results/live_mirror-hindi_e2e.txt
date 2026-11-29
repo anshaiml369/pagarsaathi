@@ -1,0 +1,24 @@
+# Live mirror-hindi, LLM path, https://pagarsaathi.up.railway.app, one session, no resends, start {}
+Agent [fallback] Devanagari=0.00: Namaste, main PagarSaathi hoon. Bataiye, paise ko lekar kya pareshani hai?
+
+Worker: मेरे पैसे पूरे नहीं मिले।
+Agent  (5.3s, state=ASK_DAYS, lang=hi, source=llm, Devanagari=1.00): टेंशन मत लीजिए, एक एक करके देखते हैं। आपने कितने दिन काम किया था जिसकी मजदूरी पूरी नहीं मिली?
+
+Worker: मैंने 6 दिन काम किया।
+Agent  (3.9s, state=ASK_RATE, lang=hi, source=llm, Devanagari=1.00): ठीक है, 6 दिन काम किया। रोजाना कितने रुपये मिलते थे?
+
+Worker: रोज 700
+Agent  (4.9s, state=ASK_ADVANCE, lang=hi, source=llm, Devanagari=1.00): ठीक है, आपको रोजाना 700 रुपये मिलते थे। क्या आपको काम के दौरान या पहले कोई एडवांस मिला था?
+
+Worker: एडवांस नहीं मिला
+Agent  (4.6s, state=ASK_PAYMENTS, lang=hi, source=llm, Devanagari=1.00): ठीक है, एडवांस नहीं मिला। अब बताइए, आपको अब तक कुल कितने रुपये मिले हैं?
+
+Worker: 3000 मिले
+Agent  (7.6s, state=CONFIRM, lang=hi, source=llm, Devanagari=1.00): ठीक है, आपने 6 दिन काम किया, रोजाना 700 रुपये, एडवांस नहीं मिला, और अब तक 3000 रुपये मिले। मैं आपका हिसाब आगे बढ़ाता हूँ। कन्फ़र्म करता हूँ: 6 दिन, 700 रुपये रोज़, कोई एडवांस नहीं, 3000 रुपये मिले। सही है? ओवरटाइम या कटौती थी तो वह भी बताइए।
+
+Worker: हाँ
+Agent  (1.8s, state=ASK_SEND, lang=hi, source=llm, Devanagari=1.00): कुल कमाई 4200 रुपये। एडवांस 0 रुपये, अब तक मिला 3000 रुपये, कुल मिला 3000 रुपये। बाकी 1200 रुपये। अब क्या करूँ: मैसेज भेजूँ, एस्केलेट करूँ, या सिर्फ़ केस सेव करूँ?
+
+outstanding: 1200 (expected 1200) | days: 6 | state: ASK_SEND
+agent lines in Devanagari (>60% of letters): 6 of 7
+RESULT: PASS
