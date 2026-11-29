@@ -217,6 +217,8 @@ Everything in the core flow works:
 
 ## Tests
 
+Full testing report with before/after metrics: [TESTING_REPORT.md](TESTING_REPORT.md).
+
 ```bash
 pip3 install -r requirements-dev.txt
 ```
@@ -305,5 +307,9 @@ The **Hugging Face Inference API** is a documented alternative LLM provider: any
 | `templates/index.html`, `static/app.js` | The one screen |
 | `WISPR_FLOW_SETUP.md` | Mac and iPhone setup |
 | `PITCH_DECK.md`, `DEMO_SCRIPT.md` | Pitch and demo |
+| `TESTING_REPORT.md` | Every test run, with commands to reproduce, raw outputs and live transcripts |
+| `JUDGE_QA.md` | Ten likely judge questions, answered |
+| `DESIGN_PAPER.md` | The product, the demo path and the three engineering decisions, in two pages |
+| `DESIGN.md` | Visual design spec: tokens, components, touch targets |
 
 The earlier Proofline project is kept on the `proofline-archive` branch.

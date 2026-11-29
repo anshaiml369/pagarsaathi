@@ -1,3 +1,7 @@
+Repository: github.com/anshaiml369/proofline (branch main, tag v1.2-submission)
+Live app: https://pagarsaathi.up.railway.app
+Testing report generated: 2026-11-29, code under test: 17b2da2
+
 # PagarSaathi: testing report
 
 This report is for independent checking. It covers every test run on PagarSaathi and gives the commands to reproduce each one. Raw outputs are pasted as the tools printed them.
@@ -32,6 +36,7 @@ python3 -m pytest                                   # unit tests
 python3 evaluate.py --corpus test_corpus.json       # 115-case corpus, rules path
 python3 evaluate.py --corpus test_corpus_holdout.json
 python3 evaluate.py                                 # original 32-case set
+python3 evaluate.py --corpus test_corpus.json v4-live   # LLM path, over HTTP to the live app (~2.5 h, paced)
 curl -s https://pagarsaathi.up.railway.app/health   # live keys present?
 ```
 
@@ -194,6 +199,8 @@ These were sent over HTTP to https://pagarsaathi.up.railway.app/turn.
 - A `formula:` line is Python's derivation for the proposed number.
 - The worker "haan" turns are scripted.
 - Timings in brackets are seconds per turn, from the client.
+
+**Mic behaviour on live:** no mic is shown. The app has no microphone or recording code, and `stt` is `false` by design. The input is a text box captioned "Wispr Flow se bolein (Mac: Fn do baar · iPhone: keyboard mein mic)". Verified on 2026-11-29 (`screenshots/phase27_live_input_390.jpg`).
 
 **Health at the time of testing:**
 
@@ -432,6 +439,7 @@ outstanding = 700
 |---|---|
 | Unit tests | 166 passed |
 | Corpus, v4 (rules path) | 115/115 (100%). v3-before: 40.9% |
+| Corpus, v4, LLM path over the live app | 96/115 (83.5%). 10 timeouts, 1 redeploy artifact, 4 wording checks, 4 real bugs (F5 wrong amount; D2, G12, G14 at the advance question) |
 | Held-out, first untuned run | 19/20 (95%) |
 | Held-out, current (tuned) | 20/20 |
 | Original 32-case set, v3-fallback | 32/32 correct results |
@@ -442,8 +450,9 @@ outstanding = 700
 
 ## 8. Known limits: what these tests do NOT show
 
+- **The rules path is the guarantee.** If the LLM fails or is absent, Python takes over and still completes the case to a correct outstanding. The LLM improves the experience; it does not carry the arithmetic.
 - **The worker is scripted.** No real worker has used the app. The corpus answers do not adapt to unexpected questions.
-- **The corpus ran on the rules path only.** The LLM path has never been run on the whole 115-case corpus, because the local OpenAI key is invalid. LLM-path evidence is limited to the live conversations in section 6.
+- **LLM path on the full corpus: 83.5% (96/115), run once over the live app on 2026-11-29.** Of the 19 failures: 10 were client timeouts (no reply within 10 s), 1 was a session reset by a redeploy during the run, 4 were acknowledgement-wording checks (all with the right amount), and **4 are real LLM-path bugs**. F5 is a wrong amount (₹2,000 instead of ₹3,000) after a rate correction said out of turn. D2, G12 and G14 handle "alag udhaar", "nahi" and "nil" badly at the advance question. Of the 101 cases that completed, 100 had the correct outstanding. Details: EVALUATION.md, "LLM path on the 115-case corpus".
 - **One run per live scenario.** LLM output is not deterministic, so these runs show the path works, not how often it fails. The wording of LLM lines varies between runs. The derived numbers, the read-back and the result are Python's and did not vary.
 - **The expected answers were written by the same team that wrote the code.** They follow stated assumptions: 26 working days a month, 4.33 weeks a month, and 6 days a week when not stated.
 - **Context acknowledgement on the corpus is 95.8%**, which is 23 of 24 context turns. It is measured by keyword markers, not by judging meaning.

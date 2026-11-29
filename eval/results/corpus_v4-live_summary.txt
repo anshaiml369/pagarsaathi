@@ -1,0 +1,41 @@
+v4-live: 115 cases in 8962.3s; failed 19: A6, B6, B7, B9, C2, D2, D4, E1, E6, E8, E9, E10, F5, F7, G5, G6, G12, G14, H6; turns with no reply (timeout/error): 9
+
+| Metric | v4-live |
+|---|---|
+| Passed (all checks) (%) | 83.5 |
+| Task completion (%) | 87.8 |
+| Correct outstanding (%) | 87.0 |
+| Verbatim repetition rate (% of agent lines) | 0.0 |
+| Avg worker turns (completed cases) | 6.01 |
+| Re-asks per slot | 0.083 |
+| Context acknowledged (% of context turns) | 91.7 |
+| Irritation proxy (re-asks + unresolved conflicts per completed case) | 0.34 |
+| Same, over all cases (unfinished ones included) | 0.33 |
+| Context turns measured | 24 |
+| Turns: LLM / fallback / rules | 638 / 2 / 0 |
+
+| Class | v4-live |
+|---|---|
+| A | 14/15 |
+| B | 12/15 |
+| C | 14/15 |
+| D | 13/15 |
+| E | 5/10 |
+| F | 13/15 |
+| G | 11/15 |
+| H | 14/15 |
+
+A1 5-6 months → 130 days → ₹700: v4-live PASS
+
+| Worker | v4-live |
+|---|---|
+| (opening) | Namaste, main PagarSaathi hoon. Bataiye, paise ko lekar kya pareshani hai? |
+| meri pagar badhao. | Samajh gaya, aapki mazdoori badhane ki baat hai. Abhi jo kaam hua uske din kitne the? |
+| kuch 5-6 mahine | 5-6 mahine, mahine ke 26 kaam ke din — matlab kareeb 156 din. Sahi hai, ya hafte mein kam din jaate the? `5-6 mo (6 used) × 26 d/mo ≈ 156` |
+| maine kareeb har hafte ke paanch din | 5-6 mahine, hafte mein 5 din — matlab kareeb 130 din. Sahi hai? `5-6 mo (6 used) × 4.33 wk × 5 d/wk ≈ 130` |
+| Hafte mein 7 din mein se 5 din kaam kiye. 5 din | Theek hai, 130 din. Roz ki mazdoori kitni tay hui thi? |
+| roz 700 | Theek hai, roz 700 rupaye. Aapko advance mila tha kya, ya pehle se kuch paisa diya gaya tha? |
+| advance nahi mila | Theek hai, aapko koi advance nahi mila. Ab tak kitne paise mile hain aapko is kaam ke liye? |
+| nabbe hazaar teen sau mile | Confirm karta hoon: ek sau tees din, saat sau roz, koi advance nahi, nabbe hazaar teen sau paid. Sahi hai? Overtime ya katauti thi to woh bhi bataiye. |
+| haan | Kul kamaai ikyaanave hazaar. Advance shunya, ab tak mila nabbe hazaar teen sau, kul mila nabbe hazaar teen sau. Baaki saat sau rupaye. Ab kya karun: message bhejun, escalate karun, ya sirf case save karun? |
+| **outstanding** | 700 |

@@ -120,6 +120,48 @@ Played over HTTP against https://pagarsaathi.up.railway.app (LLM path on every t
   Now a number the worker confirmed as an estimate is proposed again when later detail changes it: "Pehle 156 din likhe the. 5-6 mahine, hafte mein 5 din — matlab kareeb 130 din. Sahi hai?". Live on deployment 961c73a (LLM path, no retries), the same early "haan" now ends at **₹700**: `eval/results/live_early_haan.txt`.
 - **Fixed in 3da99d7: a resent message counted as a confirmation.** In another attempt, the script's timeout retry sent "kuch 5-6 mahine" a second time, and the agent took it as "haan" to the 156 days. Same wrong result, ₹18,900. The passing runs above had no retries. Now an identical line while a number waits gets "Haan ya nahi boliye: kareeb 156 din, sahi hai?"; live on 3da99d7 the run then reaches 130 days and ₹700 (same file).
 
+### LLM path on the 115-case corpus (run once, 2026-11-29, model=gpt-4.1-mini)
+
+**How it was run.** `python3 evaluate.py --corpus test_corpus.json v4-live` played every corpus case over HTTP against the live app at https://pagarsaathi.up.railway.app/turn, using the same scripted worker as the rules run.
+- **Why over HTTP:** the local OpenAI key is rejected (401). The local OpenRouter key passes auth, but every real call returned 402 Payment Required. An earlier local attempt through OpenRouter therefore ran 0 LLM turns and is **not** an LLM result.
+- **Model:** the live app uses OpenAI `gpt-4.1-mini`.
+- **Settings:** one case at a time, paced at about 5 s per turn to stay under the app's rate limit, with a 10 s client timeout per turn and no retries. A resent line can count as a confirmation, so nothing was resent.
+- **Duration:** 8,962 s in total.
+
+Aggregate line, verbatim:
+
+```
+v4-live: 115 cases in 8962.3s; failed 19: A6, B6, B7, B9, C2, D2, D4, E1, E6, E8, E9, E10, F5, F7, G5, G6, G12, G14, H6; turns with no reply (timeout/error): 9
+```
+
+| Metric | Rules path (v4) | LLM path, live (v4-live) |
+|---|---|---|
+| Passed (all checks) | 100.0% | **83.5%** (96/115) |
+| Task completion | 100.0% | 87.8% |
+| Correct outstanding | 100.0% | 87.0% |
+| Context acknowledged (marker check) | 95.8% | 91.7% |
+| Turns: LLM / fallback / rules | 0 / 0 / 692 | 638 / 2 / 0 |
+
+Per class (LLM path): A 14/15, B 12/15, C 14/15, D 13/15, E 5/10, F 13/15, G 11/15, H 14/15. A1, the reference conversation, passed.
+
+**The 19 failures, read one by one** (raw transcripts in `eval/results/corpus_v4-live.json`):
+
+| Cause | Cases | Product bug? |
+|---|---|---|
+| No reply within the 10 s client timeout. The case stopped at that turn. | B6, B7, B9, C2, D4, E9, E10, F7, G5, G6 (D4 on the opening) | Latency, not logic. Live turns took up to about 9 s. |
+| The live session was reset mid-case by a redeploy we pushed during the run (the agent said "Namaste…" again after "800 roz"). | A6 | No. A test-harness artifact. |
+| Acknowledged in other words than the case requires: "samajh sakta hoon" instead of "dukh hua" or "Tension mat". The amount was right. | E1, E6 | No. The check is strict. |
+| Acknowledged, but weakly: a firing threat got "Yeh sunkar dukh hua" instead of a reassurance. The amount was right. | E8 | Weak, not wrong. |
+| No acknowledgement found. The amount was right. | H6 | Yes, minor. |
+| **Wrong amount.** "600 roz", said while the advance was being asked, was not taken as a rate correction. The read-back said 500 a day, and the result was ₹2,000 instead of ₹3,000. | **F5** | **Yes.** |
+| **Not completed.** "Udhaar… woh alag hai" (a private loan) never set the advance to 0, so the agent asked for the advance again after the payments. | **D2** | **Yes.** |
+| **Not completed.** "nahi" or "nil" at the advance question was not accepted. The worker's next number, meant as payments, was stored as the advance. | **G12, G14** | **Yes.** |
+
+**What this shows:**
+- The demo conversation (A1) and the combined line pass on the LLM path.
+- Four real LLM-path bugs remain, all at the advance question or in a correction said out of turn: F5, D2, G12 and G14. The rules path handles these four cases correctly (115/115). The fix belongs in `conversation.py`'s policy guards, and it was not made in this phase.
+- Correct outstanding over the cases that completed: 100 of 101. F5 is the only wrong amount produced.
+
 ### Corpus: 115 cases
 
 | Metric | v3-before | v4 |
