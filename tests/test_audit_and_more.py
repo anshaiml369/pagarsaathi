@@ -26,6 +26,8 @@ def client(tmp_path, monkeypatch):
     import app as app_module
     monkeypatch.setattr(app_module, "env_key", lambda name: None)
     monkeypatch.setattr(agent_llm, "enabled", lambda: False)
+    # These tests cover Marathi behaviour; whether Marathi is offered is language_status.json's call.
+    monkeypatch.setattr(app_module, "OFFERED_CODES", {"hi", "mr"})
     database.init_db()
     return app_module.app.test_client(), database
 

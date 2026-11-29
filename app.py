@@ -21,6 +21,7 @@ import audit
 import conversation
 import database
 import language
+import languages
 import sarvam_tts
 
 load_dotenv()
@@ -187,9 +188,33 @@ def error_page(e):
     return html, code
 
 
+OFFERED = languages.offered()                        # [(code, label)] from language_status.json
+OFFERED_CODES = {code for code, _ in OFFERED}
+
+
 @app.route("/")
 def index():
-    return render_template("index.html")
+    return render_template("index.html", languages=OFFERED)
+
+
+@app.route("/voice-check/<code>")
+def voice_check(code):
+    """One fixed sentence per language (languages.LANGS[code]["check"]), spoken by that language's
+    documented Bulbul speaker. The text is never taken from the request, and the mp3 is cached,
+    so asking again costs nothing. verify_languages.py reads this to write language_status.json."""
+    lang = languages.LANGS.get(code)
+    if lang is None:
+        return jsonify({"code": code, "pass": False, "error": "unknown language"}), 404
+    if not lang["tts_speaker"]:
+        return jsonify({"code": code, "pass": False, "reason": "no_sarvam_tts_speaker"})
+    if rate_limited():
+        return jsonify({"code": code, "pass": False, "error": "rate limited"}), 429
+    if not env_key("SARVAM_API_KEY"):
+        return jsonify({"code": code, "pass": False, "error": "key not set"})
+    name = sarvam_tts.synthesize(lang["check"], env_key("SARVAM_API_KEY"), TTS_DIR, app.logger, code)
+    size = os.path.getsize(os.path.join(TTS_DIR, name)) if name else 0
+    return jsonify({"code": code, "pass": size > 2000, "bytes": size, "speaker": lang["tts_speaker"],
+                    "language_code": lang["stt"], "error": None if name else "tts failed"})
 
 
 @app.route("/health")
@@ -202,6 +227,7 @@ def health():
                     "voice": voice,
                     "stt": False,        # by design: Wispr Flow does speech-to-text on the device
                     "mode": "live" if (llm or voice) else "keyless",
+                    "languages": [code for code, _ in OFFERED],
                     "missing": [k for k, ok in (("OPENAI_API_KEY or OPENROUTER_API_KEY", llm),
                                                 ("SARVAM_API_KEY", voice)) if not ok]})
 
@@ -219,7 +245,7 @@ def turn():
     if session is None:
         session = conversation.new_session()
         session["touched"] = time.time()
-        if data.get("language") in language.SUPPORTED:
+        if data.get("language") in OFFERED_CODES:
             session["language"], session["language_locked"] = data["language"], True
         with SESSIONS_LOCK:
             SESSIONS[session["id"]] = session
@@ -228,7 +254,7 @@ def turn():
             return respond(session, conversation.followup_opening(session, prior), scripted)
         return respond(session, conversation.opening(session), scripted)
 
-    if data.get("language") in language.SUPPORTED:          # the worker picked a language (top-right toggle)
+    if data.get("language") in OFFERED_CODES:               # the worker picked a language (top-right toggle)
         session["language"], session["language_locked"] = data["language"], True
 
     if data.get("event") == "sent":                     # old name for POST /mark-sent
@@ -241,7 +267,8 @@ def turn():
 
     if not session.get("language_locked") and not session["turn_count"] and \
             session["state"] in (conversation.START, conversation.FOLLOWUP):
-        session["language"] = language.choose(text)          # first message decides; unsure -> Hindi
+        chosen = language.choose(text)                      # first message decides; unsure -> Hindi
+        session["language"] = chosen if chosen in OFFERED_CODES else "hi"   # only offered languages
         session["language_locked"] = session["language"] != "hi"
 
     has_case = bool(database.get_case(session["id"]) or

@@ -24,13 +24,8 @@
     </div>
     <label class="sr-only" for="lang">Bhasha / Language</label>
     <select id="lang" class="lang">
-      <option value="hi">हिंदी</option>
-      <option value="mr">मराठी</option>
-      <option value="bho">भोजपुरी (beta)</option>
-      <option value="bn">বাংলা (beta)</option>
-      <option value="ta">தமிழ் (beta)</option>
-      <option value="te">తెలుగు (beta)</option>
-      <option value="en-mix">English mix (beta)</option>
+      {% for code, label in languages %}<option value="{{ code }}">{{ label }}</option>
+      {% endfor %}
     </select>
   </header>
 

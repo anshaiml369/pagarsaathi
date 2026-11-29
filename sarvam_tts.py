@@ -48,6 +48,10 @@ VOICES = {
     "ta": ("ta-IN", "gokul_ta_narration"),
     "te": ("te-IN", "kavitha_te_conversation"),
 }
+# The other Sarvam languages, keyed as in languages.LANGS; used only by the /voice-check route.
+import languages as _languages  # noqa: E402
+VOICES.update({k: (v["stt"], v["tts_speaker"]) for k, v in _languages.LANGS.items()
+               if k not in VOICES and v["tts_speaker"]})
 
 
 def voice(lang):
