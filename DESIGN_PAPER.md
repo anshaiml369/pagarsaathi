@@ -44,7 +44,7 @@ The aim was one small, inspectable state machine rather than a framework.
 
 - **Training:** nothing was trained or fine-tuned. The LLM is used through a prompt (OpenAI, then OpenRouter). Every improvement is a code or prompt change, measured against the test sets.
 - **Testing:**
-  - 162 unit tests (`python3 -m pytest`).
+  - 171 unit tests (`python3 -m pytest`).
   - A 115-case scripted corpus in 8 classes: period not a day count; rate period; deductions and non-cash pay; advance ambiguity; context and emotion; corrections; number formats; dispute and legal.
   - A 20-case held-out set, plus the original 32-case set.
 - **Evaluation:** run `python3 evaluate.py --corpus test_corpus.json`. It replays every case against the old and new backends and checks the outstanding amount, the required phrases, and repetition. Live LLM-path runs are recorded verbatim in EVALUATION.md.

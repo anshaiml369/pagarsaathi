@@ -43,7 +43,7 @@ Both, in different places:
 See [LIMITATIONS.md](LIMITATIONS.md).
 
 **9. How do you know it works?**
-- 162 unit tests.
+- 171 unit tests.
 - A 115-case scripted corpus in 8 classes (115/115 passing) and a 20-case held-out set. The first, untuned held-out run scored 95% **[SOURCED: EVALUATION.md]**.
 - Live runs on the deployed app: 5 of 5 context lines were acknowledged and reached ₹700, and the combined context-and-numbers line reached ₹700 **[SOURCED: EVALUATION.md, "Live context + derivation, run 2"]**.
 - What we have not done: testing with real workers. That is the pilot.
