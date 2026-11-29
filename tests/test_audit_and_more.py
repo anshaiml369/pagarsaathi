@@ -106,9 +106,10 @@ def test_message_action_stores_sent_time_and_state_shows_it(client):
     sid, _ = finished_case(cl)
     r = cl.post("/actions", json={"session_id": sid, "actions": ["message"]}).get_json()
     assert f"Case ID (sha256): {db.get_case(sid)['case_hash'][:12]}" in r["message"]
-    assert r["sent_at"] and r["whatsapp_url"].startswith("https://wa.me/?text=")
+    assert not r["sent_at"] and r["whatsapp_url"].startswith("https://wa.me/?text=")
+    at = cl.post("/mark-sent", json={"session_id": sid}).get_json()["sent_at"]   # after the tab opened
     s = cl.get(f"/state?session_id={sid}").get_json()
-    assert s["sent_at"] == r["sent_at"] and s["hash_verified"] and s["case"]["outstanding"] == 700
+    assert at and s["sent_at"] == at and s["hash_verified"] and s["case"]["outstanding"] == 700
 
 
 def test_followup_after_24h_and_commitment(client):

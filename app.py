@@ -479,9 +479,10 @@ def mark_sent_route():
     """The worker tapped "Send on WhatsApp": store sent_at, card shows "Bheja gaya: <time>"."""
     data = _json()
     session = get_session(data.get("session_id"))
-    if session is not None:
+    if session is not None and session["state"] == conversation.SHOW_PREVIEW:
         return mark_sent_reply(session, data.get("mode", "") == "scripted")
-    at = database.mark_sent(str(data.get("session_id") or ""))   # a saved case from an earlier visit
+    # the checklist opened WhatsApp, or a saved case from an earlier visit: store the time on the saved row
+    at = database.mark_sent(str(data.get("session_id") or ""))
     return (jsonify({"session_id": data.get("session_id"), "sent_at": at}) if at
             else (jsonify({"error": "Yeh case nahi mila."}), 404))
 
@@ -606,9 +607,9 @@ def actions_route():
             results.append({"action": action, "ok": False, "status": words["fail"].format(name=name(action), why=why)})
     done = [r["action"] for r in results if r["ok"]]
     if database.get_case(session["id"]):
+        # sent_at is NOT set here: the link was built, but only the browser knows the tab opened
+        # (it calls /mark-sent then; live run 21dae4a showed "Sent" for a blocked popup)
         database.record_actions(session["id"], done, out.get("message"), out.get("escalation_draft"))
-        if "message" in done:
-            database.mark_sent(session["id"])
     session["actions_done"] = done
     row = database.get_case(session["id"])
     return jsonify({"session_id": session["id"], "results": results, **out,

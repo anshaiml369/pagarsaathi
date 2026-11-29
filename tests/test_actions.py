@@ -41,7 +41,10 @@ def test_all_three_together(cl):
     assert d["whatsapp_url"].startswith("https://wa.me/?text=") and "%E2%82%B9700" in d["whatsapp_url"]
     row = database.get_case(sid)
     assert row["case_hash"] in d["escalation_draft"] and row["case_hash"][:12] in d["message"]
-    assert row["actions_taken"] == ["save", "message", "complaint"] and row["sent_at"]
+    assert row["actions_taken"] == ["save", "message", "complaint"]
+    assert row["sent_at"] is None and "sent_at" not in d or d["sent_at"] is None    # not "sent" until the tab opens
+    at = cl.post("/mark-sent", json={"session_id": sid}).get_json()["sent_at"]     # the page calls this once it opened
+    assert at and database.get_case(sid)["sent_at"] == at
     assert "1800 1800 999" in d["results"][2]["status"] and "1916" not in d["results"][2]["status"]
 
 

@@ -849,7 +849,13 @@
     if (d.error) { if (w) w.close(); err.textContent = d.error; show(err, true); return; }
     for (const r of d.results) {
       if (r.action === 'message' && r.ok) {
-        if (w) { try { w.opener = null; } catch { /* already cross-origin */ } w.location = d.whatsapp_url; statusLine(t('wa_opened'), true); }
+        if (w) {
+          try { w.opener = null; } catch { /* already cross-origin */ }
+          w.location = d.whatsapp_url;
+          statusLine(t('wa_opened'), true);
+          // only now, with the tab really open, is the saved case marked as sent
+          postJSON('/mark-sent', { session_id: sessionId }).then((m) => { if (m.sent_at) renderAudit({ ...last, ...d, sent_at: m.sent_at }); }).catch(() => {});
+        }
         else statusLine(t('wa_blocked'), false);
       } else if (r.action === 'save' && r.ok) {
         statusLine(r.status, true, { href: '/cases', text: t('see_cases') });
