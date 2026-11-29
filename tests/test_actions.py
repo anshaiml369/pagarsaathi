@@ -1,0 +1,96 @@
+"""FIX 2: message, complaint draft and save are independent; each runs on its own and reports its status."""
+import re
+
+import pytest
+
+import app as app_module
+import database
+
+A1 = ["meri pagar poori nahi mili", "kuch 5-6 mahine, hafte mein 5 din", "haan", "roz 700", "advance nahi mila",
+      "90300 mile", "haan"]
+REF = re.compile(r"^PS-20\d\d-\d{4}$")
+
+
+@pytest.fixture()
+def cl(monkeypatch):
+    import agent_llm
+    monkeypatch.setattr(app_module, "env_key", lambda name: None)
+    monkeypatch.setattr(agent_llm, "enabled", lambda: False)
+    return app_module.app.test_client()
+
+
+def result_card(cl):
+    sid = cl.post("/turn", json={"language": "hi"}).get_json()["session_id"]
+    for text in A1:
+        r = cl.post("/turn", json={"session_id": sid, "text": text}).get_json()
+    assert r["state"] == "ASK_SEND" and r["case_data"]["outstanding"] == 700
+    assert "Baaki: ₹700" in r["message_draft"] and database.get_case(sid) is None   # not saved until ticked
+    return sid, r
+
+
+def act(cl, sid, actions, **kw):
+    return cl.post("/actions", json={"session_id": sid, "actions": actions, **kw}).get_json()
+
+
+def test_all_three_together(cl):
+    sid, _ = result_card(cl)
+    d = act(cl, sid, ["message", "complaint", "save"])
+    assert [r["action"] for r in d["results"]] == ["save", "message", "complaint"]     # save runs first
+    assert all(r["ok"] for r in d["results"])
+    assert REF.match(d["reference_id"]) and d["results"][0]["status"] == f"Case save ho gaya: {d['reference_id']}"
+    assert d["whatsapp_url"].startswith("https://wa.me/?text=") and "%E2%82%B9700" in d["whatsapp_url"]
+    row = database.get_case(sid)
+    assert row["case_hash"] in d["escalation_draft"] and row["case_hash"][:12] in d["message"]
+    assert row["actions_taken"] == ["save", "message", "complaint"] and row["sent_at"]
+    assert "1800 1800 999" in d["results"][2]["status"] and "1916" not in d["results"][2]["status"]
+
+
+def test_save_only_is_visible_in_cases_and_its_page(cl):
+    sid, _ = result_card(cl)
+    d = act(cl, sid, ["save"])
+    ref = d["reference_id"]
+    assert [r["action"] for r in d["results"]] == ["save"] and d["cases_url"] == "/cases"
+    page = cl.get("/cases").get_data(as_text=True)
+    assert ref in page and f'href="/case/{ref}"' in page and "₹700" in page and "Saved" in page
+    one = cl.get(f"/case/{ref}")
+    body = one.get_data(as_text=True)
+    assert one.status_code == 200 and "₹91,000" in body and "₹700" in body
+    assert "roz 700" in body                                       # the transcript
+    assert "https://wa.me/?text=" in body and "Shikayat ka draft" in body and "Case save ho chuka hai" in body
+
+
+def test_message_and_complaint_without_save_write_no_row(cl):
+    sid, _ = result_card(cl)
+    d = act(cl, sid, ["message", "complaint"])
+    assert [r["ok"] for r in d["results"]] == [True, True]
+    assert d["whatsapp_url"] and d["escalation_draft"] and d["reference_id"] is None
+    assert database.get_case(sid) is None and "PS-" not in cl.get("/cases").get_data(as_text=True)
+
+
+def test_a_failed_action_does_not_block_the_others(cl):
+    sid, _ = result_card(cl)
+    d = act(cl, sid, ["save", "message", "complaint"], message="   ")     # a message that cannot become a link
+    ok = {r["action"]: r for r in d["results"]}
+    assert ok["save"]["ok"] and ok["complaint"]["ok"] and not ok["message"]["ok"]
+    assert ok["message"]["status"] == "WhatsApp message nahi hua: message khaali hai, isliye WhatsApp link nahi bana"
+    assert "whatsapp_url" not in d and database.get_case(sid)["actions_taken"] == ["save", "complaint"]
+    too_long = act(cl, sid, ["message"], message="x" * 2000)
+    assert "bahut lamba" in too_long["results"][0]["status"]
+
+
+def test_cases_are_scoped_to_the_browser(cl):
+    sid, _ = result_card(cl)
+    ref = act(cl, sid, ["save"])["reference_id"]
+    other = app_module.app.test_client()                            # another browser: no owner cookie
+    assert ref not in other.get("/cases").get_data(as_text=True)
+    assert other.get(f"/case/{ref}").status_code == 404
+    assert other.post("/actions", json={"session_id": sid, "actions": ["save"]}).status_code == 404
+
+
+def test_voice_ticks_boxes_python_decides(cl):
+    sid, _ = result_card(cl)
+    for text, want in [("teeno karo", ["save", "message", "complaint"]), ("message aur save", ["save", "message"]),
+                       ("sirf save", ["save"]), ("sab chahiye", ["save", "message", "complaint"])]:
+        r = cl.post("/turn", json={"session_id": sid, "text": text}).get_json()
+        assert r["actions_checked"] == want and r["state"] == "ASK_SEND"
+    assert database.get_case(sid) is None                          # words tick boxes; only Do it acts

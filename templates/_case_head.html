@@ -1,0 +1,22 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<style>
+  .page { max-width: 720px; margin: 0 auto; padding: 16px; }
+  .page h1 { font-family: var(--serif); font-weight: 500; font-size: 32px; margin: 8px 0 4px; }
+  .crumbs { display: flex; gap: 16px; font-weight: 600; margin-bottom: 8px; }
+  .case-row { border: var(--line); border-radius: 20px; padding: 14px 16px; margin: 12px 0; background: #fff; }
+  .case-row h2 { margin: 0; font-size: 18px; }
+  .meta { color: var(--muted); font-size: 14px; margin: 2px 0 8px; }
+  .nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 4px 12px; margin: 0; }
+  .nums dt { color: var(--muted); font-size: 13px; } .nums dd { margin: 0 0 6px; font-weight: 700; }
+  .done-list { margin: 6px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+  .done-list li { border: 1px solid var(--ink); border-radius: 999px; padding: 2px 10px; font-size: 13px; }
+  pre.box { white-space: pre-wrap; word-break: break-word; font: 14px/1.5 var(--mono); background: var(--teal-tint);
+            padding: 12px; border-radius: 12px; }
+  .acts { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .acts a, .acts summary { display: inline-flex; align-items: center; min-height: 48px; padding: 0 16px;
+                           border: var(--line); border-radius: 12px; background: var(--lavender); color: var(--ink);
+                           text-decoration: none; font-weight: 600; cursor: pointer; }
+  .transcript p { margin: 4px 0; } .transcript b { font-weight: 700; }
+</style>

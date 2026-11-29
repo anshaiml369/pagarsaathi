@@ -6,6 +6,7 @@ No API key is needed for the core flow. Optional extras, only if keys are set:
   clarify, respond to context) from the frame and transcript (agent_llm.py). It never calculates.
 - SARVAM_API_KEY: Sarvam Bulbul, a natural Hindi voice for the agent
 """
+import json
 import logging
 import os
 import threading
@@ -13,7 +14,10 @@ import time
 from datetime import datetime, timedelta, timezone
 
 from dotenv import load_dotenv
-from flask import Flask, jsonify, render_template, request
+import secrets
+from urllib.parse import quote
+
+from flask import Flask, g, jsonify, render_template, request
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 import agent
@@ -46,6 +50,26 @@ os.makedirs(TTS_DIR, exist_ok=True)
 # Conversations in progress live in memory (one gunicorn worker); finished cases go to SQLite.
 SESSIONS, SESSIONS_LOCK = {}, threading.Lock()
 RATE_HITS, RATE_LOCK = {}, threading.Lock()
+
+
+# ---------- the owner token: which browser saved a case (so /cases shows only this browser's) ----------
+
+OWNER_COOKIE = "ps_owner"
+
+
+@app.before_request
+def _owner():
+    token = request.cookies.get(OWNER_COOKIE, "")
+    g.new_owner = not (len(token) == 32 and all(ch in "0123456789abcdef" for ch in token))
+    g.owner = secrets.token_hex(16) if g.new_owner else token
+
+
+@app.after_request
+def _set_owner(resp):
+    if getattr(g, "new_owner", False):
+        resp.set_cookie(OWNER_COOKIE, g.owner, max_age=365 * 24 * 3600, httponly=True, samesite="Lax",
+                        secure=request.is_secure)
+    return resp
 
 
 def env_key(name):
@@ -140,12 +164,14 @@ def save_sealed(session, source):
         session["case_hash"] = case_hash
         database.revise_case(session["id"], session["case"], case_json, case_hash)
     if not session.get("case_hash"):
-        case_json, case_hash = audit.seal(session, source)
+        case_json, case_hash = session.pop("unsaved_seal", None) or audit.seal(session, source)
         session["case_hash"] = case_hash
     if session.get("choice") == "escalate" and not session["case"].get("escalation_draft"):
         session["case"]["escalation_draft"] = audit.escalation_draft(session["case"], session["case_hash"])
     session["case_id"] = database.save_case(session["id"], session["case"], case_json, case_hash,
                                             session.get("language", "hi"))
+    session["reference_id"] = database.claim_case(session["id"], session.get("owner") or g.owner)
+    return session["reference_id"]
 
 
 def respond(session, reply, scripted, heard=None, text_source="rules"):
@@ -153,9 +179,11 @@ def respond(session, reply, scripted, heard=None, text_source="rules"):
     built-in state machine. Shown in the UI as a provenance badge."""
     policy_source = "llm" if text_source in ("llm", "agent") else "fallback"
     reply = conversation.guard_repeat(session, reply, text_source)   # one repeat guard for every path
-    if reply.get("save") and session.get("ledger"):
+    confirmed = reply.pop("confirmed", False)      # a calculation: the read-back yes, or an edit
+    if confirmed and session.get("ledger"):
         agent.confirm_all(session)                 # the worker said yes to the read-back
-    if reply.pop("save", False) and session["case"]:
+    resave = confirmed and session.get("case_id") and database.get_case(session["id"])   # edited after saving
+    if (reply.pop("save", False) or resave) and session["case"]:
         save_sealed(session, policy_source)
     if reply.get("delete"):
         target = session["id"] if database.get_case(session["id"]) else session.get("followup_of")
@@ -167,14 +195,23 @@ def respond(session, reply, scripted, heard=None, text_source="rules"):
     if lang == "hi" and session.get("language") == "hi" and session.get("hi_script") == "deva":
         reply["agent_text"] = reply["speak_text"]            # Hindi typed in Devanagari: show the Devanagari line
         session["last_agent_text"] = reply["agent_text"]
+    if session.pop("_language_ack", None):          # "speak in English": say it is done, in the new language
+        ack = LANGUAGE_ACK.get(session.get("language", "hi"), LANGUAGE_ACK["hi"])
+        reply["agent_text"], reply["speak_text"] = ack + " " + reply["agent_text"], ack + " " + reply["speak_text"]
     audio_url, audio_source = agent_audio(reply["agent_text"], reply["speak_text"], scripted, lang)
+    notice = session.pop("_mismatch_notice", None)  # shown once, in the worker's language (not spoken)
     voice = voice_plan(reply, audio_url, audio_source, session)
     row = database.get_case(session["id"]) if session.get("case_id") else None
     prior = database.get_case(session["followup_of"]) if session.get("followup_of") else None
     return jsonify({
         "session_id": session["id"],
-        "agent_text": reply["agent_text"],
+        "agent_text": reply["agent_text"] + (f"\n{notice}" if notice else ""),
         "speak_text": reply["speak_text"],
+        "language_notice": notice,
+        "language_chosen": bool(session.get("language_locked")),
+        "message_draft": reply.get("message_draft"),       # the editable WhatsApp text on the checklist
+        "actions_checked": reply.get("actions_checked"),   # what the worker asked for by voice
+        "reference_id": session.get("reference_id"),
         "agent_audio_url": audio_url,
         "audio_source": audio_source,
         "voice": voice,                            # {"plan": sarvam|recorded|browser|none, "note": why}
@@ -228,7 +265,7 @@ ERRORS = {404: "Yeh page nahi mila.", 405: "Yeh tareeka yahan nahi chalta.",
 def error_page(e):
     code = getattr(e, "code", 500) or 500
     message = ERRORS.get(code, ERRORS[500])
-    if request.path.startswith(("/turn", "/health", "/state", "/mark-sent", "/escalate", "/language")) or request.is_json:
+    if request.path.startswith(("/turn", "/health", "/state", "/mark-sent", "/escalate", "/language", "/actions")) or request.is_json:
         return jsonify({"error": message}), code
     html = (f'<!doctype html><html lang="hi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>PagarSaathi</title><body style="font:18px system-ui;background:#1e1b4b;color:#f1f5f9;display:grid;place-items:center;'
@@ -245,9 +282,14 @@ OFFERED_CODES = {code for code, _ in OFFERED}
 E2E_CODES = OFFERED_CODES | languages.awaiting_e2e()
 
 
+# The first screen's four buttons, in this order, only for languages that are offered.
+CHOOSER = (("hi", "हिन्दी"), ("en-mix", "English"), ("mr", "मराठी"), ("gu", "ગુજરાતી"))
+
+
 @app.route("/")
 def index():
-    return render_template("index.html", languages=OFFERED)
+    return render_template("index.html", languages=OFFERED,
+                           chooser=[(code, label) for code, label in CHOOSER if code in OFFERED_CODES])
 
 
 @app.route("/voice-check/<code>")
@@ -311,8 +353,9 @@ def turn():
     if session is None:
         session = conversation.new_session()
         session["touched"] = time.time()
+        session["owner"] = g.owner
         if data.get("language") in E2E_CODES:
-            session["language"], session["language_locked"] = data["language"], True
+            choose_language(session, data["language"], "chosen")
         with SESSIONS_LOCK:
             SESSIONS[session["id"]] = session
         prior = due_followup(data.get("prior_session"))
@@ -320,8 +363,8 @@ def turn():
             return respond(session, conversation.followup_opening(session, prior), scripted)
         return respond(session, conversation.opening(session), scripted)
 
-    if data.get("language") in E2E_CODES:                   # the worker picked a language (top-right toggle)
-        session["language"], session["language_locked"] = data["language"], True
+    if data.get("language") in E2E_CODES and data["language"] != session.get("language"):
+        choose_language(session, data["language"], "chosen")    # the chooser, reopened mid-session
 
     if data.get("event") == "sent":                     # old name for POST /mark-sent
         return mark_sent_reply(session, scripted)
@@ -331,13 +374,7 @@ def turn():
         return jsonify({"session_id": session["id"], "state": session["state"],
                         "error": "Jawab khaali hai. Wispr Flow se boliye ya likhiye."}), 400
 
-    # Mirror the worker: the most recent message decides the reply's language (and, for Hindi,
-    # whether it is shown in Roman or Devanagari). Only offered languages, or the one this session
-    # was explicitly started in; a bare number or an unclear line keeps the current language.
-    cur = session.get("language", "hi")
-    code, script = language.mirror(text, cur, session.get("hi_script", "roman"))
-    if code in OFFERED_CODES or code == cur:
-        session["language"], session["hi_script"] = code, script
+    hold_language(session, text)
 
     has_case = bool(database.get_case(session["id"]) or
                     (session.get("followup_of") and database.get_case(session["followup_of"])))
@@ -363,6 +400,57 @@ def turn():
     app.logger.info("turn %s state=%s text=%s action=%s guarded=%s in %.2fs", session["id"][:8], reply["state"],
                     source, reply.get("action", "-"), guarded, time.time() - started)
     return respond(session, reply, scripted, heard=text, text_source=source)
+
+
+# "Ab main English mein baat karunga" after an explicit request, in the NEW language.
+LANGUAGE_ACK = {"hi": "Theek hai, ab main Hindi mein baat karunga.", "en-mix": "All right, I will speak English now.",
+                "mr": "ठीक आहे, आता मी मराठीत बोलतो.", "gu": "ઠીક છે, હવે હું ગુજરાતીમાં વાત કરીશ."}
+LANG_NAME = {"hi": {"hi": "Hindi", "en-mix": "Hindi", "mr": "हिंदी", "gu": "હિન્દી"},
+             "en-mix": {"hi": "English", "en-mix": "English", "mr": "इंग्रजी", "gu": "અંગ્રેજી"},
+             "mr": {"hi": "Marathi", "en-mix": "Marathi", "mr": "मराठी", "gu": "મરાઠી"},
+             "gu": {"hi": "Gujarati", "en-mix": "Gujarati", "mr": "गुजराती", "gu": "ગુજરાતી"}}
+# the one-time mismatch line, in the language the worker is writing: {said} = their language, {chosen}
+MISMATCH = {
+    "hi": "(Aap {said} mein likh rahe hain; main {chosen} mein jawab doonga. Badalna hai to '{ask}' boliye.)",
+    "en-mix": "(You are writing in {said}; I will reply in {chosen}. To change, say '{ask}'.)",
+    "mr": "(तुम्ही {said} मध्ये लिहित आहात; मी {chosen} मध्ये उत्तर देईन. बदलायचं असेल तर '{ask}' म्हणा.)",
+    "gu": "(તમે {said}માં લખી રહ્યા છો; હું {chosen}માં જવાબ આપીશ. બદલવું હોય તો '{ask}' કહો.)",
+}
+ASK_SWITCH = {"hi": "Hindi mein bolo", "en-mix": "speak in English", "mr": "मराठीत बोल", "gu": "ગુજરાતીમાં બોલો"}
+
+
+def choose_language(session, code, how):
+    """The worker chose (or asked for) a language: held for the rest of the session, in memory and SQLite."""
+    session["language"], session["language_locked"] = code, True
+    if code == "hi" and how == "chosen":
+        session["hi_script"] = "deva"     # the chooser says हिन्दी: Devanagari until they write Roman Hindi
+    database.set_language(session["id"], code, how)
+
+
+def hold_language(session, text):
+    """Language for this turn. Chosen (or asked for): kept, whatever script the message is in; an explicit
+    "speak in English" switches it for the rest of the session. Not chosen yet: the old mirror."""
+    cur = session.get("language", "hi")
+    asked = language.requested(text)
+    if asked and asked in OFFERED_CODES and asked != cur:
+        choose_language(session, asked, "requested")
+        session["_language_ack"] = True
+        return
+    code, script = language.mirror(text, cur, session.get("hi_script", "roman"))
+    if not session.get("language_locked"):
+        if code in OFFERED_CODES or code == cur:
+            session["language"], session["hi_script"] = code, script
+            if code != cur:
+                database.set_language(session["id"], code, "detected")
+        return
+    if code == cur:
+        if cur == "hi":
+            session["hi_script"] = script   # Hindi stays Hindi; only Roman vs Devanagari follows the worker
+        return
+    if code in MISMATCH and not session.get("mismatch_noticed"):
+        session["mismatch_noticed"] = True
+        session["_mismatch_notice"] = MISMATCH[code].format(said=LANG_NAME[code][code], chosen=LANG_NAME[cur][code],
+                                                            ask=ASK_SWITCH[code])
 
 
 def due_followup(prior_session):
@@ -428,6 +516,126 @@ def escalate_route():
         conn.execute("UPDATE wage_cases SET escalation_draft = ? WHERE session_id = ?", (draft, sid))
     return jsonify({"session_id": sid, "escalation_draft": draft, "samadhan_url": audit.SAMADHAN_URL,
                     "labourline": audit.LABOURLINE})
+
+
+@app.route("/language", methods=["POST"])
+def language_route():
+    """The header's Language link: the worker changes the language on purpose, mid-session."""
+    data = _json()
+    session = get_session(data.get("session_id"))
+    code = data.get("language")
+    if code not in E2E_CODES:
+        return jsonify({"error": "Yeh bhasha abhi nahi hai."}), 400
+    if session is None:
+        return jsonify({"language": code, "session_id": None})
+    choose_language(session, code, "chosen")
+    return jsonify({"session_id": session["id"], "language": code, "language_chosen": True})
+
+
+WA_LIMIT = 1500                                     # characters; wa.me links longer than this often fail to open
+STATUS = {   # one status line per action, in the session language ({ref}, {why})
+    "hi": {"save": "Case save ho gaya: {ref}", "message": "WhatsApp khul raha hai",
+           "complaint": "Shikayat ka draft taiyaar hai — copy kijiye ya India Labourline 1800 1800 999 par call kijiye",
+           "fail": "{name} nahi hua: {why}"},
+    "en-mix": {"save": "Case saved: {ref}", "message": "Opening WhatsApp",
+               "complaint": "Complaint draft ready — copy it or call India Labourline 1800 1800 999",
+               "fail": "{name} failed: {why}"},
+    "mr": {"save": "केस सेव्ह झाली: {ref}", "message": "व्हॉट्सॲप उघडत आहे",
+           "complaint": "तक्रारीचा मसुदा तयार आहे — कॉपी करा किंवा India Labourline 1800 1800 999 वर कॉल करा",
+           "fail": "{name} झालं नाही: {why}"},
+    "gu": {"save": "કેસ સેવ થયો: {ref}", "message": "વોટ્સએપ ખૂલી રહ્યું છે",
+           "complaint": "ફરિયાદનો મુસદ્દો તૈયાર છે — કૉપી કરો અથવા India Labourline 1800 1800 999 પર કૉલ કરો",
+           "fail": "{name} ન થયું: {why}"},
+}
+
+
+def whatsapp_link(text):
+    """wa.me deep link, or raise ValueError with a Hinglish reason."""
+    text = (text or "").strip()
+    if not text:
+        raise ValueError("message khaali hai, isliye WhatsApp link nahi bana")
+    if len(text) > WA_LIMIT:
+        raise ValueError(f"message bahut lamba hai ({len(text)} akshar, {WA_LIMIT} tak chalega); chhota kijiye")
+    return "https://wa.me/?text=" + quote(text, safe="")
+
+
+@app.route("/actions", methods=["POST"])
+def actions_route():
+    """{session_id, actions: [save|message|complaint], message?}. Each ticked action runs on its own, in
+    the order save → message → complaint; one that fails does not stop the others."""
+    data = _json()
+    session = get_session(data.get("session_id"))
+    if session is None or not session.get("case"):
+        return jsonify({"error": "Pehle hisaab poora kijiye."}), 404
+    if session.get("owner") and session["owner"] != g.owner:
+        return jsonify({"error": "Yeh case nahi mila."}), 404
+    asked = [a for a in conversation.ACTIONS if a in (data.get("actions") or [])]
+    if not asked:
+        return jsonify({"error": "Kam se kam ek kaam chuniye."}), 400
+    lang = session.get("language", "hi")
+    words = STATUS.get(lang, STATUS["hi"])
+    names = conversation.ACTION_NAMES.get(lang, conversation.ACTION_NAMES["hi"])
+    name = (lambda a: names[a][0] if isinstance(names[a], tuple) else names[a])
+    source = "llm" if session.get("ledger") else "fallback"
+    if not session.get("case_hash") and not session.get("unsaved_seal") and "save" not in asked:
+        session["unsaved_seal"] = audit.seal(session, source)   # message and draft carry the case hash
+    case_hash = session.get("case_hash") or (session.get("unsaved_seal") or (None, None))[1]
+    results, out = [], {}
+    for action in asked:
+        try:
+            if action == "save":
+                ref = save_sealed(session, source)
+                case_hash = session["case_hash"]
+                out["reference_id"] = ref
+                line = words["save"].format(ref=ref)
+            elif action == "message":
+                text = data.get("message")
+                if text is None:
+                    text = conversation.default_message(session) if session.get("case_hash") else \
+                        conversation.payment_request(session["case"]) + f"\nCase ID (sha256): {case_hash[:12]}"
+                out["whatsapp_url"] = whatsapp_link(text)
+                out["message"] = session["case"]["payment_request"] = str(text).strip()
+                line = words["message"]
+            else:
+                out["escalation_draft"] = audit.escalation_draft(session["case"], case_hash or "-")
+                line = words["complaint"]
+            results.append({"action": action, "ok": True, "status": line})
+        except Exception as e:  # noqa: BLE001 - one action's failure never blocks the others
+            why = str(e) if isinstance(e, ValueError) else "kuch gadbad ho gayi, phir se dabaiye"
+            app.logger.warning("action %s failed: %s", action, type(e).__name__)
+            results.append({"action": action, "ok": False, "status": words["fail"].format(name=name(action), why=why)})
+    done = [r["action"] for r in results if r["ok"]]
+    if database.get_case(session["id"]):
+        database.record_actions(session["id"], done, out.get("message"), out.get("escalation_draft"))
+        if "message" in done:
+            database.mark_sent(session["id"])
+    session["actions_done"] = done
+    row = database.get_case(session["id"])
+    return jsonify({"session_id": session["id"], "results": results, **out,
+                    "reference_id": session.get("reference_id"), "cases_url": "/cases", **_case_view(row)})
+
+
+def _owned_cases():
+    return database.list_cases(g.owner)
+
+
+@app.route("/cases")
+def cases_page():
+    """This browser's saved cases (owner cookie). Another browser's cases never show."""
+    return render_template("cases.html", cases=_owned_cases())
+
+
+@app.route("/case/<reference_id>")
+def case_page(reference_id):
+    row = database.get_by_reference(reference_id[:20], g.owner)
+    if not row:
+        return error_page(type("E", (), {"code": 404})())
+    record = json.loads(row["case_json"]) if row.get("case_json") else {}
+    msg = row.get("payment_request") or conversation.payment_request(audit.case_from_row(row)) + \
+        f"\nCase ID (sha256): {(row.get('case_hash') or '')[:12]}"
+    draft = row.get("escalation_draft") or audit.escalation_draft(audit.case_from_row(row), row.get("case_hash") or "-")
+    return render_template("case.html", row=row, record=record, transcript=record.get("transcript", []),
+                           whatsapp=whatsapp_link(msg), message=msg, draft=draft, labourline=audit.LABOURLINE)
 
 
 @app.route("/state")

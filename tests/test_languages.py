@@ -61,7 +61,7 @@ def cl(tmp_path, monkeypatch):
 
 def test_picker_shows_only_offered_languages(cl):
     page = cl.get("/").get_data(as_text=True)
-    assert 'value="mr"' in page and 'value="bho"' not in page and 'value="bn"' not in page
+    assert 'data-lang="mr"' in page and 'data-lang="bho"' not in page and 'data-lang="bn"' not in page
 
 
 def test_a_language_not_offered_falls_back_to_hindi(cl):

@@ -21,11 +21,12 @@ def test_demo_flow():
                                     "teen hazaar paid. Sahi hai? Overtime ya katauti thi to woh bhi bataiye.")
     assert out[5]["agent_text"] == ("Kul kamaai chaar hazaar do sau. Advance paanch sau, ab tak mila teen hazaar, "
                                     "kul mila teen hazaar paanch sau. Baaki saat sau rupaye. "
-                                    "Ab kya karun: message bhejun, escalate karun, ya sirf case save karun?")
+                                    "Neeche teen kaam hain: WhatsApp message, shikayat ka draft, case save. Jo "
+                                    "chahiye chuniye, ek se zyada bhi, phir Kar dijiye dabaiye.")
     assert out[5]["speak_text"].startswith("कुल कमाई 4200 रुपये।") and "बाकी 700 रुपये" in out[5]["speak_text"]
     assert s["case"]["outstanding"] == 700
-    assert out[-1]["state"] == c.SHOW_PREVIEW
-    assert "Baaki: ₹700" in s["case"]["payment_request"]
+    assert out[-1]["state"] == c.ASK_SEND and out[-1]["reasked"]     # "haan" names no action: asked which
+    assert "Baaki: ₹700" in out[5]["message_draft"]
 
 
 def test_wispr_style_text():
@@ -34,12 +35,11 @@ def test_wispr_style_text():
     assert s["case"]["outstanding"] == 700
 
 
-def test_send_needs_the_button():
+def test_spoken_actions_only_tick_boxes():
     s, _ = run(DEMO)
-    c.step(s, "haan", c.local_extract)
-    assert s["state"] == c.SHOW_PREVIEW
-    assert c.mark_sent(s)["state"] == c.DONE
-    assert c.mark_sent(s) is None
+    r = c.step(s, "teeno karo", c.local_extract)
+    assert r["actions_checked"] == ["save", "message", "complaint"] and s["state"] == c.ASK_SEND
+    assert c.mark_sent(s) is None                        # nothing is sent by words alone
 
 
 def test_confirm_is_mandatory():

@@ -108,13 +108,34 @@
     bho: { tagline: 'मजूरी के हिसाब, आवाज से', start: 'सुरू करीं', again: 'नया हिसाब',
       beta: 'Beta: Bhojpuri mein jawab, lekin read-back aur nateeja Hindi mein, Hindi aawaz se.' },
   };
+  // the chooser, the header links and the three-action checklist
+  Object.assign(UI.hi, { lang_link: 'Language / भाषा', my_cases: 'My cases / मेरे केस', act_title: 'Ab kya karna hai?',
+    act_message: 'WhatsApp message bhejna hai', act_complaint: 'Shikayat ka draft banana hai (labour commissioner / Labourline)',
+    act_save: 'Case save karna hai', do_it: 'Kar dijiye / Do it', act_hint: 'Ek se zyada chun sakte hain.',
+    act_none: 'Kam se kam ek kaam chuniye.', wa_opened: 'WhatsApp khul gaya', wa_blocked: 'WhatsApp nahi khula: browser ne naya tab roka. Message copy karke bhejiye.',
+    see_cases: 'Mere case dekhiye' });
+  Object.assign(UI.mr, { lang_link: 'भाषा', my_cases: 'माझ्या केस', act_title: 'आता काय करायचं?',
+    act_message: 'व्हॉट्सॲप मेसेज पाठवायचा आहे', act_complaint: 'तक्रारीचा मसुदा बनवायचा आहे (कामगार आयुक्त / Labourline)',
+    act_save: 'केस सेव्ह करायची आहे', do_it: 'करून द्या / Do it', act_hint: 'एकापेक्षा जास्त निवडू शकता.',
+    act_none: 'किमान एक काम निवडा.', wa_opened: 'व्हॉट्सॲप उघडलं', wa_blocked: 'व्हॉट्सॲप उघडलं नाही: ब्राउझरने नवीन टॅब थांबवला. मेसेज कॉपी करून पाठवा.',
+    see_cases: 'माझ्या केस बघा' });
+  Object.assign(UI.gu, { lang_link: 'ભાષા', my_cases: 'મારા કેસ', act_title: 'હવે શું કરવું છે?',
+    act_message: 'વોટ્સએપ મેસેજ મોકલવો છે', act_complaint: 'ફરિયાદનો મુસદ્દો બનાવવો છે (શ્રમ કમિશનર / Labourline)',
+    act_save: 'કેસ સેવ કરવો છે', do_it: 'કરી આપો / Do it', act_hint: 'એકથી વધુ પસંદ કરી શકો.',
+    act_none: 'ઓછામાં ઓછું એક કામ પસંદ કરો.', wa_opened: 'વોટ્સએપ ખૂલ્યું', wa_blocked: 'વોટ્સએપ ન ખૂલ્યું: બ્રાઉઝરે નવું ટેબ રોક્યું. મેસેજ કૉપી કરીને મોકલો.',
+    see_cases: 'મારા કેસ જુઓ' });
+  Object.assign(UI.en, { lang_link: 'Language', my_cases: 'My cases', act_title: 'What do you want done?',
+    act_message: 'Send a WhatsApp message', act_complaint: 'Make a complaint draft (labour commissioner / Labourline)',
+    act_save: 'Save the case', do_it: 'Do it', act_hint: 'You can pick more than one.',
+    act_none: 'Pick at least one.', wa_opened: 'WhatsApp opened', wa_blocked: 'WhatsApp did not open: the browser blocked the new tab. Copy the message and send it.',
+    see_cases: 'See my cases' });
   UI['en-mix'] = UI.en;
   const BETA = new Set(['bho', 'bn', 'ta', 'te']);
   const BETA_NOTE = 'Beta: the agent replies in your language, but the read-back and the result are in Hindi.';
   const VOICE_BCP = { hi: 'hi-IN', 'en-mix': 'en-IN', mr: 'mr-IN', gu: 'gu-IN', bn: 'bn-IN', ta: 'ta-IN', te: 'te-IN' };
+  // The language is chosen on the first screen and held by the server for the whole conversation.
   let lang = 'hi';
-  try { lang = localStorage.getItem('ps_lang') || 'hi'; } catch { /* storage blocked */ }
-  let langChosen = false;       // the worker picked it on the toggle (sent to the server)
+  let langChosen = false;
   const t = (key) => (UI[lang] && UI[lang][key]) || UI.hi[key] || (UI.en[key] || '');
 
   const $ = (id) => document.getElementById(id);
@@ -142,7 +163,6 @@
     const note = $('beta-note');
     note.textContent = BETA.has(lang) ? (UI[lang].beta || BETA_NOTE) : '';
     show(note, BETA.has(lang));
-    $('lang').value = lang;
     el.caption.textContent = started ? t('bolo') : t('start');
   }
 
@@ -510,8 +530,9 @@
     if (!resp.ok && typeof data.error !== 'string') data.error = 'Server se jawab nahi aaya. Thodi der mein phir koshish kijiye.';
     return data;
   }
+  // the chosen language goes with the first request only; a later change goes through /language
   const post = (body) => postJSON('/turn', { ...body, session_id: sessionId, mode: scripted ? 'scripted' : '',
-    ...(langChosen ? { language: lang } : {}) });
+    ...(!sessionId && langChosen ? { language: lang } : {}) });
 
   async function handle(data, saidText) {
     if (data.error) { showError(data.error, { inLog: true }); return false; }
@@ -522,7 +543,7 @@
     if (data.facts) showFacts(data.facts); else showFact(data.parsed);
     if (data.parsed && data.parsed.assumed) showFact(data.parsed);
     showNotes(data.context_notes);
-    if (data.language && data.language !== lang && !langChosen) { lang = data.language; applyLang(); }
+    if (data.language && data.language !== lang) { lang = data.language; applyLang(); }   // the server holds it
     if (data.prior_case) {
       const chip = $('followup-chip');
       chip.textContent = t('followup') + ': ' + inr(data.prior_case.outstanding) + ' · ' + (data.prior_case.case_hash_short || '') +
@@ -550,6 +571,7 @@
       try { localStorage.setItem('ps_last_case', JSON.stringify({ session_id: data.session_id, at: Date.now() })); } catch { /* storage blocked */ }
     }
 
+    if (data.state === 'ASK_SEND' && data.case_data) showActions(data);
     const finished = data.done;
     const preview = data.state === 'SHOW_PREVIEW' && data.case_data && data.case_data.payment_request;
     if (finished || preview) { show(el.form, false); setBolo('disabled'); } else setBolo('idle');
@@ -774,13 +796,76 @@
   // Delete goes through the agent: it asks "Pakka?" and deletes only after a spoken (dictated) yes.
   $('delete').addEventListener('click', () => { show(el.form, true); setBolo('idle'); submit('mera case delete karo'); });
 
-  $('lang').addEventListener('change', (e) => {
-    lang = e.target.value;
+  // ---------- the language chooser: the first screen, and the header's Language link ----------
+  document.querySelectorAll('.lang-pick').forEach((b) => b.addEventListener('click', async () => {
+    lang = b.dataset.lang;
     langChosen = true;
-    try { localStorage.setItem('ps_lang', lang); } catch { /* storage blocked */ }
+    document.body.classList.remove('choosing');
     applyLang();
+    if (!started) { start(); return; }            // the greeting is spoken only now, in this language
+    const d = await postJSON('/language', { session_id: sessionId, language: lang });
+    if (d.error) showError(d.error);
+  }));
+  $('lang-open').addEventListener('click', () => {
+    stopSpeaking();
+    document.body.classList.add('choosing');
+    window.scrollTo({ top: 0 });
   });
-  try { langChosen = !!localStorage.getItem('ps_lang'); } catch { /* storage blocked */ }
+
+  // ---------- the three actions: tick any, one button runs each on its own ----------
+  const acts = { message: $('act-message'), complaint: $('act-complaint'), save: $('act-save') };
+  function showActions(data) {
+    const box = $('actions');
+    if (box.classList.contains('hidden')) {
+      Object.values(acts).forEach((c) => { c.checked = false; });
+      $('act-status').textContent = '';
+      show(box, true);
+    }
+    if (data.message_draft) $('act-text').value = data.message_draft;
+    for (const a of data.actions_checked || []) if (acts[a]) acts[a].checked = true;   // ticked by voice
+    show($('send'), false); show(el.previewWrap, false);
+  }
+  function statusLine(text, ok, link) {
+    const li = document.createElement('li');
+    li.textContent = text;
+    if (!ok) li.className = 'fail';
+    if (link) { const a = document.createElement('a'); a.href = link.href; a.textContent = ' · ' + link.text; li.append(a); }
+    $('act-status').append(li);
+  }
+  $('do-it').addEventListener('click', async () => {
+    const picked = Object.entries(acts).filter(([, c]) => c.checked).map(([a]) => a);
+    const err = $('act-error');
+    show(err, false);
+    if (!picked.length) { err.textContent = t('act_none'); show(err, true); return; }
+    // open the WhatsApp tab inside the tap (browsers block it later); filled once the link is ready
+    const w = picked.includes('message') ? window.open('', '_blank') : null;
+    $('do-it').disabled = true;
+    $('act-status').textContent = '';
+    let d;
+    try {
+      d = await postJSON('/actions', { session_id: sessionId, actions: picked, message: $('act-text').value });
+    } catch { d = { error: t('err_server') }; }
+    $('do-it').disabled = false;
+    if (d.error) { if (w) w.close(); err.textContent = d.error; show(err, true); return; }
+    for (const r of d.results) {
+      if (r.action === 'message' && r.ok) {
+        if (w) { try { w.opener = null; } catch { /* already cross-origin */ } w.location = d.whatsapp_url; statusLine(t('wa_opened'), true); }
+        else statusLine(t('wa_blocked'), false);
+      } else if (r.action === 'save' && r.ok) {
+        statusLine(r.status, true, { href: '/cases', text: t('see_cases') });
+      } else {
+        if (r.action === 'message' && w) w.close();
+        statusLine(r.status, r.ok);
+      }
+    }
+    if (d.escalation_draft) showDraft(d.escalation_draft);
+    renderAudit({ ...last, ...d });
+    if (d.case_hash_short) {
+      try { localStorage.setItem('ps_last_case', JSON.stringify({ session_id: sessionId, at: Date.now() })); } catch { /* storage blocked */ }
+    }
+    show(el.again, true);
+  });
+
   applyLang();
   if (scripted) show(el.chip, true);
   if (textMode) { el.chip.textContent = 'Text mode'; show(el.chip, true); }

@@ -109,3 +109,27 @@ def hinglish_words(text):
     """How many Hinglish words a Latin-script line has: English and Hinglish share the script, so the
     script check alone cannot tell an English reply from a Hinglish one."""
     return sum(w in _HINGLISH for w in _WORD.findall(unicodedata.normalize("NFC", (text or "").lower())))
+
+
+# An explicit request to change the language: a language name and a "speak / reply" word in one message
+# ("speak in English", "Hindi mein bolo", "मराठीत बोल", "ગુજરાતીમાં બોલો"). Honoured for the rest of the session.
+_NAMES = {
+    "en-mix": ("english", "angrezi", "angreji", "अंग्रेज़ी", "अंग्रेजी", "इंग्लिश", "इंग्रजी", "અંગ્રેજી", "ઇંગ્લિશ"),
+    "hi": ("hindi", "हिंदी", "हिन्दी", "હિન્દી", "હિંદી"),
+    "mr": ("marathi", "मराठी", "મરાઠી"),
+    "gu": ("gujarati", "gujrati", "गुजराती", "ગુજરાતી"),
+}
+_SPEAK = ("speak", "talk", "reply", "answer", "switch", "bolo", "boliye", "bol", "bolie", "baat", "bolna", "jawab", "vaat",
+          "बोलो", "बोलिए", "बोलिये", "बोल", "बात", "जवाब", "बोला", "બોલો", "બોલ", "વાત", "જવાબ")
+
+
+def requested(text):
+    """The language code the worker asked to switch to, or None."""
+    low = unicodedata.normalize("NFC", (text or "").lower())
+    if len(low) > 120:
+        return None                       # a long message is an answer, not a language request
+    if not any(re.search(r"(?<![a-z])" + re.escape(w) if w.isascii() else re.escape(w), low) for w in _SPEAK):
+        return None
+    hits = [code for code, names in _NAMES.items()
+            if any(unicodedata.normalize("NFC", n) in low for n in names)]
+    return hits[0] if len(hits) == 1 else None

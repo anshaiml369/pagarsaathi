@@ -80,8 +80,8 @@ STATES = {
     },
     ASK_SEND: {
         "extract_field": "send",
-        "simpler": ("Message bhejun, shikayat ka draft banaun, ya sirf case save karun? Ek boliye.",
-                    "मैसेज भेजूँ, शिकायत का ड्राफ़्ट बनाऊँ, या सिर्फ़ केस सेव करूँ? एक बोलिए।"),
+        "simpler": ("Kaunse kaam karun? Jaise: teeno karo, message aur save, ya sirf save.",
+                    "कौन-से काम करूँ? जैसे: तीनों करो, मैसेज और सेव, या सिर्फ़ सेव।"),
     },
 }
 NEXT = {START: ASK_DAYS, ASK_DAYS: ASK_RATE, ASK_RATE: ASK_ADVANCE, ASK_ADVANCE: ASK_PAYMENTS, ASK_PAYMENTS: CONFIRM}
@@ -98,8 +98,11 @@ NO_SEND = ("Theek hai, message nahi bhejte. Aapka hisaab screen par hai.",
 SENT = ("WhatsApp khul gaya hai. Message bhej dijiye. Dhanyavaad.",
         "व्हाट्सऐप खुल गया है। मैसेज भेज दीजिए। धन्यवाद।")
 DONE_LINE = ("Hisaab ho gaya. Dhanyavaad.", "हिसाब हो गया। धन्यवाद।")
-CHOICES = ("Ab kya karun: message bhejun, escalate karun, ya sirf case save karun?",
-           "अब क्या करूँ: मैसेज भेजूँ, एस्केलेट करूँ, या सिर्फ़ केस सेव करूँ?")
+# The three actions are independent: the worker ticks any of them (or says "teeno karo").
+CHOICES = ("Neeche teen kaam hain: WhatsApp message, shikayat ka draft, case save. Jo chahiye chuniye, ek se zyada "
+           "bhi, phir Kar dijiye dabaiye.",
+           "नीचे तीन काम हैं: व्हाट्सऐप मैसेज, शिकायत का ड्राफ़्ट, केस सेव। जो चाहिए चुनिए, एक से ज़्यादा भी, फिर "
+           "कर दीजिए दबाइए।")
 SAVED = ("Case save ho gaya. Hash card par hai. Baad mein message ya shikayat bhi kar sakte hain.",
          "केस सेव हो गया। हैश कार्ड पर है। बाद में मैसेज या शिकायत भी कर सकते हैं।")
 ESCALATED = ("Shikayat ka draft screen par hai. Copy karke SAMADHAN portal par ya labour office mein dijiye.",
@@ -343,14 +346,13 @@ def _step_core(session, text, extract):
         return extras_step(session, text)
 
     if state == ASK_SEND:
-        choice = parse_choice(text)
-        if choice is None:
-            yes = _accept_bool(extract("send", session["last_agent_text"], text))
-            choice = None if yes is None else ("send" if yes else "save")
-        if choice is None:
+        picked = parse_actions(text)
+        if not picked:
             session["failures"] += 1
             return _reply(session, STATES[ASK_SEND]["simpler"], reasked=True)
-        return choose(session, choice)
+        session["actions_checked"] = picked
+        lang = session.get("language", "hi")
+        return _reply(session, actions_line(picked, lang), line_lang=lang, actions_checked=picked)
 
     if state == SHOW_PREVIEW:              # waiting for the button tap; words alone don't send
         return _reply(session, PREVIEW)
@@ -576,6 +578,17 @@ LANG_NUDGE = {"latin": "Reply in English or Hinglish, not in Devanagari.",
 def script_nudge(session, text, decision):
     """The re-prompt for a reply in the wrong script, or None. Worker >60% one script and reply <40% it."""
     import language
+    if session.get("language_locked"):   # a chosen language: the reply must be in ITS script, not the worker's
+        lang = session.get("language", "hi")
+        want = {"gu": "gu", "mr": "deva", "en-mix": "latin"}.get(lang) or \
+            ("deva" if session.get("hi_script") == "deva" else "latin")
+        hindi_deva = lang == "hi" and want == "deva"
+        shown = decision.get("agent_text_hi" if hindi_deva else "agent_text") or ""
+        if language.script_mix(shown)[want] < 0.4:
+            return LANG_NUDGE[want]
+        if lang == "en-mix" and language.hinglish_words(shown) >= 2:
+            return LANG_NUDGE["english"]
+        return None
     worker = language.script_mix(text)
     for k in ("latin", "deva", "gu"):
         if worker[k] > 0.6:
@@ -750,9 +763,8 @@ def _step_policy_core(session, text, decision):
         return _policy_reask(session, line, STATES[CONFIRM]["simpler"], extra)
 
     if state == ASK_SEND:
-        if parse_choice(text) or decision["intent"] in ("yes", "no"):   # Python reads the choice words first
-            ok = decision["intent"] != "no"
-            return _step_core(_undo_turn(session), text, lambda *a: {"value": ok, "confidence": "high"})
+        if parse_actions(text):            # Python reads which actions were asked for, never the LLM
+            return _step_core(_undo_turn(session), text, lambda *a: None)
         return _policy_reask(session, line, STATES[ASK_SEND]["simpler"], extra)
 
     if state == SHOW_PREVIEW:
@@ -787,8 +799,11 @@ def calculate(session):
                                       x.get("bonus", 0))
     _advance_to(session, READ_RESULT)
     line = result_line(session["case"], session.get("language", "hi"))
-    _advance_to(session, DONE if session["case"]["outstanding"] <= 0 else ASK_SEND)
-    return _reply(session, line, save=True)
+    owed = session["case"]["outstanding"] > 0
+    _advance_to(session, ASK_SEND if owed else DONE)
+    # with money owed the case is saved only if the worker ticks "save" (app /actions); nothing owed: saved
+    return _reply(session, line, save=not owed, confirmed=True,
+                  message_draft=default_message(session) if owed else None)
 
 
 EDIT_FIELDS = ("days", "rate", "advance", "payments")
@@ -830,6 +845,62 @@ _CHOICE_WORDS = {
     "send": {"message", "msg", "bhej", "bhejo", "bhejun", "bhejiye", "bhejna", "whatsapp", "send", "मैसेज", "भेजो",
              "भेजूँ", "भेजिए", "पाठवा", "पाठव"},
 }
+
+
+ACTIONS = ("save", "message", "complaint")          # the order /actions runs them in
+_ACTION_WORDS = {
+    "save": _CHOICE_WORDS["save"] | {"सेव", "सेव्ह", "સેવ", "store", "keep"},
+    "message": _CHOICE_WORDS["send"] | {"व्हाट्सऐप", "व्हाट्सएप", "વોટ્સએપ", "મેસેજ", "मेसेज", "मैसेज"},
+    "complaint": _CHOICE_WORDS["escalate"] | {"draft", "ड्राफ़्ट", "ड्राफ्ट", "ફરિયાદ", "complain", "fariyad"},
+}
+_ALL_WORDS = {"teeno", "teenon", "tino", "tinon", "teeno", "sab", "sabhi", "saare", "sare", "all", "everything",
+              "तीनों", "तीनो", "सब", "सभी", "सारे", "तिन्ही", "सगळे", "सगळं", "ત્રણેય", "બધું", "બધા"}
+_NOT_WORDS = {"nahi", "nahin", "mat", "no", "not", "don't", "dont", "नहीं", "नही", "मत", "नको", "नाही", "ના", "નહીં"}
+
+
+def parse_actions(text):
+    """Which of the three actions the worker asked for, in ACTIONS order, or [] if none was named.
+    "teeno karo" -> all, "message aur save" -> save+message, "message nahi, sirf save" -> save."""
+    words = [unicodedata.normalize("NFC", w) for w in tokens(text)]
+    if set(words) & _ALL_WORDS and not set(words) & _NOT_WORDS:
+        return list(ACTIONS)
+    picked = set()
+    for i, w in enumerate(words):
+        for action, names in _ACTION_WORDS.items():
+            if w in names and not set(words[i + 1:i + 3]) & _NOT_WORDS:
+                picked.add(action)
+    return [a for a in ACTIONS if a in picked]
+
+
+ACTION_NAMES = {"hi": {"save": ("case save", "केस सेव"), "message": ("WhatsApp message", "व्हाट्सऐप मैसेज"),
+                       "complaint": ("shikayat ka draft", "शिकायत का ड्राफ़्ट")},
+                "en-mix": {"save": "save the case", "message": "WhatsApp message", "complaint": "complaint draft"},
+                "mr": {"save": "केस सेव्ह", "message": "व्हॉट्सॲप मेसेज", "complaint": "तक्रारीचा मसुदा"},
+                "gu": {"save": "કેસ સેવ", "message": "વોટ્સએપ મેસેજ", "complaint": "ફરિયાદનો મુસદ્દો"}}
+
+
+def actions_line(picked, lang="hi"):
+    """ "Theek hai, chuna: case save, WhatsApp message. Ab Kar dijiye dabaiye." in the session language."""
+    names = ACTION_NAMES.get(lang, ACTION_NAMES["hi"])
+    if lang == "en-mix":
+        t = f"All right, ticked: {', '.join(names[a] for a in picked)}. Now press Do it."
+        return (t, t)
+    if lang == "mr":
+        t = f"ठीक आहे, निवडलं: {', '.join(names[a] for a in picked)}. आता करून द्या दाबा."
+        return (t, t)
+    if lang == "gu":
+        t = f"ઠીક છે, પસંદ કર્યું: {', '.join(names[a] for a in picked)}. હવે કરી આપો દબાવો."
+        return (t, t)
+    return (f"Theek hai, chuna: {', '.join(names[a][0] for a in picked)}. Ab Kar dijiye dabaiye.",
+            f"ठीक है, चुना: {', '.join(names[a][1] for a in picked)}। अब कर दीजिए दबाइए।")
+
+
+def default_message(session):
+    """The WhatsApp message the worker can edit before sending (Python's numbers only)."""
+    msg = payment_request(session["case"])
+    if session.get("case_hash"):
+        msg += f"\nCase ID (sha256): {session['case_hash'][:12]}"
+    return msg
 
 
 def parse_choice(text):

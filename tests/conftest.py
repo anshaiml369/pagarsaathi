@@ -24,3 +24,12 @@ def _agent_off_by_default(monkeypatch):
     scripted model (tests/test_agent.py)."""
     monkeypatch.setenv("PAGARSAATHI_AGENT", "off")
     yield
+
+
+@pytest.fixture(autouse=True)
+def _db_to_tmp(tmp_path, monkeypatch):
+    """Every test writes to its own SQLite file, never the repo's pagarsaathi.db."""
+    import database
+    monkeypatch.setattr(database, "DB_PATH", str(tmp_path / "auto.db"))
+    database.init_db()
+    yield

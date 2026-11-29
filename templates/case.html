@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<title>{{ row.reference_id }} · PagarSaathi</title>
+{% include "_case_head.html" %}
+</head>
+<body>
+<main class="page">
+  <nav class="crumbs"><a href="/">← PagarSaathi</a><a href="/cases">My cases / मेरे केस</a></nav>
+  <h1>{{ row.reference_id }}</h1>
+  <p class="meta">Saved {{ row.created_at[:10] }} · sha256 {{ (row.case_hash or '-')[:12] }}</p>
+  <section class="case-row">
+    <h2>Hisaab</h2>
+    <dl class="nums">
+      <dt>Din</dt><dd>{{ row.days }}</dd>
+      <dt>Roz</dt><dd>₹{{ "{:,}".format(row.rate) }}</dd>
+      <dt>Advance</dt><dd>₹{{ "{:,}".format(row.advance) }}</dd>
+      <dt>Mila</dt><dd>₹{{ "{:,}".format(row.payments) }}</dd>
+      <dt>Kul kamaai</dt><dd>₹{{ "{:,}".format(row.expected) }}</dd>
+      <dt>Baaki</dt><dd>₹{{ "{:,}".format(row.outstanding) }}</dd>
+    </dl>
+  </section>
+  <section class="case-row">
+    <h2>Teen kaam</h2>
+    <div class="acts">
+      <a href="{{ whatsapp }}" target="_blank" rel="noopener">WhatsApp message bhejiye</a>
+      <a href="tel:{{ labourline | replace(' ', '') }}">India Labourline {{ labourline }}</a>
+      <a href="/case/{{ row.session_id }}/share" target="_blank" rel="noopener">Union / legal aid</a>
+    </div>
+    <p class="meta">Case save ho chuka hai ✓</p>
+    <details><summary>WhatsApp message</summary><pre class="box">{{ message }}</pre></details>
+    <details><summary>Shikayat ka draft</summary><pre class="box">{{ draft }}</pre></details>
+  </section>
+  <section class="case-row transcript">
+    <h2>Baatcheet</h2>
+    {% for t in transcript %}
+      {% if t.agent %}<p><b>PagarSaathi:</b> {{ t.agent }}</p>{% endif %}
+      {% if t.worker %}<p><b>Aap:</b> {{ t.worker }}</p>{% endif %}
+    {% endfor %}
+  </section>
+</main>
+</body>
+</html>

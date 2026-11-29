@@ -26,7 +26,18 @@ CREATE TABLE IF NOT EXISTS wage_cases (
 EXTRA_COLUMNS = {
     "case_hash": "TEXT", "case_json": "TEXT", "sent_at": "TEXT", "followup_log": "TEXT",
     "commitment_date": "TEXT", "escalation_draft": "TEXT", "language": "TEXT",
+    # the action checklist: who saved it (browser owner token), a readable id, and what was done
+    "owner": "TEXT", "reference_id": "TEXT", "actions_taken": "TEXT",
 }
+# The language each conversation was held in, written when the worker chooses it.
+SESSIONS_SCHEMA = """
+CREATE TABLE IF NOT EXISTS conversations (
+    session_id TEXT PRIMARY KEY,
+    language TEXT NOT NULL,
+    how TEXT NOT NULL,
+    changed_at TEXT NOT NULL
+)
+"""
 
 
 def now_iso():
@@ -42,6 +53,7 @@ def connect():
 def init_db():
     with connect() as conn:
         conn.execute(SCHEMA)
+        conn.execute(SESSIONS_SCHEMA)
         have = {r["name"] for r in conn.execute("PRAGMA table_info(wage_cases)")}
         for name, kind in EXTRA_COLUMNS.items():
             if name not in have:
@@ -67,6 +79,66 @@ def save_case(session_id, case, case_json=None, case_hash=None, language=None):
              case_hash, language, case.get("escalation_draft")),
         )
         return conn.execute("SELECT id FROM wage_cases WHERE session_id = ?", (session_id,)).fetchone()["id"]
+
+
+def set_language(session_id, language, how):
+    """how: "chosen" (the chooser), "requested" ("speak in English"), "detected" (no choice yet)."""
+    with connect() as conn:
+        conn.execute("""INSERT INTO conversations (session_id, language, how, changed_at) VALUES (?, ?, ?, ?)
+                        ON CONFLICT(session_id) DO UPDATE SET language = excluded.language, how = excluded.how,
+                        changed_at = excluded.changed_at""", (session_id, language, how, now_iso()))
+
+
+def get_language(session_id):
+    with connect() as conn:
+        row = conn.execute("SELECT * FROM conversations WHERE session_id = ?", (session_id,)).fetchone()
+    return dict(row) if row else None
+
+
+def claim_case(session_id, owner):
+    """Give a saved case its owner and its readable id (PS-<year>-<row id, 4 digits>). Returns the id."""
+    with connect() as conn:
+        row = conn.execute("SELECT id, created_at, reference_id FROM wage_cases WHERE session_id = ?",
+                           (session_id,)).fetchone()
+        if row is None:
+            return None
+        ref = row["reference_id"] or f"PS-{row['created_at'][:4]}-{row['id']:04d}"
+        conn.execute("UPDATE wage_cases SET reference_id = ?, owner = COALESCE(owner, ?) WHERE session_id = ?",
+                     (ref, owner, session_id))
+    return ref
+
+
+def record_actions(session_id, actions, payment_request=None, escalation_draft=None):
+    with connect() as conn:
+        conn.execute("""UPDATE wage_cases SET actions_taken = ?, payment_request = COALESCE(?, payment_request),
+                        escalation_draft = COALESCE(?, escalation_draft) WHERE session_id = ?""",
+                     (json.dumps(actions), payment_request, escalation_draft, session_id))
+
+
+def list_cases(owner):
+    """The saved cases of one browser (owner token), newest first. No owner: nothing."""
+    if not owner:
+        return []
+    with connect() as conn:
+        rows = conn.execute("SELECT * FROM wage_cases WHERE owner = ? AND reference_id IS NOT NULL "
+                            "ORDER BY id DESC", (owner,)).fetchall()
+    return [_row(r) for r in rows]
+
+
+def get_by_reference(reference_id, owner):
+    if not owner:
+        return None
+    with connect() as conn:
+        row = conn.execute("SELECT * FROM wage_cases WHERE reference_id = ? AND owner = ?",
+                           (reference_id, owner)).fetchone()
+    return _row(row) if row else None
+
+
+def _row(row):
+    out = dict(row)
+    out["followup_log"] = json.loads(out.get("followup_log") or "[]")
+    out["actions_taken"] = json.loads(out.get("actions_taken") or "[]")
+    return out
 
 
 def revise_case(session_id, case, case_json, case_hash):
@@ -112,6 +184,4 @@ def get_case(session_id):
         row = conn.execute("SELECT * FROM wage_cases WHERE session_id = ?", (session_id,)).fetchone()
     if not row:
         return None
-    out = dict(row)
-    out["followup_log"] = json.loads(out.get("followup_log") or "[]")
-    return out
+    return _row(row)

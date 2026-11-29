@@ -157,8 +157,9 @@ def test_full_conversation_reaches_700_and_preview():
     assert r["state"] == c.CONFIRM and "Sahi hai?" in r["agent_text"]
     r = c.step_policy(s, "haan", decided(intent="yes", text="Theek hai."))
     assert r["case"]["outstanding"] == 700 and r["state"] == c.ASK_SEND
-    r = c.step_policy(s, "bhej do", decided(intent="yes", text="Theek hai."))
-    assert r["state"] == c.SHOW_PREVIEW and "Baaki: ₹700" in r["case"]["payment_request"]
+    assert "Baaki: ₹700" in r["message_draft"]
+    r = c.step_policy(s, "message bhej do", decided(intent="yes", text="Theek hai."))
+    assert r["state"] == c.ASK_SEND and r["actions_checked"] == ["message"]   # Python ticks the box
 
 
 def test_conclude_too_early_still_asks_for_missing():

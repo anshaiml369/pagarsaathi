@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=Figtree:wght@400;600;700;800&display=swap">
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-<body>
+<body class="choosing">
 <main>
 
   <header class="top">
@@ -22,12 +22,20 @@
         <p class="tagline" data-i18n="tagline">Mazdoori ka hisaab, aawaz se</p>
       </div>
     </div>
-    <label class="sr-only" for="lang">Bhasha / Language</label>
-    <select id="lang" class="lang">
-      {% for code, label in languages %}<option value="{{ code }}">{{ label }}</option>
-      {% endfor %}
-    </select>
+    <nav class="top-links">
+      <button id="lang-open" type="button" class="link-btn" data-i18n="lang_link">Language</button>
+      <a id="cases-link" href="/cases" data-i18n="my_cases">My cases / मेरे केस</a>
+    </nav>
   </header>
+
+  <!-- the first screen: nothing is said until the worker picks the language for the whole conversation -->
+  <section id="chooser" class="chooser" aria-labelledby="chooser-title">
+    <h1 id="chooser-title" class="chooser-title">Jis bhasha mein baat karni hai, wo chuniye / Choose the language you want to talk in.</h1>
+    <div class="chooser-grid">
+      {% for code, label in chooser %}<button type="button" class="lang-pick" data-lang="{{ code }}">{{ label }}</button>
+      {% endfor %}
+    </div>
+  </section>
 
   <div class="chips">
     <p id="keyless" class="chip hidden"></p>
@@ -120,6 +128,19 @@
     <dl id="calc" class="calc"></dl>
     <p id="nodue" class="nodue hidden" data-i18n="nodue">Hisaab ke hisaab se koi paisa baaki nahi hai.</p>
     <button id="edit-open" type="button" class="btn btn-ghost edit-btn hidden" data-i18n="edit_btn">Number badalna hai?</button>
+
+    <!-- the three actions are independent: tick any, then one button runs each on its own -->
+    <section id="actions" class="actions-list hidden" aria-labelledby="actions-title">
+      <h3 id="actions-title" class="preview-title" data-i18n="act_title">Ab kya karna hai?</h3>
+      <label class="act-row"><input type="checkbox" value="message" id="act-message"> <span data-i18n="act_message">WhatsApp message bhejna hai</span></label>
+      <textarea id="act-text" class="act-text" rows="7" aria-label="WhatsApp message"></textarea>
+      <label class="act-row"><input type="checkbox" value="complaint" id="act-complaint"> <span data-i18n="act_complaint">Complaint draft banana hai (labour commissioner / Labourline)</span></label>
+      <label class="act-row"><input type="checkbox" value="save" id="act-save"> <span data-i18n="act_save">Case save karna hai</span></label>
+      <button id="do-it" type="button" class="btn btn-primary" data-i18n="do_it">Kar dijiye / Do it</button>
+      <p class="caption" data-i18n="act_hint">Ek se zyada chun sakte hain.</p>
+      <p id="act-error" class="err hidden" role="alert"></p>
+      <ul id="act-status" class="act-status" aria-live="polite"></ul>
+    </section>
 
     <div id="preview-wrap" class="hidden">
       <h3 class="preview-title" data-i18n="msg">Thekedar ko message</h3>

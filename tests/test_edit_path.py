@@ -31,6 +31,7 @@ def a1(cl, lang):
     sid = r["session_id"]
     for text in A1[lang]:
         r = cl.post("/turn", json={"session_id": sid, "text": text}).get_json()
+    cl.post("/actions", json={"session_id": sid, "actions": ["save"]})      # the worker ticks "Case save"
     return sid, r
 
 

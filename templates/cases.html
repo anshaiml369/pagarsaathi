@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<title>My cases · PagarSaathi</title>
+{% include "_case_head.html" %}
+</head>
+<body>
+<main class="page">
+  <nav class="crumbs"><a href="/">← PagarSaathi</a></nav>
+  <h1>My cases / मेरे केस</h1>
+  <p class="meta">Is phone/browser par save kiye gaye case. Doosre kisi ko yeh list nahi dikhti.</p>
+  {% if not cases %}
+  <p class="case-row" id="no-cases">Abhi koi case save nahi hua. Hisaab ke baad "Case save karna hai" chuniye.</p>
+  {% endif %}
+  {% for c in cases %}
+  <article class="case-row" data-ref="{{ c.reference_id }}">
+    <h2><a href="/case/{{ c.reference_id }}">{{ c.reference_id }}</a></h2>
+    <p class="meta">{{ c.created_at[:10] }} · {{ c.created_at[11:16] }} UTC</p>
+    <dl class="nums">
+      <dt>Kul kamaai</dt><dd>₹{{ "{:,}".format(c.expected) }}</dd>
+      <dt>Mila</dt><dd>₹{{ "{:,}".format(c.received) }}</dd>
+      <dt>Baaki</dt><dd>₹{{ "{:,}".format(c.outstanding) }}</dd>
+    </dl>
+    <ul class="done-list" aria-label="Actions">
+      {% for a in c.actions_taken %}<li>{{ {"save": "Saved", "message": "WhatsApp", "complaint": "Complaint draft"}[a] }}</li>{% endfor %}
+    </ul>
+    <p><a href="/case/{{ c.reference_id }}">Poora case dekhiye →</a></p>
+  </article>
+  {% endfor %}
+</main>
+</body>
+</html>

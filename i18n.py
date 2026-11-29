@@ -51,13 +51,13 @@ def _MR_LINES(c):
         c.STATES[c.ASK_PAYMENTS]["simpler"]: "ॲडव्हान्स सोडून आतापर्यंत किती रुपये मिळाले? काही नाही मिळालं तर नाही म्हणा.",
         c.STATES[c.ASK_PAYMENTS]["example"]: "या कामासाठी हातात किती रुपये आले आहेत? काही नाही आलं तर काही नाही म्हणा.",
         c.STATES[c.CONFIRM]["simpler"]: "हे सगळं बरोबर आहे का? हो किंवा नाही म्हणा.",
-        c.STATES[c.ASK_SEND]["simpler"]: "मेसेज पाठवू, तक्रारीचा मसुदा बनवू, की फक्त केस सेव्ह करू? एक सांगा.",
+        c.STATES[c.ASK_SEND]["simpler"]: "कोणती कामं करू? जसं: तिन्ही करा, मेसेज आणि सेव्ह, किंवा फक्त सेव्ह.",
         c.RESTART: "ठीक आहे, पुन्हा सुरू करूया. तुम्ही किती दिवस काम केलं?",
         c.PREVIEW: "हा मेसेज आहे. बघून घ्या, मग व्हॉट्सॲपवर पाठवा हे बटण दाबा.",
         c.NO_SEND: "ठीक आहे, मेसेज पाठवत नाही. तुमचा हिशोब स्क्रीनवर आहे.",
         c.SENT: "व्हॉट्सॲप उघडलं आहे. मेसेज पाठवा. धन्यवाद.",
         c.DONE_LINE: "हिशोब झाला. धन्यवाद.",
-        c.CHOICES: "आता काय करू: मेसेज पाठवू, तक्रार करू, की फक्त केस सेव्ह करू?",
+        c.CHOICES: "खाली तीन कामं आहेत: व्हॉट्सॲप मेसेज, तक्रारीचा मसुदा, केस सेव्ह. हवी ती निवडा, एकापेक्षा जास्तही, मग करून द्या दाबा.",
         c.SAVED: "केस सेव्ह झाली. हॅश कार्डवर आहे. नंतर मेसेज किंवा तक्रारही करू शकता.",
         c.ESCALATED: "तक्रारीचा मसुदा स्क्रीनवर आहे. कॉपी करून समाधान पोर्टलवर किंवा कामगार कार्यालयात द्या.",
         c.EXTRAS_Q: "ठीक आहे. किती तास ओव्हरटाइम केला, एका तासाचे किती, आणि किती कपात झाली?",
@@ -93,13 +93,13 @@ def _GU_LINES(c):
         c.STATES[c.ASK_PAYMENTS]["simpler"]: "એડવાન્સ સિવાય અત્યાર સુધી કેટલા રૂપિયા મળ્યા? કંઈ ન મળ્યું હોય તો ના કહો.",
         c.STATES[c.ASK_PAYMENTS]["example"]: "આ કામ માટે હાથમાં કેટલા રૂપિયા આવ્યા છે? કંઈ ન આવ્યું હોય તો કંઈ નહીં કહો.",
         c.STATES[c.CONFIRM]["simpler"]: "આ બધું બરાબર છે? હા કે ના કહો.",
-        c.STATES[c.ASK_SEND]["simpler"]: "મેસેજ મોકલું, ફરિયાદનો મુસદ્દો બનાવું, કે ફક્ત કેસ સેવ કરું? એક કહો.",
+        c.STATES[c.ASK_SEND]["simpler"]: "કયાં કામ કરું? જેમ કે: ત્રણેય કરો, મેસેજ અને સેવ, કે ફક્ત સેવ.",
         c.RESTART: "ઠીક છે, ફરીથી શરૂ કરીએ. તમે કેટલા દિવસ કામ કર્યું?",
         c.PREVIEW: "આ મેસેજ છે. જોઈ લો, પછી વોટ્સએપ પર મોકલો બટન દબાવો.",
         c.NO_SEND: "ઠીક છે, મેસેજ મોકલતો નથી. તમારો હિસાબ સ્ક્રીન પર છે.",
         c.SENT: "વોટ્સએપ ખૂલ્યું છે. મેસેજ મોકલો. આભાર.",
         c.DONE_LINE: "હિસાબ થઈ ગયો. આભાર.",
-        c.CHOICES: "હવે શું કરું: મેસેજ મોકલું, ફરિયાદ કરું, કે ફક્ત કેસ સેવ કરું?",
+        c.CHOICES: "નીચે ત્રણ કામ છે: વોટ્સએપ મેસેજ, ફરિયાદનો મુસદ્દો, કેસ સેવ. જે જોઈએ તે પસંદ કરો, એકથી વધુ પણ, પછી કરી આપો દબાવો.",
         c.SAVED: "કેસ સેવ થયો. હેશ કાર્ડ પર છે. પછી મેસેજ કે ફરિયાદ પણ કરી શકો.",
         c.ESCALATED: "ફરિયાદનો મુસદ્દો સ્ક્રીન પર છે. કૉપી કરીને સમાધાન પોર્ટલ પર કે શ્રમ કચેરીમાં આપો.",
         c.EXTRAS_Q: "ઠીક છે. કેટલા કલાક ઓવરટાઇમ કર્યો, એક કલાકના કેટલા, અને કેટલી કપાત થઈ?",
@@ -135,13 +135,13 @@ def _EN_LINES(c):
         c.STATES[c.ASK_PAYMENTS]["simpler"]: "Leaving out the advance, how many rupees have you received so far? If nothing, say no.",
         c.STATES[c.ASK_PAYMENTS]["example"]: "How many rupees have come into your hand for this work? If nothing, say nothing.",
         c.STATES[c.CONFIRM]["simpler"]: "Is all of this correct? Say yes or no.",
-        c.STATES[c.ASK_SEND]["simpler"]: "Send the message, draft a complaint, or only save the case? Say one.",
+        c.STATES[c.ASK_SEND]["simpler"]: "Which ones should I do? For example: all three, message and save, or only save.",
         c.RESTART: "All right, let us start again. How many days did you work?",
         c.PREVIEW: "Here is the message. Check it, then press the Send on WhatsApp button.",
         c.NO_SEND: "All right, I will not send the message. Your account is on the screen.",
         c.SENT: "WhatsApp is open. Send the message. Thank you.",
         c.DONE_LINE: "The account is done. Thank you.",
-        c.CHOICES: "What should I do now: send the message, file a complaint, or only save the case?",
+        c.CHOICES: "Below are three things I can do: a WhatsApp message, a complaint draft, saving the case. Tick any of them, more than one is fine, then press Do it.",
         c.SAVED: "The case is saved. The hash is on the card. You can still send a message or a complaint later.",
         c.ESCALATED: "The complaint draft is on the screen. Copy it and give it on the Samadhan portal or at the labour office.",
         c.EXTRAS_Q: "All right. How many hours of overtime, how much per hour, and how much was deducted?",
@@ -289,7 +289,7 @@ def result_mr(case):
     if case["outstanding"] <= 0:
         parts.append("हिशोबानुसार कोणतेही पैसे बाकी नाहीत. केस सेव्ह झाली.")
     else:
-        parts.append(f"बाकी {_inr(case['outstanding'])}. आता काय करू: मेसेज पाठवू, तक्रार करू, की फक्त केस सेव्ह करू?")
+        parts.append(f"बाकी {_inr(case['outstanding'])}. खाली तीन कामं आहेत: व्हॉट्सॲप मेसेज, तक्रारीचा मसुदा, केस सेव्ह. हवी ती निवडा, एकापेक्षा जास्तही, मग करून द्या दाबा.")
     text = " ".join(parts)
     return (text, text)
 
@@ -322,7 +322,7 @@ def result_gu(case):
     if case["outstanding"] <= 0:
         parts.append("હિસાબ મુજબ કોઈ પૈસા બાકી નથી. કેસ સેવ થયો.")
     else:
-        parts.append(f"બાકી {_inr_gu(case['outstanding'])}. હવે શું કરું: મેસેજ મોકલું, ફરિયાદ કરું, કે ફક્ત કેસ સેવ કરું?")
+        parts.append(f"બાકી {_inr_gu(case['outstanding'])}. નીચે ત્રણ કામ છે: વોટ્સએપ મેસેજ, ફરિયાદનો મુસદ્દો, કેસ સેવ. જે જોઈએ તે પસંદ કરો, એકથી વધુ પણ, પછી કરી આપો દબાવો.")
     text = " ".join(parts)
     return (text, text)
 
@@ -355,8 +355,9 @@ def result_en(case):
     if case["outstanding"] <= 0:
         parts.append("By this account no money is outstanding. The case is saved.")
     else:
-        parts.append(f"Outstanding {_inr_en(case['outstanding'])}. What should I do now: send the message, "
-                     f"file a complaint, or only save the case?")
+        parts.append(f"Outstanding {_inr_en(case['outstanding'])}. Below are three things I can do: a WhatsApp "
+                     f"message, a complaint draft, saving the case. Tick any of them, more than one is fine, then press "
+                     f"Do it.")
     return _made(" ".join(parts))
 
 

@@ -37,10 +37,14 @@ def turn(cl, **kw):
     return r.get_json()
 
 
-def finished_case(cl, last="Haan."):
+def finished_case(cl, last="Haan.", save=True):
+    """The demo up to the result card; with save=True the worker ticks "Case save" and presses Do it."""
     sid = turn(cl, mode="scripted")["session_id"]
     for w in DEMO[:-1] + [last]:
         r = turn(cl, session_id=sid, text=w, mode="scripted")
+    if save:
+        a = cl.post("/actions", json={"session_id": sid, "actions": ["save"]}).get_json()
+        r = {**r, **{k: v for k, v in a.items() if k != "results"}}
     return sid, r
 
 
@@ -67,39 +71,44 @@ def test_hash_is_never_overwritten(client):
     sid, r = finished_case(cl)
     first = db.get_case(sid)["case_hash"]
     turn(cl, session_id=sid, text="sirf save karo", mode="scripted")
+    cl.post("/actions", json={"session_id": sid, "actions": ["save"]})
     assert db.get_case(sid)["case_hash"] == first
 
 
-def test_three_choices_are_offered_and_parsed(client):
+def test_three_actions_are_offered_together_and_parsed(client):
     cl, db = client
-    sid, r = finished_case(cl)
-    assert "message bhejun, escalate karun, ya sirf case save karun" in r["agent_text"]
-    assert c.parse_choice("message bhej do") == "send"
-    assert c.parse_choice("escalate karo") == "escalate"
-    assert c.parse_choice("sirf case save karo") == "save"
-    r = turn(cl, session_id=sid, text="sirf save kar do", mode="scripted")
-    assert r["choice"] == "save" and r["state"] == c.DONE and "save ho gaya" in r["agent_text"]
+    sid, r = finished_case(cl, save=False)
+    assert "ek se zyada bhi" in r["agent_text"] and db.get_case(sid) is None      # nothing saved yet
+    assert c.parse_actions("teeno karo") == ["save", "message", "complaint"]
+    assert c.parse_actions("sab chahiye") == ["save", "message", "complaint"]
+    assert c.parse_actions("message aur save") == ["save", "message"]
+    assert c.parse_actions("sirf save") == ["save"]
+    assert c.parse_actions("message nahi, sirf save") == ["save"]
+    assert c.parse_actions("shikayat ka draft aur message") == ["message", "complaint"]
+    assert c.parse_actions("haan") == []
+    r = turn(cl, session_id=sid, text="message aur save", mode="scripted")
+    assert r["actions_checked"] == ["save", "message"] and r["state"] == c.ASK_SEND
 
 
-def test_voice_escalate_builds_draft_with_hash(client):
+def test_complaint_action_builds_draft_with_hash(client):
     cl, db = client
     sid, _ = finished_case(cl)
     r = turn(cl, session_id=sid, text="escalate karo", mode="scripted")
+    assert r["actions_checked"] == ["complaint"]
+    cl.post("/actions", json={"session_id": sid, "actions": r["actions_checked"]})
     row = db.get_case(sid)
-    assert r["choice"] == "escalate" and row["case_hash"] in row["escalation_draft"]
+    assert row["case_hash"] in row["escalation_draft"]
     assert "SAMADHAN" in row["escalation_draft"] and "1800 1800 999" in row["escalation_draft"]
 
 
-def test_mark_sent_stores_time_and_state_shows_it(client):
+def test_message_action_stores_sent_time_and_state_shows_it(client):
     cl, db = client
     sid, _ = finished_case(cl)
-    r = turn(cl, session_id=sid, text="Haan.", mode="scripted")      # ASK_SEND -> SHOW_PREVIEW
-    assert f"Case ID (sha256): {db.get_case(sid)['case_hash'][:12]}" in r["case_data"]["payment_request"]
-    r = cl.post("/mark-sent", json={"session_id": sid}).get_json()
-    assert r["sent_at"] and r["state"] == c.DONE
+    r = cl.post("/actions", json={"session_id": sid, "actions": ["message"]}).get_json()
+    assert f"Case ID (sha256): {db.get_case(sid)['case_hash'][:12]}" in r["message"]
+    assert r["sent_at"] and r["whatsapp_url"].startswith("https://wa.me/?text=")
     s = cl.get(f"/state?session_id={sid}").get_json()
     assert s["sent_at"] == r["sent_at"] and s["hash_verified"] and s["case"]["outstanding"] == 700
-    assert s["node_path"][-2:] == [c.SHOW_PREVIEW, c.DONE]
 
 
 def test_followup_after_24h_and_commitment(client):
