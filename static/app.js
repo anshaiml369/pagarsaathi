@@ -731,16 +731,21 @@
     for (const input of editInputs) body[input.dataset.field] = input.value.trim();
     const btn = $('recalc');
     btn.disabled = true;
+    let data;
     try {
-      const data = await postJSON('/edit', body);
-      if (data.error) { $('edit-error').textContent = t('err_empty'); show($('edit-error'), true); return; }
-      show(editPanel, false);
-      await handle(data);
+      data = await postJSON('/edit', body);
     } catch {
-      $('edit-error').textContent = t('err_server'); show($('edit-error'), true);
+      data = { error: 'server' };
     } finally {
-      btn.disabled = false;
+      btn.disabled = false;                 // ready again as soon as the server answered, not after the voice
     }
+    if (data.error) {
+      $('edit-error').textContent = data.error === 'server' ? t('err_server') : t('err_empty');
+      show($('edit-error'), true);
+      return;
+    }
+    show(editPanel, false);
+    handle(data);
   });
 
   $('escalate').addEventListener('click', async () => {

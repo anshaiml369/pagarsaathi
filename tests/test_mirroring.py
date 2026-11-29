@@ -83,3 +83,24 @@ def test_script_nudge_catches_hinglish_in_reply_to_english():
     assert conversation.script_nudge(s, "No advance.", {"agent_text": ok}) is None
     h = {"language": "hi"}                    # a Hinglish worker getting Hinglish is fine
     assert conversation.script_nudge(h, "advance nahi mila", {"agent_text": "Theek hai, koi advance nahi mila."}) is None
+
+
+OUT_OF_ORDER = {      # numbers out of order: Python's run-time acknowledgements must be in the language too
+    "en-mix": (("a", "z"), ["I worked 6 days.", "No advance, 3000 received.", "700 per day.", "Yes."]),
+    "mr": (("\u0900", "\u097F"), ["मी सहा दिवस काम केलं.", "ॲडव्हान्स नाही, 3000 मिळाले.", "रोज 700", "हो"]),
+    "gu": (("\u0A80", "\u0AFF"), ["મેં છ દિવસ કામ કર્યું.", "એડવાન્સ નહીં, 3000 મળ્યા.", "રોજ 700", "હા"]),
+}
+
+
+@pytest.mark.parametrize("lang", list(OUT_OF_ORDER))
+def test_out_of_order_numbers_stay_in_the_language(cl, lang):
+    (lo, hi), lines = OUT_OF_ORDER[lang]
+    r = cl.post("/turn", json={"language": lang}).get_json()
+    sid, agent = r["session_id"], [r["agent_text"]]
+    for text in lines:
+        r = cl.post("/turn", json={"session_id": sid, "text": text}).get_json()
+        agent.append(r["agent_text"])
+    assert r["case_data"]["outstanding"] == 1200, agent
+    assert all(share(a, lo, hi) > 0.6 for a in agent), agent
+    if lang == "en-mix":
+        assert all(language.hinglish_words(a) < 2 for a in agent), agent

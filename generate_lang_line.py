@@ -44,7 +44,7 @@ def sentence():
         gap = res[c].get("live_e2e", {}).get("gap")
         if gap:
             parts.append(f"Known gap in the live {LANGS[c]['name']} run, which reached the right amount: {gap}.")
-    parts.append("Detection and reply happen in the worker's language when it is offered; "
+    parts.append("Each reply follows the language of the worker's most recent message when it is offered; "
                  "otherwise the agent uses Hindi.")
     return " ".join(parts)
 
@@ -52,7 +52,7 @@ def sentence():
 def note():
     """The translation note, naming only the offered languages (same gate as the sentence)."""
     res = status()
-    offered = [c for c in ["gu", "mr", "hi"] if offerable(res.get(c, {}), LANGS[c])]
+    offered = [c for c in ["en-IN", "gu", "mr", "hi"] if offerable(res.get(c, {}), LANGS[c])]
     return (f"Translation note: the {names(offered)} UI strings were produced by the build and verified by a "
             f"live conversation reaching the correct amount. A native-speaker review is planned before the finale.")
 

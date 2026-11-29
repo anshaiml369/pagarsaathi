@@ -161,6 +161,59 @@ def _EN_LINES(c):
     }
 
 
+# Lines Python builds at run time around a number ("Theek hai, mile 90300. ", "Roz 700. ",
+# "Aapne pehle chhe din kaha, ab paanch din: kaunsa sahi hai?"): rebuilt in the session language.
+import re as _re
+
+_SLOT = {"din": "days", "roz": "rate", "advance": "advance", "mile": "payments", "rupaye roz": "rate"}
+_OK = {"mr": "ठीक आहे, ", "gu": "ઠીક છે, ", "en-mix": "All right, "}
+_WHICH = {"mr": "आधी {o}, आता {n}: कोणतं बरोबर आहे?", "gu": "પહેલાં {o}, હવે {n}: કયું સાચું છે?",
+          "en-mix": "Earlier you said {o}, now {n}: which one is right?"}
+_DYN = (
+    ("ok", _re.compile(r"Theek hai, (din|roz|advance|mile) (\d+)\. ?")),
+    ("ok_first", _re.compile(r"Theek hai, (\d+) (din|rupaye roz)\. ?")),
+    ("also", _re.compile(r"(Din|Roz|Advance|Mile) (\d+)\. ?")),
+    ("fixed", _re.compile(r"Theek hai, (din|roz|advance|mile) ([a-z ]+?) kar diya\. ?")),
+    ("which", _re.compile(r"Aapne pehle ([a-z ]+?) (din|roz|advance|mile) kaha, ab ([a-z ]+?) (?:din|roz|advance|mile): "
+                          r"kaunsa sahi hai\?")),
+)
+
+
+def _num(words):
+    from hinglish_numbers import parse_amounts
+    nums = parse_amounts(words)
+    return nums[0] if nums else None
+
+
+def _dynamic(rest, lang):
+    """(translated piece, length consumed) for a run-time number line at the start of `rest`, or None."""
+    also = _W[lang]["also"]
+    for kind, rx in _DYN:
+        m = rx.match(rest)
+        if not m:
+            continue
+        g = m.groups()
+        if kind == "ok":
+            text = _OK[lang] + also[_SLOT[g[0]]].format(v=g[1])
+        elif kind == "ok_first":
+            text = _OK[lang] + also[_SLOT[g[1]]].format(v=g[0])
+        elif kind == "also":
+            text = also[_SLOT[g[0].lower()]].format(v=g[1])
+        elif kind == "fixed":
+            v = _num(g[1])
+            if v is None:
+                return None
+            text = _OK[lang] + also[_SLOT[g[0]]].format(v=v)
+        else:
+            o, n = _num(g[0]), _num(g[2])
+            if o is None or n is None:
+                return None
+            slot = _SLOT[g[1]]
+            text = _WHICH[lang].format(o=also[slot].format(v=o).strip(" ."), n=also[slot].format(v=n).strip(" ."))
+        return text.strip() + " ", m.end()
+    return None
+
+
 def _pieces(shown, lang="mr"):
     """Split a joined line back into known fixed lines (longest match first). A piece may be a
     Hindi fixed line (translated), a line already in `lang`, or a line this module built."""
@@ -177,6 +230,11 @@ def _pieces(shown, lang="mr"):
                 rest = rest[len(key):].lstrip()
                 break
         else:
+            dyn = _dynamic(rest, lang)
+            if dyn:
+                out.append(dyn[0])
+                rest = rest[dyn[1]:].lstrip()
+                continue
             if lang != "en-mix" and _in_script(rest[0], lang):   # already localised (readback / result)
                 out.append(rest)
                 return out
@@ -197,6 +255,8 @@ def localise(session, line, lang=None):
         parts = _pieces(line[0], want)
         if parts:
             text = " ".join(p.strip() for p in parts)
+            if want == "en-mix":
+                _MADE.add(text)
             return (text, text), want
     return line, "hi"                     # Hindi, and the Hindi fallback for beta languages
 

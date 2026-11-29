@@ -78,9 +78,9 @@ Every agent line shows its source: `Text: LLM` or `Text: Rules`, plus the voice 
 
 If Sarvam raises its price or goes down, the rules path still completes the case, and the case record is still hashed and stored. There is no worker audio to store: Wispr Flow turns speech into text on the device. The voice providers are an experience layer; the arithmetic and the case record do not depend on them.
 
-<!-- lang-line -->Languages: Hindi, Marathi and Gujarati. Not offered, voice verified but the app's fixed lines are not translated: English, Bengali, Kannada, Punjabi, Tamil and Telugu. Not offered: Malayalam and Odia — no voice on the TTS model we use (Sarvam Bulbul v4-flash). Detection and reply happen in the worker's language when it is offered; otherwise the agent uses Hindi.<!-- /lang-line -->
+<!-- lang-line -->Languages: Hindi, Marathi, Gujarati and English. Not offered, voice verified but the app's fixed lines are not translated: Bengali, Kannada, Punjabi, Tamil and Telugu. Not offered: Malayalam and Odia — no voice on the TTS model we use (Sarvam Bulbul v4-flash). Each reply follows the language of the worker's most recent message when it is offered; otherwise the agent uses Hindi.<!-- /lang-line -->
 
-<!-- lang-note -->Translation note: the Gujarati, Marathi and Hindi UI strings were produced by the build and verified by a live conversation reaching the correct amount. A native-speaker review is planned before the finale.<!-- /lang-note -->
+<!-- lang-note -->Translation note: the English, Gujarati, Marathi and Hindi UI strings were produced by the build and verified by a live conversation reaching the correct amount. A native-speaker review is planned before the finale.<!-- /lang-note -->
 
 ---
 

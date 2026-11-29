@@ -1,26 +1,24 @@
-# Final report: language final (Phases 57–62), 2026-11-29
+# Final report: Phases 63–66, 2026-11-29
 
 | Phase | Result | Evidence |
 |---|---|---|
-| 57 Gujarati strings, script tests, native names | **PASS** | `tests/test_gujarati.py` (Gujarati block, no Devanagari; Marathi Devanagari; button word translated); picker `हिन्दी / मराठी / ગુજરાતી`: `screenshots/lang_gu.jpg`, `screenshots/lang_mr.jpg` |
-| 58 Live Gujarati A1 | **PASS** on run 2: ₹700, 130 days, 7 of 7 lines in Gujarati | Run 1 failed (Gujarati number words unread): `eval/results/live_gu_e2e_run1_fail.txt`. One fix: Gujarati number words and digits in `hinglish_numbers.py` (6189baf). Run 2: `eval/results/live_gu_e2e.txt` |
-| 59 Live Marathi A1 | **PASS**: ₹700, 130 days, 7 of 7 lines in Devanagari | `eval/results/live_mr_e2e.txt` |
-| 60 Post-fix LLM sample | **20/24**; 24/24 correct outstanding; F5, D2, G12, G14 pass | EVALUATION.md "Post-fix LLM sample, 24 cases"; the 4 misses are wording checks (E1, E2, H1, H2) |
-| 61 Status, sentence, note | **PASS** | `language_status.json` (`app_support`, `live_e2e`); language names in README and deck appear only in the generated sentence and note |
-| 62 Checks, PDF, tag, deploy | **PASS** | pytest 191 passed; rules corpus 115/115; deck 11 pages, 0.14 MB, sentence and note extracted by pdftotext; tag `v1.6-submission` = 03178a6; live `/health` languages `["hi","mr","gu"]` |
+| 63 English offered | **PASS**: ₹700, 130 days, 6/6 lines Latin (the brief's English A1 has 5 worker lines) | `eval/results/live_en_e2e.txt`; `tests/test_english.py` (Latin only, no Devanagari/Gujarati; detection; rules A1 ₹700) |
+| 64 Language mirroring | **PASS 5/5**, all ₹1,200 | `eval/results/live_mirror-{en,hinglish,hindi,mr,gu}_e2e.txt`; `tests/test_mirroring.py` |
+| 65 Edit path | **PASS**: ₹700 → edit days 120 → ₹0 → 130 → ₹700; both edits logged in the sealed transcript | `tests/test_edit_path.py` (hi, en, mr, gu; "no" at read-back opens the panel); browser: `screenshots/edit_hi.jpg`, `screenshots/edit_en.jpg` |
+| 66 Freeze | see below | pytest 224 passed; rules 115/115; held-out 20/20; deck 11 pages, 0.14 MB, sentence and note extracted |
 
-Build checks: repo HTTP 200; port 5050 in README and docker-compose.yml; `.env.example` has empty values; `.env` not tracked; secret grep over the tree and the full history: 0 matches; clean clone of the tag in /tmp, `docker compose up`, port 5050 HTTP 200 in keyless mode with the keyless banner.
+Mirroring scores (lines in the worker's script): English 7/7, Hinglish 7/7, Hindi 6/7, Marathi 6/7, Gujarati 6/7. The misses are the opening greeting, said before the worker has written anything.
+English run 1 also passed the script rule, but 2 lines were Hinglish (same script). One fix: the check also re-prompts when an English worker gets a Hinglish reply. Run 2: every line English (`live_mirror-en_e2e_run1.txt`, `live_mirror-en_e2e.txt`).
+Also fixed on the way: run-time number lines ("Theek hai, mile 90300.") are now rebuilt in en/mr/gu; Recalculate no longer stays disabled while the reply is spoken.
+`conversation.py` changed for Phases 63, 64c and 65 (approved). `derive.py` and `wage_math.py` are unchanged.
 
 ## Language sentence (generated)
 
-Languages: Hindi, Marathi and Gujarati. Not offered, voice verified but the app's fixed lines are not translated: English, Bengali, Kannada, Punjabi, Tamil and Telugu. Not offered: Malayalam and Odia — no voice on the TTS model we use (Sarvam Bulbul v4-flash). Detection and reply happen in the worker's language when it is offered; otherwise the agent uses Hindi.
-
-Translation note: the Gujarati, Marathi and Hindi UI strings were produced by the build and verified by a live conversation reaching the correct amount. A native-speaker review is planned before the finale.
+Languages: Hindi, Marathi, Gujarati and English. Not offered, voice verified but the app's fixed lines are not translated: Bengali, Kannada, Punjabi, Tamil and Telugu. Not offered: Malayalam and Odia — no voice on the TTS model we use (Sarvam Bulbul v4-flash). Each reply follows the language of the worker's most recent message when it is offered; otherwise the agent uses Hindi.
 
 ## Honest limits
 
-- The full 115-case LLM run is pre-fix (96/115); the post-fix number is the 24-case sample. The rules path is 115/115 and is the guarantee.
-- The live sample ran on 6dac08a (v1.5). The Marathi and Gujarati localisation, the reader fix and the button word came after it; on Hindi they are covered by the rules corpus (115/115) and pytest, not by a new live sample.
-- The live language runs are one conversation each.
+- The full 115-case LLM run is pre-fix (96/115). The post-fix sample (20/24, 24/24 correct amount) ran on v1.5 code; the rules path is 115/115 and is the guarantee.
+- Each live language and mirroring check is one conversation. One English mirroring turn fell back to the rules path after 12.2 s.
 
-Video-ready: yes.
+Deploy, /health and clean-clone results: next commit.
