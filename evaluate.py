@@ -233,7 +233,7 @@ def corpus_adapter(backend):
             req = urllib.request.Request(base + "/turn", data=json.dumps(body).encode(),
                                          headers={"Content-Type": "application/json"})
             try:
-                d = json.load(urllib.request.urlopen(req, timeout=10))   # no retry: a resend can confirm
+                d = json.load(urllib.request.urlopen(req, timeout=float(os.getenv("LIVE_TIMEOUT", "15"))))   # no retry: a resend can confirm
             except Exception as e:  # noqa: BLE001 - a timeout or error ends the case as not completed
                 s["state"], s["case"], s["error"] = "ERROR", None, type(e).__name__
                 return {"agent_text": f"(no reply: {type(e).__name__})", "action": None}, None

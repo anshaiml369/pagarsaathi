@@ -9,7 +9,14 @@
       "bytes": 49737,
       "speaker": "shubh_enhi_companion",
       "language_code": "hi-IN",
-      "error": null
+      "error": null,
+      "app_support": "full",
+      "live_e2e": {
+        "pass": true,
+        "outstanding": 700,
+        "script_lines": "7 of 7 Hindi/Hinglish",
+        "evidence": "EVALUATION.md, live A1 run (LLM path) to ₹700; LIVE_CORPUS_REPORT.md"
+      }
     },
     "en-IN": {
       "pass": true,
@@ -17,7 +24,8 @@
       "bytes": 71471,
       "speaker": "simran_en_conversation",
       "language_code": "en-IN",
-      "error": null
+      "error": null,
+      "app_support": "beta"
     },
     "mr": {
       "pass": true,
@@ -25,7 +33,15 @@
       "bytes": 57260,
       "speaker": "nilesh_mr_conversation",
       "language_code": "mr-IN",
-      "error": null
+      "error": null,
+      "app_support": "full",
+      "live_e2e": {
+        "pass": true,
+        "outstanding": 700,
+        "script_lines": "5 of 7 Devanagari",
+        "gap": "the day-count confirmation and the next acknowledgement came back in Roman Hinglish",
+        "evidence": "eval/results/live_marathi_e2e.txt"
+      }
     },
     "bn": {
       "pass": true,
@@ -33,7 +49,8 @@
       "bytes": 40542,
       "speaker": "arnab_bn_conversation",
       "language_code": "bn-IN",
-      "error": null
+      "error": null,
+      "app_support": "beta"
     },
     "gu": {
       "pass": true,
@@ -41,7 +58,12 @@
       "bytes": 72724,
       "speaker": "bhavik_gu_conversation",
       "language_code": "gu-IN",
-      "error": null
+      "error": null,
+      "app_support": "none",
+      "live_e2e": {
+        "pass": false,
+        "not_run": "app_support is not full: the read-back, result and joined lines in conversation.py have no Gujarati branch"
+      }
     },
     "kn": {
       "pass": true,
@@ -49,15 +71,18 @@
       "bytes": 44721,
       "speaker": "chaitra_kn_conversation",
       "language_code": "kn-IN",
-      "error": null
+      "error": null,
+      "app_support": "none"
     },
     "ml": {
       "pass": false,
-      "reason": "no_sarvam_tts_speaker"
+      "reason": "no_sarvam_tts_speaker",
+      "app_support": "none"
     },
     "or": {
       "pass": false,
-      "reason": "no_sarvam_tts_speaker"
+      "reason": "no_sarvam_tts_speaker",
+      "app_support": "none"
     },
     "pa": {
       "pass": true,
@@ -65,7 +90,8 @@
       "bytes": 65201,
       "speaker": "anand_pa_conversation",
       "language_code": "pa-IN",
-      "error": null
+      "error": null,
+      "app_support": "none"
     },
     "ta": {
       "pass": true,
@@ -73,7 +99,8 @@
       "bytes": 53498,
       "speaker": "gokul_ta_narration",
       "language_code": "ta-IN",
-      "error": null
+      "error": null,
+      "app_support": "beta"
     },
     "te": {
       "pass": true,
@@ -81,7 +108,8 @@
       "bytes": 52244,
       "speaker": "kavitha_te_conversation",
       "language_code": "te-IN",
-      "error": null
+      "error": null,
+      "app_support": "beta"
     }
   }
 }

@@ -25,6 +25,9 @@
   // UI strings per language. Agent lines come from the server; these are the page's own labels.
   const UI = {
     hi: {
+      err_heard: 'Sun nahi paya, phir se boliye.', err_empty: 'Pehle Wispr Flow se boliye ya likhiye, phir Continue dabaiye.',
+      err_server: 'Server se connection nahi hua.', err_draft: 'Draft nahi bana. Server se connection nahi hua.',
+      keyless: 'Demo mode: rules + recorded voice (API keys nahi hain)',
       speaking: 'bol raha hai', idle: 'Namaste. Shuru karne ke liye neeche Bolo dabaiye.', replay: 'Phir se suniye',
       answer_label: 'Aapka jawab', answer_src: 'Wispr Flow / typed', placeholder: 'Jaise: chhe din',
       caption: '<b>Bolein:</b> Mac par <b>Fn do baar</b> dabayein · iPhone par <b>keyboard ka mic</b>. Aapki awaaz text ban jaati hai.',
@@ -39,6 +42,9 @@
       notes: 'Aapne bataya', f_days: 'Din', f_rate: 'Roz', f_advance: 'Advance', f_payments: 'Mila', sent: 'Bheja gaya',
       reminder: 'Thekedar ka vaada', followup: 'Pichhla case', beta: '' },
     mr: {
+      err_heard: 'ऐकू आलं नाही, पुन्हा बोला.', err_empty: 'आधी Wispr Flow ने बोला किंवा लिहा, मग पुढे दाबा.',
+      err_server: 'सर्व्हरशी कनेक्शन झालं नाही.', err_draft: 'मसुदा बनला नाही. सर्व्हरशी कनेक्शन झालं नाही.',
+      keyless: 'डेमो मोड: नियम + रेकॉर्ड केलेला आवाज (API keys नाहीत)',
       speaking: 'बोलतोय', idle: 'नमस्कार. सुरू करण्यासाठी खाली Bolo दाबा.', replay: 'पुन्हा ऐका',
       answer_label: 'तुमचे उत्तर', answer_src: 'Wispr Flow / टाइप केलेले', placeholder: 'उदा: सहा दिवस',
       caption: '<b>बोला:</b> Mac वर <b>Fn दोनदा</b> दाबा · iPhone वर <b>कीबोर्डचा माइक</b>. तुमचा आवाज मजकूर बनतो.',
@@ -52,6 +58,23 @@
       copy: 'कॉपी करा', copied: 'कॉपी झाले', msg: 'ठेकेदाराला मेसेज', send: 'व्हॉट्सॲपवर पाठवा', again: 'नवीन हिशोब', log: 'संवाद',
       notes: 'तुम्ही सांगितले', f_days: 'दिवस', f_rate: 'रोज', f_advance: 'ॲडव्हान्स', f_payments: 'मिळाले', sent: 'पाठवले',
       reminder: 'ठेकेदाराचे वचन', followup: 'मागची केस', beta: '' },
+    gu: {
+      err_heard: 'સંભળાયું નહીં, ફરી બોલો.', err_empty: 'પહેલાં Wispr Flow થી બોલો કે લખો, પછી આગળ દબાવો.',
+      err_server: 'સર્વર સાથે કનેક્શન થયું નહીં.', err_draft: 'મુસદ્દો બન્યો નહીં. સર્વર સાથે કનેક્શન થયું નહીં.',
+      keyless: 'ડેમો મોડ: નિયમો + રેકોર્ડ કરેલો અવાજ (API keys નથી)',
+      speaking: 'બોલી રહ્યો છું', idle: 'નમસ્તે. શરૂ કરવા માટે નીચે Bolo દબાવો.', replay: 'ફરી સાંભળો',
+      answer_label: 'તમારો જવાબ', answer_src: 'Wispr Flow / ટાઇપ કરેલું', placeholder: 'જેમ કે: છ દિવસ',
+      caption: '<b>બોલો:</b> Mac પર <b>Fn બે વાર</b> દબાવો · iPhone પર <b>કીબોર્ડનું માઇક</b>. તમારો અવાજ લખાણ બની જાય છે.',
+      hint: 'જવાબ <b>Wispr Flow</b> થી બોલો: Mac પર Fn બે વાર દબાવો · iPhone પર Wispr Flow કીબોર્ડ',
+      assist: 'મદદ જોઈએ? કોઈ સાથીને પૂછીને ફક્ત આંકડા કહો.', empty: 'હજી કોઈ વાત થઈ નથી.',
+      tagline: 'મજૂરીનો હિસાબ, અવાજથી', start: 'શરૂ કરો', bolo: 'દબાવો, પછી Wispr Flow થી બોલો',
+      continue: 'આગળ', hisaab: 'હિસાબ', baaki: 'બાકી', confirmed: 'નક્કી',
+      nodue: 'હિસાબ મુજબ કોઈ પૈસા બાકી નથી.', case_id: 'કેસ આઈડી',
+      hash_caption: 'આ હેશ કેસની ફિંગરપ્રિન્ટ છે. કેસમાં ફેરફાર થાય તો હેશ મળશે નહીં, તેથી ફેરફાર પકડાઈ જાય છે.',
+      escalate: 'ફરિયાદ: મુસદ્દો', share: 'યુનિયન / કાનૂની મદદ', delete: 'કેસ ડિલીટ', safety: 'આ એપ પૈસા મોકલતી નથી. ફક્ત હિસાબ અને મેસેજ બનાવે છે.', thinking: 'વિચારું છું…', draft: 'ફરિયાદનો મુસદ્દો (કૉપી કરીને સમાધાન પર આપો)',
+      copy: 'કૉપી કરો', copied: 'કૉપી થયું', msg: 'ઠેકેદારને મેસેજ', send: 'વોટ્સએપ પર મોકલો', again: 'નવો હિસાબ', log: 'વાતચીત',
+      notes: 'તમે કહ્યું', f_days: 'દિવસ', f_rate: 'રોજ', f_advance: 'એડવાન્સ', f_payments: 'મળ્યા', sent: 'મોકલ્યો',
+      reminder: 'ઠેકેદારનું વચન', followup: 'ગયો કેસ', beta: '' },
     en: { tagline: 'Your wages, worked out by voice', start: 'Start', bolo: 'Tap, then speak with Wispr Flow',
       continue: 'Continue', hisaab: 'Calculation', baaki: 'Owed', confirmed: 'Confirmed',
       nodue: 'By this calculation nothing is owed.', case_id: 'Case ID',
@@ -75,8 +98,7 @@
   };
   UI['en-mix'] = UI.en;
   const BETA = new Set(['bho', 'bn', 'ta', 'te', 'en-mix']);
-  const VOICE_BCP = { hi: 'hi-IN', mr: 'mr-IN', bn: 'bn-IN', ta: 'ta-IN', te: 'te-IN' };
-  const ERR_HEARD = 'Sun nahi paya, phir se boliye.';
+  const VOICE_BCP = { hi: 'hi-IN', mr: 'mr-IN', gu: 'gu-IN', bn: 'bn-IN', ta: 'ta-IN', te: 'te-IN' };
   let lang = 'hi';
   try { lang = localStorage.getItem('ps_lang') || 'hi'; } catch { /* storage blocked */ }
   let langChosen = false;       // the worker picked it on the toggle (sent to the server)
@@ -261,9 +283,10 @@
   // ---------- status and errors ----------
   function setStatus(text) { el.status.textContent = text || ''; }
   function clearError() { el.error.textContent = ''; show(el.error, false); }
-  // Always Hinglish, never JSON: the server's own message, or "Sun nahi paya…".
+  // Never JSON: the server's own message, or "Sun nahi paya…" in the page language.
   function showError(text, { inLog = false } = {}) {
-    const line = text && text !== ERR_HEARD ? ERR_HEARD + ' ' + text : ERR_HEARD;
+    const heard = t('err_heard');
+    const line = text && text !== heard ? heard + ' ' + text : heard;
     setStatus('');
     el.error.textContent = line;
     show(el.error, true);
@@ -539,7 +562,7 @@
 
   let queued = false;
   async function submit(text) {
-    if (!text) { showError('Pehle Wispr Flow se boliye ya likhiye, phir Continue dabaiye.'); el.answer.focus(); return; }
+    if (!text) { showError(t('err_empty')); el.answer.focus(); return; }
     if (busy) { queued = true; setStatus('Ek second…'); return; }   // sent when the current reply arrives
     busy = true;
     el.cont.disabled = true;
@@ -560,7 +583,7 @@
       await handled;
     } catch {
       pending.remove();
-      showError('Server se connection nahi hua.', { inLog: true });
+      showError(t('err_server'), { inLog: true });
     } finally {
       busy = false;
       el.cont.disabled = false;
@@ -609,7 +632,7 @@
     } catch {
       started = false;
       applyLang();
-      showError('Server se connection nahi hua.');
+      showError(t('err_server'));
     }
   }
 
@@ -685,7 +708,7 @@
       }
       errLine.textContent = 'Draft nahi bana. ' + (d.error || 'Phir se dabaiye.');
     } catch {
-      errLine.textContent = 'Draft nahi bana. Server se connection nahi hua.';
+      errLine.textContent = t('err_draft');
     }
     show(errLine, true);
   });
@@ -708,7 +731,7 @@
   fetch('/health').then((r) => r.json()).then((h) => {
     dlog('health', JSON.stringify(h));
     if (h.mode === 'keyless' && !scripted) {
-      el.keyless.textContent = 'Demo mode: rules + recorded voice (API keys nahi hain)';
+      el.keyless.textContent = t('keyless');
       el.keyless.title = 'LLM aur Sarvam voice ke liye server par ' + h.missing.join(' aur ') + ' set kijiye.';
       show(el.keyless, true);
     }

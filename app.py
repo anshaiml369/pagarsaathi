@@ -190,6 +190,10 @@ def error_page(e):
 
 OFFERED = languages.offered()                        # [(code, label)] from language_status.json
 OFFERED_CODES = {code for code, _ in OFFERED}
+# Gate parts (a) and (b) passed but no live conversation yet: reachable only with an explicit
+# "language" on POST /turn, so the live end-to-end run (part c) can be done. Never in the picker,
+# never chosen by first-message detection.
+E2E_CODES = OFFERED_CODES | languages.awaiting_e2e()
 
 
 @app.route("/")
@@ -256,7 +260,7 @@ def turn():
     if session is None:
         session = conversation.new_session()
         session["touched"] = time.time()
-        if data.get("language") in OFFERED_CODES:
+        if data.get("language") in E2E_CODES:
             session["language"], session["language_locked"] = data["language"], True
         with SESSIONS_LOCK:
             SESSIONS[session["id"]] = session
@@ -265,7 +269,7 @@ def turn():
             return respond(session, conversation.followup_opening(session, prior), scripted)
         return respond(session, conversation.opening(session), scripted)
 
-    if data.get("language") in OFFERED_CODES:               # the worker picked a language (top-right toggle)
+    if data.get("language") in E2E_CODES:                   # the worker picked a language (top-right toggle)
         session["language"], session["language_locked"] = data["language"], True
 
     if data.get("event") == "sent":                     # old name for POST /mark-sent

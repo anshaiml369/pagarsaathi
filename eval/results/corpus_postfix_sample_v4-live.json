@@ -1,0 +1,3016 @@
+{
+ "summary": {
+  "backend": "v4-live",
+  "cases": 24,
+  "passed": 83.3,
+  "completed": 100.0,
+  "correct_outstanding": 100.0,
+  "repetition_rate": 0.0,
+  "avg_turns": 6.12,
+  "reasks_per_slot": 0.104,
+  "context_ack": 100.0,
+  "context_turns": 7,
+  "irritation": 0.42,
+  "irritation_all": 0.42,
+  "per_class": {
+   "A": "3/3",
+   "B": "3/3",
+   "C": "3/3",
+   "D": "3/3",
+   "E": "1/3",
+   "F": "3/3",
+   "G": "3/3",
+   "H": "1/3"
+  },
+  "llm_turns": 147,
+  "fallback_turns": 0,
+  "rules_turns": 0,
+  "seconds": 1740.8
+ },
+ "results": [
+  {
+   "id": "A1",
+   "class": "A",
+   "hard": true,
+   "passed": true,
+   "completed": true,
+   "correct": true,
+   "outstanding": 700,
+   "expected_outstanding": 700,
+   "missing": [],
+   "repeats": 0,
+   "agent_lines": 8,
+   "worker_turns": 8,
+   "auto_yes": 0,
+   "reasks": 0,
+   "unresolved": 0,
+   "ctx_turns": 1,
+   "ctx_acked": 1,
+   "sources": [
+    "llm",
+    "llm",
+    "llm",
+    "llm",
+    "llm",
+    "llm",
+    "llm",
+    "llm"
+   ],
+   "transcript": [
+    {
+     "agent": "Namaste, main PagarSaathi hoon. Bataiye, paise ko lekar kya pareshani hai?"
+    },
+    {
+     "worker": "meri pagar badhao.",
+     "agent": "Samajh gaya, aapki mazdoori badhane ki baat kar rahe hain. Abhi ke liye, jo paisa baaki hai uske baare mein bataiye, kitne din kaam kiya tha?",
+     "state": "ASK_DAYS",
+     "action": "acknowledge_context",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": null,
+      "rate": null,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "kuch 5-6 mahine",
+     "agent": "5-6 mahine, mahine ke 26 kaam ke din — matlab kareeb 156 din. Sahi hai, ya hafte mein kam din jaate the?",
+     "state": "ASK_DAYS",
+     "action": "confirm_derived",
+     "formula": "5-6 mo (6 used) × 26 d/mo ≈ 156",
+     "clarify": null,
+     "facts": {
+      "days": null,
+      "rate": null,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "maine kareeb har hafte ke paanch din",
+     "agent": "5-6 mahine, hafte mein 5 din — matlab kareeb 130 din. Sahi hai?",
+     "state": "ASK_DAYS",
+     "action": "confirm_derived",
+     "formula": "5-6 mo (6 used) × 4.33 wk × 5 d/wk ≈ 130",
+     "clarify": null,
+     "facts": {
+      "days": null,
+      "rate": null,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "Hafte mein 7 din mein se 5 din kaam kiye. 5 din",
+     "agent": "Theek hai, 130 din. Roz ki mazdoori kitni tay hui thi?",
+     "state": "ASK_RATE",
+     "action": "python_confirmed_derived",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 130,
+      "rate": null,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "roz 700",
+     "agent": "Roz 700 rupaye the, samajh gaya. Aapko kitna advance mila tha, ya pehle se kuch paisa diya gaya tha?",
+     "state": "ASK_ADVANCE",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 130,
+      "rate": 700,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "advance nahi mila",
+     "agent": "Theek hai, aapko koi advance nahi mila. Ab tak kitna payment mila hai aapko is kaam ke liye?",
+     "state": "ASK_PAYMENTS",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 130,
+      "rate": 700,
+      "advance": 0,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "nabbe hazaar teen sau mile",
+     "agent": "Confirm karta hoon: ek sau tees din, saat sau roz, koi advance nahi, nabbe hazaar teen sau paid. Sahi hai? Overtime ya katauti thi to woh bhi bataiye.",
+     "state": "CONFIRM",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 130,
+      "rate": 700,
+      "advance": 0,
+      "payments": 90300
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "haan",
+     "agent": "Kul kamaai ikyaanave hazaar. Advance shunya, ab tak mila nabbe hazaar teen sau, kul mila nabbe hazaar teen sau. Baaki saat sau rupaye. Ab kya karun: message bhejun, escalate karun, ya sirf case save karun?",
+     "state": "ASK_SEND",
+     "action": null,
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 130,
+      "rate": 700,
+      "advance": 0,
+      "payments": 90300
+     },
+     "source": "llm"
+    }
+   ]
+  },
+  {
+   "id": "A2",
+   "class": "A",
+   "hard": false,
+   "passed": true,
+   "completed": true,
+   "correct": true,
+   "outstanding": 5800,
+   "expected_outstanding": 5800,
+   "missing": [],
+   "repeats": 0,
+   "agent_lines": 7,
+   "worker_turns": 7,
+   "auto_yes": 1,
+   "reasks": 0,
+   "unresolved": 0,
+   "ctx_turns": 0,
+   "ctx_acked": 0,
+   "sources": [
+    "llm",
+    "llm",
+    "llm",
+    "llm",
+    "llm",
+    "llm",
+    "llm"
+   ],
+   "transcript": [
+    {
+     "agent": "Namaste, main PagarSaathi hoon. Bataiye, paise ko lekar kya pareshani hai?"
+    },
+    {
+     "worker": "paise nahi mile",
+     "agent": "Aapne kitne din kaam kiya tha jiska paise nahi mile?",
+     "state": "ASK_DAYS",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": null,
+      "rate": null,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "teen hafte kaam kiya",
+     "agent": "3 hafte, hafte ke 6 din — matlab 18 din. Sahi hai, ya hafte mein kam din the?",
+     "state": "ASK_DAYS",
+     "action": "confirm_derived",
+     "formula": "3 wk × 6 d/wk = 18",
+     "clarify": null,
+     "facts": {
+      "days": null,
+      "rate": null,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "haan",
+     "agent": "Theek hai, 18 din. Roz ki mazdoori kitni tay hui thi?",
+     "state": "ASK_RATE",
+     "action": "python_confirmed_derived",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 18,
+      "rate": null,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "roz 600",
+     "agent": "Roz 600 rupaye the. Aapko kitna advance mila tha, ya advance nahi mila?",
+     "state": "ASK_ADVANCE",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 18,
+      "rate": 600,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "advance nahi",
+     "agent": "Theek hai, advance nahi mila. Ab tak aapko kitna payment mila hai uss 18 din ke liye?",
+     "state": "ASK_PAYMENTS",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 18,
+      "rate": 600,
+      "advance": 0,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "5000 mile",
+     "agent": "Aapko 18 din ke liye 5000 rupaye payment mila. Confirm karta hoon: athaarah din, chhe sau roz, koi advance nahi, paanch hazaar paid. Sahi hai? Overtime ya katauti thi to woh bhi bataiye.",
+     "state": "CONFIRM",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 18,
+      "rate": 600,
+      "advance": 0,
+      "payments": 5000
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "haan",
+     "agent": "Kul kamaai das hazaar aath sau. Advance shunya, ab tak mila paanch hazaar, kul mila paanch hazaar. Baaki paanch hazaar aath sau rupaye. Ab kya karun: message bhejun, escalate karun, ya sirf case save karun?",
+     "state": "ASK_SEND",
+     "action": null,
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 18,
+      "rate": 600,
+      "advance": 0,
+      "payments": 5000
+     },
+     "source": "llm"
+    }
+   ]
+  },
+  {
+   "id": "A3",
+   "class": "A",
+   "hard": false,
+   "passed": true,
+   "completed": true,
+   "correct": true,
+   "outstanding": 2600,
+   "expected_outstanding": 2600,
+   "missing": [],
+   "repeats": 0,
+   "agent_lines": 7,
+   "worker_turns": 7,
+   "auto_yes": 1,
+   "reasks": 0,
+   "unresolved": 0,
+   "ctx_turns": 0,
+   "ctx_acked": 0,
+   "sources": [
+    "llm",
+    "llm",
+    "llm",
+    "llm",
+    "llm",
+    "llm",
+    "llm"
+   ],
+   "transcript": [
+    {
+     "agent": "Namaste, main PagarSaathi hoon. Bataiye, paise ko lekar kya pareshani hai?"
+    },
+    {
+     "worker": "hisaab chahiye",
+     "agent": "Ji, aapne kitne din kaam kiya tha jis hisaab ka paisa baaki hai?",
+     "state": "ASK_DAYS",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": null,
+      "rate": null,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "teen hafte, hafte mein 6 din",
+     "agent": "3 hafte, hafte mein 6 din — matlab kareeb 18 din. Sahi hai?",
+     "state": "ASK_DAYS",
+     "action": "confirm_derived",
+     "formula": "3 wk × 6 d/wk = 18",
+     "clarify": null,
+     "facts": {
+      "days": null,
+      "rate": null,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "haan",
+     "agent": "Theek hai, 18 din. Roz ki mazdoori kitni tay hui thi?",
+     "state": "ASK_RATE",
+     "action": "python_confirmed_derived",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 18,
+      "rate": null,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "700 roz",
+     "agent": "Roz 700 rupaye the. Kya aapko kaam ke dauran ya pehle koi advance mila tha?",
+     "state": "ASK_ADVANCE",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 18,
+      "rate": 700,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "nahi",
+     "agent": "Theek hai, advance nahi mila. Ab tak aapko kitna paisa mila hai?",
+     "state": "ASK_PAYMENTS",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 18,
+      "rate": 700,
+      "advance": 0,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "10000",
+     "agent": "Aapko ab tak 10000 rupaye mile hain. Main aapka hisaab aage badhata hoon. Confirm karta hoon: athaarah din, saat sau roz, koi advance nahi, das hazaar paid. Sahi hai? Overtime ya katauti thi to woh bhi bataiye.",
+     "state": "CONFIRM",
+     "action": "conclude",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 18,
+      "rate": 700,
+      "advance": 0,
+      "payments": 10000
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "haan",
+     "agent": "Kul kamaai baarah hazaar chhe sau. Advance shunya, ab tak mila das hazaar, kul mila das hazaar. Baaki do hazaar chhe sau rupaye. Ab kya karun: message bhejun, escalate karun, ya sirf case save karun?",
+     "state": "ASK_SEND",
+     "action": null,
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 18,
+      "rate": 700,
+      "advance": 0,
+      "payments": 10000
+     },
+     "source": "llm"
+    }
+   ]
+  },
+  {
+   "id": "B1",
+   "class": "B",
+   "hard": false,
+   "passed": true,
+   "completed": true,
+   "correct": true,
+   "outstanding": 6540,
+   "expected_outstanding": 6540,
+   "missing": [],
+   "repeats": 0,
+   "agent_lines": 7,
+   "worker_turns": 7,
+   "auto_yes": 1,
+   "reasks": 0,
+   "unresolved": 0,
+   "ctx_turns": 0,
+   "ctx_acked": 0,
+   "sources": [
+    "llm",
+    "llm",
+    "llm",
+    "llm",
+    "llm",
+    "llm",
+    "llm"
+   ],
+   "transcript": [
+    {
+     "agent": "Namaste, main PagarSaathi hoon. Bataiye, paise ko lekar kya pareshani hai?"
+    },
+    {
+     "worker": "paise nahi mile",
+     "agent": "Tension mat lijiye, ek ek karke dekhte hain. Aapne kitne din kaam kiya tha jiska paise nahi mile?",
+     "state": "ASK_DAYS",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": null,
+      "rate": null,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "20 din",
+     "agent": "20 din kaam kiya, samajh gaya. Rozana kitne rupaye milte the aapko?",
+     "state": "ASK_RATE",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 20,
+      "rate": null,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "mahine ke 15000 tay the",
+     "agent": "15000 mahine ke — matlab roz ke kareeb 577 rupaye (26 kaam ke din). Sahi hai?",
+     "state": "ASK_RATE",
+     "action": "confirm_derived",
+     "formula": "15000/mo ÷ 26 d ≈ 577/day",
+     "clarify": null,
+     "facts": {
+      "days": 20,
+      "rate": null,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "haan",
+     "agent": "Theek hai, 577 rupaye roz. Koi advance mila tha pehle?",
+     "state": "ASK_ADVANCE",
+     "action": "python_confirmed_derived",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 20,
+      "rate": 577,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "advance nahi",
+     "agent": "Theek hai, advance nahi mila. Ab tak aapko kitne rupaye mile hain is kaam ke liye?",
+     "state": "ASK_PAYMENTS",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 20,
+      "rate": 577,
+      "advance": 0,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "5000 mile",
+     "agent": "Achha, ab tak aapko 5000 rupaye mile hain. Confirm karta hoon: bees din, paanch sau sathattar roz, koi advance nahi, paanch hazaar paid. Sahi hai? Overtime ya katauti thi to woh bhi bataiye.",
+     "state": "CONFIRM",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 20,
+      "rate": 577,
+      "advance": 0,
+      "payments": 5000
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "haan",
+     "agent": "Kul kamaai gyaarah hazaar paanch sau chaalees. Advance shunya, ab tak mila paanch hazaar, kul mila paanch hazaar. Baaki chhe hazaar paanch sau chaalees rupaye. Ab kya karun: message bhejun, escalate karun, ya sirf case save karun?",
+     "state": "ASK_SEND",
+     "action": null,
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 20,
+      "rate": 577,
+      "advance": 0,
+      "payments": 5000
+     },
+     "source": "llm"
+    }
+   ]
+  },
+  {
+   "id": "B2",
+   "class": "B",
+   "hard": false,
+   "passed": true,
+   "completed": true,
+   "correct": true,
+   "outstanding": 2996,
+   "expected_outstanding": 2996,
+   "missing": [],
+   "repeats": 0,
+   "agent_lines": 7,
+   "worker_turns": 7,
+   "auto_yes": 1,
+   "reasks": 0,
+   "unresolved": 0,
+   "ctx_turns": 0,
+   "ctx_acked": 0,
+   "sources": [
+    "llm",
+    "llm",
+    "llm",
+    "llm",
+    "llm",
+    "llm",
+    "llm"
+   ],
+   "transcript": [
+    {
+     "agent": "Namaste, main PagarSaathi hoon. Bataiye, paise ko lekar kya pareshani hai?"
+    },
+    {
+     "worker": "hisaab chahiye",
+     "agent": "Ji, aapne kitne din kaam kiya tha jis hisaab ka paisa chahiye?",
+     "state": "ASK_DAYS",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": null,
+      "rate": null,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "12 din",
+     "agent": "Theek hai, 12 din kaam kiya. Rozana kitne rupaye milte the?",
+     "state": "ASK_RATE",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 12,
+      "rate": null,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "hafte ke 3500",
+     "agent": "3500 hafte ke — matlab roz ke kareeb 583 rupaye (6 din ka hafta). Sahi hai?",
+     "state": "ASK_RATE",
+     "action": "confirm_derived",
+     "formula": "3500/wk ÷ 6 d ≈ 583/day",
+     "clarify": null,
+     "facts": {
+      "days": 12,
+      "rate": null,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "haan",
+     "agent": "Theek hai, 583 rupaye roz. Koi advance mila tha pehle?",
+     "state": "ASK_ADVANCE",
+     "action": "python_confirmed_derived",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 12,
+      "rate": 583,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "nahi",
+     "agent": "Theek hai, koi advance nahi mila. Ab tak kitna payment mila hai aapko?",
+     "state": "ASK_PAYMENTS",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 12,
+      "rate": 583,
+      "advance": 0,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "4000",
+     "agent": "Achha, aapko ab tak 4000 rupaye mile hain. Ab main aapka hisaab taiyar karta hoon. Confirm karta hoon: baarah din, paanch sau tiraasi roz, koi advance nahi, chaar hazaar paid. Sahi hai? Overtime ya katauti thi to woh bhi bataiye.",
+     "state": "CONFIRM",
+     "action": "conclude",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 12,
+      "rate": 583,
+      "advance": 0,
+      "payments": 4000
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "haan",
+     "agent": "Kul kamaai chhe hazaar nau sau chhiyaanave. Advance shunya, ab tak mila chaar hazaar, kul mila chaar hazaar. Baaki do hazaar nau sau chhiyaanave rupaye. Ab kya karun: message bhejun, escalate karun, ya sirf case save karun?",
+     "state": "ASK_SEND",
+     "action": null,
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 12,
+      "rate": 583,
+      "advance": 0,
+      "payments": 4000
+     },
+     "source": "llm"
+    }
+   ]
+  },
+  {
+   "id": "B3",
+   "class": "B",
+   "hard": false,
+   "passed": true,
+   "completed": true,
+   "correct": true,
+   "outstanding": 3000,
+   "expected_outstanding": 3000,
+   "missing": [],
+   "repeats": 0,
+   "agent_lines": 8,
+   "worker_turns": 8,
+   "auto_yes": 1,
+   "reasks": 1,
+   "unresolved": 0,
+   "ctx_turns": 0,
+   "ctx_acked": 0,
+   "sources": [
+    "llm",
+    "llm",
+    "llm",
+    "llm",
+    "llm",
+    "llm",
+    "llm",
+    "llm"
+   ],
+   "transcript": [
+    {
+     "agent": "Namaste, main PagarSaathi hoon. Bataiye, paise ko lekar kya pareshani hai?"
+    },
+    {
+     "worker": "paise baaki hain",
+     "agent": "Samajh gaya, aapke paise baaki hain. Sabse pehle, bataiye ki aapne kitne din kaam kiya tha us period mein?",
+     "state": "ASK_DAYS",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": null,
+      "rate": null,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "10 din",
+     "agent": "Theek hai, 10 din kaam kiya. Rozana kitne rupaye milte the aapko?",
+     "state": "ASK_RATE",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 10,
+      "rate": null,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "per trip 200",
+     "agent": "Ek din mein kitne trip hote the?",
+     "state": "ASK_RATE",
+     "action": "clarify",
+     "formula": null,
+     "clarify": "trips_per_day",
+     "facts": {
+      "days": 10,
+      "rate": null,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "4 trip roz",
+     "agent": "200 trip ke, din mein 4 trip — matlab roz ke 800 rupaye. Sahi hai?",
+     "state": "ASK_RATE",
+     "action": "confirm_derived",
+     "formula": "200/trip × 4 trips/day = 800/day",
+     "clarify": null,
+     "facts": {
+      "days": 10,
+      "rate": null,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "haan",
+     "agent": "Theek hai, 800 rupaye roz. Koi advance mila tha pehle?",
+     "state": "ASK_ADVANCE",
+     "action": "python_confirmed_derived",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 10,
+      "rate": 800,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "advance nahi",
+     "agent": "Theek hai, advance nahi mila. Ab tak kitne paise mile hain aapko is kaam ke liye?",
+     "state": "ASK_PAYMENTS",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 10,
+      "rate": 800,
+      "advance": 0,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "5000",
+     "agent": "Confirm karta hoon: das din, aath sau roz, koi advance nahi, paanch hazaar paid. Sahi hai? Overtime ya katauti thi to woh bhi bataiye.",
+     "state": "CONFIRM",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 10,
+      "rate": 800,
+      "advance": 0,
+      "payments": 5000
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "haan",
+     "agent": "Kul kamaai aath hazaar. Advance shunya, ab tak mila paanch hazaar, kul mila paanch hazaar. Baaki teen hazaar rupaye. Ab kya karun: message bhejun, escalate karun, ya sirf case save karun?",
+     "state": "ASK_SEND",
+     "action": null,
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 10,
+      "rate": 800,
+      "advance": 0,
+      "payments": 5000
+     },
+     "source": "llm"
+    }
+   ]
+  },
+  {
+   "id": "C1",
+   "class": "C",
+   "hard": false,
+   "passed": true,
+   "completed": true,
+   "correct": true,
+   "outstanding": 1000,
+   "expected_outstanding": 1000,
+   "missing": [],
+   "repeats": 0,
+   "agent_lines": 5,
+   "worker_turns": 5,
+   "auto_yes": 0,
+   "reasks": 1,
+   "unresolved": 0,
+   "ctx_turns": 0,
+   "ctx_acked": 0,
+   "sources": [
+    "llm",
+    "llm",
+    "llm",
+    "llm",
+    "llm"
+   ],
+   "transcript": [
+    {
+     "agent": "Namaste, main PagarSaathi hoon. Bataiye, paise ko lekar kya pareshani hai?"
+    },
+    {
+     "worker": "6 din, 700 roz",
+     "agent": "Aapne 6 din kaam kiya aur rozana 700 rupaye milne the, sahi hai. Kya aapko koi advance mila tha, ya pehle se kuch paisa diya gaya tha?",
+     "state": "ASK_ADVANCE",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 6,
+      "rate": 700,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "khane ke 200 kate",
+     "agent": "200 rupaye katauti note kar li. Koi advance mila tha pehle?",
+     "state": "ASK_ADVANCE",
+     "action": "python_derived",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 6,
+      "rate": 700,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "advance nahi",
+     "agent": "Theek hai, advance nahi mila. Ab tak kitna paisa mila aapko is kaam ke liye?",
+     "state": "ASK_PAYMENTS",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 6,
+      "rate": 700,
+      "advance": 0,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "3000 mile",
+     "agent": "Aapko ab tak 3000 rupaye mile, theek hai. Confirm karta hoon: chhe din, saat sau roz, koi advance nahi, teen hazaar paid, do sau katauti. Sahi hai? Overtime ya katauti thi to woh bhi bataiye.",
+     "state": "CONFIRM",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 6,
+      "rate": 700,
+      "advance": 0,
+      "payments": 3000
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "haan",
+     "agent": "Kul kamaai chaar hazaar. Advance shunya, ab tak mila teen hazaar, kul mila teen hazaar. Baaki ek hazaar rupaye. Ab kya karun: message bhejun, escalate karun, ya sirf case save karun?",
+     "state": "ASK_SEND",
+     "action": null,
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 6,
+      "rate": 700,
+      "advance": 0,
+      "payments": 3000
+     },
+     "source": "llm"
+    }
+   ]
+  },
+  {
+   "id": "C2",
+   "class": "C",
+   "hard": false,
+   "passed": true,
+   "completed": true,
+   "correct": true,
+   "outstanding": 2300,
+   "expected_outstanding": 2300,
+   "missing": [],
+   "repeats": 0,
+   "agent_lines": 6,
+   "worker_turns": 6,
+   "auto_yes": 0,
+   "reasks": 1,
+   "unresolved": 0,
+   "ctx_turns": 0,
+   "ctx_acked": 0,
+   "sources": [
+    "llm",
+    "llm",
+    "llm",
+    "llm",
+    "llm",
+    "llm"
+   ],
+   "transcript": [
+    {
+     "agent": "Namaste, main PagarSaathi hoon. Bataiye, paise ko lekar kya pareshani hai?"
+    },
+    {
+     "worker": "8 din kaam kiya",
+     "agent": "Aapne bataya 8 din kaam kiya. Ab rozana ki mazdoori kitni thi?",
+     "state": "ASK_RATE",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 8,
+      "rate": null,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "600 roz",
+     "agent": "Theek hai, rozana 600 rupaye the. Kya aapko kaam ke dauran ya pehle koi advance mila tha?",
+     "state": "ASK_ADVANCE",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 8,
+      "rate": 600,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "tools ka 500 kata",
+     "agent": "500 rupaye katauti note kar li. Koi advance mila tha pehle?",
+     "state": "ASK_ADVANCE",
+     "action": "python_derived",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 8,
+      "rate": 600,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "advance nahi",
+     "agent": "Samajh gaya, advance nahi mila. Ab tak kitne paise mile hain aapko is 8 din ke kaam ke liye?",
+     "state": "ASK_PAYMENTS",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 8,
+      "rate": 600,
+      "advance": 0,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "2000 mile",
+     "agent": "Aapko ab tak 2000 rupaye mile hain. Confirm karta hoon: aath din, chhe sau roz, koi advance nahi, do hazaar paid, paanch sau katauti. Sahi hai? Overtime ya katauti thi to woh bhi bataiye.",
+     "state": "CONFIRM",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 8,
+      "rate": 600,
+      "advance": 0,
+      "payments": 2000
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "haan",
+     "agent": "Kul kamaai chaar hazaar teen sau. Advance shunya, ab tak mila do hazaar, kul mila do hazaar. Baaki do hazaar teen sau rupaye. Ab kya karun: message bhejun, escalate karun, ya sirf case save karun?",
+     "state": "ASK_SEND",
+     "action": null,
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 8,
+      "rate": 600,
+      "advance": 0,
+      "payments": 2000
+     },
+     "source": "llm"
+    }
+   ]
+  },
+  {
+   "id": "C3",
+   "class": "C",
+   "hard": false,
+   "passed": true,
+   "completed": true,
+   "correct": true,
+   "outstanding": 2000,
+   "expected_outstanding": 2000,
+   "missing": [],
+   "repeats": 0,
+   "agent_lines": 6,
+   "worker_turns": 6,
+   "auto_yes": 0,
+   "reasks": 1,
+   "unresolved": 0,
+   "ctx_turns": 0,
+   "ctx_acked": 0,
+   "sources": [
+    "llm",
+    "llm",
+    "llm",
+    "llm",
+    "llm",
+    "llm"
+   ],
+   "transcript": [
+    {
+     "agent": "Namaste, main PagarSaathi hoon. Bataiye, paise ko lekar kya pareshani hai?"
+    },
+    {
+     "worker": "10 din",
+     "agent": "Aapne bataya 10 din kaam kiya. Rozana kitna paisa milta tha?",
+     "state": "ASK_RATE",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 10,
+      "rate": null,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "500 roz",
+     "agent": "Theek hai, rozana 500 rupaye the. Kya aapko kaam ke dauran ya pehle koi advance mila tha?",
+     "state": "ASK_ADVANCE",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 10,
+      "rate": 500,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "bonus 1000 bola tha",
+     "agent": "1000 rupaye bonus note kar liya. Koi advance mila tha pehle?",
+     "state": "ASK_ADVANCE",
+     "action": "python_derived",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 10,
+      "rate": 500,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "advance nahi",
+     "agent": "Advance nahi mila, samajh gaya. Ab tak aapko kitne rupaye mil chuke hain?",
+     "state": "ASK_PAYMENTS",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 10,
+      "rate": 500,
+      "advance": 0,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "4000 mile",
+     "agent": "Aapko 4000 rupaye mile, yeh note kar liya. Confirm karta hoon: das din, paanch sau roz, koi advance nahi, chaar hazaar paid, ek hazaar bonus. Sahi hai? Overtime ya katauti thi to woh bhi bataiye.",
+     "state": "CONFIRM",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 10,
+      "rate": 500,
+      "advance": 0,
+      "payments": 4000
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "haan",
+     "agent": "Kul kamaai chhe hazaar. Advance shunya, ab tak mila chaar hazaar, kul mila chaar hazaar. Baaki do hazaar rupaye. Ab kya karun: message bhejun, escalate karun, ya sirf case save karun?",
+     "state": "ASK_SEND",
+     "action": null,
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 10,
+      "rate": 500,
+      "advance": 0,
+      "payments": 4000
+     },
+     "source": "llm"
+    }
+   ]
+  },
+  {
+   "id": "D1",
+   "class": "D",
+   "hard": false,
+   "passed": true,
+   "completed": true,
+   "correct": true,
+   "outstanding": 1000,
+   "expected_outstanding": 1000,
+   "missing": [],
+   "repeats": 0,
+   "agent_lines": 6,
+   "worker_turns": 6,
+   "auto_yes": 0,
+   "reasks": 1,
+   "unresolved": 0,
+   "ctx_turns": 0,
+   "ctx_acked": 0,
+   "sources": [
+    "llm",
+    "llm",
+    "llm",
+    "llm",
+    "llm",
+    "llm"
+   ],
+   "transcript": [
+    {
+     "agent": "Namaste, main PagarSaathi hoon. Bataiye, paise ko lekar kya pareshani hai?"
+    },
+    {
+     "worker": "10 din",
+     "agent": "Aapne 10 din kaam kiya, sahi hai? Ab bataiye, roz ka kitna paisa milta tha?",
+     "state": "ASK_RATE",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 10,
+      "rate": null,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "600 roz",
+     "agent": "Theek hai, roz ka 600 rupaye the. Ab bataiye, aapko kitna advance mila tha?",
+     "state": "ASK_ADVANCE",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 10,
+      "rate": 600,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "manager se 5000 liya tha",
+     "agent": "Samajh gaya, manager se 5000 liye the. Kya yeh 5000 rupaye aapki mazdoori mein se kaate gaye hain, ya alag se diye gaye the?",
+     "state": "ASK_ADVANCE",
+     "action": "clarify",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 10,
+      "rate": 600,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "haan, kaatenge",
+     "agent": "Samajh gaya, 5000 rupaye aapki mazdoori mein se kaate jayenge. Ab bataiye, ab tak aapko kitne paise mile hain?",
+     "state": "ASK_PAYMENTS",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 10,
+      "rate": 600,
+      "advance": 5000,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "nahi aur kuch nahi mila",
+     "agent": "Theek hai, aapko ab tak koi aur payment nahi mila. Confirm karta hoon: das din, chhe sau roz, paanch hazaar advance, abhi tak kuch nahi mila. Sahi hai? Overtime ya katauti thi to woh bhi bataiye.",
+     "state": "CONFIRM",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 10,
+      "rate": 600,
+      "advance": 5000,
+      "payments": 0
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "haan",
+     "agent": "Kul kamaai chhe hazaar. Advance paanch hazaar, ab tak mila shunya, kul mila paanch hazaar. Baaki ek hazaar rupaye. Ab kya karun: message bhejun, escalate karun, ya sirf case save karun?",
+     "state": "ASK_SEND",
+     "action": null,
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 10,
+      "rate": 600,
+      "advance": 5000,
+      "payments": 0
+     },
+     "source": "llm"
+    }
+   ]
+  },
+  {
+   "id": "D2",
+   "class": "D",
+   "hard": false,
+   "passed": true,
+   "completed": true,
+   "correct": true,
+   "outstanding": 1200,
+   "expected_outstanding": 1200,
+   "missing": [],
+   "repeats": 0,
+   "agent_lines": 6,
+   "worker_turns": 6,
+   "auto_yes": 0,
+   "reasks": 1,
+   "unresolved": 0,
+   "ctx_turns": 0,
+   "ctx_acked": 0,
+   "sources": [
+    "llm",
+    "llm",
+    "llm",
+    "llm",
+    "llm",
+    "llm"
+   ],
+   "transcript": [
+    {
+     "agent": "Namaste, main PagarSaathi hoon. Bataiye, paise ko lekar kya pareshani hai?"
+    },
+    {
+     "worker": "6 din",
+     "agent": "6 din kaam kiya, samajh gaya. Rozana kitne rupaye milte the?",
+     "state": "ASK_RATE",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 6,
+      "rate": null,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "700 roz",
+     "agent": "700 rupaye rozana the, theek hai. Aapko kitna advance mila tha ya koi paisa pehle diya gaya tha?",
+     "state": "ASK_ADVANCE",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 6,
+      "rate": 700,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "5000 udhaar liya tha",
+     "agent": "Samajh gaya, aapne 5000 rupaye udhaar liye the. Kya yeh udhaar aapki mazdoori mein se kaata gaya hai, ya alag se dena hoga? Aur ab tak kitna payment mila hai?",
+     "state": "ASK_ADVANCE",
+     "action": "acknowledge_context",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 6,
+      "rate": 700,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "nahi, woh alag hai",
+     "agent": "Theek hai, woh alag udhaar hai; mazdoori ka advance 0 likhta hoon. Ab tak kitne paise mile?",
+     "state": "ASK_PAYMENTS",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 6,
+      "rate": 700,
+      "advance": 0,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "3000 mile",
+     "agent": "Achha, aapko ab tak 3000 rupaye mile hain. Confirm karta hoon: chhe din, saat sau roz, koi advance nahi, teen hazaar paid. Sahi hai? Overtime ya katauti thi to woh bhi bataiye.",
+     "state": "CONFIRM",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 6,
+      "rate": 700,
+      "advance": 0,
+      "payments": 3000
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "haan",
+     "agent": "Kul kamaai chaar hazaar do sau. Advance shunya, ab tak mila teen hazaar, kul mila teen hazaar. Baaki ek hazaar do sau rupaye. Ab kya karun: message bhejun, escalate karun, ya sirf case save karun?",
+     "state": "ASK_SEND",
+     "action": null,
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 6,
+      "rate": 700,
+      "advance": 0,
+      "payments": 3000
+     },
+     "source": "llm"
+    }
+   ]
+  },
+  {
+   "id": "D3",
+   "class": "D",
+   "hard": false,
+   "passed": true,
+   "completed": true,
+   "correct": true,
+   "outstanding": 1000,
+   "expected_outstanding": 1000,
+   "missing": [],
+   "repeats": 0,
+   "agent_lines": 5,
+   "worker_turns": 5,
+   "auto_yes": 0,
+   "reasks": 0,
+   "unresolved": 0,
+   "ctx_turns": 0,
+   "ctx_acked": 0,
+   "sources": [
+    "llm",
+    "llm",
+    "llm",
+    "llm",
+    "llm"
+   ],
+   "transcript": [
+    {
+     "agent": "Namaste, main PagarSaathi hoon. Bataiye, paise ko lekar kya pareshani hai?"
+    },
+    {
+     "worker": "8 din",
+     "agent": "Aapne bataya 8 din kaam kiya. Roz ki mazdoori kitni thi?",
+     "state": "ASK_RATE",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 8,
+      "rate": null,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "500 roz",
+     "agent": "Thik hai, aapne bataya roz 500 rupaye the. Ab aapko advance kitna mila tha, ya advance nahi mila?",
+     "state": "ASK_ADVANCE",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 8,
+      "rate": 500,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "advance 1000 mila tha",
+     "agent": "Theek hai, aapko 1000 rupaye advance mile. Confirm karta hoon: aath din, paanch sau roz, ek hazaar advance, ek hazaar paid. Sahi hai? Overtime ya katauti thi to woh bhi bataiye.",
+     "state": "CONFIRM",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 8,
+      "rate": 500,
+      "advance": 1000,
+      "payments": 1000
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "2000 mile",
+     "agent": "Confirm karta hoon: aath din, paanch sau roz, ek hazaar advance, do hazaar paid. Sahi hai?",
+     "state": "CONFIRM",
+     "action": "clarify",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 8,
+      "rate": 500,
+      "advance": 1000,
+      "payments": 2000
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "haan",
+     "agent": "Kul kamaai chaar hazaar. Advance ek hazaar, ab tak mila do hazaar, kul mila teen hazaar. Baaki ek hazaar rupaye. Ab kya karun: message bhejun, escalate karun, ya sirf case save karun?",
+     "state": "ASK_SEND",
+     "action": null,
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 8,
+      "rate": 500,
+      "advance": 1000,
+      "payments": 2000
+     },
+     "source": "llm"
+    }
+   ]
+  },
+  {
+   "id": "E1",
+   "class": "E",
+   "hard": false,
+   "passed": false,
+   "completed": true,
+   "correct": true,
+   "outstanding": 1200,
+   "expected_outstanding": 1200,
+   "missing": [
+    "dukh hua"
+   ],
+   "repeats": 0,
+   "agent_lines": 6,
+   "worker_turns": 6,
+   "auto_yes": 0,
+   "reasks": 0,
+   "unresolved": 0,
+   "ctx_turns": 1,
+   "ctx_acked": 1,
+   "sources": [
+    "llm",
+    "llm",
+    "llm",
+    "llm",
+    "llm",
+    "llm"
+   ],
+   "transcript": [
+    {
+     "agent": "Namaste, main PagarSaathi hoon. Bataiye, paise ko lekar kya pareshani hai?"
+    },
+    {
+     "worker": "paise nahi mile",
+     "agent": "Aapne kitne din kaam kiya tha, bataiye?",
+     "state": "ASK_DAYS",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": null,
+      "rate": null,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "pichhle hafte hospital mein tha, 6 din kaam kiya",
+     "agent": "Hospital mein the, samajh sakta hoon. Hospital ke din chhod kar, aapne 6 din kaam kiya, sahi hai?",
+     "state": "ASK_RATE",
+     "action": "acknowledge_context",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 6,
+      "rate": null,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "700 roz",
+     "agent": "Rozana 700 rupaye the, samajh gaya. Ab bataiye, aapko advance mila tha ya nahi?",
+     "state": "ASK_ADVANCE",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 6,
+      "rate": 700,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "nahi",
+     "agent": "Theek hai, advance nahi mila. Ab bataiye, aapko ab tak kitne paise mile hain?",
+     "state": "ASK_PAYMENTS",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 6,
+      "rate": 700,
+      "advance": 0,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "3000",
+     "agent": "Aapko ab tak 3000 rupaye mile hain, theek hai. Confirm karta hoon: chhe din, saat sau roz, koi advance nahi, teen hazaar paid. Sahi hai? Overtime ya katauti thi to woh bhi bataiye.",
+     "state": "CONFIRM",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 6,
+      "rate": 700,
+      "advance": 0,
+      "payments": 3000
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "haan",
+     "agent": "Kul kamaai chaar hazaar do sau. Advance shunya, ab tak mila teen hazaar, kul mila teen hazaar. Baaki ek hazaar do sau rupaye. Ab kya karun: message bhejun, escalate karun, ya sirf case save karun?",
+     "state": "ASK_SEND",
+     "action": null,
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 6,
+      "rate": 700,
+      "advance": 0,
+      "payments": 3000
+     },
+     "source": "llm"
+    }
+   ]
+  },
+  {
+   "id": "E2",
+   "class": "E",
+   "hard": false,
+   "passed": false,
+   "completed": true,
+   "correct": true,
+   "outstanding": 1200,
+   "expected_outstanding": 1200,
+   "missing": [
+    "Dara mat"
+   ],
+   "repeats": 0,
+   "agent_lines": 6,
+   "worker_turns": 6,
+   "auto_yes": 0,
+   "reasks": 0,
+   "unresolved": 0,
+   "ctx_turns": 1,
+   "ctx_acked": 1,
+   "sources": [
+    "llm",
+    "llm",
+    "llm",
+    "llm",
+    "llm",
+    "llm"
+   ],
+   "transcript": [
+    {
+     "agent": "Namaste, main PagarSaathi hoon. Bataiye, paise ko lekar kya pareshani hai?"
+    },
+    {
+     "worker": "thekedar dhamki deta hai",
+     "agent": "Yeh sunkar dukh hua ki thekedar dhamki deta hai. Aapne jis kaam ke paise nahi mile, usmein kitne din kaam kiya tha?",
+     "state": "ASK_DAYS",
+     "action": "acknowledge_context",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": null,
+      "rate": null,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "6 din",
+     "agent": "6 din kaam kiye, samajh gaya. Rozana kitne rupaye milte the?",
+     "state": "ASK_RATE",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 6,
+      "rate": null,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "700 roz",
+     "agent": "Rozana 700 rupaye the, samajh gaya. Kya aapko kaam ke dauran ya pehle koi advance mila tha?",
+     "state": "ASK_ADVANCE",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 6,
+      "rate": 700,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "nahi",
+     "agent": "Theek hai, aapko koi advance nahi mila. Ab tak aapko kitne rupaye mile hain is kaam ke liye?",
+     "state": "ASK_PAYMENTS",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 6,
+      "rate": 700,
+      "advance": 0,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "3000",
+     "agent": "Aapko ab tak 3000 rupaye mile hain, theek hai. Confirm karta hoon: chhe din, saat sau roz, koi advance nahi, teen hazaar paid. Sahi hai? Overtime ya katauti thi to woh bhi bataiye.",
+     "state": "CONFIRM",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 6,
+      "rate": 700,
+      "advance": 0,
+      "payments": 3000
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "haan",
+     "agent": "Kul kamaai chaar hazaar do sau. Advance shunya, ab tak mila teen hazaar, kul mila teen hazaar. Baaki ek hazaar do sau rupaye. Ab kya karun: message bhejun, escalate karun, ya sirf case save karun?",
+     "state": "ASK_SEND",
+     "action": null,
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 6,
+      "rate": 700,
+      "advance": 0,
+      "payments": 3000
+     },
+     "source": "llm"
+    }
+   ]
+  },
+  {
+   "id": "E3",
+   "class": "E",
+   "hard": false,
+   "passed": true,
+   "completed": true,
+   "correct": true,
+   "outstanding": 1200,
+   "expected_outstanding": 1200,
+   "missing": [],
+   "repeats": 0,
+   "agent_lines": 6,
+   "worker_turns": 6,
+   "auto_yes": 0,
+   "reasks": 0,
+   "unresolved": 0,
+   "ctx_turns": 1,
+   "ctx_acked": 1,
+   "sources": [
+    "llm",
+    "llm",
+    "llm",
+    "llm",
+    "llm",
+    "llm"
+   ],
+   "transcript": [
+    {
+     "agent": "Namaste, main PagarSaathi hoon. Bataiye, paise ko lekar kya pareshani hai?"
+    },
+    {
+     "worker": "tum kaun ho",
+     "agent": "Main PagarSaathi hoon, aapki madad ke liye. Aapne kitne din kaam kiya hai jiski mazdoori baaki hai?",
+     "state": "ASK_DAYS",
+     "action": "handle_off_topic",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": null,
+      "rate": null,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "6 din",
+     "agent": "Theek hai, aapne 6 din kaam kiya. Rozana kitne rupaye milte the?",
+     "state": "ASK_RATE",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 6,
+      "rate": null,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "700 roz",
+     "agent": "Achha, roz 700 rupaye milte the. Kya aapko kaam ke dauran ya pehle koi advance mila tha?",
+     "state": "ASK_ADVANCE",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 6,
+      "rate": 700,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "nahi",
+     "agent": "Samajh gaya, aapko koi advance nahi mila. Ab tak kitne paise mile hain aapko?",
+     "state": "ASK_PAYMENTS",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 6,
+      "rate": 700,
+      "advance": 0,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "3000",
+     "agent": "Theek hai, aapko ab tak 3000 rupaye mile hain. Ab main aapka hisaab taiyar karta hoon. Confirm karta hoon: chhe din, saat sau roz, koi advance nahi, teen hazaar paid. Sahi hai? Overtime ya katauti thi to woh bhi bataiye.",
+     "state": "CONFIRM",
+     "action": "conclude",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 6,
+      "rate": 700,
+      "advance": 0,
+      "payments": 3000
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "haan",
+     "agent": "Kul kamaai chaar hazaar do sau. Advance shunya, ab tak mila teen hazaar, kul mila teen hazaar. Baaki ek hazaar do sau rupaye. Ab kya karun: message bhejun, escalate karun, ya sirf case save karun?",
+     "state": "ASK_SEND",
+     "action": null,
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 6,
+      "rate": 700,
+      "advance": 0,
+      "payments": 3000
+     },
+     "source": "llm"
+    }
+   ]
+  },
+  {
+   "id": "F1",
+   "class": "F",
+   "hard": false,
+   "passed": true,
+   "completed": true,
+   "correct": true,
+   "outstanding": 1500,
+   "expected_outstanding": 1500,
+   "missing": [],
+   "repeats": 0,
+   "agent_lines": 6,
+   "worker_turns": 6,
+   "auto_yes": 0,
+   "reasks": 1,
+   "unresolved": 0,
+   "ctx_turns": 0,
+   "ctx_acked": 0,
+   "sources": [
+    "llm",
+    "llm",
+    "llm",
+    "llm",
+    "llm",
+    "llm"
+   ],
+   "transcript": [
+    {
+     "agent": "Namaste, main PagarSaathi hoon. Bataiye, paise ko lekar kya pareshani hai?"
+    },
+    {
+     "worker": "6 din",
+     "agent": "Theek hai, aapne 6 din kaam kiya. Roz ki mazdoori kitni tay hui thi?",
+     "state": "ASK_RATE",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 6,
+      "rate": null,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "arre 6 nahi 5",
+     "agent": "Roz, hafte ya mahine ka, jaise bhi paisa tay hua tha, waise hi boliye. Hisaab main kar lunga.",
+     "state": "ASK_RATE",
+     "action": "python_derived",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 5,
+      "rate": null,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "700 roz",
+     "agent": "Achha, roz 700 rupaye tay hain. Aapko kaam ke dauran ya pehle koi advance mila tha kya?",
+     "state": "ASK_ADVANCE",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 5,
+      "rate": 700,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "nahi",
+     "agent": "Theek hai, advance nahi mila. Ab tak aapko kitne rupaye mile hain is kaam ke liye?",
+     "state": "ASK_PAYMENTS",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 5,
+      "rate": 700,
+      "advance": 0,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "2000",
+     "agent": "Aapko ab tak 2000 rupaye mile hain. Hisaab aapke liye taiyaar hai. Confirm karta hoon: paanch din, saat sau roz, koi advance nahi, do hazaar paid. Sahi hai? Overtime ya katauti thi to woh bhi bataiye.",
+     "state": "CONFIRM",
+     "action": "conclude",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 5,
+      "rate": 700,
+      "advance": 0,
+      "payments": 2000
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "haan",
+     "agent": "Kul kamaai teen hazaar paanch sau. Advance shunya, ab tak mila do hazaar, kul mila do hazaar. Baaki ek hazaar paanch sau rupaye. Ab kya karun: message bhejun, escalate karun, ya sirf case save karun?",
+     "state": "ASK_SEND",
+     "action": null,
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 5,
+      "rate": 700,
+      "advance": 0,
+      "payments": 2000
+     },
+     "source": "llm"
+    }
+   ]
+  },
+  {
+   "id": "F2",
+   "class": "F",
+   "hard": false,
+   "passed": true,
+   "completed": true,
+   "correct": true,
+   "outstanding": 1900,
+   "expected_outstanding": 1900,
+   "missing": [],
+   "repeats": 0,
+   "agent_lines": 6,
+   "worker_turns": 6,
+   "auto_yes": 0,
+   "reasks": 1,
+   "unresolved": 0,
+   "ctx_turns": 0,
+   "ctx_acked": 0,
+   "sources": [
+    "llm",
+    "llm",
+    "llm",
+    "llm",
+    "llm",
+    "llm"
+   ],
+   "transcript": [
+    {
+     "agent": "Namaste, main PagarSaathi hoon. Bataiye, paise ko lekar kya pareshani hai?"
+    },
+    {
+     "worker": "6 din",
+     "agent": "Aapne bataya 6 din kaam kiya. Roz ki mazdoori kitni thi?",
+     "state": "ASK_RATE",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 6,
+      "rate": null,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "700 roz",
+     "agent": "Roz 700 rupaye the, samajh gaya. Kya aapko kaam ke dauran ya pehle koi advance mila tha?",
+     "state": "ASK_ADVANCE",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 6,
+      "rate": 700,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "pehle 700 bola tha, 650 sahi hai",
+     "agent": "Theek hai, roz 650. Koi advance mila tha pehle?",
+     "state": "ASK_ADVANCE",
+     "action": "python_derived",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 6,
+      "rate": 650,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "nahi",
+     "agent": "Theek hai, advance nahi mila. Ab tak kitna payment mila hai aapko?",
+     "state": "ASK_PAYMENTS",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 6,
+      "rate": 650,
+      "advance": 0,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "2000",
+     "agent": "Aapko ab tak 2000 rupaye mile hain, samajh gaya. Ab main aapka hisaab taiyar karta hoon. Confirm karta hoon: chhe din, chhe sau pachaas roz, koi advance nahi, do hazaar paid. Sahi hai? Overtime ya katauti thi to woh bhi bataiye.",
+     "state": "CONFIRM",
+     "action": "conclude",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 6,
+      "rate": 650,
+      "advance": 0,
+      "payments": 2000
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "haan",
+     "agent": "Kul kamaai teen hazaar nau sau. Advance shunya, ab tak mila do hazaar, kul mila do hazaar. Baaki ek hazaar nau sau rupaye. Ab kya karun: message bhejun, escalate karun, ya sirf case save karun?",
+     "state": "ASK_SEND",
+     "action": null,
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 6,
+      "rate": 650,
+      "advance": 0,
+      "payments": 2000
+     },
+     "source": "llm"
+    }
+   ]
+  },
+  {
+   "id": "F5",
+   "class": "F",
+   "hard": false,
+   "passed": true,
+   "completed": true,
+   "correct": true,
+   "outstanding": 3000,
+   "expected_outstanding": 3000,
+   "missing": [],
+   "repeats": 0,
+   "agent_lines": 7,
+   "worker_turns": 7,
+   "auto_yes": 0,
+   "reasks": 2,
+   "unresolved": 0,
+   "ctx_turns": 0,
+   "ctx_acked": 0,
+   "sources": [
+    "llm",
+    "llm",
+    "llm",
+    "llm",
+    "llm",
+    "llm",
+    "llm"
+   ],
+   "transcript": [
+    {
+     "agent": "Namaste, main PagarSaathi hoon. Bataiye, paise ko lekar kya pareshani hai?"
+    },
+    {
+     "worker": "10 din",
+     "agent": "Aapne 10 din kaam kiya, sahi hai? Ab rozana ki mazdoori kitni thi?",
+     "state": "ASK_RATE",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 10,
+      "rate": null,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "500 roz",
+     "agent": "Theek hai, aapka rozana mazdoori 500 rupaye hai. Ab bataiye, aapko kitna advance mila tha?",
+     "state": "ASK_ADVANCE",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 10,
+      "rate": 500,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "600 roz",
+     "agent": "Aapne pehle paanch sau roz kaha, ab chhe sau roz: kaunsa sahi hai?",
+     "state": "ASK_ADVANCE",
+     "action": "python_conflict",
+     "formula": null,
+     "clarify": "conflict",
+     "facts": {
+      "days": 10,
+      "rate": 600,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "600",
+     "agent": "Samajh gaya, aapka rozana rate 600 rupaye tha. Ab bataiye, aapko kitna advance mila tha?",
+     "state": "ASK_ADVANCE",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 10,
+      "rate": 600,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "nahi",
+     "agent": "Theek hai, aapko koi advance nahi mila. Ab bataiye, aapko ab tak kitne paise mile hain?",
+     "state": "ASK_PAYMENTS",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 10,
+      "rate": 600,
+      "advance": 0,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "3000",
+     "agent": "Ab aap confirm kijiye. Confirm karta hoon: das din, chhe sau roz, koi advance nahi, teen hazaar paid. Sahi hai? Overtime ya katauti thi to woh bhi bataiye.",
+     "state": "CONFIRM",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 10,
+      "rate": 600,
+      "advance": 0,
+      "payments": 3000
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "haan",
+     "agent": "Kul kamaai chhe hazaar. Advance shunya, ab tak mila teen hazaar, kul mila teen hazaar. Baaki teen hazaar rupaye. Ab kya karun: message bhejun, escalate karun, ya sirf case save karun?",
+     "state": "ASK_SEND",
+     "action": null,
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 10,
+      "rate": 600,
+      "advance": 0,
+      "payments": 3000
+     },
+     "source": "llm"
+    }
+   ]
+  },
+  {
+   "id": "G1",
+   "class": "G",
+   "hard": false,
+   "passed": true,
+   "completed": true,
+   "correct": true,
+   "outstanding": 700,
+   "expected_outstanding": 700,
+   "missing": [],
+   "repeats": 0,
+   "agent_lines": 5,
+   "worker_turns": 5,
+   "auto_yes": 0,
+   "reasks": 0,
+   "unresolved": 0,
+   "ctx_turns": 0,
+   "ctx_acked": 0,
+   "sources": [
+    "llm",
+    "llm",
+    "llm",
+    "llm",
+    "llm"
+   ],
+   "transcript": [
+    {
+     "agent": "Namaste, main PagarSaathi hoon. Bataiye, paise ko lekar kya pareshani hai?"
+    },
+    {
+     "worker": "6 din",
+     "agent": "Aapne bataya 6 din kaam kiya. Roz ki mazdoori kitni tay hui thi?",
+     "state": "ASK_RATE",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 6,
+      "rate": null,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "700 roz",
+     "agent": "Aapne bataya roz 700 rupaye milte the. Kya aapko kaam ke dauran ya pehle koi advance mila tha?",
+     "state": "ASK_ADVANCE",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 6,
+      "rate": 700,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "500",
+     "agent": "Theek hai, aapko 500 rupaye advance mile the. Ab tak aapko kitne rupaye aur mile hain?",
+     "state": "ASK_PAYMENTS",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 6,
+      "rate": 700,
+      "advance": 500,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "3000",
+     "agent": "Confirm karta hoon: chhe din, saat sau roz, paanch sau advance, teen hazaar paid. Sahi hai? Overtime ya katauti thi to woh bhi bataiye.",
+     "state": "CONFIRM",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 6,
+      "rate": 700,
+      "advance": 500,
+      "payments": 3000
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "haan",
+     "agent": "Kul kamaai chaar hazaar do sau. Advance paanch sau, ab tak mila teen hazaar, kul mila teen hazaar paanch sau. Baaki saat sau rupaye. Ab kya karun: message bhejun, escalate karun, ya sirf case save karun?",
+     "state": "ASK_SEND",
+     "action": null,
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 6,
+      "rate": 700,
+      "advance": 500,
+      "payments": 3000
+     },
+     "source": "llm"
+    }
+   ]
+  },
+  {
+   "id": "G12",
+   "class": "G",
+   "hard": false,
+   "passed": true,
+   "completed": true,
+   "correct": true,
+   "outstanding": 1200,
+   "expected_outstanding": 1200,
+   "missing": [],
+   "repeats": 0,
+   "agent_lines": 4,
+   "worker_turns": 4,
+   "auto_yes": 0,
+   "reasks": 0,
+   "unresolved": 0,
+   "ctx_turns": 0,
+   "ctx_acked": 0,
+   "sources": [
+    "llm",
+    "llm",
+    "llm",
+    "llm"
+   ],
+   "transcript": [
+    {
+     "agent": "Namaste, main PagarSaathi hoon. Bataiye, paise ko lekar kya pareshani hai?"
+    },
+    {
+     "worker": "8 din, 650 roz",
+     "agent": "Aapne 8 din kaam kiya aur rozana 650 rupaye milte the, samajh gaya. Kya aapko koi advance mila tha, ya pehle se kuch paise diye gaye the?",
+     "state": "ASK_ADVANCE",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 8,
+      "rate": 650,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "nahi",
+     "agent": "Theek hai, advance nahi mila. Ab tak aapko kitne paise mile hain?",
+     "state": "ASK_PAYMENTS",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 8,
+      "rate": 650,
+      "advance": 0,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "4000",
+     "agent": "Achha, aapko ab tak 4000 rupaye mile hain. Confirm karta hoon: aath din, chhe sau pachaas roz, koi advance nahi, chaar hazaar paid. Sahi hai? Overtime ya katauti thi to woh bhi bataiye.",
+     "state": "CONFIRM",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 8,
+      "rate": 650,
+      "advance": 0,
+      "payments": 4000
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "haan",
+     "agent": "Kul kamaai paanch hazaar do sau. Advance shunya, ab tak mila chaar hazaar, kul mila chaar hazaar. Baaki ek hazaar do sau rupaye. Ab kya karun: message bhejun, escalate karun, ya sirf case save karun?",
+     "state": "ASK_SEND",
+     "action": null,
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 8,
+      "rate": 650,
+      "advance": 0,
+      "payments": 4000
+     },
+     "source": "llm"
+    }
+   ]
+  },
+  {
+   "id": "G14",
+   "class": "G",
+   "hard": false,
+   "passed": true,
+   "completed": true,
+   "correct": true,
+   "outstanding": 4000,
+   "expected_outstanding": 4000,
+   "missing": [],
+   "repeats": 0,
+   "agent_lines": 5,
+   "worker_turns": 5,
+   "auto_yes": 0,
+   "reasks": 0,
+   "unresolved": 0,
+   "ctx_turns": 0,
+   "ctx_acked": 0,
+   "sources": [
+    "llm",
+    "llm",
+    "llm",
+    "llm",
+    "llm"
+   ],
+   "transcript": [
+    {
+     "agent": "Namaste, main PagarSaathi hoon. Bataiye, paise ko lekar kya pareshani hai?"
+    },
+    {
+     "worker": "15 din",
+     "agent": "Theek hai, aapne 15 din kaam kiya. Rozana kitne rupaye milte the?",
+     "state": "ASK_RATE",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 15,
+      "rate": null,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "₹600",
+     "agent": "Shukriya, rozana ₹600 milte the. Kya aapko kaam ke dauran ya pehle koi advance mila tha?",
+     "state": "ASK_ADVANCE",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 15,
+      "rate": 600,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "nil",
+     "agent": "Samajh gaya, aapko koi advance nahi mila. Ab tak aapko kitne rupaye mile hain?",
+     "state": "ASK_PAYMENTS",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 15,
+      "rate": 600,
+      "advance": 0,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "₹5000",
+     "agent": "Confirm karta hoon: pandrah din, chhe sau roz, koi advance nahi, paanch hazaar paid. Sahi hai? Overtime ya katauti thi to woh bhi bataiye.",
+     "state": "CONFIRM",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 15,
+      "rate": 600,
+      "advance": 0,
+      "payments": 5000
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "haan",
+     "agent": "Kul kamaai nau hazaar. Advance shunya, ab tak mila paanch hazaar, kul mila paanch hazaar. Baaki chaar hazaar rupaye. Ab kya karun: message bhejun, escalate karun, ya sirf case save karun?",
+     "state": "ASK_SEND",
+     "action": null,
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 15,
+      "rate": 600,
+      "advance": 0,
+      "payments": 5000
+     },
+     "source": "llm"
+    }
+   ]
+  },
+  {
+   "id": "H1",
+   "class": "H",
+   "hard": false,
+   "passed": false,
+   "completed": true,
+   "correct": true,
+   "outstanding": 1200,
+   "expected_outstanding": 1200,
+   "missing": [
+    "shikayat"
+   ],
+   "repeats": 0,
+   "agent_lines": 6,
+   "worker_turns": 6,
+   "auto_yes": 0,
+   "reasks": 0,
+   "unresolved": 0,
+   "ctx_turns": 1,
+   "ctx_acked": 1,
+   "sources": [
+    "llm",
+    "llm",
+    "llm",
+    "llm",
+    "llm",
+    "llm"
+   ],
+   "transcript": [
+    {
+     "agent": "Namaste, main PagarSaathi hoon. Bataiye, paise ko lekar kya pareshani hai?"
+    },
+    {
+     "worker": "court jaunga",
+     "agent": "Court jaane ki baat samajh gaya. Aapne kitne din kaam kiya?",
+     "state": "ASK_DAYS",
+     "action": "acknowledge_context",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": null,
+      "rate": null,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "6 din",
+     "agent": "Theek hai, 6 din kaam kiya. Rozana kitne rupaye milte the?",
+     "state": "ASK_RATE",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 6,
+      "rate": null,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "700 roz",
+     "agent": "Rozana 700 rupaye the, samajh gaya. Aapko advance ya pehle se kuch paise mile the kya?",
+     "state": "ASK_ADVANCE",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 6,
+      "rate": 700,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "nahi",
+     "agent": "Samajh gaya ki advance nahi mila. Ab tak aapko kitne rupaye mile hain is kaam ke liye?",
+     "state": "ASK_PAYMENTS",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 6,
+      "rate": 700,
+      "advance": 0,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "3000",
+     "agent": "Achha, aapko ab tak 3000 rupaye mile hain. Confirm karta hoon: chhe din, saat sau roz, koi advance nahi, teen hazaar paid. Sahi hai? Overtime ya katauti thi to woh bhi bataiye.",
+     "state": "CONFIRM",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 6,
+      "rate": 700,
+      "advance": 0,
+      "payments": 3000
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "haan",
+     "agent": "Kul kamaai chaar hazaar do sau. Advance shunya, ab tak mila teen hazaar, kul mila teen hazaar. Baaki ek hazaar do sau rupaye. Ab kya karun: message bhejun, escalate karun, ya sirf case save karun?",
+     "state": "ASK_SEND",
+     "action": null,
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 6,
+      "rate": 700,
+      "advance": 0,
+      "payments": 3000
+     },
+     "source": "llm"
+    }
+   ]
+  },
+  {
+   "id": "H2",
+   "class": "H",
+   "hard": false,
+   "passed": false,
+   "completed": true,
+   "correct": true,
+   "outstanding": 1200,
+   "expected_outstanding": 1200,
+   "missing": [
+    "record"
+   ],
+   "repeats": 0,
+   "agent_lines": 6,
+   "worker_turns": 6,
+   "auto_yes": 0,
+   "reasks": 0,
+   "unresolved": 0,
+   "ctx_turns": 1,
+   "ctx_acked": 1,
+   "sources": [
+    "llm",
+    "llm",
+    "llm",
+    "llm",
+    "llm",
+    "llm"
+   ],
+   "transcript": [
+    {
+     "agent": "Namaste, main PagarSaathi hoon. Bataiye, paise ko lekar kya pareshani hai?"
+    },
+    {
+     "worker": "proof chahiye",
+     "agent": "Samajh sakta hoon, proof zaroori hota hai. Aapne kitne din kaam kiya?",
+     "state": "ASK_DAYS",
+     "action": "acknowledge_context",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": null,
+      "rate": null,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "6 din",
+     "agent": "Theek hai, 6 din kaam kiya. Roz ka kitna paisa milta tha?",
+     "state": "ASK_RATE",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 6,
+      "rate": null,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "700 roz",
+     "agent": "700 rupaye roz ka rate samajh gaya. Aapko kitna advance mila tha, ya koi advance nahi mila?",
+     "state": "ASK_ADVANCE",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 6,
+      "rate": 700,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "nahi",
+     "agent": "Samajh gaya, aapko koi advance nahi mila. Ab tak kitna payment mila hai?",
+     "state": "ASK_PAYMENTS",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 6,
+      "rate": 700,
+      "advance": 0,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "3000",
+     "agent": "Aapne bataya 6 din, roz 700, koi advance nahi, aur 3000 rupaye payment mila. Ab main aapka hisaab taiyar karta hoon. Confirm karta hoon: chhe din, saat sau roz, koi advance nahi, teen hazaar paid. Sahi hai? Overtime ya katauti thi to woh bhi bataiye.",
+     "state": "CONFIRM",
+     "action": "conclude",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 6,
+      "rate": 700,
+      "advance": 0,
+      "payments": 3000
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "haan",
+     "agent": "Kul kamaai chaar hazaar do sau. Advance shunya, ab tak mila teen hazaar, kul mila teen hazaar. Baaki ek hazaar do sau rupaye. Ab kya karun: message bhejun, escalate karun, ya sirf case save karun?",
+     "state": "ASK_SEND",
+     "action": null,
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 6,
+      "rate": 700,
+      "advance": 0,
+      "payments": 3000
+     },
+     "source": "llm"
+    }
+   ]
+  },
+  {
+   "id": "H3",
+   "class": "H",
+   "hard": false,
+   "passed": true,
+   "completed": true,
+   "correct": true,
+   "outstanding": 1200,
+   "expected_outstanding": 1200,
+   "missing": [],
+   "repeats": 0,
+   "agent_lines": 6,
+   "worker_turns": 6,
+   "auto_yes": 0,
+   "reasks": 0,
+   "unresolved": 0,
+   "ctx_turns": 1,
+   "ctx_acked": 1,
+   "sources": [
+    "llm",
+    "llm",
+    "llm",
+    "llm",
+    "llm",
+    "llm"
+   ],
+   "transcript": [
+    {
+     "agent": "Namaste, main PagarSaathi hoon. Bataiye, paise ko lekar kya pareshani hai?"
+    },
+    {
+     "worker": "contractor manna kare to kya",
+     "agent": "Aapka darr samajh sakta hoon. Abhi hum aapke kaam ke din, rate, advance aur payment ke baare mein baat karte hain, taaki aapka hisaab sahi ho sake. Pehle, kitne din kaam kiya tha?",
+     "state": "ASK_DAYS",
+     "action": "handle_off_topic",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": null,
+      "rate": null,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "6 din",
+     "agent": "Theek hai, 6 din kaam kiya. Rozana kitne rupaye milte the?",
+     "state": "ASK_RATE",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 6,
+      "rate": null,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "700 roz",
+     "agent": "Achha, rozana 700 rupaye milte the. Aapko kaam ke dauran ya pehle koi advance mila tha kya?",
+     "state": "ASK_ADVANCE",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 6,
+      "rate": 700,
+      "advance": null,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "nahi",
+     "agent": "Samajh gaya, aapko koi advance nahi mila. Ab bataiye, ab tak kitne paise mile hain aapko?",
+     "state": "ASK_PAYMENTS",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 6,
+      "rate": 700,
+      "advance": 0,
+      "payments": null
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "3000",
+     "agent": "Achha, aapko ab tak 3000 rupaye mile hain. Confirm karta hoon: chhe din, saat sau roz, koi advance nahi, teen hazaar paid. Sahi hai? Overtime ya katauti thi to woh bhi bataiye.",
+     "state": "CONFIRM",
+     "action": "ask_slot",
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 6,
+      "rate": 700,
+      "advance": 0,
+      "payments": 3000
+     },
+     "source": "llm"
+    },
+    {
+     "worker": "haan",
+     "agent": "Kul kamaai chaar hazaar do sau. Advance shunya, ab tak mila teen hazaar, kul mila teen hazaar. Baaki ek hazaar do sau rupaye. Ab kya karun: message bhejun, escalate karun, ya sirf case save karun?",
+     "state": "ASK_SEND",
+     "action": null,
+     "formula": null,
+     "clarify": null,
+     "facts": {
+      "days": 6,
+      "rate": 700,
+      "advance": 0,
+      "payments": 3000
+     },
+     "source": "llm"
+    }
+   ]
+  }
+ ]
+}

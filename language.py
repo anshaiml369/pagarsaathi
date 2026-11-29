@@ -1,18 +1,18 @@
 """Which language is the worker speaking? Text only (Wispr Flow output), no audio, no outside call.
 
-detect(text) -> (code, confidence) with code in {hi, mr, bho, ta, te, bn, en-mix}.
-Low confidence means the caller keeps Hindi. The script decides Tamil, Telugu and Bengali; for
+detect(text) -> (code, confidence) with code in {hi, mr, gu, bho, ta, te, bn, en-mix}.
+Low confidence means the caller keeps Hindi. The script decides Gujarati, Tamil, Telugu and Bengali; for
 Devanagari and Roman text a few common words separate Marathi and Bhojpuri from Hindi.
 """
 import re
 import unicodedata
 
-SUPPORTED = ("hi", "mr", "bho", "ta", "te", "bn", "en-mix")
-# Full fixed-line translations exist for hi and mr. The others are beta (see README "Languages").
+SUPPORTED = ("hi", "mr", "gu", "bho", "ta", "te", "bn", "en-mix")
+# Full fixed-line translations exist for hi, mr and gu. The others are beta (see README "Languages").
 BETA = {"bho", "ta", "te", "bn", "en-mix"}
 MIN_CONFIDENCE = 0.6
 
-_SCRIPTS = (("ta", "஀", "௿"), ("te", "ఀ", "౿"), ("bn", "ঀ", "৿"))
+_SCRIPTS = (("gu", "\u0A80", "\u0AFF"), ("ta", "஀", "௿"), ("te", "ఀ", "౿"), ("bn", "ঀ", "৿"))
 _N = lambda *ws: {unicodedata.normalize("NFC", w) for w in ws}  # noqa: E731
 _MARKERS = {
     "mr": _N("आहे", "आहेत", "केलं", "केले", "दिवस", "मिळाले", "मिळाला", "मला", "माझे", "माझा", "नाही", "किती",

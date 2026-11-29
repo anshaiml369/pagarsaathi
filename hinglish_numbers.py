@@ -76,7 +76,7 @@ _PLUS_HALF = {unicodedata.normalize("NFC", w) for w in ("saadhe", "sadhe", "स�
 _SPLIT = re.compile(r"\s+(?:aur|and|या|और|phir)\s+|\s*\+\s*")
 _DEVANAGARI_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
 # Devanagari letters + combining marks (nukta, chandrabindu), minus the danda; then Latin words.
-_TOKEN = re.compile(r"\d+(?:\.\d+)?|[\u0900-\u0963\u0970-\u097F]+|[a-z]+")
+_TOKEN = re.compile(r"\d+(?:\.\d+)?|[\u0900-\u0963\u0970-\u097F]+|[\u0A80-\u0AE5\u0AF0-\u0AFF]+|[a-z]+")
 
 
 def _norm(text):
@@ -87,7 +87,7 @@ def _tokens(text):
     return _TOKEN.findall(_norm(text))
 
 
-_GROUP_TOKEN = re.compile(r"\d+(?:\.\d+)?|[\u0900-\u0963\u0970-\u097F]+|[a-z]+|;")
+_GROUP_TOKEN = re.compile(r"\d+(?:\.\d+)?|[\u0900-\u0963\u0970-\u097F]+|[\u0A80-\u0AE5\u0AF0-\u0AFF]+|[a-z]+|;")
 
 
 def _number_groups(text):
@@ -185,9 +185,10 @@ def _parse_one(text):
 
 _YES = {"haan", "haa", "ha", "han", "haanji", "ji", "jee", "yes", "yeah", "yep", "ok", "okay", "theek",
         "thik", "sahi", "bilkul", "bhejo", "bhej", "bhejiye", "kardo", "हाँ", "हां", "हा", "जी", "सही",
-        "ठीक", "बिल्कुल", "भेजो", "भेज", "होय", "hoy", "बरोबर", "barobar", "पाठवा"}
+        "ठीक", "बिल्कुल", "भेजो", "भेज", "होय", "hoy", "बरोबर", "barobar", "पाठवा",
+        "હા", "હાં", "બરાબર", "ઠીક", "સાચું", "મોકલો"}
 _NO = {"nahi", "nahin", "nai", "na", "naa", "no", "nope", "galat", "mat", "नहीं", "नही", "ना", "गलत", "मत",
-       "नाही", "naahi", "चूक", "chuk"}
+       "नाही", "naahi", "चूक", "chuk", "ના", "નહીં", "નહિ", "નથી", "ખોટું"}
 _ONLY_YES = {"हो", "ho"}       # Marathi "yes", but also part of Hindi "हो गया": counts only on its own
 
 

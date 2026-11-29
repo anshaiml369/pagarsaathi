@@ -1,22 +1,33 @@
 """Agent lines in the worker's language.
 
-Hindi (Roman shown + Devanagari spoken) is the source. Marathi has full translations of every fixed
-line, the read-back and the result. Bengali, Tamil, Telugu and Bhojpuri are beta: the LLM policy
+Hindi (Roman shown + Devanagari spoken) is the source. Marathi and Gujarati have full translations
+of every fixed line, the read-back, the result and the derived-number confirmation. Bengali, Tamil, Telugu and Bhojpuri are beta: the LLM policy
 replies in that language, but Python's fixed lines (read-back, result, choices) stay Hindi and are
 spoken with the Hindi voice, so the amounts are never in a voice that misreads them.
 
 localise(session, line, lang) -> (line, lang_of_line). lang_of_line picks the voice.
 """
-_MR = None
+_TABLES = {}
+SCRIPT = {"mr": ("\u0900", "\u097F"), "gu": ("\u0A80", "\u0AFF")}
 
 
-def _table():
-    """Hindi shown text -> (Marathi shown, Marathi spoken). Built lazily (conversation imports us)."""
-    global _MR
-    if _MR is not None:
-        return _MR
+def _in_script(text, lang):
+    lo, hi = SCRIPT[lang]
+    return any(lo <= ch <= hi for ch in text)
+
+
+def _table(lang="mr"):
+    """Hindi shown text -> (shown, spoken) in `lang`. Built lazily (conversation imports us)."""
+    if lang in _TABLES:
+        return _TABLES[lang]
     import conversation as c
-    m = {
+    m = _MR_LINES(c) if lang == "mr" else _GU_LINES(c)
+    _TABLES[lang] = {hi[0]: (t, t) for hi, t in m.items()}
+    return _TABLES[lang]
+
+
+def _MR_LINES(c):
+    return {
         c.GREETING: "नमस्कार, मी पगार साथी. सांगा, पैशांबद्दल काय अडचण आहे?",
         c.STATES[c.ASK_DAYS]["question_hi"]: "तुम्ही किती दिवस काम केलं?",
         c.STATES[c.ASK_DAYS]["simpler"]: "किती दिवस काम केलं? फक्त आकडा सांगा, जसं सहा दिवस.",
@@ -54,13 +65,52 @@ def _table():
         c.HELPLINE: "आत्ता पूर्ण हिशोब झाला नाही. तुम्ही सांगितलेलं स्क्रीनवर आहे. एखादा साथीदार, युनियन किंवा "
                     "इंडिया लेबरलाइन 1800 1800 999 कडून मदत घ्या.",
     }
-    _MR = {hi[0]: (mr, mr) for hi, mr in m.items()}
-    return _MR
 
 
-def _pieces(shown):
+def _GU_LINES(c):
+    return {
+        c.GREETING: "નમસ્તે, હું પગાર સાથી છું. કહો, પૈસાને લઈને શી તકલીફ છે?",
+        c.STATES[c.ASK_DAYS]["question_hi"]: "તમે કેટલા દિવસ કામ કર્યું?",
+        c.STATES[c.ASK_DAYS]["simpler"]: "કેટલા દિવસ કામ કર્યું? ફક્ત આંકડો કહો, જેમ કે છ દિવસ.",
+        c.STATES[c.ASK_DAYS]["example"]: "અઠવાડિયાનો વિચાર કરો: જે અઠવાડિયાના પૈસા બાકી છે, તેમાં કેટલા દિવસ કામે ગયા?",
+        c.STATES[c.ASK_RATE]["question_hi"]: "રોજની મજૂરી કેટલી નક્કી થઈ હતી?",
+        c.STATES[c.ASK_RATE]["simpler"]: "એક દિવસના કેટલા રૂપિયા નક્કી થયા હતા? જેમ કે સાતસો રૂપિયા.",
+        c.STATES[c.ASK_RATE]["example"]: "ઠેકેદારે એક દિવસના કેટલા કહ્યા હતા? ફક્ત રૂપિયા કહો.",
+        c.STATES[c.ASK_ADVANCE]["question_hi"]: "પહેલાં કોઈ એડવાન્સ મળ્યો હતો?",
+        c.STATES[c.ASK_ADVANCE]["simpler"]: "કામ પહેલાં કેટલા પૈસા મળ્યા હતા? ન મળ્યા હોય તો ના કહો.",
+        c.STATES[c.ASK_ADVANCE]["example"]: "કામ શરૂ થતાં પહેલાં કે વચ્ચે, મજૂરીમાંથી કપાવાના કેટલા પૈસા લીધા હતા?",
+        c.STATES[c.ASK_PAYMENTS]["question_hi"]: "અત્યાર સુધી કેટલા પૈસા મળ્યા?",
+        c.STATES[c.ASK_PAYMENTS]["simpler"]: "એડવાન્સ સિવાય અત્યાર સુધી કેટલા રૂપિયા મળ્યા? કંઈ ન મળ્યું હોય તો ના કહો.",
+        c.STATES[c.ASK_PAYMENTS]["example"]: "આ કામ માટે હાથમાં કેટલા રૂપિયા આવ્યા છે? કંઈ ન આવ્યું હોય તો કંઈ નહીં કહો.",
+        c.STATES[c.CONFIRM]["simpler"]: "આ બધું બરાબર છે? હા કે ના કહો.",
+        c.STATES[c.ASK_SEND]["simpler"]: "મેસેજ મોકલું, ફરિયાદનો મુસદ્દો બનાવું, કે ફક્ત કેસ સેવ કરું? એક કહો.",
+        c.RESTART: "ઠીક છે, ફરીથી શરૂ કરીએ. તમે કેટલા દિવસ કામ કર્યું?",
+        c.PREVIEW: "આ મેસેજ છે. જોઈ લો, પછી વોટ્સએપ પર મોકલો બટન દબાવો.",
+        c.NO_SEND: "ઠીક છે, મેસેજ મોકલતો નથી. તમારો હિસાબ સ્ક્રીન પર છે.",
+        c.SENT: "વોટ્સએપ ખૂલ્યું છે. મેસેજ મોકલો. આભાર.",
+        c.DONE_LINE: "હિસાબ થઈ ગયો. આભાર.",
+        c.CHOICES: "હવે શું કરું: મેસેજ મોકલું, ફરિયાદ કરું, કે ફક્ત કેસ સેવ કરું?",
+        c.SAVED: "કેસ સેવ થયો. હેશ કાર્ડ પર છે. પછી મેસેજ કે ફરિયાદ પણ કરી શકો.",
+        c.ESCALATED: "ફરિયાદનો મુસદ્દો સ્ક્રીન પર છે. કૉપી કરીને સમાધાન પોર્ટલ પર કે શ્રમ કચેરીમાં આપો.",
+        c.EXTRAS_Q: "ઠીક છે. કેટલા કલાક ઓવરટાઇમ કર્યો, એક કલાકના કેટલા, અને કેટલી કપાત થઈ?",
+        c.EXTRAS_SIMPLER: "જેમ કે: દસ કલાક ઓવરટાઇમ, સો રૂપિયા કલાક, બસો કપાત. કંઈ ન હોય તો ના કહો.",
+        c.FOLLOWUP_Q: "નમસ્તે, પગાર સાથી ફરીથી. ગયા કેસ વિશે: ઠેકેદાર કે મેનેજરે શું કહ્યું?",
+        c.DELETE_ASK: "ખરેખર કેસ ડિલીટ કરું? તે પાછો નહીં આવે. હા કે ના કહો.",
+        c.DELETED: "કેસ ડિલીટ થયો. તેનો કોઈ રેકોર્ડ હવે નથી.",
+        c.NOT_DELETED: "ઠીક છે, કેસ ડિલીટ કર્યો નથી. ",
+        c.NO_CASE: "અત્યારે કોઈ સેવ કરેલો કેસ નથી. ",
+        c.ASSIST_NUMBER: "કોઈ વાંધો નહીં. કોઈ સાથીની મદદ લો. ",
+        c.ASSIST_ZERO: "કોઈ વાંધો નહીં, અત્યારે શૂન્ય ગણીએ. કન્ફર્મ કરતી વખતે બદલી શકો. ",
+        c.WHAT_WRONG: "શું ખોટું છે? દિવસ, રોજની મજૂરી, એડવાન્સ કે મળેલા પૈસા: સાચો આંકડો કહો.",
+        c.SORRY: "માફ કરજો, બરાબર સમજાયું નહીં. ",
+        c.HELPLINE: "અત્યારે પૂરો હિસાબ થયો નથી. તમે કહ્યું તે સ્ક્રીન પર છે. કોઈ સાથી, યુનિયન કે "
+                    "ઇન્ડિયા લેબરલાઇન 1800 1800 999 પાસેથી મદદ લો.",
+    }
+
+
+def _pieces(shown, lang="mr"):
     """Split a joined line back into known fixed lines (longest match first)."""
-    table = _table()
+    table = _table(lang)
     out, rest = [], shown
     while rest:
         for key in sorted(table, key=len, reverse=True):
@@ -69,7 +119,7 @@ def _pieces(shown):
                 rest = rest[len(key):].lstrip()
                 break
         else:
-            if "\u0900" <= rest[0] <= "\u097F":    # already Marathi (readback_mr / result_mr)
+            if _in_script(rest[0], lang):         # already localised (readback / result)
                 out.append(rest)
                 return out
             return None
@@ -81,13 +131,13 @@ def localise(session, line, lang=None):
     if lang:                              # the LLM already wrote this line in the worker's language
         return line, lang
     want = session.get("language", "hi")
-    if want == "mr":
-        if line[1] and any("ऀ" <= ch <= "ॿ" for ch in line[0]):
-            return line, "mr"             # already Marathi (readback_mr / result_mr)
-        parts = _pieces(line[0])
+    if want in SCRIPT:
+        if line[1] and _in_script(line[0], want):
+            return line, want             # already localised (readback / result / derived lines)
+        parts = _pieces(line[0], want)
         if parts:
             text = " ".join(p.strip() for p in parts)
-            return (text, text), "mr"
+            return (text, text), want
     return line, "hi"                     # Hindi, and the Hindi fallback for beta languages
 
 
@@ -121,4 +171,119 @@ def result_mr(case):
     else:
         parts.append(f"बाकी {_inr(case['outstanding'])}. आता काय करू: मेसेज पाठवू, तक्रार करू, की फक्त केस सेव्ह करू?")
     text = " ".join(parts)
+    return (text, text)
+
+
+def _inr_gu(n):
+    return f"{n} રૂપિયા"
+
+
+def readback_gu(f, offer_extras=False, extras=None):
+    adv = f"{_inr_gu(f['advance'])} એડવાન્સ" if f["advance"] else "એડવાન્સ નથી"
+    paid = f"{_inr_gu(f['payments'])} મળ્યા" if f["payments"] else "અત્યાર સુધી કંઈ મળ્યું નથી"
+    ex = ""
+    if extras and extras.get("overtime_hours"):
+        ex += f", {extras['overtime_hours']} કલાક ઓવરટાઇમ {extras['overtime_rate']} રૂપિયા કલાક"
+    if extras and extras.get("deductions"):
+        ex += f", {_inr_gu(extras['deductions'])} કપાત"
+    text = f"કન્ફર્મ કરું છું: {f['days']} દિવસ, રોજ {_inr_gu(f['rate'])}, {adv}, {paid}{ex}. બરાબર છે?"
+    if offer_extras:
+        text += " ઓવરટાઇમ કે કપાત હોય તો તે પણ કહો."
+    return (text, text)
+
+
+def result_gu(case):
+    parts = [f"કુલ કમાણી {_inr_gu(case['expected'])}."]
+    if case["received"]:
+        parts.append(f"એડવાન્સ {_inr_gu(case['advance'])}, અત્યાર સુધી મળ્યા {_inr_gu(case['payments'])}, "
+                     f"કુલ મળ્યા {_inr_gu(case['received'])}.")
+    else:
+        parts.append("અત્યાર સુધી કંઈ મળ્યું નથી.")
+    if case["outstanding"] <= 0:
+        parts.append("હિસાબ મુજબ કોઈ પૈસા બાકી નથી. કેસ સેવ થયો.")
+    else:
+        parts.append(f"બાકી {_inr_gu(case['outstanding'])}. હવે શું કરું: મેસેજ મોકલું, ફરિયાદ કરું, કે ફક્ત કેસ સેવ કરું?")
+    text = " ".join(parts)
+    return (text, text)
+
+
+# Derived numbers ("5-6 mahine, hafte mein 5 din — matlab kareeb 130 din. Sahi hai?") in mr / gu.
+# Python computed the number; only the words change. Same assumptions as conversation._confirm_line.
+_W = {
+    "mr": {"month": ("महिना", "महिने"), "week": ("आठवडा", "आठवडे"), "day": ("दिवस", "दिवस"),
+           "freq": "आठवड्यात {d} दिवस", "rate": {"day": "रोज {n}", "week": "आठवड्याचे {n}",
+                                                  "month": "महिन्याचे {n}", "trip": "ट्रिपचे {n}"},
+           "both": "{p}, {f} — म्हणजे साधारण {v} दिवस. बरोबर आहे का?",
+           "month_only": "{p}, महिन्याचे {w} कामाचे दिवस — म्हणजे साधारण {v} दिवस. बरोबर आहे का, की आठवड्यात कमी दिवस जात होतात?",
+           "week_only": "{p}, आठवड्याचे {w} दिवस — म्हणजे {v} दिवस. बरोबर आहे का, की आठवड्यात कमी दिवस होते?",
+           "period_only": "{p} सांगितलं: {v} दिवस लिहू का?",
+           "rate_month": "{r} — म्हणजे रोजचे साधारण {v} रुपये ({w} कामाचे दिवस). बरोबर आहे का?",
+           "rate_week": "{r} — म्हणजे रोजचे साधारण {v} रुपये ({w} दिवसांचा आठवडा). बरोबर आहे का?",
+           "rate_trip": "{r}, दिवसात {n} ट्रिप — म्हणजे रोजचे {v} रुपये. बरोबर आहे का?",
+           "generic": "साधारण {v}. बरोबर आहे का?",
+           "said": {"days": "ठीक आहे, {v} दिवस. ", "rate": "ठीक आहे, रोज {v} रुपये. "},
+           "also": {"days": "{v} दिवस. ", "rate": "रोज {v}. ", "advance": "ॲडव्हान्स {v}. ", "payments": "{v} मिळाले. "}},
+    "gu": {"month": ("મહિનો", "મહિના"), "week": ("અઠવાડિયું", "અઠવાડિયા"), "day": ("દિવસ", "દિવસ"),
+           "freq": "અઠવાડિયે {d} દિવસ", "rate": {"day": "રોજ {n}", "week": "અઠવાડિયાના {n}",
+                                                  "month": "મહિનાના {n}", "trip": "ટ્રિપના {n}"},
+           "both": "{p}, {f} — એટલે આશરે {v} દિવસ. બરાબર છે?",
+           "month_only": "{p}, મહિનાના {w} કામના દિવસ — એટલે આશરે {v} દિવસ. બરાબર છે, કે અઠવાડિયે ઓછા દિવસ જતા હતા?",
+           "week_only": "{p}, અઠવાડિયાના {w} દિવસ — એટલે {v} દિવસ. બરાબર છે, કે અઠવાડિયે ઓછા દિવસ હતા?",
+           "period_only": "{p} કહ્યું: {v} દિવસ લખું?",
+           "rate_month": "{r} — એટલે રોજના આશરે {v} રૂપિયા ({w} કામના દિવસ). બરાબર છે?",
+           "rate_week": "{r} — એટલે રોજના આશરે {v} રૂપિયા ({w} દિવસનું અઠવાડિયું). બરાબર છે?",
+           "rate_trip": "{r}, દિવસમાં {n} ટ્રિપ — એટલે રોજના {v} રૂપિયા. બરાબર છે?",
+           "generic": "આશરે {v}. બરાબર છે?",
+           "said": {"days": "ઠીક છે, {v} દિવસ. ", "rate": "ઠીક છે, રોજ {v} રૂપિયા. "},
+           "also": {"days": "{v} દિવસ. ", "rate": "રોજ {v}. ", "advance": "એડવાન્સ {v}. ", "payments": "{v} મળ્યા. "}},
+}
+
+
+def _latest(observations, kind):
+    found = [o for o in observations if o.get("type") == kind]
+    return found[-1] if found else None
+
+
+def confirm_line_local(lang, slot, entry, observations):
+    """The derived-number question in mr / gu, or None (the caller keeps the Hindi line)."""
+    if lang not in _W:
+        return None
+    import derive
+    w, v = _W[lang], entry["value"]
+    line = w["generic"].format(v=v)
+    if slot == "days":
+        period, freq = _latest(observations, "period"), _latest(observations, "frequency")
+        p = None
+        if period:
+            n, _ = derive._period_text(period)
+            p = f"{n} {w[period.get('unit', 'day')][0 if n == '1' else 1]}"
+        if period and freq and period.get("unit") != "day":
+            line = w["both"].format(p=p, f=w["freq"].format(d=derive._fmt(freq["days_per_week"])), v=v)
+        elif period and period.get("unit") == "month":
+            line = w["month_only"].format(p=p, w=derive.WORK_DAYS_PER_MONTH, v=v)
+        elif period and period.get("unit") == "week":
+            line = w["week_only"].format(p=p, w=derive.DEFAULT_DAYS_PER_WEEK, v=v)
+        elif period:
+            line = w["period_only"].format(p=p, v=v)
+    elif slot == "rate":
+        r = _latest(observations, "rate")
+        if r and r.get("per") in ("month", "week", "trip"):
+            lo, hi = derive._span(r)
+            n = derive._fmt(lo) if lo == hi else f"{derive._fmt(lo)}-{derive._fmt(hi)}"
+            said = w["rate"][r["per"]].format(n=n)
+            if r["per"] == "trip":
+                t = _latest(observations, "trips")
+                line = w["rate_trip"].format(r=said, n=derive._fmt(t["per_day"]) if t else "?", v=v)
+            else:
+                line = w["rate_" + r["per"]].format(r=said, v=v, w=derive.WORK_DAYS_PER_MONTH if r["per"] == "month"
+                                                    else derive.DEFAULT_DAYS_PER_WEEK)
+    return (line, line)
+
+
+def said_local(lang, slot, value, also):
+    """"Theek hai, 130 din. Roz 700." in mr / gu, or None."""
+    if lang not in _W:
+        return None
+    w = _W[lang]
+    text = w["said"][slot].format(v=value) + "".join(w["also"][k].format(v=v) for k, v in also.items())
     return (text, text)

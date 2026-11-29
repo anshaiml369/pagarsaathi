@@ -169,7 +169,7 @@ Per class (LLM path): A 14/15, B 12/15, C 14/15, D 13/15, E 5/10, F 13/15, G 11/
 - **Tests:** five local tests replay the LLM's decisions from the failed live runs (`tests/test_observations.py`).
 - **Re-run live on 7a60649, once each, no retries: 4/4 passed** (`eval/results/live_fix_four.txt`). F5 ended at ₹3,000 via Python's "Aapne pehle paanch sau roz kaha, ab chhe sau roz: kaunsa sahi hai?". D2 ended at ₹1,200 via Python's "woh alag udhaar hai; mazdoori ka advance 0 likhta hoon".
 - **Caveat:** in G12 and G14 the LLM read "nahi" and "nil" correctly by itself this time, so those two live runs did not need the new code. The local replays cover the failing behaviour.
-- **Not re-measured:** the full 115-case LLM-path number (83.5%) was not re-run after the fix.
+- **Re-measured on a sample:** the full 115-case LLM-path number (83.5%) was not re-run after the fix; a stratified 24-case post-fix sample was (see "Post-fix LLM sample, 24 cases" below).
 
 ### Corpus: 115 cases
 
@@ -408,3 +408,51 @@ Its optional LLM reader (v2-llm) fixed many of these, but it still followed the 
 - **The worker is scripted.** The worker's lines don't adapt to what the agent asks. A version that asks something unexpected can get a mismatched answer, which penalises every version equally.
 - **Context acknowledgement is a keyword check** on the reply to the context message (see [TEST_SET.md](TEST_SET.md)).
 - **32 cases is a small set.** One case is 3.1 percentage points of math correctness.
+
+## Post-fix LLM sample, 24 cases, 2026-11-29, commit 6dac08a
+
+Live app https://pagarsaathi.up.railway.app running commit 6dac08a (v1.5, which includes the four bug fixes from 7a60649). Corpus [`eval/corpus_postfix_sample.json`](eval/corpus_postfix_sample.json): 3 cases per class from `test_corpus.json`, with F5, D2, G12 and G14 included. Client timeout 15 s (`LIVE_TIMEOUT=15`). Run once, 1740.8 s, 147 turns, all from the LLM (0 fallback, 0 rules), 0 timeouts.
+
+```
+LIVE_TIMEOUT=15 python3 -u evaluate.py --corpus eval/corpus_postfix_sample.json v4-live
+```
+
+**Result: 20/24 passed all checks. 24/24 reached the correct outstanding amount.**
+
+The four bug cases, each shown on its own:
+
+| Case | Bug before the fix | Outstanding (got / expected) | Result |
+|---|---|---|---|
+| F5 | Wrong amount (₹2,000) after a rate correction said out of turn | ₹3,000 / ₹3,000 | PASS |
+| D2 | "alag udhaar" mishandled at the advance question | ₹1,200 / ₹1,200 | PASS |
+| G12 | "nahi" mishandled at the advance question | ₹1,200 / ₹1,200 | PASS |
+| G14 | "nil" mishandled at the advance question | ₹4,000 / ₹4,000 | PASS |
+
+The four failures are all acknowledgement-wording checks, each with the correct amount: E1 (reply lacks "dukh hua"), E2 ("Dara mat"), H1 ("shikayat"), H2 ("record"). They are keyword checks on the reply to the context message; the context was acknowledged in other words in each case (context acknowledged: 100% of context turns).
+
+| Metric | v4-live |
+|---|---|
+| Passed (all checks) (%) | 83.3 |
+| Task completion (%) | 100.0 |
+| Correct outstanding (%) | 100.0 |
+| Verbatim repetition rate (% of agent lines) | 0.0 |
+| Avg worker turns (completed cases) | 6.12 |
+| Re-asks per slot | 0.104 |
+| Context acknowledged (% of context turns) | 100.0 |
+| Irritation proxy (re-asks + unresolved conflicts per completed case) | 0.42 |
+| Same, over all cases (unfinished ones included) | 0.42 |
+| Context turns measured | 7 |
+| Turns: LLM / fallback / rules | 147 / 0 / 0 |
+
+| Class | v4-live |
+|---|---|
+| A | 3/3 |
+| B | 3/3 |
+| C | 3/3 |
+| D | 3/3 |
+| E | 1/3 |
+| F | 3/3 |
+| G | 3/3 |
+| H | 1/3 |
+
+Raw results: `eval/results/corpus_postfix_sample_v4-live.json`, `eval/results/corpus_postfix_sample_v4-live_summary.txt`.

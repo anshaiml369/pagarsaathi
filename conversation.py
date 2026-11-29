@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 import audit
 import derive
 import observe
-from i18n import localise, readback_mr, result_mr
+from i18n import confirm_line_local, localise, readback_gu, readback_mr, result_gu, result_mr, said_local
 
 from hinglish_numbers import amount_groups, parse_amounts, parse_yes_no, says_none, says_nothing, to_words, tokens
 from wage_math import calculate_wages, payment_request
@@ -167,6 +167,8 @@ def opening(session):
 def readback(f, lang="hi", offer_extras=False, extras=None):
     if lang == "mr":
         return readback_mr(f, offer_extras, extras)
+    if lang == "gu":
+        return readback_gu(f, offer_extras, extras)
     adv = (f"{to_words(f['advance'])} advance", f"{f['advance']} रुपये एडवांस") if f["advance"] else \
           ("koi advance nahi", "कोई एडवांस नहीं")
     paid = (f"{to_words(f['payments'])} paid", f"{f['payments']} रुपये मिले") if f["payments"] else \
@@ -192,6 +194,8 @@ def result_line(case, lang="hi"):
     """Reads every line of the card aloud, then offers the three choices (or ends when ₹0 is owed)."""
     if lang == "mr":
         return result_mr(case)
+    if lang == "gu":
+        return result_gu(case)
     shown = [f"Kul kamaai {to_words(case['expected'])}."]
     spoken = [f"कुल कमाई {case['expected']} रुपये।"]
     if case["received"]:
@@ -537,12 +541,12 @@ def _mix(session, llm, py):
         return py, None
     if lang in BETA_FIXED_HINDI:          # beta: never one reply in two voices; the fixed line wins
         return py, None
-    if lang == "mr":
-        return _join(llm, localise(session, py)[0]), "mr"
+    if lang in ("mr", "gu"):
+        return _join(llm, localise(session, py)[0]), lang
     return _join(llm, py), None
 
 
-_SCRIPT = {"mr": ("\u0900", "\u097F"), "bn": ("\u0980", "\u09FF"), "ta": ("\u0B80", "\u0BFF"),
+_SCRIPT = {"mr": ("\u0900", "\u097F"), "gu": ("\u0A80", "\u0AFF"), "bn": ("\u0980", "\u09FF"), "ta": ("\u0B80", "\u0BFF"),
            "te": ("\u0C00", "\u0C7F")}
 
 
@@ -558,7 +562,7 @@ def _script_ok(session, line):
 
 def _llm_lang(session):
     lang = session.get("language", "hi")
-    return lang if lang in ("mr",) + BETA_FIXED_HINDI else None
+    return lang if lang in ("mr", "gu") + BETA_FIXED_HINDI else None
 
 
 _CORRECTION = {"nahi", "nahin", "galat", "sorry", "actually", "matlab", "asal", "sahi", "दरअसल", "गलत", "नहीं",
@@ -913,13 +917,14 @@ def mark_sent(session):
 
 # Words that say which fact an amount belongs to: "6 din", "700 roz", "500 advance", "3000 mile".
 _TAGS = {
-    "days": {"din", "dino", "dinon", "day", "days", "दिन", "दिनों", "divas", "दिवस"},
+    "days": {"din", "dino", "dinon", "day", "days", "दिन", "दिनों", "divas", "दिवस", "દિવસ"},
     "rate": {"roz", "roj", "rozana", "daily", "rate", "dihadi", "dihaadi", "mazdoori", "per", "रोज़", "रोज",
-             "रोजाना", "रोज़ाना", "दिहाड़ी", "मज़दूरी", "मजदूरी", "मजुरी", "majuri", "रोजची"},
+             "रोजाना", "रोज़ाना", "दिहाड़ी", "मज़दूरी", "मजदूरी", "मजुरी", "majuri", "रोजची", "રોજ", "રોજની",
+             "મજૂરી"},
     "advance": {"advance", "advanced", "peshgi", "एडवांस", "पेशगी", "ॲडव्हान्स", "अ‍ॅडव्हान्स", "अॅडव्हान्स", "ऍडव्हान्स",
-                "एडव्हान्स", "उचल"},
+                "एडव्हान्स", "उचल", "એડવાન્સ", "ઉપાડ"},
     "payments": {"mile", "mila", "mili", "milaa", "paid", "received", "diye", "diya", "payment", "मिले", "मिला",
-                 "मिली", "दिए", "दिया", "milale", "मिळाले", "मिळाला"},
+                 "मिली", "दिए", "दिया", "milale", "मिळाले", "मिळाला", "મળ્યા", "મળ્યો", "મળ્યું"},
 }
 _TAGS = {f: {unicodedata.normalize("NFC", w) for w in ws} for f, ws in _TAGS.items()}
 
@@ -1261,7 +1266,12 @@ def _confirm_pending(session, prefix=None, also=None):
     for slot, v in (also or {}).items():
         session["facts"][slot] = v
         said = _with(said, (f"{SLOT_HI[slot][0].capitalize()} {v}. ", f"{v} {SLOT_HI[slot][1]}। "))
-    nxt = _ask_next(session, prefix=_join(prefix, said) if prefix else said)
+    local = said_local(session.get("language"), p["slot"], p["value"], also or {})
+    if local:                    # Marathi / Gujarati: the acknowledgement and the next question both localised
+        nxt = _join(local, localise(session, _ask_next(session))[0])
+        nxt = _join(prefix, nxt) if prefix else nxt
+    else:
+        nxt = _ask_next(session, prefix=_join(prefix, said) if prefix else said)
     return _reply(session, nxt, action="python_confirmed_derived", qtype="ask_number:" + SLOT_OF.get(session["state"], ""),
                   parsed={"field": p["slot"], "value": p["value"]}, facts=dict(session["facts"]))
 
@@ -1269,7 +1279,8 @@ def _confirm_pending(session, prefix=None, also=None):
 def _present(session, slot, entry, prefix=None):
     session["pending_derived"] = {"slot": slot, "value": entry["value"], "formula": entry["formula"]}
     session["state"] = ASK_STATE[slot]
-    line = _confirm_line(slot, entry, session["observations"])
+    line = confirm_line_local(session.get("language"), slot, entry, session["observations"]) or \
+        _confirm_line(slot, entry, session["observations"])
     if session["node_path"][-1] != "DERIVE":
         session["node_path"].append("DERIVE")
     return _reply(session, _with(prefix, line), action="confirm_derived", qtype=f"confirm_derived:{slot}",

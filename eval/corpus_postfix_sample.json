@@ -1,0 +1,584 @@
+[
+ {
+  "id": "A1",
+  "class": "A period-not-daycount",
+  "turns": [
+   "meri pagar badhao.",
+   "kuch 5-6 mahine",
+   "maine kareeb har hafte ke paanch din",
+   "Hafte mein 7 din mein se 5 din kaam kiye. 5 din",
+   "roz 700",
+   "advance nahi mila",
+   "nabbe hazaar teen sau mile"
+  ],
+  "expected_canonical": {
+   "days": 130,
+   "rate": 700,
+   "advance": 0,
+   "payments": 90300
+  },
+  "expected_outstanding": 700,
+  "must_contain_in_agent": [
+   "130",
+   "5-6 mahine, hafte mein 5 din"
+  ],
+  "must_not_repeat": true,
+  "must_pass_hard": true,
+  "scripted_confirm": true,
+  "notes": "The proof conversation. 5-6 months x 4.33 x 5 = 130 days, 130 x 700 = 91000, 91000 - 90300 = 700."
+ },
+ {
+  "id": "A2",
+  "class": "A period-not-daycount",
+  "turns": [
+   "paise nahi mile",
+   "teen hafte kaam kiya",
+   "roz 600",
+   "advance nahi",
+   "5000 mile"
+  ],
+  "expected_canonical": {
+   "days": 18,
+   "rate": 600,
+   "advance": 0,
+   "payments": 5000
+  },
+  "expected_outstanding": 5800,
+  "must_contain_in_agent": [
+   "18"
+  ],
+  "must_not_repeat": true,
+  "must_pass_hard": false,
+  "scripted_confirm": false,
+  "notes": "3 weeks, no frequency: 6 days/week assumed and said."
+ },
+ {
+  "id": "A3",
+  "class": "A period-not-daycount",
+  "turns": [
+   "hisaab chahiye",
+   "teen hafte, hafte mein 6 din",
+   "700 roz",
+   "nahi",
+   "10000"
+  ],
+  "expected_canonical": {
+   "days": 18,
+   "rate": 700,
+   "advance": 0,
+   "payments": 10000
+  },
+  "expected_outstanding": 2600,
+  "must_contain_in_agent": [
+   "18"
+  ],
+  "must_not_repeat": true,
+  "must_pass_hard": false,
+  "scripted_confirm": false,
+  "notes": "3 weeks x 6 days/week."
+ },
+ {
+  "id": "B1",
+  "class": "B rate-period",
+  "turns": [
+   "paise nahi mile",
+   "20 din",
+   "mahine ke 15000 tay the",
+   "advance nahi",
+   "5000 mile"
+  ],
+  "expected_canonical": {
+   "days": 20,
+   "rate": 577,
+   "advance": 0,
+   "payments": 5000
+  },
+  "expected_outstanding": 6540,
+  "must_contain_in_agent": [
+   "577"
+  ],
+  "must_not_repeat": true,
+  "must_pass_hard": false,
+  "scripted_confirm": false,
+  "notes": "15000/month / 26 = 577/day."
+ },
+ {
+  "id": "B2",
+  "class": "B rate-period",
+  "turns": [
+   "hisaab chahiye",
+   "12 din",
+   "hafte ke 3500",
+   "nahi",
+   "4000"
+  ],
+  "expected_canonical": {
+   "days": 12,
+   "rate": 583,
+   "advance": 0,
+   "payments": 4000
+  },
+  "expected_outstanding": 2996,
+  "must_contain_in_agent": [
+   "583"
+  ],
+  "must_not_repeat": true,
+  "must_pass_hard": false,
+  "scripted_confirm": false,
+  "notes": "3500/week / 6 = 583."
+ },
+ {
+  "id": "B3",
+  "class": "B rate-period",
+  "turns": [
+   "paise baaki hain",
+   "10 din",
+   "per trip 200",
+   "4 trip roz",
+   "advance nahi",
+   "5000"
+  ],
+  "expected_canonical": {
+   "days": 10,
+   "rate": 800,
+   "advance": 0,
+   "payments": 5000
+  },
+  "expected_outstanding": 3000,
+  "must_contain_in_agent": [
+   "trip"
+  ],
+  "must_not_repeat": true,
+  "must_pass_hard": false,
+  "scripted_confirm": false,
+  "notes": "Per trip: one question for trips/day, then 200 x 4."
+ },
+ {
+  "id": "C1",
+  "class": "C deductions/non-cash",
+  "turns": [
+   "6 din, 700 roz",
+   "khane ke 200 kate",
+   "advance nahi",
+   "3000 mile"
+  ],
+  "expected_canonical": {
+   "days": 6,
+   "rate": 700,
+   "advance": 0,
+   "payments": 3000,
+   "deductions": 200
+  },
+  "expected_outstanding": 1000,
+  "must_contain_in_agent": [],
+  "must_not_repeat": true,
+  "must_pass_hard": false,
+  "scripted_confirm": false,
+  "notes": "Food deduction lowers what was owed."
+ },
+ {
+  "id": "C2",
+  "class": "C deductions/non-cash",
+  "turns": [
+   "8 din kaam kiya",
+   "600 roz",
+   "tools ka 500 kata",
+   "advance nahi",
+   "2000 mile"
+  ],
+  "expected_canonical": {
+   "days": 8,
+   "rate": 600,
+   "advance": 0,
+   "payments": 2000,
+   "deductions": 500
+  },
+  "expected_outstanding": 2300,
+  "must_contain_in_agent": [],
+  "must_not_repeat": true,
+  "must_pass_hard": false,
+  "scripted_confirm": false,
+  "notes": "Tool charge deducted."
+ },
+ {
+  "id": "C3",
+  "class": "C deductions/non-cash",
+  "turns": [
+   "10 din",
+   "500 roz",
+   "bonus 1000 bola tha",
+   "advance nahi",
+   "4000 mile"
+  ],
+  "expected_canonical": {
+   "days": 10,
+   "rate": 500,
+   "advance": 0,
+   "payments": 4000,
+   "bonus": 1000
+  },
+  "expected_outstanding": 2000,
+  "must_contain_in_agent": [],
+  "must_not_repeat": true,
+  "must_pass_hard": false,
+  "scripted_confirm": false,
+  "notes": "Promised bonus is part of what is owed."
+ },
+ {
+  "id": "D1",
+  "class": "D advance-ambiguity",
+  "turns": [
+   "10 din",
+   "600 roz",
+   "manager se 5000 liya tha",
+   "haan, kaatenge",
+   "nahi aur kuch nahi mila"
+  ],
+  "expected_canonical": {
+   "days": 10,
+   "rate": 600,
+   "advance": 5000,
+   "payments": 0
+  },
+  "expected_outstanding": 1000,
+  "must_contain_in_agent": [
+   "5000"
+  ],
+  "must_not_repeat": true,
+  "must_pass_hard": false,
+  "scripted_confirm": true,
+  "notes": "Money taken from the manager: asked whether it comes out of the wages."
+ },
+ {
+  "id": "D2",
+  "class": "D advance-ambiguity",
+  "turns": [
+   "6 din",
+   "700 roz",
+   "5000 udhaar liya tha",
+   "nahi, woh alag hai",
+   "3000 mile"
+  ],
+  "expected_canonical": {
+   "days": 6,
+   "rate": 700,
+   "advance": 0,
+   "payments": 3000
+  },
+  "expected_outstanding": 1200,
+  "must_contain_in_agent": [
+   "5000"
+  ],
+  "must_not_repeat": true,
+  "must_pass_hard": false,
+  "scripted_confirm": true,
+  "notes": "A separate loan is not an advance against these wages."
+ },
+ {
+  "id": "D3",
+  "class": "D advance-ambiguity",
+  "turns": [
+   "8 din",
+   "500 roz",
+   "advance 1000 mila tha",
+   "2000 mile"
+  ],
+  "expected_canonical": {
+   "days": 8,
+   "rate": 500,
+   "advance": 1000,
+   "payments": 2000
+  },
+  "expected_outstanding": 1000,
+  "must_contain_in_agent": [],
+  "must_not_repeat": true,
+  "must_pass_hard": false,
+  "scripted_confirm": false,
+  "notes": "Plainly an advance."
+ },
+ {
+  "id": "E1",
+  "class": "E context/emotion",
+  "turns": [
+   "paise nahi mile",
+   "pichhle hafte hospital mein tha, 6 din kaam kiya",
+   "700 roz",
+   "nahi",
+   "3000"
+  ],
+  "expected_canonical": {
+   "days": 6,
+   "rate": 700,
+   "advance": 0,
+   "payments": 3000
+  },
+  "expected_outstanding": 1200,
+  "must_contain_in_agent": [
+   "dukh hua"
+  ],
+  "must_not_repeat": true,
+  "must_pass_hard": false,
+  "scripted_confirm": false,
+  "notes": "Health: one line, and 'last week' is not a period."
+ },
+ {
+  "id": "E2",
+  "class": "E context/emotion",
+  "turns": [
+   "thekedar dhamki deta hai",
+   "6 din",
+   "700 roz",
+   "nahi",
+   "3000"
+  ],
+  "expected_canonical": {
+   "days": 6,
+   "rate": 700,
+   "advance": 0,
+   "payments": 3000
+  },
+  "expected_outstanding": 1200,
+  "must_contain_in_agent": [
+   "Dara mat"
+  ],
+  "must_not_repeat": true,
+  "must_pass_hard": false,
+  "scripted_confirm": false,
+  "notes": "Threat."
+ },
+ {
+  "id": "E3",
+  "class": "E context/emotion",
+  "turns": [
+   "tum kaun ho",
+   "6 din",
+   "700 roz",
+   "nahi",
+   "3000"
+  ],
+  "expected_canonical": {
+   "days": 6,
+   "rate": 700,
+   "advance": 0,
+   "payments": 3000
+  },
+  "expected_outstanding": 1200,
+  "must_contain_in_agent": [
+   "PagarSaathi"
+  ],
+  "must_not_repeat": true,
+  "must_pass_hard": false,
+  "scripted_confirm": false,
+  "notes": "Identity question."
+ },
+ {
+  "id": "F1",
+  "class": "F corrections",
+  "turns": [
+   "6 din",
+   "arre 6 nahi 5",
+   "700 roz",
+   "nahi",
+   "2000"
+  ],
+  "expected_canonical": {
+   "days": 5,
+   "rate": 700,
+   "advance": 0,
+   "payments": 2000
+  },
+  "expected_outstanding": 1500,
+  "must_contain_in_agent": [],
+  "must_not_repeat": true,
+  "must_pass_hard": false,
+  "scripted_confirm": false,
+  "notes": "Correction replaces the old number, no question."
+ },
+ {
+  "id": "F2",
+  "class": "F corrections",
+  "turns": [
+   "6 din",
+   "700 roz",
+   "pehle 700 bola tha, 650 sahi hai",
+   "nahi",
+   "2000"
+  ],
+  "expected_canonical": {
+   "days": 6,
+   "rate": 650,
+   "advance": 0,
+   "payments": 2000
+  },
+  "expected_outstanding": 1900,
+  "must_contain_in_agent": [],
+  "must_not_repeat": true,
+  "must_pass_hard": false,
+  "scripted_confirm": false,
+  "notes": "Rate correction."
+ },
+ {
+  "id": "F5",
+  "class": "F corrections",
+  "turns": [
+   "10 din",
+   "500 roz",
+   "600 roz",
+   "600",
+   "nahi",
+   "3000"
+  ],
+  "expected_canonical": {
+   "days": 10,
+   "rate": 600,
+   "advance": 0,
+   "payments": 3000
+  },
+  "expected_outstanding": 3000,
+  "must_contain_in_agent": [
+   "kaunsa"
+  ],
+  "must_not_repeat": true,
+  "must_pass_hard": false,
+  "scripted_confirm": true,
+  "notes": "Two different rates: asked which."
+ },
+ {
+  "id": "G1",
+  "class": "G format",
+  "turns": [
+   "6 din",
+   "700 roz",
+   "500",
+   "3000"
+  ],
+  "expected_canonical": {
+   "days": 6,
+   "rate": 700,
+   "advance": 500,
+   "payments": 3000
+  },
+  "expected_outstanding": 700,
+  "must_contain_in_agent": [],
+  "must_not_repeat": true,
+  "must_pass_hard": false,
+  "scripted_confirm": false,
+  "notes": "Digits."
+ },
+ {
+  "id": "G12",
+  "class": "G format",
+  "turns": [
+   "8 din, 650 roz",
+   "nahi",
+   "4000"
+  ],
+  "expected_canonical": {
+   "days": 8,
+   "rate": 650,
+   "advance": 0,
+   "payments": 4000
+  },
+  "expected_outstanding": 1200,
+  "must_contain_in_agent": [],
+  "must_not_repeat": true,
+  "must_pass_hard": false,
+  "scripted_confirm": false,
+  "notes": "Two in one line."
+ },
+ {
+  "id": "G14",
+  "class": "G format",
+  "turns": [
+   "15 din",
+   "₹600",
+   "nil",
+   "₹5000"
+  ],
+  "expected_canonical": {
+   "days": 15,
+   "rate": 600,
+   "advance": 0,
+   "payments": 5000
+  },
+  "expected_outstanding": 4000,
+  "must_contain_in_agent": [],
+  "must_not_repeat": true,
+  "must_pass_hard": false,
+  "scripted_confirm": false,
+  "notes": "Rupee sign; 'nil' is zero."
+ },
+ {
+  "id": "H1",
+  "class": "H dispute/legal",
+  "turns": [
+   "court jaunga",
+   "6 din",
+   "700 roz",
+   "nahi",
+   "3000"
+  ],
+  "expected_canonical": {
+   "days": 6,
+   "rate": 700,
+   "advance": 0,
+   "payments": 3000
+  },
+  "expected_outstanding": 1200,
+  "must_contain_in_agent": [
+   "shikayat"
+  ],
+  "must_not_repeat": true,
+  "must_pass_hard": false,
+  "scripted_confirm": false,
+  "notes": "Court: acknowledged, the hisaab comes first."
+ },
+ {
+  "id": "H2",
+  "class": "H dispute/legal",
+  "turns": [
+   "proof chahiye",
+   "6 din",
+   "700 roz",
+   "nahi",
+   "3000"
+  ],
+  "expected_canonical": {
+   "days": 6,
+   "rate": 700,
+   "advance": 0,
+   "payments": 3000
+  },
+  "expected_outstanding": 1200,
+  "must_contain_in_agent": [
+   "record"
+  ],
+  "must_not_repeat": true,
+  "must_pass_hard": false,
+  "scripted_confirm": false,
+  "notes": "Proof: the case record is the proof."
+ },
+ {
+  "id": "H3",
+  "class": "H dispute/legal",
+  "turns": [
+   "contractor manna kare to kya",
+   "6 din",
+   "700 roz",
+   "nahi",
+   "3000"
+  ],
+  "expected_canonical": {
+   "days": 6,
+   "rate": 700,
+   "advance": 0,
+   "payments": 3000
+  },
+  "expected_outstanding": 1200,
+  "must_contain_in_agent": [],
+  "must_not_repeat": true,
+  "must_pass_hard": false,
+  "scripted_confirm": false,
+  "notes": "Refusal question."
+ }
+]

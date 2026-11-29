@@ -13,17 +13,19 @@ from hinglish_numbers import _number_groups, parse_yes_no, says_none, tokens
 
 N = lambda *ws: {unicodedata.normalize("NFC", w) for w in ws}  # noqa: E731
 
-MONTH = N("mahina", "mahine", "mahino", "mahinon", "month", "months", "महीना", "महीने", "महीनों", "महिना", "महिने")
-WEEK = N("hafta", "hafte", "hafton", "week", "weeks", "हफ़्ता", "हफ्ता", "हफ़्ते", "हफ्ते", "आठवडा", "आठवडे")
-DAY = N("din", "dino", "dinon", "day", "days", "दिन", "दिनों", "divas", "दिवस")
+MONTH = N("mahina", "mahine", "mahino", "mahinon", "month", "months", "महीना", "महीने", "महीनों", "महिना", "महिने", "મહિનો", "મહિના")
+WEEK = N("hafta", "hafte", "hafton", "week", "weeks", "हफ़्ता", "हफ्ता", "हफ़्ते", "हफ्ते", "आठवडा", "आठवडे", "आठवड्यात",
+         "आठवड्याला", "અઠવાડિયું", "અઠવાડિયા", "અઠવાડિયે")
+DAY = N("din", "dino", "dinon", "day", "days", "दिन", "दिनों", "divas", "दिवस", "દિવસ")
 YEAR = N("saal", "year", "years", "baras", "साल", "बरस", "varsh")
 RATE_DAY = N("roz", "roj", "rozana", "daily", "dihadi", "dihaadi", "रोज़", "रोज", "रोजाना", "रोज़ाना", "दिहाड़ी",
-             "majuri", "मजुरी", "rate")
+             "majuri", "मजुरी", "rate", "રોજ", "મજૂરી")
 TRIP = N("trip", "trips", "chakkar", "fera", "phera", "ट्रिप", "चक्कर", "फेरा")
-ADVANCE = N("advance", "advanced", "peshgi", "एडवांस", "पेशगी", "ॲडव्हान्स", "उचल")
+ADVANCE = N("advance", "advanced", "peshgi", "एडवांस", "पेशगी", "ॲडव्हान्स", "उचल", "એડવાન્સ", "ઉપાડ")
 LOAN = N("loan", "udhaar", "udhar", "karz", "karza", "qarz", "karj", "उधार", "कर्ज़", "कर्ज", "लोन", "liya", "liye",
          "लिया")
 PAID = N("mile", "mila", "mili", "milaa", "paid", "received", "payment", "मिले", "मिला", "मिली", "मिळाले", "मिळाला",
+         "મળ્યા", "મળ્યો", "મળ્યું",
          "upi", "cash", "nakad", "gpay", "phonepe", "paytm", "transfer")
 GAVE = N("diye", "diya", "दिए", "दिया")
 CUT = N("kata", "kaata", "kate", "kaate", "kaat", "kat", "katauti", "katoti", "deduction", "deductions", "jurmana",
@@ -140,7 +142,7 @@ def extract(text, frame=None):
         # "pichhle hafte" / "is hafte" is a time reference, not a frequency
         per_week = re.search(r"(?<!pichhle )(?<!pichle )(?<!is )(?<!agle )(?<!last )(?<!this )"
                              r"(hafte|हफ्ते|हफ़्ते|week)\S*\s+(mein|me|ke|में|के)\b|\b(har|every|per|हर)\s+(hafte|week|हफ्ते|हफ़्ते)|"
-                             r"din\s+(hafte|week)", t)
+                             r"din\s+(hafte|week)|आठवड्यात|आठवड्याला|દર\s+અઠવાડિયે|અઠવાડિયે", t)
         for lo, hi, before, after in groups:
             if lo == hi and 0 < lo <= 7 and set(after[:1]) & DAY:
                 if weeks == [1] and not re.search(r"\b(har|every|हर)\b", t):
@@ -257,7 +259,7 @@ def extract(text, frame=None):
         obs.append({"type": "explicit_days", "value": d})
     # "…800 roz, advance nahi, 2000 mile": no advance, said inside a longer sentence
     if not any(o["type"] == "advance" for o in obs) and any(
-            set(tokens(c)) & ADVANCE and set(tokens(c)) & N("nahi", "nahin", "नहीं", "na") and not _number_groups(c)
+            set(tokens(c)) & ADVANCE and set(tokens(c)) & N("nahi", "nahin", "नहीं", "na", "नाही", "નહીં", "નહિ", "નથી") and not _number_groups(c)
             for c in _clauses(t)):
         obs.append({"type": "advance", "value": 0, "ambiguous": False})
     if correcting and obs:

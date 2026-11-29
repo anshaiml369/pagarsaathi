@@ -12,7 +12,9 @@ Built for the *India Runs on Voice* hackathon (Scaler × Wispr Flow).
 >
 > **Voice input is Wispr Flow dictation on the device** — Mac: double-tap Fn; iPhone: Wispr Flow keyboard. The app receives text. It has no microphone button and no speech-to-text, with or without keys, so a broken mic is never shown; a Hinglish caption above the answer box says how to speak. Sarvam provides only the agent's spoken output; without `SARVAM_API_KEY` the agent speaks with recorded clips or the browser's voice.
 >
-> <!-- lang-line -->Languages: Hindi and Marathi. Voice verified on the live app but not offered yet, because the app's fixed lines are not translated: English, Bengali, Gujarati, Kannada, Punjabi, Tamil, Telugu. Not offered: Malayalam and Odia — Sarvam's TTS does not currently provide voices for these; on the roadmap. Detection and reply happen in the worker's language when it is offered; otherwise the agent uses Hindi.<!-- /lang-line -->
+> <!-- lang-line -->Languages: Hindi and Marathi. Not offered, voice verified but the app's fixed lines are not translated: English, Bengali, Gujarati, Kannada, Punjabi, Tamil, Telugu. Not offered: Malayalam and Odia — no voice on the TTS model we use (Sarvam Bulbul v4-flash). Known gap in the live Marathi run, which reached the right amount: the day-count confirmation and the next acknowledgement came back in Roman Hinglish. Detection and reply happen in the worker's language when it is offered; otherwise the agent uses Hindi.<!-- /lang-line -->
+>
+> <!-- lang-note -->Translation note: the Marathi and Hindi UI strings were produced by the build and verified by a live conversation reaching the correct amount. A native-speaker review is planned before the finale.<!-- /lang-note -->
 
 > **Live app: https://pagarsaathi.up.railway.app** · Backup demo: [`/?mode=scripted`](https://pagarsaathi.up.railway.app/?mode=scripted) · Pitch deck: [`PITCH_DECK.md`](PITCH_DECK.md) · Where each reply comes from: [`PIPELINE.md`](PIPELINE.md) · Demo video: _link to be added_
 
@@ -172,11 +174,10 @@ A finished case is a record that a union volunteer or a labour officer can check
 
 ## Languages
 
-The language sentence at the top of this README is generated, not written: `generate_lang_line.py` builds it from [`language_status.json`](language_status.json).
+The language sentence and the translation note at the top of this README are generated, not written: `generate_lang_line.py` builds both from [`language_status.json`](language_status.json).
 
-- **The check.** `verify_languages.py` calls `GET /voice-check/<code>` on the live app once per language. The live app speaks one fixed sentence, written in that language's own script, with the language's documented Sarvam Bulbul v4-flash speaker ([`languages.py`](languages.py) lists each speaker and its doc source). A language passes on HTTP 200 with more than 2000 bytes of audio and no error.
-- **What the picker offers.** A language must pass that check and have every fixed line, the read-back and the result translated. The first message can switch the language only to an offered one; anything else stays on the base language.
-- **Speech-to-text is not part of the claim.** Sarvam's docs list all 11 of these languages for Saaras v4 speech-to-text (doc-sourced, not tested here). **The app itself never uses speech-to-text**: the worker's words always come from Wispr Flow.
+- **The gate.** A language is offered only if (a) `verify_languages.py` got more than 2000 bytes of audio from the live `GET /voice-check/<code>`, (b) every fixed line, the read-back and the result are in that language's own script, and (c) one full live conversation reached ₹700 (`live_e2e`). [`languages.py`](languages.py) lists each speaker and its doc source.
+- **The app never uses speech-to-text**: the worker's words always come from Wispr Flow.
 
 ## Help lines
 

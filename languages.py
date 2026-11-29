@@ -7,13 +7,14 @@ Odia have no persona in that list, so their speaker is None and verify_languages
 without a call. Language codes are Sarvam's: Odia is `od-IN`, not `or-IN`.
 
 `app_code` is the code language.py and i18n.py use; None means the app has no lines for it.
-`app_support` is "full" (every fixed line, the read-back and the result are in the language),
-"beta" (the LLM replies in it; fixed lines are Hindi) or "none".
+`app_support` is "full" (every fixed line, the read-back, the result and the derived-number
+confirmation are in the language: i18n.py), "beta" (the LLM replies in it; fixed lines are Hindi) or "none".
 `check` is the fixed sentence the live /voice-check route speaks, in the language's own script.
 
 verify_languages.py calls /voice-check on the live app once per language and writes
-language_status.json. The picker shows a language only if that check passed AND app_support is
-"full" (offered() below). Nothing else decides what the app offers or what the docs claim.
+language_status.json; each live end-to-end run is recorded there as "live_e2e". The picker shows
+a language only if offerable() (below) holds. Nothing else decides what the app offers or what
+the docs claim.
 """
 import json
 import os
@@ -22,27 +23,27 @@ DOC = "https://docs.sarvam.ai/api-reference-docs/text-to-speech/convert"
 STATUS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "language_status.json")
 
 LANGS = {
-    "hi": {"name": "Hindi", "label": "हिंदी", "stt": "hi-IN", "tts_speaker": "shubh_enhi_companion", "app_code": "hi",
+    "hi": {"name": "Hindi", "name_native": "हिन्दी", "stt": "hi-IN", "tts_speaker": "shubh_enhi_companion", "app_code": "hi",
            "app_support": "full", "check": "मेरा नाम पगार साथी है, आपकी मज़दूरी का हिसाब।"},
-    "en-IN": {"name": "English", "label": "English", "stt": "en-IN", "tts_speaker": "simran_en_conversation", "app_code": "en-mix",
+    "en-IN": {"name": "English", "name_native": "English", "stt": "en-IN", "tts_speaker": "simran_en_conversation", "app_code": "en-mix",
               "app_support": "beta", "check": "My name is PagarSaathi, the account of your wages."},
-    "mr": {"name": "Marathi", "label": "मराठी", "stt": "mr-IN", "tts_speaker": "nilesh_mr_conversation", "app_code": "mr",
+    "mr": {"name": "Marathi", "name_native": "मराठी", "stt": "mr-IN", "tts_speaker": "nilesh_mr_conversation", "app_code": "mr",
            "app_support": "full", "check": "माझे नाव पगार साथी आहे, तुमच्या मजुरीचा हिशोब."},
-    "bn": {"name": "Bengali", "label": "বাংলা", "stt": "bn-IN", "tts_speaker": "arnab_bn_conversation", "app_code": "bn",
+    "bn": {"name": "Bengali", "name_native": "বাংলা", "stt": "bn-IN", "tts_speaker": "arnab_bn_conversation", "app_code": "bn",
            "app_support": "beta", "check": "আমার নাম পগার সাথী, আপনার মজুরির হিসাব।"},
-    "gu": {"name": "Gujarati", "label": "ગુજરાતી", "stt": "gu-IN", "tts_speaker": "bhavik_gu_conversation", "app_code": None,
-           "app_support": "none", "check": "મારું નામ પગાર સાથી છે, તમારી મજૂરીનો હિસાબ."},
-    "kn": {"name": "Kannada", "label": "ಕನ್ನಡ", "stt": "kn-IN", "tts_speaker": "chaitra_kn_conversation", "app_code": None,
+    "gu": {"name": "Gujarati", "name_native": "ગુજરાતી", "stt": "gu-IN", "tts_speaker": "bhavik_gu_conversation", "app_code": "gu",
+           "app_support": "full", "check": "મારું નામ પગાર સાથી છે, તમારી મજૂરીનો હિસાબ."},
+    "kn": {"name": "Kannada", "name_native": "ಕನ್ನಡ", "stt": "kn-IN", "tts_speaker": "chaitra_kn_conversation", "app_code": None,
            "app_support": "none", "check": "ನನ್ನ ಹೆಸರು ಪಗಾರ್ ಸಾಥಿ, ನಿಮ್ಮ ಕೂಲಿಯ ಲೆಕ್ಕ."},
-    "ml": {"name": "Malayalam", "label": "മലയാളം", "stt": "ml-IN", "tts_speaker": None, "app_code": None,
+    "ml": {"name": "Malayalam", "name_native": "മലയാളം", "stt": "ml-IN", "tts_speaker": None, "app_code": None,
            "app_support": "none", "check": "എന്റെ പേര് പഗാർ സാഥി, നിങ്ങളുടെ കൂലിയുടെ കണക്ക്."},
-    "or": {"name": "Odia", "label": "ଓଡ଼ିଆ", "stt": "od-IN", "tts_speaker": None, "app_code": None,
+    "or": {"name": "Odia", "name_native": "ଓଡ଼ିଆ", "stt": "od-IN", "tts_speaker": None, "app_code": None,
            "app_support": "none", "check": "ମୋ ନାମ ପଗାର ସାଥୀ, ଆପଣଙ୍କ ମଜୁରୀର ହିସାବ।"},
-    "pa": {"name": "Punjabi", "label": "ਪੰਜਾਬੀ", "stt": "pa-IN", "tts_speaker": "anand_pa_conversation", "app_code": None,
+    "pa": {"name": "Punjabi", "name_native": "ਪੰਜਾਬੀ", "stt": "pa-IN", "tts_speaker": "anand_pa_conversation", "app_code": None,
            "app_support": "none", "check": "ਮੇਰਾ ਨਾਮ ਪਗਾਰ ਸਾਥੀ ਹੈ, ਤੁਹਾਡੀ ਮਜ਼ਦੂਰੀ ਦਾ ਹਿਸਾਬ।"},
-    "ta": {"name": "Tamil", "label": "தமிழ்", "stt": "ta-IN", "tts_speaker": "gokul_ta_narration", "app_code": "ta",
+    "ta": {"name": "Tamil", "name_native": "தமிழ்", "stt": "ta-IN", "tts_speaker": "gokul_ta_narration", "app_code": "ta",
            "app_support": "beta", "check": "என் பெயர் பகார் சாத்தி, உங்கள் கூலியின் கணக்கு."},
-    "te": {"name": "Telugu", "label": "తెలుగు", "stt": "te-IN", "tts_speaker": "kavitha_te_conversation", "app_code": "te",
+    "te": {"name": "Telugu", "name_native": "తెలుగు", "stt": "te-IN", "tts_speaker": "kavitha_te_conversation", "app_code": "te",
            "app_support": "beta", "check": "నా పేరు పగార్ సాథీ, మీ కూలీ లెక్క."},
 }
 
@@ -56,10 +57,25 @@ def status():
         return {}
 
 
-def offered():
-    """[(app_code, label)] the picker shows: the live voice check passed (language_status.json)
-    AND app_support is "full". Hindi is always first: it is the base language and the fallback."""
+def offerable(result, lang):
+    """The three-part gate: the live voice check passed, every fixed line is translated
+    (app_support "full"), and one full live LLM conversation reached the right amount."""
+    return bool(result.get("pass")) and lang["app_support"] == "full" and \
+        result.get("live_e2e", {}).get("pass") is True
+
+
+def awaiting_e2e():
+    """App codes whose voice check passed and whose lines are all translated, but with no live
+    end-to-end pass recorded yet (gate part c). Not offered; usable only for that live run."""
     res = status()
-    out = [(v["app_code"], v["label"]) for k, v in LANGS.items()
-           if v["app_support"] == "full" and res.get(k, {}).get("pass") and v["app_code"] != "hi"]
-    return [("hi", LANGS["hi"]["label"])] + out
+    return {v["app_code"] for k, v in LANGS.items() if v["app_code"] and res.get(k, {}).get("pass")
+            and v["app_support"] == "full" and res[k].get("live_e2e", {}).get("pass") is not True}
+
+
+def offered():
+    """[(app_code, label)] the picker shows: offerable() per language_status.json.
+    Hindi is always first: it is the base language and the fallback."""
+    res = status()
+    out = [(v["app_code"], v["name_native"]) for k, v in LANGS.items()
+           if v["app_code"] != "hi" and offerable(res.get(k, {}), v)]
+    return [("hi", LANGS["hi"]["name_native"])] + out

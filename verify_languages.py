@@ -36,6 +36,10 @@ def check(base, code):
 
 def main():
     base = (sys.argv[1] if len(sys.argv) > 1 else LIVE).rstrip("/")
+    try:                                       # live end-to-end results are recorded by hand per run
+        old = json.load(open(STATUS_FILE, encoding="utf-8")).get("results", {})
+    except (OSError, ValueError):
+        old = {}
     results = {}
     for code, lang in LANGS.items():
         if not lang["tts_speaker"]:
@@ -43,6 +47,9 @@ def main():
         else:
             results[code] = check(base, code)
         r = results[code]
+        r["app_support"] = lang["app_support"]
+        if "live_e2e" in old.get(code, {}):
+            r["live_e2e"] = old[code]["live_e2e"]
         print(f"{code:6} {lang['name']:10} pass={r['pass']!s:5} http={r.get('http')} "
               f"bytes={r.get('bytes', '-')} {r.get('error') or r.get('reason') or ''}")
     out = {"generated_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
