@@ -1,0 +1,155 @@
+{
+  "base": "https://pagarsaathi.up.railway.app",
+  "lines": "en-overtime",
+  "turns": [
+    {
+      "worker": "This week I worked four days, and 2 days of overtime.",
+      "agent": "Understood, you worked 4 regular days and 2 overtime days. What was your daily wage for regular work?",
+      "state": "ASK_RATE",
+      "text_source": "agent",
+      "agent_failure": null,
+      "facts": {
+        "days": 4
+      },
+      "extras": {},
+      "outstanding": null
+    },
+    {
+      "worker": "₹500 per hour for overtime.",
+      "agent": "How many hours of overtime did you work?",
+      "state": "ASK_RATE",
+      "text_source": "agent",
+      "agent_failure": null,
+      "facts": {
+        "days": 4
+      },
+      "extras": {},
+      "outstanding": null
+    },
+    {
+      "worker": "In overtime I worked 7 hours in all.",
+      "agent": "Thank you for sharing overtime details. What was your regular daily wage for normal work? Please tell me your daily rate.",
+      "state": "ASK_RATE",
+      "text_source": "agent",
+      "agent_failure": null,
+      "facts": {
+        "days": 4
+      },
+      "extras": {
+        "overtime_hours": 7,
+        "overtime_rate": 500
+      },
+      "outstanding": null
+    },
+    {
+      "worker": "Yes, I took about 3,000 rupees from them in between.",
+      "agent": "Thank you for telling about the 3,000 rupees taken. Please tell me your regular daily wage for normal work, so I can complete your hisaab.",
+      "state": "ASK_RATE",
+      "text_source": "agent",
+      "agent_failure": null,
+      "facts": {
+        "advance": 3000,
+        "days": 4
+      },
+      "extras": {
+        "overtime_hours": 7,
+        "overtime_rate": 500
+      },
+      "outstanding": null
+    },
+    {
+      "worker": "That money was cut from my wages.",
+      "agent": "Please tell me your regular daily wage, how much you get paid per day for normal work? This is needed to complete your hisaab.",
+      "state": "ASK_RATE",
+      "text_source": "agent",
+      "agent_failure": null,
+      "facts": {
+        "advance": 3000,
+        "days": 4
+      },
+      "extras": {
+        "overtime_hours": 7,
+        "overtime_rate": 500
+      },
+      "outstanding": null
+    },
+    {
+      "worker": "I told you, I received ₹3,000.",
+      "agent": "You have not told your daily wage for regular work yet. Please tell me, what was your daily wage for normal days?",
+      "state": "ASK_RATE",
+      "text_source": "agent",
+      "agent_failure": null,
+      "facts": {
+        "advance": 3000,
+        "days": 4,
+        "payments": 3000
+      },
+      "extras": {
+        "overtime_hours": 7,
+        "overtime_rate": 500
+      },
+      "outstanding": null
+    },
+    {
+      "worker": "They give me about ₹5,000 a week.",
+      "agent": "Understood, your hisaab is ready. I will now read back all the numbers you gave, please confirm if they are correct. ₹5000 a week over 6 working days: ₹833 a day. ₹3000 advance and a separate ₹3000 paid: both are subtracted. Let me confirm: 4 days, 833 rupees a day, 3000 rupees advance, 3000 rupees received, 7 hours overtime at 500 rupees an hour. Is that correct?",
+      "state": "CONFIRM",
+      "text_source": "agent",
+      "agent_failure": null,
+      "facts": {
+        "advance": 3000,
+        "days": 4,
+        "payments": 3000,
+        "rate": 833
+      },
+      "extras": {
+        "overtime_hours": 7,
+        "overtime_rate": 500
+      },
+      "outstanding": null
+    },
+    {
+      "worker": "Yes.",
+      "agent": "Total earned 6832 rupees. Advance 3000 rupees, received so far 3000 rupees, total received 6000 rupees. Outstanding 832 rupees. Below are three things I can do: a WhatsApp message, a complaint draft, saving the case. Tick any of them, more than one is fine, then press Do it.",
+      "state": "ASK_SEND",
+      "text_source": "llm",
+      "agent_failure": null,
+      "facts": {
+        "advance": 3000,
+        "days": 4,
+        "payments": 3000,
+        "rate": 833
+      },
+      "extras": {
+        "overtime_hours": 7,
+        "overtime_rate": 500
+      },
+      "outstanding": 832
+    }
+  ],
+  "path": "live LLM",
+  "opening": "Hello, I am PagarSaathi. Tell me, what is the problem with your pay?",
+  "session_id": "86a5561f13664e2ab396ffd646061d01",
+  "outstanding_on_card": "₹832",
+  "message_box": "Hello,\nMy wage account:\n• Work: 4 days × ₹833 = ₹3,332\n• Overtime: 7 hours × ₹500 = ₹3,500\n• Total earned: ₹6,832\n• Advance received: ₹3,000\n• Paid so far: ₹3,000\n• Total received: ₹6,000\nOutstanding: ₹832\n\nPlease pay the outstanding ₹832 soon. Thank you.\n(Worked out with PagarSaathi)\nCase ID (sha256): 8c045b5d9316",
+  "popup_blocked_by_automation": false,
+  "popup_url": "https://api.whatsapp.com/send/?text=Hello%2C%0AMy+wage+account%3A%0A%E2%80%A2+Work%3A+4+days+%C3%97+%E2%82%B9833+%3D+%E2%82%B93%2C332%0A%E2%80%A2+Overtime%3A+7+hours+%C3%97+%E2%82%B9500+%3D+%E2%82%B93%2C500%0A%E2%80%A2+Total+earned%3A+%E2%82%B96%2C832%0A%E2%80%A2+Advance+received%3A+%E2%82%B93%2C000%0A%E2%80%A2+Paid+so+far%3A+%E2%82%B93%2C000%0A%E2%80%A2+Total+received%3A+%E2%82%B96%2C000%0AOutstanding%3A+%E2%82%B9832%0A%0APlease+pay+the+outstanding+%E2%82%B9832+soon.+Thank+you.%0A%28Worked+out+with+PagarSaathi%29%0ACase+ID+%28sha256%29%3A+8c045b5d9316&type=custom_url&app_absent=0",
+  "popup_url_opened": "https://api.whatsapp.com/send/?text=Hello%2C%0AMy+wage+account%3A%0A%E2%80%A2+Work%3A+4+days+%C3%97+%E2%82%B9833+%3D+%E2%82%B93%2C332%0A%E2%80%A2+Overtime%3A+7+hours+%C3%97+%E2%82%B9500+%3D+%E2%82%B93%2C500%0A%E2%80%A2+Total+earned%3A+%E2%82%B96%2C832%0A%E2%80%A2+Advance+received%3A+%E2%82%B93%2C000%0A%E2%80%A2+Paid+so+far%3A+%E2%82%B93%2C000%0A%E2%80%A2+Total+received%3A+%E2%82%B96%2C000%0AOutstanding%3A+%E2%82%B9832%0A%0APlease+pay+the+outstanding+%E2%82%B9832+soon.+Thank+you.%0A%28Worked+out+with+PagarSaathi%29%0ACase+ID+%28sha256%29%3A+8c045b5d9316&type=custom_url&app_absent=0",
+  "page_popup_record": {
+    "url": "https://wa.me/?text=Hello%2C%0AMy%20wage%20account%3A%0A%E2%80%A2%20Work%3A%204%20days%20%C3%97%20%E2%82%B9833%20%3D%20%E2%82%B93%2C332%0A%E2%80%A2%20Overtime%3A%207%20hours%20%C3%97%20%E2%82%B9500%20%3D%20%E2%82%B93%2C500%0A%E2%80%A2%20Total%20earned%3A%20%E2%82%B96%2C832%0A%E2%80%A2%20Advance%20received%3A%20%E2%82%B93%2C000%0A%E2%80%A2%20Paid%20so%20far%3A%20%E2%82%B93%2C000%0A%E2%80%A2%20Total%20received%3A%20%E2%82%B96%2C000%0AOutstanding%3A%20%E2%82%B9832%0A%0APlease%20pay%20the%20outstanding%20%E2%82%B9832%20soon.%20Thank%20you.%0A(Worked%20out%20with%20PagarSaathi)%0ACase%20ID%20(sha256)%3A%208c045b5d9316",
+    "opened": true
+  },
+  "status_lines": [
+    "Case saved: PS-2026-0003 · See my cases",
+    "WhatsApp opened",
+    "Complaint draft ready — copy it or call India Labourline 1800 1800 999"
+  ],
+  "draft_on_page": "Complaint — wage dispute (draft)\nWorker statement: I worked 4 days and ₹832 of my wages is still unpaid.\nEmployer / contractor: not stated\nPeriod: 4 working days, this period\nAmount outstanding: ₹832 (earned ₹6,832, received ₹6,000)\nCase hash: 8c045b5d93164907\nPrepared with PagarSaathi. Labour helpline: India Labourline 1800 1800 999.",
+  "cases_refs": [
+    "PS-2026-0003"
+  ],
+  "case_ref": "PS-2026-0003",
+  "case_page_hash16": "8c045b5d93164907",
+  "case_page_draft": "Complaint — wage dispute (draft)\nWorker statement: I worked 4 days and ₹832 of my wages is still unpaid.\nEmployer / contractor: not stated\nPeriod: 4 working days, this period\nAmount outstanding: ₹832 (earned ₹6,832, received ₹6,000)\nCase hash: 8c045b5d93164907\nPrepared with PagarSaathi. Labour helpline: India Labourline 1800 1800 999.",
+  "case_page_outstanding": "₹832"
+}
