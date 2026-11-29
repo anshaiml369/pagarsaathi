@@ -180,6 +180,7 @@ def respond(session, reply, scripted, heard=None, text_source="rules"):
         "voice": voice,                            # {"plan": sarvam|recorded|browser|none, "note": why}
         "turn_no": len(session.get("turns", [])),  # the browser speaks each new turn, even a repeated line
         "agent_tools": reply.get("agent_tools") or [],
+        "agent_failure": session.get("agent_failure"),   # why the agent handed this turn on, if it did
         "decision": reply.get("decision"),
         "voice_lang": lang,
         "language": session.get("language", "hi"),

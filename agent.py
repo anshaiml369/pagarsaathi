@@ -34,7 +34,7 @@ import amount_model
 import conversation as c
 import derive
 import feedback
-from hinglish_numbers import parse_amounts, parse_yes_no
+from hinglish_numbers import parse_amounts, parse_yes_no, says_nothing, tokens
 from wage_math import calculate_wages
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -122,6 +122,16 @@ def memory(session):
     return m
 
 
+_FULL = {"poore", "poora", "pura", "pure", "purey", "full", "saare", "sare", "sab", "पूरे", "पूरा", "पूरी", "सारे",
+         "सब", "पूर्ण", "पूर्ण", "पूरे-पूरे"}
+
+
+def says_got_nothing(quote):
+    """₹0 only for a plain "got nothing". "Poore paise nahi diye" (not paid in full) is not zero."""
+    words = {unicodedata.normalize("NFC", w) for w in tokens(quote)}   # \w splits Devanagari vowel signs
+    return says_nothing(quote) and not words & _FULL
+
+
 def _active(session, kind, entity=PRIMARY):
     found = [e for e in session["ledger"] if e["kind"] == kind and e.get("entity", PRIMARY) == entity
              and e.get("status", "active") in ("active", "confirmed")]
@@ -139,6 +149,9 @@ def _check_value(session, text, kind, value, quote):
         return f"{value} is not a number in that quote; record what was said, never a converted or added number"
     if value == 0 and kind not in ("advance", "payment", "deduction", "bonus"):
         return "0 is only for advance / payment / deduction / bonus"
+    if value == 0 and not says_got_nothing(quote):
+        return ("0 needs the worker to say they got nothing ('kuch nahi mila', 'advance nahi', 'no advance'); "
+                "'poore paise nahi diye' means not paid IN FULL, not zero. Ask how much they got")
     lo, hi = derive.PLAUSIBLE[kind]
     if not lo <= value <= hi:
         return (f"{value} is outside a believable range for {kind} ({lo}-{hi}); ask the worker to check it, "
@@ -372,10 +385,11 @@ def _frame(session, text):
             f"\nAgent (last line): {session.get('last_agent_text', '')}\nWorker (latest message): {text}")
 
 
-def _post(url, key, model, messages, timeout):
+def _post(url, key, model, messages, timeout, final=False):
+    choice = {"type": "function", "function": {"name": "respond"}} if final else "required"
     resp = httpx.post(url, headers={"Authorization": f"Bearer {key}"}, timeout=timeout,
                       json={"model": model, "temperature": 0.2, "max_tokens": 600, "messages": messages,
-                            "tools": TOOLS, "tool_choice": "required"})
+                            "tools": TOOLS, "tool_choice": choice})
     resp.raise_for_status()
     body = resp.json()
     return body["choices"][0]["message"], body.get("usage") or {}
@@ -395,7 +409,7 @@ def _provider_chat(deadline):
     is unreachable is dropped for the rest of the turn; one retry on 429/5xx."""
     order = [(url, key, agent_model(url, model)) for url, key, model in agent_llm.providers()]
 
-    def chat(messages):
+    def chat(messages, final=False):
         while order:
             url, key, model = order[0]
             for attempt in (0, 1):
@@ -403,7 +417,7 @@ def _provider_chat(deadline):
                 if left <= 1:
                     raise TimeoutError("agent time limit")
                 try:
-                    return _post(url, key, model, messages, min(left, 12))
+                    return _post(url, key, model, messages, min(left, 12), final)
                 except httpx.HTTPStatusError as e:
                     code = e.response.status_code
                     if code in (429, 500, 502, 503) and not attempt:
@@ -432,9 +446,14 @@ def think(session, text, chat=None, log=None):
     messages = [{"role": "system", "content": PROMPT}, {"role": "user", "content": _frame(session, text)}]
     trace, executed = [], 0
     usage = session.setdefault("agent_usage", {"calls": 0, "prompt_tokens": 0, "completion_tokens": 0})
-    for _ in range(MAX_STEPS):
+    session.pop("_repeat_warned", None)
+    for step in range(MAX_STEPS):
+        final_step = step == MAX_STEPS - 1
+        if final_step:                     # last call: the model must reply now (no more tool rounds)
+            messages.append({"role": "user", "content": "Last step: call respond now. If something is still "
+                                                        "missing, ask for it; ready_for_readback=false."})
         try:
-            msg, used = chat(messages)
+            msg, used = chat(messages, final=final_step) if final_step else chat(messages)
         except Exception as e:  # noqa: BLE001 - any failure: the rules path takes the turn
             status = getattr(getattr(e, "response", None), "status_code", None)
             session["llm_error"] = session["agent_error"] = f"agent {type(e).__name__}{f' {status}' if status else ''}"
@@ -474,6 +493,12 @@ def think(session, text, chat=None, log=None):
     return None, trace
 
 
+def _failure(trace):
+    """Why a turn did not finish: each rejected tool call and its error (no worker words)."""
+    return [{"tool": t["tool"], "error": str(t["result"].get("error"))[:140]} for t in trace
+            if not t["result"].get("ok", True)][-6:]
+
+
 def _allowed_numbers(session, text):
     said = set()
     for w in _worker_words(session, text):
@@ -496,8 +521,13 @@ def _check_reply(session, text, args):
     if bad:
         return {"ok": False, "error": f"{bad} were not said by the worker or returned by a tool. Never state a total "
                                       "or invent an amount: use calculate / compare_scenarios, or let Python read back"}
-    if c.same_question(reply, session.get("last_agent_text")):
-        return {"ok": False, "error": "that repeats your last question; ask differently, or ask for something else"}
+    if c.same_question(reply, session.get("last_agent_text")) and not session.get("_repeat_warned"):
+        # one chance to reword it; a second repeat is accepted and the shared guard in app.respond
+        # rewords it (live smoke test d3b936d: a strict check here failed 4 turns where the worker
+        # still had not given the rate, so asking again was right)
+        session["_repeat_warned"] = True
+        return {"ok": False, "error": "that repeats your last question; ask it a different way (an example, or "
+                                      "say why you need it)"}
     if args.get("ready_for_readback"):
         d = derive.derive_ledger(session.get("ledger"))
         if not d["complete"]:
@@ -584,6 +614,7 @@ def adopt_fallback_facts(session):
 def turn(session, text, chat=None, log=None):
     """One worker turn through the agent. Returns a reply dict like conversation.step(), or None."""
     memory(session)
+    session.pop("agent_failure", None)
     adopt_fallback_facts(session)
     state = session["state"]
     c.record_turn(session, text, state, action="agent")
@@ -594,7 +625,11 @@ def turn(session, text, chat=None, log=None):
                                               if isinstance(t["args"], dict) and "kind" in t["args"] else {})}
                                           for t in trace]
     if final is None:
-        feedback.record("agent_fallback", reason=session.get("llm_error"), language=session.get("language"))
+        session["agent_failure"] = _failure(trace) or [{"tool": None, "error": session.get("llm_error")}]
+        if log:
+            log.warning("agent did not finish: %s", session["agent_failure"])
+        feedback.record("agent_fallback", reason=session.get("llm_error"), language=session.get("language"),
+                        error="; ".join(f"{x['tool']}: {x['error']}" for x in session["agent_failure"]))
         c._undo_turn(session)              # the rules path records this turn itself
         return None
     memory(session)["decisions"].append({"turn": len(session["turns"]), "summary": str(final.get("summary") or "")[:200],

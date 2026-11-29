@@ -1,0 +1,39 @@
+AGENT: Namaste, main PagarSaathi hoon. Bataiye, paise ko lekar kya pareshani hai?
+
+WORKER: ठेकेदार ने इस हफ्ते पूरे पैसे नहीं दिए।
+AGENT [llm, ASK_DAYS, 11.2s, voice=sarvam/sarvam]: पैसा कब मिलेगा यह ठेकेदार पर है; हम हिसाब और मैसेज तैयार करते हैं। इस हफ्ते में आपने कितने दिन काम किया था?
+  tools: [] | facts: {} | extras: {} | llm_error: agent did not finish
+
+WORKER: इस हफ्ते मैंने चार दिन काम किया। और 2 दिन का overtime किया।
+AGENT [agent, ASK_RATE, 5.9s, voice=sarvam/sarvam]: समझ गया, 4 दिन काम और 2 दिन ओवरटाइम किया। रोज़ का कितना पैसा मिलता है? ओवरटाइम के कितने घंटे काम किया और उसका रेट क्या है?
+  tools: ['record_fact', 'record_fact', 'review_settlement', 'respond'] | facts: {'days': 4, 'payments': 0} | extras: {} | llm_error: None
+
+WORKER: over time के लिए ₹500 हर घंटे
+AGENT [agent, ASK_RATE, 5.3s, voice=sarvam/sarvam]: धन्यवाद, ओवरटाइम का रेट मिल गया। रोज़ का कितना पैसा मिलता है? ओवरटाइम कुल कितने घंटे किया?
+  tools: ['record_fact', 'review_settlement', 'respond'] | facts: {'days': 4, 'payments': 0} | extras: {} | llm_error: None
+
+WORKER: Overtime में मैंने कुल 7 घंटे काम किए।
+AGENT [llm, ASK_RATE, 8.6s, voice=sarvam/sarvam]: माफ़ कीजिए, ठीक से समझ नहीं आया। एक दिन के कितने रुपये तय हुए थे? जैसे सात सौ रुपये।
+  tools: [] | facts: {'days': 4, 'payments': 0} | extras: {'overtime_hours': 7, 'overtime_rate': 500} | llm_error: agent did not finish
+
+WORKER: हाँ, मैंने बीच में कुछ 3,000 रुपये लिए थे उनसे।
+AGENT [llm, ASK_ADVANCE, 10.1s, voice=sarvam/sarvam]: समझ गया कि आपने 3,000 रुपये लिए थे। क्या यह एडवांस था जो आपकी मजदूरी में से काटा गया है?
+  tools: [] | facts: {'days': 4, 'payments': 0} | extras: {'overtime_hours': 7, 'overtime_rate': 500} | llm_error: agent did not finish
+
+WORKER: ये पैसे मेरी मजदूरी से काटे गए।
+AGENT [llm, ASK_RATE, 9.4s, voice=sarvam/sarvam]: ठीक है, तो ₹3,000 आपकी मजदूरी से एडवांस के तौर पर काटे गए। अब रोज़ाना का मजदूरी का रेट कितना था?
+  tools: [] | facts: {'advance': 3000, 'days': 4, 'payments': 0} | extras: {'overtime_hours': 7, 'overtime_rate': 500} | llm_error: agent did not finish
+
+WORKER: कहा ना, ₹3,000 मिले।
+AGENT [llm, ASK_RATE, 7.7s, voice=sarvam/sarvam]: रोज़ की मज़दूरी कितनी तय हुई थी?
+  tools: [] | facts: {'advance': 3000, 'days': 4, 'payments': 0} | extras: {'overtime_hours': 7, 'overtime_rate': 500} | llm_error: agent did not finish
+
+WORKER: ₹500 प्रति घंटे के हिसाब से मैंने 2 दिन overtime किया था... हफ्ते का कुछ ₹5,000 वो लोग मुझे देते हैं।
+AGENT [agent, CONFIRM, 8.6s, voice=sarvam/sarvam]: शुक्रिया, अब सारा हिसाब मिल गया। मैं आपके सारे नंबर दोबारा पढ़कर सुनाऊँगा, कृपया पुष्टि करें। हफ़्ते के 5000 को 6 काम के दिन से बाँटा: रोज़ के 833। 3000 एडवांस और अलग से 3000 मिले, दोनों घटाए। कन्फ़र्म करता हूँ: 4 दिन, 833 रुपये रोज़, 3000 रुपये एडवांस, 3000 रुपये मिले, 7 घंटे ओवरटाइम 500 रुपये घंटा। सही है?
+  tools: ['record_fact', 'record_fact', 'review_settlement', 'respond'] | facts: {'advance': 3000, 'days': 4, 'payments': 3000, 'rate': 833} | extras: {'overtime_hours': 7, 'overtime_rate': 500} | llm_error: None
+
+WORKER: हाँ, सही है
+AGENT [llm, ASK_SEND, 6.0s, voice=sarvam/sarvam]: कुल कमाई 6832 रुपये। एडवांस 3000 रुपये, अब तक मिला 3000 रुपये, कुल मिला 6000 रुपये। बाकी 832 रुपये। अब क्या करूँ: मैसेज भेजूँ, एस्केलेट करूँ, या सिर्फ़ केस सेव करूँ?
+  tools: [] | facts: {'advance': 3000, 'days': 4, 'payments': 3000, 'rate': 833} | extras: {'overtime_hours': 7, 'overtime_rate': 500} | llm_error: None
+
+CASE: {'days': 4, 'rate': 833, 'advance': 3000, 'payments': 3000, 'overtime': 3500, 'expected': 6832, 'outstanding': 832}

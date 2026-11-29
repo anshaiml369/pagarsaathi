@@ -14,7 +14,8 @@ class ScriptedModel:
     def next_turn(self):
         self.rounds = self.turns.pop(0)
 
-    def __call__(self, messages):
+    def __call__(self, messages, final=False):
+        self.final_calls = getattr(self, "final_calls", 0) + bool(final)
         if messages and messages[-1]["role"] == "tool":
             self.seen += [json.loads(m["content"]) for m in messages if m["role"] == "tool"][-8:]
         if self.rounds is None or not self.rounds:

@@ -174,7 +174,7 @@ def test_a_refused_provider_hands_over_to_the_next(monkeypatch):
                                                          ("https://openrouter.ai/api/v1/chat/completions", "k", "m")])
     used = []
 
-    def post(url, key, model, messages, timeout):
+    def post(url, key, model, messages, timeout, final=False):
         used.append((url.split("/")[2], model))
         if "openai.com" in url:
             raise httpx.HTTPStatusError("401", request=httpx.Request("POST", url),
@@ -206,3 +206,33 @@ def test_overtime_survives_a_hand_over_to_the_rules_path():
         if s["case"]:
             break
     assert s["case"]["overtime"] == 2100 and s["case"]["outstanding"] == 6 * 600 + 2100 - 2000
+
+
+@pytest.mark.parametrize("quote,ok", [("पूरे पैसे नहीं दिए", False), ("poore paise nahi diye", False),
+                                      ("kuch nahi mila", True), ("advance nahi", True), ("no advance", True)])
+def test_zero_needs_the_worker_to_say_nothing(quote, ok):
+    """Live smoke test d3b936d stored payments ₹0 from "ठेकेदार ने इस हफ्ते पूरे पैसे नहीं दिए"
+    (not paid IN FULL). ₹0 now needs a plain "got nothing"."""
+    s = fresh()
+    agent.memory(s)
+    out = agent.record_fact(s, quote, {"kind": "payment" if "advance" not in quote else "advance", "value": 0,
+                                       "quote": quote})
+    assert out["ok"] is ok
+    if not ok:
+        assert "not paid IN FULL" in out["error"] and not s["ledger"]
+
+
+def test_the_last_step_forces_a_reply_so_the_turn_finishes():
+    s = fresh()
+    rounds = [[("review_settlement", {})]] * (agent.MAX_STEPS - 1) + [[say("Kitne din kaam kiya?")]]
+    m = ScriptedModel([rounds])
+    r = agent.turn(s, "hello", chat=m)
+    assert r is not None and m.final_calls == 1 and m.calls == agent.MAX_STEPS
+
+
+def test_a_turn_that_does_not_finish_says_why():
+    s = fresh()
+    m = ScriptedModel([[[say("Aapne 6832 kamaaye.")]] * agent.MAX_STEPS])
+    assert agent.turn(s, "hello", chat=m) is None
+    assert s["agent_failure"] and s["agent_failure"][-1]["tool"] == "respond"
+    assert "not said by the worker" in s["agent_failure"][-1]["error"]

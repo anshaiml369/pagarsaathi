@@ -38,11 +38,20 @@ def test_a_different_question_is_not_suppressed():
     assert "repeat_suppressed" not in r and r["agent_text"] == q[0]
 
 
-def test_the_agent_cannot_repeat_its_last_question():
+def test_the_agent_gets_one_chance_to_reword_then_the_shared_guard_rewords_it():
+    """Live smoke test d3b936d: rejecting every repeat made 4 agent turns fail while the worker still
+    had not given the rate. First repeat: the agent is asked to reword. Second: accepted, and
+    guard_repeat (the one guard for every path) rewords it before it is spoken."""
     import agent
-    s = _session_after("Overtime kul kitne ghante kiya?", "pata nahi")
-    out = agent._check_reply(s, "pata nahi", {"reply": "Overtime kul kitne ghante kiya?", "ready_for_readback": False})
-    assert not out["ok"] and "repeats" in out["error"]
+    from tests.agent_script import ScriptedModel, say
+    q = c.STATES[c.ASK_RATE]["question_hi"][0]
+    s = _session_after(q, "pata nahi")
+    s["turns"].pop()
+    m = ScriptedModel([[[say(q)], [say(q)]]])
+    r = agent.turn(s, "pata nahi", chat=m)
+    assert "repeats" in m.seen[0]["error"] and r is not None      # warned once, then accepted
+    r = c.guard_repeat(s, r, "agent")
+    assert r["repeat_suppressed"] and not c.same_question(r["agent_text"], q)
 
 
 def test_mixed_paths_through_the_app_never_repeat(monkeypatch):
