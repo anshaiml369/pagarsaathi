@@ -132,6 +132,8 @@
   function setBolo(state) {
     el.bolo.dataset.state = state;
     el.bolo.setAttribute('aria-disabled', state === 'disabled' ? 'true' : 'false');
+    // once the case is done there is nothing to answer: no greyed-out Bolo that does nothing
+    el.bolo.closest('.bolo-wrap').classList.toggle('hidden', state === 'disabled');
   }
   function listening() {            // Wispr Flow text is arriving in the box
     if (el.bolo.dataset.state === 'processing' || el.bolo.dataset.state === 'disabled') return;
@@ -162,7 +164,6 @@
   let last = null;            // last server reply (for replay)
   let busy = false;
   let message = '';
-  let scriptStopped = false;
   let countedFor = null;
   const player = new Audio();
   const played = new Set();      // "state|url": a clip never plays twice in the same state
@@ -520,7 +521,6 @@
 
   let queued = false;
   async function submit(text) {
-    if (scriptStopped && scripted) return;
     if (!text) { showError('Pehle Wispr Flow se boliye ya likhiye, phir Continue dabaiye.'); el.answer.focus(); return; }
     if (busy) { queued = true; setStatus('Ek second…'); return; }   // sent when the current reply arrives
     busy = true;
@@ -565,7 +565,6 @@
       await submit(el.answer.value.trim());
       if (last && (last.state === 'SHOW_PREVIEW' || last.done)) break;   // stop cleanly: never type past the end
     }
-    scriptStopped = true;
     dlog('script finished at', last && last.state);
   }
 
@@ -638,11 +637,21 @@
     markSent();
   });
 
-  $('copy-msg').addEventListener('click', () => {
-    const b = $('copy-msg');
-    (navigator.clipboard ? navigator.clipboard.writeText(message) : Promise.reject())
-      .then(() => { b.textContent = t('copied'); markSent(); }, () => {});
-  });
+  // Copy never fails silently: clipboard API, then the old execCommand, then select the text and say so.
+  function copyFrom(pre, button, onDone) {
+    const text = pre.textContent;
+    const sel = () => { const r = document.createRange(); r.selectNodeContents(pre); const s = window.getSelection(); s.removeAllRanges(); s.addRange(r); };
+    const ok = () => { button.textContent = t('copied'); if (onDone) onDone(); };
+    const fallback = () => {
+      sel();
+      let done = false;
+      try { done = document.execCommand('copy'); } catch { done = false; }
+      if (done) ok(); else button.textContent = 'Text select ho gaya: lamba dabakar ya Ctrl+C se copy karein';
+    };
+    (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(ok, fallback);
+  }
+
+  $('copy-msg').addEventListener('click', () => copyFrom($('preview'), $('copy-msg'), markSent));
 
   el.again.addEventListener('click', () => location.reload());
 
@@ -662,11 +671,7 @@
     }
     show(errLine, true);
   });
-  $('copy-draft').addEventListener('click', () => {
-    const b = $('copy-draft');
-    (navigator.clipboard ? navigator.clipboard.writeText($('draft').textContent) : Promise.reject())
-      .then(() => { b.textContent = t('copied'); }, () => {});
-  });
+  $('copy-draft').addEventListener('click', () => copyFrom($('draft'), $('copy-draft')));
   // Delete goes through the agent: it asks "Pakka?" and deletes only after a spoken (dictated) yes.
   $('delete').addEventListener('click', () => { show(el.form, true); setBolo('idle'); submit('mera case delete karo'); });
 

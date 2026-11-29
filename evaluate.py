@@ -224,6 +224,31 @@ def corpus_adapter(backend):
             decision = agent_llm.decide(s, t)
             return (m.step_policy(s, t, decision), "llm") if decision else (m.step(s, t, m.local_extract), "fallback")
         return m.new_session, m.opening, turn
+    if backend == "v4-live":   # the deployed app over HTTP: the same LLM path a visitor gets
+        import urllib.request
+        base = os.getenv("LIVE_URL", "https://pagarsaathi.up.railway.app")
+
+        def post(s, body):
+            time.sleep(5.1)          # stay under the app's own limit: 120 turns per visitor per 10 minutes
+            req = urllib.request.Request(base + "/turn", data=json.dumps(body).encode(),
+                                         headers={"Content-Type": "application/json"})
+            try:
+                d = json.load(urllib.request.urlopen(req, timeout=10))   # no retry: a resend can confirm
+            except Exception as e:  # noqa: BLE001 - a timeout or error ends the case as not completed
+                s["state"], s["case"], s["error"] = "ERROR", None, type(e).__name__
+                return {"agent_text": f"(no reply: {type(e).__name__})", "action": None}, None
+            s["sid"], s["state"] = d.get("session_id", s.get("sid")), d.get("state")
+            s["facts"] = d.get("facts") or s["facts"]
+            s["case"] = d.get("case_data") or s.get("case")
+            return d, d.get("text_source")
+
+        def opening(s):
+            return post(s, {})[0]
+
+        def turn(s, t):
+            d, src = post(s, {"session_id": s["sid"], "text": t})
+            return d, {"llm": "llm", "rules": "fallback"}.get(src, "error")
+        return lambda: {"facts": {}, "case": None, "state": None}, opening, turn
     raise SystemExit(f"unknown corpus backend {backend}")
 
 
@@ -241,7 +266,7 @@ def run_corpus_case(backend, case):
     queue, confirms, auto_yes = list(case["turns"]), 0, 0
     reasks = ctx_turns = ctx_acked = 0
     last_action = None
-    while s.get("case") is None and len(log) < CORPUS_TURN_LIMIT:
+    while s.get("case") is None and len(log) < CORPUS_TURN_LIMIT and s.get("state") != "ERROR":
         if last_action == "confirm_derived" and not case["scripted_confirm"]:
             text, auto_yes = "haan", auto_yes + 1
         elif queue:
@@ -362,7 +387,7 @@ def evaluate_corpus(path, backends):
     summaries, a1 = [], {}
     for b in backends:
         t0 = time.time()
-        workers = 6 if b.endswith("-llm") else 1
+        workers = 6 if b.endswith("-llm") else 1          # -live runs one at a time (the app's rate limit)
         with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as ex:
             results = list(ex.map(lambda c: run_corpus_case(b, c), cases))
         summary = summarise_corpus(b, results)
@@ -374,7 +399,9 @@ def evaluate_corpus(path, backends):
             json.dump({"summary": summary, "results": results}, f, ensure_ascii=False, indent=1)
         fails = [r["id"] for r in results if not r["passed"]]
         hard = [r["id"] for r in results if r["hard"] and not r["passed"]]
+        errs = sum(x == "error" for r in results for x in r["sources"])
         print(f"{b}: {len(cases)} cases in {summary['seconds']}s; failed {len(fails)}: {', '.join(fails) or 'none'}"
+              + (f"; turns with no reply (timeout/error): {errs}" if b.endswith("-live") else "")
               + (f"; HARD FAIL: {', '.join(hard)}" if hard else ""))
         a1[b] = next((r for r in results if r["id"] == "A1"), None)
     print()
