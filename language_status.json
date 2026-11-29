@@ -1,0 +1,87 @@
+{
+  "generated_at": "2026-11-29T11:48:13+00:00",
+  "backend": "live-railway",
+  "base_url": "https://pagarsaathi.up.railway.app",
+  "results": {
+    "hi": {
+      "pass": true,
+      "http": 200,
+      "bytes": 49737,
+      "speaker": "shubh_enhi_companion",
+      "language_code": "hi-IN",
+      "error": null
+    },
+    "en-IN": {
+      "pass": true,
+      "http": 200,
+      "bytes": 71471,
+      "speaker": "simran_en_conversation",
+      "language_code": "en-IN",
+      "error": null
+    },
+    "mr": {
+      "pass": true,
+      "http": 200,
+      "bytes": 57260,
+      "speaker": "nilesh_mr_conversation",
+      "language_code": "mr-IN",
+      "error": null
+    },
+    "bn": {
+      "pass": true,
+      "http": 200,
+      "bytes": 40542,
+      "speaker": "arnab_bn_conversation",
+      "language_code": "bn-IN",
+      "error": null
+    },
+    "gu": {
+      "pass": true,
+      "http": 200,
+      "bytes": 72724,
+      "speaker": "bhavik_gu_conversation",
+      "language_code": "gu-IN",
+      "error": null
+    },
+    "kn": {
+      "pass": true,
+      "http": 200,
+      "bytes": 44721,
+      "speaker": "chaitra_kn_conversation",
+      "language_code": "kn-IN",
+      "error": null
+    },
+    "ml": {
+      "pass": false,
+      "reason": "no_sarvam_tts_speaker"
+    },
+    "or": {
+      "pass": false,
+      "reason": "no_sarvam_tts_speaker"
+    },
+    "pa": {
+      "pass": true,
+      "http": 200,
+      "bytes": 65201,
+      "speaker": "anand_pa_conversation",
+      "language_code": "pa-IN",
+      "error": null
+    },
+    "ta": {
+      "pass": true,
+      "http": 200,
+      "bytes": 53498,
+      "speaker": "gokul_ta_narration",
+      "language_code": "ta-IN",
+      "error": null
+    },
+    "te": {
+      "pass": true,
+      "http": 200,
+      "bytes": 52244,
+      "speaker": "kavitha_te_conversation",
+      "language_code": "te-IN",
+      "error": null
+    }
+  }
+}

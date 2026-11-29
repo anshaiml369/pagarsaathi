@@ -22,13 +22,13 @@ For daily-wage workers paid by word of mouth, and for the union or legal-aid vol
 
 **Why it stays unsolved.** The worker remembers "kuch 5-6 mahine, hafte mein paanch din", not a clean day count, and cannot do the sum under pressure **[SOURCED: the A1 worker line, EVALUATION.md]**. Formal routes such as the SAMADHAN portal start with paperwork the worker does not have.
 
-**How the product solves it.** The worker speaks in Hinglish or Marathi through Wispr Flow. The agent asks one question at a time, turns loose phrases into numbers, says each assumption out loud ("matlab kareeb 130 din. Sahi hai?"), and reads everything back **[SOURCED: live A1 run, EVALUATION.md]**. Python works out what is owed. The case is sealed with a hash, and the worker gets a WhatsApp message to send, or a complaint draft for a union volunteer or the labour office.
+**How the product solves it.** The worker speaks in their own language through Wispr Flow. The agent asks one question at a time, turns loose phrases into numbers, says each assumption out loud ("matlab kareeb 130 din. Sahi hai?"), and reads everything back **[SOURCED: live A1 run, EVALUATION.md]**. Python works out what is owed. The case is sealed with a hash, and the worker gets a WhatsApp message to send, or a complaint draft for a union volunteer or the labour office.
 
 ---
 
 ## Slide 3: Who it is for, and how many
 
-**User group:** construction and other daily-wage workers paid in cash by a contractor, who speak Hindi, Hinglish or Marathi and own a phone. The second user is the union or legal-aid volunteer helping them.
+**User group:** construction and other daily-wage workers paid in cash by a contractor, who speak one of the languages the app offers (see the dependencies slide) and own a phone. The second user is the union or legal-aid volunteer helping them.
 
 **How many:** about 5.7 crore workers are registered with the state Building and Other Construction Workers welfare boards **[SOURCED: Ministry of Labour BoCW Monitoring Committee, 30 September 2024, via ThePrint]**. That is construction alone, and only those registered.
 
@@ -78,7 +78,7 @@ Every agent line shows its source: `Text: LLM` or `Text: Rules`, plus the voice 
 
 If Sarvam raises its price or goes down, the rules path still completes the case, and the case record is still hashed and stored. There is no worker audio to store: Wispr Flow turns speech into text on the device. The voice providers are an experience layer; the arithmetic and the case record do not depend on them.
 
-**Languages:** Hindi is verified end to end, on the live LLM path and the rules path. Marathi is verified end to end on the rules path (one full case to ₹700, every line in Marathi) **[SOURCED: eval/results/marathi_rules_e2e.txt]** and in unit tests, but not yet live on the LLM path. Bhojpuri is in beta: the LLM replies in Bhojpuri while the fixed lines and voice stay Hindi. Gujarati is not in the app; Sarvam's voice supports it, so it is a pilot candidate, not a claim.
+<!-- lang-line -->Languages: Hindi and Marathi. Voice verified on the live app but not offered yet, because the app's fixed lines are not translated: English, Bengali, Gujarati, Kannada, Punjabi, Tamil, Telugu. Not offered: Malayalam and Odia — Sarvam's TTS does not currently provide voices for these; on the roadmap. Detection and reply happen in the worker's language when it is offered; otherwise the agent uses Hindi.<!-- /lang-line -->
 
 ---
 

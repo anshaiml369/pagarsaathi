@@ -12,7 +12,7 @@ Built for the *India Runs on Voice* hackathon (Scaler × Wispr Flow).
 >
 > **Voice input is Wispr Flow dictation on the device** — Mac: double-tap Fn; iPhone: Wispr Flow keyboard. The app receives text. It has no microphone button and no speech-to-text, with or without keys, so a broken mic is never shown; a Hinglish caption above the answer box says how to speak. Sarvam provides only the agent's spoken output; without `SARVAM_API_KEY` the agent speaks with recorded clips or the browser's voice.
 >
-> **Languages:** Hindi verified end to end on both paths (live LLM runs and the 115-case rules corpus). Marathi verified end to end on the rules path: one full case reaches ₹700 with every line in Marathi ([`eval/results/marathi_rules_e2e.txt`](eval/results/marathi_rules_e2e.txt)), plus unit tests; not yet run live on the LLM path. Bhojpuri is in beta: the LLM replies in Bhojpuri, the fixed lines and voice are Hindi. Gujarati is not in the app; Sarvam's voice supports `gu-IN`, so it is a pilot candidate, not a claim.
+> <!-- lang-line -->Languages: Hindi and Marathi. Voice verified on the live app but not offered yet, because the app's fixed lines are not translated: English, Bengali, Gujarati, Kannada, Punjabi, Tamil, Telugu. Not offered: Malayalam and Odia — Sarvam's TTS does not currently provide voices for these; on the roadmap. Detection and reply happen in the worker's language when it is offered; otherwise the agent uses Hindi.<!-- /lang-line -->
 
 > **Live app: https://pagarsaathi.up.railway.app** · Backup demo: [`/?mode=scripted`](https://pagarsaathi.up.railway.app/?mode=scripted) · Pitch deck: [`PITCH_DECK.md`](PITCH_DECK.md) · Where each reply comes from: [`PIPELINE.md`](PIPELINE.md) · Demo video: _link to be added_
 
@@ -26,7 +26,7 @@ A daily-wage worker (construction, loading, domestic or farm work) agrees a dail
 
 ## The user
 
-A daily-wage worker who speaks Hindi or Hinglish, has a phone, and may not be comfortable typing or doing the sums under pressure. A union or NGO volunteer helping that worker is the second user.
+A daily-wage worker who speaks Hinglish or another offered language (see Languages), has a phone, and may not be comfortable typing or doing the sums under pressure. A union or NGO volunteer helping that worker is the second user.
 
 ## The solution: one flow
 
@@ -74,7 +74,7 @@ Setup steps are in [`WISPR_FLOW_SETUP.md`](WISPR_FLOW_SETUP.md).
 | Voice in | Wispr Flow (OS-level dictation) | Same: Wispr Flow needs no key |
 | Deciding what to say next | An LLM dialogue policy (OpenAI `gpt-4.1-mini`, or OpenRouter) reads the whole conversation and chooses each move: ask, follow up, clarify, respond to what the worker volunteered (hospital, a loan, "3 saal"), answer an off-topic question, rephrase | Built-in Hinglish rules: digits, Roman, Devanagari, "nahi mila", plus answers for hospital, loan, years, "ek hafta" |
 | Maths | `wage_math.py` (Python) | Same |
-| Voice out | Sarvam Bulbul, a natural Hindi voice | Pre-recorded Sarvam clips for fixed lines, then the browser's own voice |
+| Voice out | Sarvam Bulbul, a natural voice per language | Pre-recorded Sarvam clips for fixed lines, then the browser's own voice |
 
 **Every line shows its source.** A small grey badge under each agent line reads, for example, `Text: LLM · Voice: Sarvam` or `Text: Rules · Voice: Recorded`. Worker lines read `Wispr Flow / typed`. The full pipeline, with the exact model and voice names, is in [`PIPELINE.md`](PIPELINE.md).
 
@@ -172,17 +172,11 @@ A finished case is a record that a union volunteer or a labour officer can check
 
 ## Languages
 
-The first message decides the language (`language.py`, from the script and a few common words); when unsure it stays Hindi. The worker can also pick one with the toggle at the top right, which switches the voice and the page's labels.
+The language sentence at the top of this README is generated, not written: `generate_lang_line.py` builds it from [`language_status.json`](language_status.json).
 
-| Language | Status | Agent lines | Voice (Sarvam Bulbul v4 flash) |
-|---|---|---|---|
-| Hindi / Hinglish | Full | All | `shubh_enhi_companion` |
-| Marathi | Full | Every fixed line, the read-back and the result are translated; the LLM replies in Marathi | `nilesh_mr_conversation` |
-| Bengali, Tamil, Telugu | **Beta** | The LLM replies in the language; the read-back, result and choices stay Hindi in the Hindi voice | `arnab_bn_conversation`, `gokul_ta_narration`, `kavitha_te_conversation` |
-| Bhojpuri | **Beta** | The LLM replies in Bhojpuri; fixed lines are Hindi | The Hindi voice: Sarvam has no Bhojpuri voice |
-| English mix | **Beta** | The LLM replies in the worker's mix; fixed lines are Hinglish | The Hindi voice |
-
-Each voice was checked by sending its audio of a test line, including "700 rupaye", back through Sarvam Saaras speech-to-text, offline. The Bengali, Tamil, Telugu and Marathi voices came back with the right words and the right amount. The Hindi voice reading Telugu text misheard 700 as 200, which is why each language has its own voice. **The app itself never uses speech-to-text**: the worker's words always come from Wispr Flow.
+- **The check.** `verify_languages.py` calls `GET /voice-check/<code>` on the live app once per language. The live app speaks one fixed sentence, written in that language's own script, with the language's documented Sarvam Bulbul v4-flash speaker ([`languages.py`](languages.py) lists each speaker and its doc source). A language passes on HTTP 200 with more than 2000 bytes of audio and no error.
+- **What the picker offers.** A language must pass that check and have every fixed line, the read-back and the result translated. The first message can switch the language only to an offered one; anything else stays on the base language.
+- **Speech-to-text is not part of the claim.** Sarvam's docs list all 11 of these languages for Saaras v4 speech-to-text (doc-sourced, not tested here). **The app itself never uses speech-to-text**: the worker's words always come from Wispr Flow.
 
 ## Help lines
 
@@ -247,7 +241,7 @@ There are 114 tests. They need no network or keys (the LLM is faked). They cover
 - Hinglish error pages, and the `/health` fields;
 - the audit layer: the hash is stored, verifies, and is never overwritten, and an edited record fails; `/mark-sent` and `/state`; the follow-up after a simulated 25 hours (and none after 2), with "kal dega" setting tomorrow's date; the escalation draft and share page carrying the hash; delete only after a spoken yes, and the row really gone;
 - the three choices; a contradiction ("6 din", later "5 din") asked about with both values kept, and an explicit "nahi nahi, 5 din" taken without a question;
-- language detection for all seven codes, Marathi switching the voice and the lines, Marathi number words ("सहा", "सातशे") and spellings ("ॲडव्हान्स"), a policy line in the wrong script replaced, Hindi staying Hindi, the toggle;
+- language detection, switching the voice and the lines, Devanagari regional number words ("सहा", "सातशे") and spellings ("ॲडव्हान्स"), a policy line in the wrong script replaced, the base language staying put, the toggle, and the language gate (`tests/test_languages.py`);
 - overtime and deductions: the maths, the read-back again, and the four-number path unchanged.
 
 ## Built with
@@ -275,7 +269,7 @@ The **Hugging Face Inference API** is a documented alternative LLM provider: any
 | Unpaid wages are a real, recurring problem. In a survey of 950 rescued bonded labourers, more than half had not been paid. | SOURCED (survey of rescued bonded labourers, not all daily-wage workers) | NCCEBL survey, reported by [The Quint](https://www.thequint.com/jobs/migrant-bonded-labour-abolition-rescued-workers-dalit-adivasi-obc-rehabilitation-survey-data-latest-news) |
 | Much of India's services workforce is informal, with limited social security. | SOURCED | NITI Aayog, [*India's Services Sector: Insights from Employment Trends* (2025)](https://www.niti.gov.in/node/2028) |
 | A government route exists for unpaid-wage claims (Payment of Wages Act, Minimum Wages Act). | SOURCED | [SAMADHAN portal](https://samadhan.labour.gov.in) |
-| Wispr Flow supports Hindi and Hinglish, including romanised Hindi output. | SOURCED | [wisprflow.ai/india](https://wisprflow.ai/india), [Wispr Flow blog](https://wisprflow.ai/post/supporting-languages) |
+| Wispr Flow supports Hinglish dictation, including romanised output. | SOURCED | [wisprflow.ai/india](https://wisprflow.ai/india), [Wispr Flow blog](https://wisprflow.ai/post/supporting-languages) |
 | Existing wage apps are built for the employer or contractor, not the worker. PagarBook lists 10M+ downloads. | SOURCED (app listings) | [PagarBook](https://pagarbook.com/), [AppBrain listing](https://appgoblin.info/apps/com.gyantech.pagarbook) |
 | India Labourline (1800 1800 999) is a helpline for informal workers that helps recover unpaid wages. The agent names it after 12 turns. | SOURCED (one web search; check before a pilot) | [The Leaflet](https://theleaflet.in/india-labourline-launched-a-new-national-labour-helpline-to-serve-indias-informal-workers), [The Mooknayak](https://en.themooknayak.com/labourer/india-labour-line-helps-788-laborers-to-claim-outstanding-wages-of-rs-1-crore-34-lakhs) |
 | How many workers are short-paid each week, and by how much | UNVERIFIED | No reliable national figure found |
@@ -294,9 +288,10 @@ The **Hugging Face Inference API** is a documented alternative LLM provider: any
 
 | Path | What it is |
 |---|---|
-| `app.py` | Flask: `GET /`, `POST /turn`, `POST /mark-sent`, `POST /escalate`, `GET /state`, `GET /case/<id>/share`, `GET /health` |
+| `app.py` | Flask: `GET /`, `POST /turn`, `POST /mark-sent`, `POST /escalate`, `GET /state`, `GET /case/<id>/share`, `GET /health`, `GET /voice-check/<code>` |
 | `audit.py` | Canonical case JSON, sha256 seal and verify, follow-up dates, escalation draft, share text |
-| `language.py`, `i18n.py` | Language detection; Marathi lines and the beta-language rules |
+| `language.py`, `i18n.py` | Language detection; the translated fixed lines |
+| `languages.py`, `verify_languages.py`, `generate_lang_line.py`, `language_status.json` | The 11 Sarvam languages and their speakers; the live voice check; the generated language sentence |
 | `LIMITATIONS.md` | What PagarSaathi does not claim |
 | `conversation.py` | The frame and states, the built-in Hinglish reader, and the guarded LLM policy turn (`step_policy`) |
 | `agent_llm.py`, `prompts/policy.txt` | The optional LLM dialogue policy: chooses the next move and writes the line |
