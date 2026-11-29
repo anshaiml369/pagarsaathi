@@ -37,4 +37,6 @@ Live: https://pagarsaathi.up.railway.app · code under test: 17b2da2 · tag `v1.
 - **Health:** `{"key_set":true,"llm":true,"llm_provider":"openai","missing":[],"mode":"live","status":"ok","stt":false,"voice":true}`
 - **Tests:** 166 passed.
 
-**Still unresolved:** the four LLM-path bugs F5, D2, G12 and G14. Next action: in `conversation.py`, make the policy path accept "nahi", "nil" and "alag" at the advance question the way the rules path does, and take "N roz" as a rate correction in any state. Then re-run those four cases live. Also: record the video and add its YouTube link to the README.
+**Fixed after this report (7a60649):** the four LLM-path bugs F5, D2, G12 and G14. Re-run live, 4/4 pass (`eval/results/live_fix_four.txt`); 171 tests pass. The 115-case LLM-path number (83.5%) was not re-measured. `v1.2-submission` still points at d2e64bb, before this fix.
+
+**Still unresolved:** record the video and add its YouTube link to the README.

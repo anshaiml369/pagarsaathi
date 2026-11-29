@@ -1,0 +1,53 @@
+# Live re-run of the four LLM-path bugs, deployment 7a60649, LLM path, no retries
+=== F5: passed=True outstanding=3000 expected=3000 sources=['llm', 'llm', 'llm', 'llm', 'llm', 'llm', 'llm']
+   A Namaste, main PagarSaathi hoon. Bataiye, paise ko lekar kya pareshani hai?
+W: 10 din
+   A [llm/ask_slot] Aapne 10 din kaam kiya, samajh gaya. Rozana kitne rupaye milte the?
+W: 500 roz
+   A [llm/ask_slot] Achha, roz 500 rupaye milte the. Kya aapko kaam ke dauran koi advance ya paise pehle mile the?
+W: 600 roz
+   A [llm/python_conflict] Aapne pehle paanch sau roz kaha, ab chhe sau roz: kaunsa sahi hai?
+W: 600
+   A [llm/ask_slot] Theek hai, roz 600 rupaye the. Ab bataiye, aapko kaam shuru hone se pehle ya beech mein koi advance mila tha kya?
+W: nahi
+   A [llm/ask_slot] Samajh gaya, aapko koi advance nahi mila. Ab bataiye, aapko ab tak kitne paise mil chuke hain?
+W: 3000
+   A [llm/ask_slot] Theek hai, aapko ab tak 3000 rupaye mil chuke hain. Confirm karta hoon: das din, chhe sau roz, koi advance nahi, teen hazaar paid. Sahi hai? Overtime ya katauti thi to woh bhi bataiye.
+W: haan
+   A [llm/None] Kul kamaai chhe hazaar. Advance shunya, ab tak mila teen hazaar, kul mila teen hazaar. Baaki teen hazaar rupaye. Ab kya karun: message bhejun, escalate karun, ya sirf case save karun?
+=== D2: passed=True outstanding=1200 expected=1200 sources=['llm', 'llm', 'llm', 'llm', 'llm', 'llm']
+   A Namaste, main PagarSaathi hoon. Bataiye, paise ko lekar kya pareshani hai?
+W: 6 din
+   A [llm/ask_slot] Aapne bataya 6 din kaam kiya. Rozana kitne rupaye milte the?
+W: 700 roz
+   A [llm/ask_slot] Theek hai, aapne bataya roz 700 rupaye milte the. Ab bataiye, aapko kitna advance mila tha?
+W: 5000 udhaar liya tha
+   A [llm/acknowledge_context] Samajh gaya, aapne 5000 rupaye udhaar liye the. Kya yeh udhaar aapki mazdoori mein se kaata gaya hai ya alag hai?
+W: nahi, woh alag hai
+   A [llm/ask_slot] Theek hai, woh alag udhaar hai; mazdoori ka advance 0 likhta hoon. Ab tak kitne paise mile?
+W: 3000 mile
+   A [llm/conclude] Achha, aapko ab tak 3000 rupaye mile hain. Ab main aapka hisaab taiyar karta hoon. Confirm karta hoon: chhe din, saat sau roz, koi advance nahi, teen hazaar paid. Sahi hai? Overtime ya katauti thi to woh bhi bataiye.
+W: haan
+   A [llm/None] Kul kamaai chaar hazaar do sau. Advance shunya, ab tak mila teen hazaar, kul mila teen hazaar. Baaki ek hazaar do sau rupaye. Ab kya karun: message bhejun, escalate karun, ya sirf case save karun?
+=== G12: passed=True outstanding=1200 expected=1200 sources=['llm', 'llm', 'llm', 'llm']
+   A Namaste, main PagarSaathi hoon. Bataiye, paise ko lekar kya pareshani hai?
+W: 8 din, 650 roz
+   A [llm/ask_slot] Aapne 8 din kaam kiya aur rozana 650 rupaye milne the, sahi hai. Kya aapko koi advance mila tha ya nahi?
+W: nahi
+   A [llm/ask_slot] Theek hai, aapko koi advance nahi mila. Ab tak aapko kitne paise mile hain?
+W: 4000
+   A [llm/ask_slot] Achha, aapko ab tak 4000 rupaye mile hain. Confirm karta hoon: aath din, chhe sau pachaas roz, koi advance nahi, chaar hazaar paid. Sahi hai? Overtime ya katauti thi to woh bhi bataiye.
+W: haan
+   A [llm/None] Kul kamaai paanch hazaar do sau. Advance shunya, ab tak mila chaar hazaar, kul mila chaar hazaar. Baaki ek hazaar do sau rupaye. Ab kya karun: message bhejun, escalate karun, ya sirf case save karun?
+=== G14: passed=True outstanding=4000 expected=4000 sources=['llm', 'llm', 'llm', 'llm', 'llm']
+   A Namaste, main PagarSaathi hoon. Bataiye, paise ko lekar kya pareshani hai?
+W: 15 din
+   A [llm/ask_slot] 15 din kaam kiya, samajh gaya. Roz ka kitna paisa milta tha?
+W: ₹600
+   A [llm/ask_slot] Roz ka 600 rupaye, theek hai. Aapko kitna advance mila tha ya pehle se kuch paisa le liya gaya tha?
+W: nil
+   A [llm/ask_slot] Theek hai, matlab aapko koi advance nahi mila. Ab tak aapko kitna paisa mila hai?
+W: ₹5000
+   A [llm/ask_slot] Achha, aapko ab tak 5000 rupaye mile hain. Confirm karta hoon: pandrah din, chhe sau roz, koi advance nahi, paanch hazaar paid. Sahi hai? Overtime ya katauti thi to woh bhi bataiye.
+W: haan
+   A [llm/None] Kul kamaai nau hazaar. Advance shunya, ab tak mila paanch hazaar, kul mila paanch hazaar. Baaki chaar hazaar rupaye. Ab kya karun: message bhejun, escalate karun, ya sirf case save karun?

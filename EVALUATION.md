@@ -162,6 +162,15 @@ Per class (LLM path): A 14/15, B 12/15, C 14/15, D 13/15, E 5/10, F 13/15, G 11/
 - Four real LLM-path bugs remain, all at the advance question or in a correction said out of turn: F5, D2, G12 and G14. The rules path handles these four cases correctly (115/115). The fix belongs in `conversation.py`'s policy guards, and it was not made in this phase.
 - Correct outstanding over the cases that completed: 100 of 101. F5 is the only wrong amount produced.
 
+**The four bugs, fixed after this run (7a60649).**
+- **What changed:** the policy path now takes what the rules path reads without doubt.
+  - At the advance question, a plain "nahi", "nil" or "nahi, woh alag hai" with no amount is ₹0, and Python's line replaces the LLM's re-ask.
+  - A day count or rate said again with its unit ("600 roz") but different from what is stored goes to "kaunsa sahi hai?".
+- **Tests:** five local tests replay the LLM's decisions from the failed live runs (`tests/test_observations.py`).
+- **Re-run live on 7a60649, once each, no retries: 4/4 passed** (`eval/results/live_fix_four.txt`). F5 ended at ₹3,000 via Python's "Aapne pehle paanch sau roz kaha, ab chhe sau roz: kaunsa sahi hai?". D2 ended at ₹1,200 via Python's "woh alag udhaar hai; mazdoori ka advance 0 likhta hoon".
+- **Caveat:** in G12 and G14 the LLM read "nahi" and "nil" correctly by itself this time, so those two live runs did not need the new code. The local replays cover the failing behaviour.
+- **Not re-measured:** the full 115-case LLM-path number (83.5%) was not re-run after the fix.
+
 ### Corpus: 115 cases
 
 | Metric | v3-before | v4 |

@@ -1,6 +1,6 @@
 Repository: github.com/anshaiml369/proofline (branch main, tag v1.2-submission)
 Live app: https://pagarsaathi.up.railway.app
-Testing report generated: 2026-11-29, code under test: 17b2da2
+Testing report generated: 2026-11-29, code under test: 7a60649
 
 # PagarSaathi: testing report
 
@@ -47,7 +47,7 @@ curl -s https://pagarsaathi.up.railway.app/health   # live keys present?
 
 ```
 ......................                                                   [100%]
-166 passed in 1.29s
+171 passed in 1.26s
 ```
 
 Tests per file:
@@ -57,7 +57,7 @@ Tests per file:
   28 tests/test_conversation.py
   17 tests/test_derive.py
   43 tests/test_llm_path.py
-  35 tests/test_observations.py
+  40 tests/test_observations.py
   11 tests/test_wage_math.py
 ```
 
@@ -437,9 +437,10 @@ outstanding = 700
 
 | Test | Result |
 |---|---|
-| Unit tests | 166 passed |
+| Unit tests | 171 passed |
 | Corpus, v4 (rules path) | 115/115 (100%). v3-before: 40.9% |
 | Corpus, v4, LLM path over the live app | 96/115 (83.5%). 10 timeouts, 1 redeploy artifact, 4 wording checks, 4 real bugs (F5 wrong amount; D2, G12, G14 at the advance question) |
+| The four LLM-path bugs, re-run live after the fix (7a60649) | 4/4 pass (F5 ₹3,000, D2 ₹1,200, G12 ₹1,200, G14 ₹4,000) |
 | Held-out, first untuned run | 19/20 (95%) |
 | Held-out, current (tuned) | 20/20 |
 | Original 32-case set, v3-fallback | 32/32 correct results |
@@ -452,7 +453,7 @@ outstanding = 700
 
 - **The rules path is the guarantee.** If the LLM fails or is absent, Python takes over and still completes the case to a correct outstanding. The LLM improves the experience; it does not carry the arithmetic.
 - **The worker is scripted.** No real worker has used the app. The corpus answers do not adapt to unexpected questions.
-- **LLM path on the full corpus: 83.5% (96/115), run once over the live app on 2026-11-29.** Of the 19 failures: 10 were client timeouts (no reply within 10 s), 1 was a session reset by a redeploy during the run, 4 were acknowledgement-wording checks (all with the right amount), and **4 are real LLM-path bugs**. F5 is a wrong amount (₹2,000 instead of ₹3,000) after a rate correction said out of turn. D2, G12 and G14 handle "alag udhaar", "nahi" and "nil" badly at the advance question. Of the 101 cases that completed, 100 had the correct outstanding. Details: EVALUATION.md, "LLM path on the 115-case corpus".
+- **LLM path on the full corpus: 83.5% (96/115), run once over the live app on 2026-11-29.** Of the 19 failures: 10 were client timeouts (no reply within 10 s), 1 was a session reset by a redeploy during the run, 4 were acknowledgement-wording checks (all with the right amount), and **4 are real LLM-path bugs**. F5 is a wrong amount (₹2,000 instead of ₹3,000) after a rate correction said out of turn. D2, G12 and G14 handle "alag udhaar", "nahi" and "nil" badly at the advance question. Of the 101 cases that completed, 100 had the correct outstanding. Details: EVALUATION.md, "LLM path on the 115-case corpus". **Fixed after that run in 7a60649.** The four cases were re-run live once each and all passed (`eval/results/live_fix_four.txt`). In G12 and G14 the LLM got it right by itself that time; local tests replay the original failures. The 115-case LLM-path number was not re-measured after the fix.
 - **One run per live scenario.** LLM output is not deterministic, so these runs show the path works, not how often it fails. The wording of LLM lines varies between runs. The derived numbers, the read-back and the result are Python's and did not vary.
 - **The expected answers were written by the same team that wrote the code.** They follow stated assumptions: 26 working days a month, 4.33 weeks a month, and 6 days a week when not stated.
 - **Context acknowledgement on the corpus is 95.8%**, which is 23 of 24 context turns. It is measured by keyword markers, not by judging meaning.
