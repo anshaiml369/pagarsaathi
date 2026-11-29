@@ -228,4 +228,4 @@ def says_nothing(text):
     words = set(_tokens(text))
     if words & _UNSURE:
         return False
-    return bool(words & (_NO | {"kuch", "zero", "shunya", "कुछ", "nothing", "none"})) or 0 in parse_amounts(text)
+    return bool(words & (_NO | {"kuch", "zero", "shunya", "कुछ", "nil", "nothing", "none"})) or 0 in parse_amounts(text)

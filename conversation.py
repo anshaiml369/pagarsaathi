@@ -463,6 +463,28 @@ def _statements(line):
     return (shown + " ", (spoken or shown) + " ") if shown and len(shown) <= 200 else None
 
 
+def _python_first(session, text, state, stored):
+    """What the rules path reads without doubt, taken on the policy path too (live corpus F5, D2,
+    G12, G14). Returns Python's acknowledgement when it filled the number itself (the policy's line
+    is then dropped: it was still asking for it), else None.
+    - At the advance question, a plain no with no amount ("nahi", "nil", "nahi, woh alag hai") is ₹0.
+    - Days or rate said again with their unit ("600 roz") but different from what is stored, and
+      not picked up by the policy: stored as the new value, so the turn asks "kaunsa sahi hai?"."""
+    f = session["facts"]
+    for field, value in tagged_facts(text).items():
+        if field in ("days", "rate") and field in f and field not in stored and f[field] != value \
+                and LIMITS[field][0] <= value <= LIMITS[field][1]:
+            f[field] = stored[field] = value
+    if state == ASK_ADVANCE and "advance" not in f and not parse_amounts(text) and says_nothing(text):
+        f["advance"] = stored["advance"] = 0
+        if set(tokens(text)) & {"alag", "अलग"}:
+            _note(session, "Private loan, not cut from wages")
+            return ("Theek hai, woh alag udhaar hai; mazdoori ka advance 0 likhta hoon. ",
+                    "ठीक है, वह अलग उधार है; मज़दूरी का एडवांस 0 लिखता हूँ। ")
+        return ("Theek hai, koi advance nahi. ", "ठीक है, कोई एडवांस नहीं। ")
+    return None
+
+
 def backstop(session, text, decision, rejected=()):
     """Facts the policy missed but the worker clearly stated with a fact word ("rate 700",
     "advance nahi"). Only for numbers still missing that the policy did not mention at all, or
@@ -587,10 +609,12 @@ def _step_policy_core(session, text, decision):
     if resolved:                       # the answer to "kaunsa sahi hai?" decides, not a re-extraction
         session["facts"][resolved[0]] = resolved[1]
         stored[resolved[0]] = resolved[1]
+    python_said = None
     if state != CONFIRM:
         stored.update(backstop(session, text, decision, rejected))
+        python_said = _python_first(session, text, state, stored)
     session["turns"][-1]["facts"] = stored
-    line = None if rejected else guard_line(session, text, decision)
+    line = None if rejected or python_said else guard_line(session, text, decision)
     if line is not None and not _script_ok(session, line):
         line = None
         session["turns"][-1]["guarded"] = "wrong language"
@@ -659,7 +683,7 @@ def _step_policy_core(session, text, decision):
             line = None                         # same question again with nothing new: rephrase instead
             session["turns"][-1]["guarded"] = "repeated question"
         if line is None:                        # unsafe or repeated line: Python's own question
-            prefix = SORRY if rejected else None
+            prefix = SORRY if rejected else python_said
             q = STATES[nxt]["question_hi"] if not session["failures"] else _reask(session, nxt)
             return _reply(session, _with(prefix, q), reasked=bool(session["failures"]), guarded=True, **extra)
         lang = _llm_lang(session)

@@ -302,3 +302,73 @@ def test_absconded_line_beats_an_llm_threat_label():                     # live 
                               [{"type": "context", "category": "threat", "text": "bhaag gaya"}], "confirm_derived"))
     assert r["agent_text"].startswith("Thekedar gayab ho to bhi") and "Dara mat" not in r["agent_text"]
     assert "130 din" in r["agent_text"]
+
+
+# Live corpus on the LLM path (2026-11-29): the LLM's own decisions, replayed. Python reads what the
+# rules path reads without doubt.
+def _x(slot, value):
+    return [{"slot": slot, "value": value, "confidence": "high"}]
+
+
+def _finish(s, lines):
+    for t, d in lines:
+        r = c.step_policy(s, t, d)
+    return r
+
+
+def test_llm_path_nahi_at_the_advance_question_is_zero():                # G12
+    s = started()
+    c.step_policy(s, "8 din, 650 roz", decided("8 din, 650 roz. Advance mila tha?", None, "ask_slot",
+                                               _x("days", 8) + _x("rate", 650)))
+    r = c.step_policy(s, "nahi", decided("Thekedar se kabhi beech mein paise uthaye the? Haan to kitne, nahi to boliye nahi.",
+                                         None, "clarify"))
+    assert s["facts"]["advance"] == 0 and r["state"] == c.ASK_PAYMENTS
+    assert r["agent_text"].startswith("Theek hai, koi advance nahi.") and "uthaye" not in r["agent_text"]
+    c.step_policy(s, "4000", decided("Theek hai.", None, "ask_slot", _x("payments", 4000)))
+    c.step_policy(s, "haan", decided("Theek hai.", None, "ask_slot"))
+    assert s["case"]["outstanding"] == 1200
+
+
+def test_llm_path_nil_is_zero():                                          # G14
+    s = started()
+    c.step_policy(s, "15 din", decided("Roz kitna?", None, "ask_slot", _x("days", 15)))
+    c.step_policy(s, "₹600", decided("Advance mila tha?", None, "ask_slot", _x("rate", 600)))
+    r = c.step_policy(s, "nil", decided("Thekedar se kabhi beech mein paise uthaye the?", None, "ask_slot"))
+    assert s["facts"]["advance"] == 0 and r["state"] == c.ASK_PAYMENTS
+
+
+def test_llm_path_private_loan_answer_is_zero_advance():                  # D2
+    s = started()
+    c.step_policy(s, "6 din", decided("Roz kitna?", None, "ask_slot", _x("days", 6)))
+    c.step_policy(s, "700 roz", decided("Advance mila tha?", None, "ask_slot", _x("rate", 700)))
+    c.step_policy(s, "5000 udhaar liya tha", decided(
+        "Samajh gaya, aapne 5000 rupaye udhaar liya tha. Kya yeh 5000 rupaye aapki mazdoori mein se kaate gaye hain, ya alag hain?",
+        None, "acknowledge_context"))
+    r = c.step_policy(s, "nahi, woh alag hai", decided(
+        "Theek hai, samajh gaya ki 5000 rupaye alag hain. Ab tak aapko kitne rupaye mil chuke hain?", None, "ask_slot"))
+    assert s["facts"]["advance"] == 0 and r["state"] == c.ASK_PAYMENTS and "alag udhaar" in r["agent_text"]
+    c.step_policy(s, "3000 mile", decided("Theek hai.", None, "ask_slot", _x("payments", 3000)))
+    c.step_policy(s, "haan", decided("Theek hai.", None, "ask_slot"))
+    assert s["case"]["outstanding"] == 1200
+
+
+def test_llm_path_rate_said_again_with_its_unit_is_asked_not_ignored():  # F5
+    s = started()
+    c.step_policy(s, "10 din", decided("Roz kitna?", None, "ask_slot", _x("days", 10)))
+    c.step_policy(s, "500 roz", decided("Advance mila tha?", None, "ask_slot", _x("rate", 500)))
+    r = c.step_policy(s, "600 roz", decided("Thekedar se kabhi beech mein paise uthaye the? Haan to kitne, nahi to boliye nahi.",
+                                            None, "clarify"))
+    assert r["action"] == "python_conflict" and "paanch sau" in r["agent_text"] and "chhe sau" in r["agent_text"]
+    c.step_policy(s, "600", decided("Theek hai.", None, "ask_slot"))
+    assert s["facts"]["rate"] == 600
+    c.step_policy(s, "nahi", decided("Advance mila tha?", None, "clarify"))
+    c.step_policy(s, "3000", decided("Theek hai.", None, "ask_slot", _x("payments", 3000)))
+    c.step_policy(s, "haan", decided("Theek hai.", None, "ask_slot"))
+    assert s["case"]["outstanding"] == 3000
+
+
+def test_llm_path_unsure_at_the_advance_question_is_not_zero():
+    s = started()
+    c.step_policy(s, "6 din, 700 roz", decided("Advance?", None, "ask_slot", _x("days", 6) + _x("rate", 700)))
+    c.step_policy(s, "pata nahi", decided("Koi baat nahi, andaaz se boliye: advance mila tha?", None, "clarify"))
+    assert "advance" not in s["facts"]
