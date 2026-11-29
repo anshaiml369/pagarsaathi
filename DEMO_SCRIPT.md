@@ -1,44 +1,38 @@
 # Demo script (90 seconds)
 
-**Bold** = the worker speaks it with Wispr Flow (double-tap Fn on Mac). *Italic* = what to do on screen.
-
-The arc: a worker who was ill last week → three facts in one breath → the read-back → ₹700 and a sealed case → three choices → "Bheja gaya".
+**Bold** = the worker speaks it with Wispr Flow. *Italic* = what to do on screen. With keys set, the LLM writes the acknowledgement live, so its exact words vary between takes. The derived days, the read-back and the ₹700 come from Python and never vary.
 
 ## Before you record
 
-- [ ] Wispr Flow installed, signed in, languages Hindi + English, double-tap Fn tested. **Its on-screen dictation pill must be visible in the recording** (record the full screen, not just the browser window).
-- [ ] Mac volume up, so the agent's voice is in the recording.
-- [ ] Screen recording on (QuickTime → New Screen Recording, with sound).
-- [ ] App open at https://pagarsaathi.up.railway.app in a fresh private window (no saved case, so no follow-up question; language Hindi).
-- [ ] `curl -s https://pagarsaathi.up.railway.app/health` shows `"llm": true, "voice": true`. Without keys the demo still works on rules and recorded clips.
-- [ ] WhatsApp Web signed in, so the Send button opens a real chat.
-- [ ] Backup tab: https://pagarsaathi.up.railway.app/?mode=scripted (plays the same arc by itself, no keys, no outside calls). Add `&debug=1` to show the `node_path` under the card.
+- [ ] Wispr Flow installed and signed in, languages Hindi + English. On a Mac, double-tap Fn tested. On an iPhone, the Wispr Flow keyboard is selected. **The Wispr Flow pill or keyboard must be visible in the recording.**
+- [ ] `curl -s https://pagarsaathi.up.railway.app/health` shows `"llm": true, "voice": true`.
+- [ ] The app is open at **https://pagarsaathi.up.railway.app** in a fresh private window, so there's no saved case and no follow-up question.
+- [ ] WhatsApp Web is signed in, so Send opens a real chat.
+- [ ] A backup tab is open at **https://pagarsaathi.up.railway.app/?mode=scripted**.
+- [ ] Mac volume is up, and the screen recording includes sound.
 
 ## Script
 
 | Time | Who | What |
 |---|---|---|
-| 0–5s | Screen | *Wispr Flow's pill is visible at the bottom of the screen. Click **Shuru karein**.* The agent: "Namaste, main PagarSaathi hoon. Bataiye, paise ko lekar kya pareshani hai?" |
-| 5–18s | Worker | *Click the answer box, double-tap Fn, speak:* **"Thekedar ne poore paise nahi diye. Teen saal se unke saath hoon, pichhle hafte bimar bhi tha."** *The words appear in the box.* Continue. |
-| 18–25s | Agent | Responds to the illness first, then asks the days, e.g. "Yeh sunkar dukh hua… Aapne kitne din kaam kiya?" *The "Aapne bataya" chips show the context it kept.* |
-| 25–37s | Worker | **"Chhe din kaam kiya, saat sau roz, paanch sau advance mila tha."** Continue. *Three fact chips fill at once: 6, ₹700, ₹500.* |
-| 37–42s | Agent | "Ab tak kitne paise mile?" (the one number still missing) |
-| 42–47s | Worker | **"Teen hazaar mile."** Continue. |
-| 47–55s | Agent | The read-back: "Confirm karta hoon: chhe din, saat sau roz, paanch sau advance, teen hazaar paid. Sahi hai? Overtime ya katauti thi to woh bhi bataiye." |
-| 55–58s | Worker | **"Haan."** Continue. |
-| 58–70s | Agent + screen | Python calculates. The card shows **Baaki ₹700** in large type, every line with an icon, and **Case ID: <12 characters>** with its caption. The agent reads each line, then: "Ab kya karun: message bhejun, escalate karun, ya sirf case save karun?" *Point at the Case ID.* |
-| 70–75s | Worker | **"Message bhej do."** Continue. *The message preview appears, then the lavender **WhatsApp par bhejein** button.* |
-| 75–83s | Worker | *Tap **WhatsApp par bhejein**.* WhatsApp opens with the message filled in. *Switch back:* the card now says **"Bheja gaya: <time>"**. |
-| 83–90s | Close | *Point at the Escalate and "Union / legal aid" buttons.* "PagarSaathi. Bolo, hisaab pao. Built with Wispr Flow and Claude Code." End card: **pagarsaathi.up.railway.app** |
+| 0–5s | Screen | *The Wispr Flow pill (Mac) or the Wispr Flow keyboard (iPhone) is visible. Tap **Bolo**.* The agent says: "Namaste, main PagarSaathi hoon. Bataiye, paise ko lekar kya pareshani hai?" |
+| 5–22s | Worker | *Double-tap Fn (or tap the Wispr mic) and speak:* **"Thekedar bhaag gaya, 5-6 mahine hafte mein 5 din kaam kiya, roz 700, advance nahi, 90,300 mila."** *The words appear in the box. Tap Continue. "soch raha hoon…" shows under the last bubble.* |
+| 22–35s | Agent | It acknowledges first, then shows the maths, e.g. "…5-6 mahine, hafte mein 5 din — matlab kareeb 130 din. Sahi hai?" *Point at the line: the worker never said 130; Python worked it out and is asking.* |
+| 35–38s | Worker | **"Haan."** Continue. |
+| 38–50s | Agent | "Theek hai, 130 din. Roz 700. Advance 0. Mile 90300. Confirm karta hoon: ek sau tees din, saat sau roz, koi advance nahi, nabbe hazaar teen sau paid. Sahi hai?" *The four fact chips are filled.* |
+| 50–53s | Worker | **"Haan."** Continue. |
+| 53–68s | Agent + screen | The card shows **Baaki ₹700** and the Case ID. The agent says: "…Baaki saat sau rupaye. Ab kya karun: message bhejun, escalate karun, ya sirf case save karun?" |
+| 68–72s | Worker | **"Message bhej do."** Continue. |
+| 72–80s | Worker | *Tap **WhatsApp par bhejein** (full width).* WhatsApp opens with the message filled in. *Switch back:* the card says **"Bheja gaya: <time>"**. |
+| 80–86s | Screen | *Point at **India Labourline 1800 1800 999** on the card. Tapping it opens the phone's dialer (`tel:18001800999`).* Point at the footer: "Yeh app paise nahi bhejti. Sirf hisaab aur message banati hai." |
+| 86–90s | Close | "PagarSaathi. Bolo, hisaab pao. Built with Wispr Flow and Claude Code." End card: **pagarsaathi.up.railway.app** |
 
-With keys set, the agent's acknowledgement and questions are written live by the LLM, so the exact words vary between takes. The read-back, the result, the choices and every number are Python's and do not vary.
+**About the "1916" link from the brief.** The brief asked for a "1916" tap-to-call link. The repo's own check (README, "Not used: 1916") found no national 1916 labour line; listings tie that number to local services. The card links India Labourline instead, which is sourced in the README.
 
-## If something goes wrong
+## If the live demo stutters
 
-- **Wispr Flow text lands somewhere else:** click the answer box first, then double-tap Fn.
-- **The agent asks again in simpler words:** it didn't understand. Say just the number ("700").
+- **A reply takes more than about 8 seconds, the agent asks the same thing twice, or there's a server error:** switch to the backup tab at **https://pagarsaathi.up.railway.app/?mode=scripted** and record that take. It types each line as Wispr Flow would and presses Continue by itself. It runs on the built-in rules and recorded voice, with no LLM or voice calls, and ends at ₹700. Note: the scripted arc is the earlier one (an illness, then "chhe din, saat sau roz, paanch sau advance", then "teen hazaar mile"), not the 5-6-month line above.
+- **Wispr Flow text lands somewhere else:** tap the answer box first, then dictate.
 - **Wrong number at the read-back:** say **"Nahi, roz 800 tha"**. The agent reads everything back again.
-- **The agent asks "Aapne pehle … kaha, ab … : kaunsa sahi hai?":** a number changed. Say which one is right.
+- **"Aapne pehle … kaha, ab … — kaunsa sahi hai?":** a number changed. Say which one is right.
 - **A follow-up question instead of the greeting:** the browser kept an earlier case. Use a private window.
-- **No agent voice:** check the Mac isn't muted. The text is always on screen.
-- **Anything else: switch to `?mode=scripted`** in the backup tab and record that.

@@ -1,0 +1,53 @@
+# Judge Q&A
+
+Ten questions a judge is likely to ask, each with a short answer. Every claim here comes from the repo. Labels follow the pitch deck: [SOURCED], [UNVERIFIED], [TARGET].
+
+**1. How is this different from a calculator?**
+A calculator needs four clean numbers. A worker has "kuch 5-6 mahine, hafte mein paanch din", a contractor who ran away, and an advance they aren't sure counts. PagarSaathi turns that talk into numbers: it states each assumption ("mahine ke 26 kaam ke din"), asks one question at a time, catches contradictions, and reads everything back before it calculates. The arithmetic is the easy part. Then the case is sealed, and the message and complaint draft are written.
+
+**2. Who pays?**
+- The worker never pays **[TARGET]**.
+- The model we would test is a union or NGO paying about ₹5 per case they run with workers **[TARGET: not agreed with anyone]**.
+- Our cost per case with keys is roughly ₹1–2 for the LLM and voice **[UNVERIFIED: worked out from list prices in the earlier deck, not a measured bill]**.
+- The keyless path costs nothing per case: rules, recorded voice, and the scripted demo.
+
+**3. What if Sarvam fails?**
+- The voice falls back in order: the pre-recorded clips for the fixed demo lines, then the browser's own voice. If there is no voice at all, the text stays on screen. Nothing goes silent, and each line's badge shows which voice played.
+- If the LLM fails too, that turn runs on the built-in rules, which still reach ₹700 on the demo.
+- `?mode=scripted` needs no outside service at all.
+
+**4. Is the worker's memory evidence?**
+No, and we don't claim it is. It is a structured, timestamped record of what the worker said, confirmed by them at the read-back, and sealed with a sha256 hash. The hash shows whether the record was changed later; it does not prove the facts. It is the starting point for a claim to a contractor, a union or the SAMADHAN portal, not a verdict.
+
+**5. Why not just WhatsApp the contractor?**
+That's exactly where the conversation ends: the Send button opens WhatsApp with the message already written. What the worker lacks is the exact figure and the words. "Aapne 130 din, 700 roz… baaki ₹700" is harder to brush off than "paise baaki hain".
+
+**6. How do you handle "5-6 months"?**
+- The LLM (or the rules) tags it as an observation: a period of 5–6 months, using the upper end.
+- Python proposes "5-6 mahine, mahine ke 26 kaam ke din — matlab kareeb 156 din. Sahi hai, ya hafte mein kam din jaate the?"
+- If the worker adds "hafte mein 5 din", Python re-derives 6 × 4.33 × 5 ≈ 130 and asks again. This also works if the worker had already said "haan" to 156; that was fixed tonight in c5da304.
+- Nothing is stored until the worker confirms. All of this passes in the scripted corpus and in live runs **[SOURCED: EVALUATION.md]**.
+
+**7. Is this Wispr Flow or Sarvam?**
+Both, in different places:
+- **Wispr Flow is the only voice input.** It runs on the device (double-tap Fn on a Mac, the Wispr keyboard on an iPhone) and types into the answer box. The app has no microphone code and no speech-to-text.
+- **Sarvam Bulbul is the agent's voice out.**
+
+**8. What did you not build?**
+- No payment or escrow.
+- No contractor-side app.
+- No eKYC.
+- No filing: the complaint is a draft for the worker or a volunteer to submit, and there is no SAMADHAN API behind the button.
+- No speech-to-text of our own.
+- Full read-backs for Bengali, Tamil and Telugu: these are still beta and read the result in Hindi.
+See [LIMITATIONS.md](LIMITATIONS.md).
+
+**9. How do you know it works?**
+- 162 unit tests.
+- A 115-case scripted corpus in 8 classes (115/115 passing) and a 20-case held-out set. The first, untuned held-out run scored 95% **[SOURCED: EVALUATION.md]**.
+- Live runs on the deployed app: 5 of 5 context lines were acknowledged and reached ₹700, and the combined context-and-numbers line reached ₹700 **[SOURCED: EVALUATION.md, "Live context + derivation, run 2"]**.
+- What we have not done: testing with real workers. That is the pilot.
+
+**10. What happens in month two?**
+- **For the worker:** after a message is sent, the next visit opens with a follow-up ("Pichhle case ke baare mein: manager ne kya kaha?"), by default after 24 hours. A promise like "kal dega" becomes a dated reminder. If nothing happens, the worker can escalate to a complaint draft or a share page for a union volunteer.
+- **For us:** month one of a pilot is 20 workers with one partner **[TARGET]**. Month two is fixing the top failure phrases from that pilot, re-running the corpus after each fix, and measuring how many sent messages actually led to payment.
