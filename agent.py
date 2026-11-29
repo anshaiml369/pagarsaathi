@@ -203,6 +203,24 @@ def record_fact(session, text, args):
             return {"ok": True, "note": f"already stored as {same[0]['id']} (from the worker's words "
                                         f"'{same[0]['quote'][:60]}'); not counted again. If the worker clearly said "
                                         "this is a second, separate amount, record it with separate=true"}
+    if kind in ("advance", "payment") and not args.get("separate"):
+        # one sentence, one amount, one role: "I took ₹3,000 advance. I got nothing else." is an
+        # advance, not also a payment (live 766fb11: stored as both, the case ended at ₹2,498, not ₹5,498)
+        other = "payment" if kind == "advance" else "advance"
+        msg = _source_msg(session, quote)
+        said = [t["worker"] for t in session["turns"] if t.get("worker")]
+        mentions = len([n for n in re.findall(r"\d[\d,]*", said[msg] if msg is not None else "")
+                        if n.replace(",", "").isdigit() and int(n.replace(",", "")) == value])
+        q = _norm(quote)
+        # "3000 advance, 3000 mile" says the amount twice: two amounts. Said once, or the same words: one.
+        twin = [e for e in session["ledger"] if e["kind"] == other and e["value"] == value and e.get("msg") == msg
+                and e.get("entity", PRIMARY) == entity and e.get("status", "active") in ("active", "confirmed")
+                and (mentions <= 1 or q in _norm(e["quote"]) or _norm(e["quote"]) in q)]
+        if twin:
+            return {"ok": True, "note": f"₹{value} from this sentence is already stored as the {other} "
+                                        f"({twin[0]['id']}); not counted again as {kind}. Only if the worker said "
+                                        f"a separate {kind} of the same amount, record it with separate=true. If nothing else was "
+                                        f"received, record {kind} 0 with the worker's words"}
     if old and old["value"] == value:
         return {"ok": True, "note": "already stored", "id": old["id"]}
     if old:                                     # a later value of the same kind: the old one is kept, superseded

@@ -20,6 +20,10 @@ LINES = {
                     "In overtime I worked 7 hours in all.", "Yes, I took about 3,000 rupees from them in between.",
                     "That money was cut from my wages.", "I told you, I received ₹3,000.",
                     "They give me about ₹5,000 a week."],
+    # the on-camera case (RECORD.md): 6 × ₹833 + 7 × ₹500 − ₹3,000 = ₹5,498
+    "en-compound": ["This week I worked 6 days.", "They pay me ₹5,000 a week.",
+                    "I also did 7 hours of overtime at ₹500 per hour.",
+                    "I took ₹3,000 advance. I got nothing else."],
     "en": ["I worked 5-6 months, 5 days a week.", "700 per day.", "No advance.", "90,300 received.", "Yes."],
 }
 
@@ -47,13 +51,15 @@ def main(base, out_path, which="en-overtime", rules=False):
         log["opening"] = first.value.json().get("agent_text")
         time.sleep(0.6)
         pending = list(LINES[which])
-        said_yes = False
+        said_yes = said_none = False
         while not page.is_visible("#actions"):
             last_state = log["turns"][-1]["state"] if log["turns"] else None
             if pending:
                 text = pending.pop(0)
             elif last_state == "CONFIRM" and not said_yes:
                 text, said_yes = "Yes.", True          # the read-back: one yes, never a resent line
+            elif which == "en-compound" and not said_none:
+                text, said_none = "No, nothing else.", True   # RECORD.md step 6: one extra answer, once
             else:
                 log["stopped"] = f"lines used up at state {last_state}; nothing is resent"
                 dump(log, out_path)
