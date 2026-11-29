@@ -42,13 +42,13 @@
       <span>PagarSaathi</span>
       <span id="speaking" class="speaking hidden">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
-        bol raha hai
+        <span data-i18n="speaking">bol raha hai</span>
       </span>
     </p>
-    <h1 id="agent-text">Namaste. Shuru karne ke liye neeche Bolo dabaiye.</h1>
+    <h1 id="agent-text" data-i18n="idle">Namaste. Shuru karne ke liye neeche Bolo dabaiye.</h1>
     <button id="replay" type="button" class="replay hidden">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-      Phir se suniye
+      <span data-i18n="replay">Phir se suniye</span>
     </button>
   </section>
 
@@ -61,18 +61,18 @@
     <p id="bolo-caption" class="bolo-caption">Shuru karein</p>
     <p id="wispr-hint" class="hint">
       <span class="wbadge" aria-hidden="true">W</span>
-      <span>Jawab <b>Wispr Flow</b> se boliye: Mac par Fn do baar dabaiye · iPhone par Wispr Flow keyboard</span>
+      <span data-i18n-html="hint">Jawab <b>Wispr Flow</b> se boliye: Mac par Fn do baar dabaiye · iPhone par Wispr Flow keyboard</span>
     </p>
   </div>
 
   <form id="answer-form" class="answer-form hidden" autocomplete="off">
     <label for="answer" class="answer-label">
-      <span>Aapka jawab</span>
-      <small>Wispr Flow / typed</small>
+      <span data-i18n="answer_label">Aapka jawab</span>
+      <small data-i18n="answer_src">Wispr Flow / typed</small>
     </label>
-    <p id="answer-caption" class="answer-caption"><b>Bolein:</b> Mac par <b>Fn do baar</b> dabayein · iPhone par <b>keyboard ka mic</b>. Aapki awaaz text ban jaati hai.</p>
-    <textarea id="answer" rows="3" placeholder="Jaise: chhe din" aria-describedby="answer-caption"></textarea>
-    <p id="assist" class="assist hidden">Madad chahiye? Kisi saathi se poochh kar sirf number boliye.</p>
+    <p id="answer-caption" class="answer-caption" data-i18n-html="caption"><b>Bolein:</b> Mac par <b>Fn do baar</b> dabayein · iPhone par <b>keyboard ka mic</b>. Aapki awaaz text ban jaati hai.</p>
+    <textarea id="answer" rows="3" placeholder="Jaise: chhe din" data-i18n-ph="placeholder" aria-describedby="answer-caption"></textarea>
+    <p id="assist" class="assist hidden" data-i18n="assist">Madad chahiye? Kisi saathi se poochh kar sirf number boliye.</p>
     <p id="error" class="err hidden" role="alert"></p>
     <p id="status" class="status" role="status"></p>
     <button id="continue" type="submit" class="btn btn-primary" data-i18n="continue">Continue</button>
@@ -163,7 +163,7 @@
           <circle cx="28" cy="72" r="10" fill="none" stroke="#034f46" stroke-width="3"/>
           <path d="m23 72 4 4 6-7" fill="none" stroke="#034f46" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
-        <span>Abhi koi baat nahi hui.</span>
+        <span data-i18n="empty">Abhi koi baat nahi hui.</span>
       </li>
     </ol>
   </section>

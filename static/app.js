@@ -24,7 +24,13 @@
 
   // UI strings per language. Agent lines come from the server; these are the page's own labels.
   const UI = {
-    hi: { tagline: 'Mazdoori ka hisaab, aawaz se', start: 'Shuru karein', bolo: 'Dabaiye, phir Wispr Flow se boliye',
+    hi: {
+      speaking: 'bol raha hai', idle: 'Namaste. Shuru karne ke liye neeche Bolo dabaiye.', replay: 'Phir se suniye',
+      answer_label: 'Aapka jawab', answer_src: 'Wispr Flow / typed', placeholder: 'Jaise: chhe din',
+      caption: '<b>Bolein:</b> Mac par <b>Fn do baar</b> dabayein · iPhone par <b>keyboard ka mic</b>. Aapki awaaz text ban jaati hai.',
+      hint: 'Jawab <b>Wispr Flow</b> se boliye: Mac par Fn do baar dabaiye · iPhone par Wispr Flow keyboard',
+      assist: 'Madad chahiye? Kisi saathi se poochh kar sirf number boliye.', empty: 'Abhi koi baat nahi hui.',
+      tagline: 'Mazdoori ka hisaab, aawaz se', start: 'Shuru karein', bolo: 'Dabaiye, phir Wispr Flow se boliye',
       continue: 'Continue', hisaab: 'Hisaab', baaki: 'Baaki', confirmed: 'Confirmed',
       nodue: 'Hisaab ke hisaab se koi paisa baaki nahi hai.', case_id: 'Case ID',
       hash_caption: 'Yeh hash case ka fingerprint hai. Case mein koi badlav hua to hash mel nahi khayega, isse badlav pakda ja sakta hai.',
@@ -32,7 +38,13 @@
       copy: 'Copy karein', copied: 'Copy ho gaya', msg: 'Thekedar ko message', send: 'WhatsApp par bhejein', again: 'Naya hisaab', log: 'Baatcheet',
       notes: 'Aapne bataya', f_days: 'Din', f_rate: 'Roz', f_advance: 'Advance', f_payments: 'Mila', sent: 'Bheja gaya',
       reminder: 'Thekedar ka vaada', followup: 'Pichhla case', beta: '' },
-    mr: { tagline: 'मजुरीचा हिशोब, आवाजाने', start: 'सुरू करा', bolo: 'दाबा, मग Wispr Flow ने बोला',
+    mr: {
+      speaking: 'बोलतोय', idle: 'नमस्कार. सुरू करण्यासाठी खाली Bolo दाबा.', replay: 'पुन्हा ऐका',
+      answer_label: 'तुमचे उत्तर', answer_src: 'Wispr Flow / टाइप केलेले', placeholder: 'उदा: सहा दिवस',
+      caption: '<b>बोला:</b> Mac वर <b>Fn दोनदा</b> दाबा · iPhone वर <b>कीबोर्डचा माइक</b>. तुमचा आवाज मजकूर बनतो.',
+      hint: 'उत्तर <b>Wispr Flow</b> ने बोला: Mac वर Fn दोनदा दाबा · iPhone वर Wispr Flow कीबोर्ड',
+      assist: 'मदत हवी? एखाद्या साथीदाराला विचारून फक्त आकडे सांगा.', empty: 'अजून काही बोलणे झाले नाही.',
+      tagline: 'मजुरीचा हिशोब, आवाजाने', start: 'सुरू करा', bolo: 'दाबा, मग Wispr Flow ने बोला',
       continue: 'पुढे', hisaab: 'हिशोब', baaki: 'बाकी', confirmed: 'निश्चित',
       nodue: 'हिशोबानुसार कोणतेही पैसे बाकी नाहीत.', case_id: 'केस आयडी',
       hash_caption: 'हा हॅश केसचा फिंगरप्रिंट आहे. केसमध्ये बदल झाला तर हॅश जुळणार नाही, त्यामुळे बदल पकडता येतो.',
@@ -84,7 +96,13 @@
 
   function applyLang() {
     document.documentElement.lang = lang === 'en-mix' ? 'en' : lang;
-    document.querySelectorAll('[data-i18n]').forEach((n) => { const v = t(n.dataset.i18n); if (v) n.textContent = v; });
+    document.querySelectorAll('[data-i18n]').forEach((n) => {
+      if (n.id === 'agent-text' && started) return;        // the agent's line, not the idle label
+      const v = t(n.dataset.i18n); if (v) n.textContent = v;
+    });
+    // Our own constant strings with <b> markup (never user or server text).
+    document.querySelectorAll('[data-i18n-html]').forEach((n) => { const v = t(n.dataset.i18nHtml); if (v) n.innerHTML = v; });
+    document.querySelectorAll('[data-i18n-ph]').forEach((n) => { const v = t(n.dataset.i18nPh); if (v) n.placeholder = v; });
     const note = $('beta-note');
     note.textContent = BETA.has(lang) ? (UI[lang].beta || UI.en.beta) : '';
     show(note, BETA.has(lang));
