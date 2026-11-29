@@ -91,9 +91,16 @@ A1 = {
 }
 
 
-@pytest.mark.parametrize("lang", ["gu", "mr"])
+A1["gu-words"] = (GU, ["મારા પગાર પૂરા મળ્યા નથી.", "લગભગ પાંચ-છ મહિના, અઠવાડિયે પાંચ દિવસ કામ કર્યું.", "રોજ 700",
+                       "એડવાન્સ નહીં", "90,300 મળ્યા", "હા"])          # the exact live lines (Phase 58)
+A1["mr-words"] = (DEV, ["मला पूर्ण पैसे मिळाले नाहीत.", "साधारण पाच-सहा महिने, आठवड्यात पाच दिवस काम केलं.", "रोज 700",
+                        "अ‍ॅडव्हान्स नाही", "90,300 मिळाले", "हो"])
+
+
+@pytest.mark.parametrize("lang", ["gu", "mr", "gu-words", "mr-words"])
 def test_a1_reaches_700_in_the_language_on_the_rules_path(cl, lang):
     rng, lines = A1[lang]
+    lang = lang.split("-")[0]
     r = cl.post("/turn", json={"language": lang}).get_json()
     agent, sid = [r["agent_text"]], r["session_id"]
     for text in lines:

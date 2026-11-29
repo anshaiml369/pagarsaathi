@@ -55,6 +55,14 @@ _UNITS.update({
     "सहा": 6, "पाच": 5, "दहा": 10, "नऊ": 9, "अकरा": 11, "चाळीस": 40, "पन्नास": 50, "साठ": 60,
     "saha": 6, "paach": 5, "pach": 5, "daha": 10, "nau": 9,
 })
+# Gujarati, as Wispr Flow writes it in Gujarati script
+_UNITS.update({
+    "એક": 1, "બે": 2, "ત્રણ": 3, "ચાર": 4, "પાંચ": 5, "છ": 6, "સાત": 7, "આઠ": 8, "નવ": 9, "દસ": 10,
+    "અગિયાર": 11, "બાર": 12, "પંદર": 15, "વીસ": 20, "ત્રીસ": 30, "ચાલીસ": 40, "પચાસ": 50, "સાઠ": 60,
+    "સાઈઠ": 60, "સિત્તેર": 70, "એંસી": 80, "નેવું": 90,
+    "એકસો": 100, "બસો": 200, "ત્રણસો": 300, "ચારસો": 400, "પાંચસો": 500, "છસો": 600, "સાતસો": 700,
+    "આઠસો": 800, "નવસો": 900,
+})
 # Marathi hundreds are one word ("सातशे" = 700)
 _UNITS.update({
     "शंभर": 100, "दोनशे": 200, "तीनशे": 300, "चारशे": 400, "पाचशे": 500, "सहाशे": 600, "सातशे": 700,
@@ -68,13 +76,14 @@ _SCALES = {
     "hazaar": 1000, "hazar": 1000, "hajar": 1000, "hajaar": 1000, "thousand": 1000, "k": 1000,
     "हज़ार": 1000, "हजार": 1000, "हजाराचे": 1000,
     "lakh": 100_000, "lac": 100_000, "लाख": 100_000,
+    "સો": 100, "હજાર": 1000, "લાખ": 100_000,
 }
 _SCALES = {unicodedata.normalize("NFC", k): v for k, v in _SCALES.items()}
 _FRACTIONS = {"dedh": 1.5, "डेढ़": 1.5, "dhai": 2.5, "dhaai": 2.5, "ढाई": 2.5}
 _FRACTIONS = {unicodedata.normalize("NFC", k): v for k, v in _FRACTIONS.items()}
 _PLUS_HALF = {unicodedata.normalize("NFC", w) for w in ("saadhe", "sadhe", "साढ़े")}
 _SPLIT = re.compile(r"\s+(?:aur|and|या|और|phir)\s+|\s*\+\s*")
-_DEVANAGARI_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
+_DEVANAGARI_DIGITS = str.maketrans("०१२३४५६७८९૦૧૨૩૪૫૬૭૮૯", "01234567890123456789")
 # Devanagari letters + combining marks (nukta, chandrabindu), minus the danda; then Latin words.
 _TOKEN = re.compile(r"\d+(?:\.\d+)?|[\u0900-\u0963\u0970-\u097F]+|[\u0A80-\u0AE5\u0AF0-\u0AFF]+|[a-z]+")
 

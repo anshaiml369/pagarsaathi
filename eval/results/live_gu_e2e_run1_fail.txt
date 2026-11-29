@@ -1,0 +1,24 @@
+# Live gu A1, LLM path, https://pagarsaathi.up.railway.app, one session, no resends
+Agent [fallback] Gujarati=1.00: નમસ્તે, હું પગાર સાથી છું. કહો, પૈસાને લઈને શી તકલીફ છે?
+
+Worker: મારા પગાર પૂરા મળ્યા નથી.
+Agent  (4.0s, state=ASK_DAYS, lang=gu, source=llm, Gujarati=1.00): માફ કરશો, તમે કેટલા દિવસ કામ કર્યું હતું તે જણાવશો?
+
+Worker: લગભગ પાંચ-છ મહિના, અઠવાડિયે પાંચ દિવસ કામ કર્યું.
+Agent  (5.7s, state=ASK_DAYS, lang=gu, source=llm, Gujarati=1.00): માફ કરજો, બરાબર સમજાયું નહીં. તમે કેટલા દિવસ કામ કર્યું?
+
+Worker: રોજ 700
+Agent  (6.5s, state=ASK_DAYS, lang=gu, source=llm, Gujarati=1.00): તમારા દરરોજના દર 700 રૂપિયા છે, આ સારું. હવે, મહિના પ્રમાણે કે કુલ દિવસોમાં, તમે કેટલા દિવસ કામ કર્યું તે જણાવશો?
+
+Worker: એડવાન્સ નહીં
+Agent  (5.2s, state=ASK_DAYS, lang=gu, source=llm, Gujarati=1.00): તમારા એડવાન્સ મળ્યા નથી, સમજાયું. હવે, તમે અત્યાર સુધીમાં કેટલા રૂપિયા ચુકવાયા છે તે જણાવશો?
+
+Worker: 90,300 મળ્યા
+Agent  (5.3s, state=ASK_DAYS, lang=gu, source=llm, Gujarati=1.00): કોઈ વાંધો નહીં. કોઈ સાથીની મદદ લો. કેટલા દિવસ કામ કર્યું? ફક્ત આંકડો કહો, જેમ કે છ દિવસ.
+
+Worker: હા
+Agent  (2.3s, state=ASK_DAYS, lang=gu, source=llm, Gujarati=1.00): કોઈ વાંધો નહીં. કોઈ સાથીની મદદ લો. કેટલા દિવસ કામ કર્યું? ફક્ત આંકડો કહો, જેમ કે છ દિવસ.
+
+outstanding: None | days: None | state: ASK_DAYS
+agent lines in Gujarati (>60% of letters): 7 of 7
+RESULT: FAIL
