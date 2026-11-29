@@ -236,3 +236,26 @@ def test_a_turn_that_does_not_finish_says_why():
     assert agent.turn(s, "hello", chat=m) is None
     assert s["agent_failure"] and s["agent_failure"][-1]["tool"] == "respond"
     assert "not said by the worker" in s["agent_failure"][-1]["error"]
+
+
+def test_the_same_advance_is_never_counted_twice():
+    """Live smoke test c4e1678: after "हाँ, मैंने बीच में कुछ 3,000 रुपये लिए थे उनसे।" the agent recorded the
+    3,000 again on "ये पैसे मेरी मजदूरी से काटे गए।" (quoting another piece of the earlier sentence): advance
+    6,000, outstanding 0 instead of 832."""
+    s = fresh()
+    agent.turn(s, "हाँ, मैंने बीच में कुछ 3,000 रुपये लिए थे उनसे।", chat=ScriptedModel([[[
+        fact("advance", 3000, "3,000 रुपये लिए थे")], [say("Kya yeh mazdoori se kaate gaye?")]]]))
+    m = ScriptedModel([[[fact("advance", 3000, "कुछ 3,000 रुपये"), fact("advance", 3000, "3,000 रुपये लिए थे")],
+                        [say("Theek hai. Ab tak kitne mile?")]]])
+    agent.turn(s, "ये पैसे मेरी मजदूरी से काटे गए।", chat=m)
+    assert s["facts"]["advance"] == 3000
+    assert all("not counted again" in x["note"] for x in m.seen[:2])
+
+
+def test_a_second_separate_advance_of_the_same_amount_needs_the_worker_to_say_so():
+    s = fresh()
+    agent.turn(s, "pehle 2000 advance liya", chat=ScriptedModel([[[fact("advance", 2000, "2000 advance liya")],
+                                                                 [say("Aur kuch liya tha?")]]]))
+    agent.turn(s, "haan, phir alag se 2000 aur liye", chat=ScriptedModel([[[
+        fact("advance", 2000, "alag se 2000 aur liye", separate=True)], [say("Theek hai, do baar 2000.")]]]))
+    assert s["facts"]["advance"] == 4000

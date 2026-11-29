@@ -1,0 +1,39 @@
+AGENT: Namaste, main PagarSaathi hoon. Bataiye, paise ko lekar kya pareshani hai?
+
+WORKER: ठेकेदार ने इस हफ्ते पूरे पैसे नहीं दिए।
+AGENT [agent, ASK_DAYS, 9.2s, voice=sarvam/sarvam]: समझ आया, आपको पूरे पैसे नहीं मिले। कृपया बताइए, इस हफ्ते आपने कितने दिन काम किया और कितने पैसे मिले?
+  tools: ['record_fact', 'record_fact', 'review_settlement', 'note_unclassified', 'review_settlement', 'respond'] | facts: {} | extras: {} | llm_error: None | agent_failure: None
+
+WORKER: इस हफ्ते मैंने चार दिन काम किया। और 2 दिन का overtime किया।
+AGENT [agent, ASK_RATE, 6.1s, voice=sarvam/sarvam]: धन्यवाद, आपने 4 दिन काम किया और 2 दिन ओवरटाइम किया। कृपया बताएं, ओवरटाइम कुल कितने घंटे किया और ओवरटाइम का कितना पैसा मिलता है?
+  tools: ['record_fact', 'record_fact', 'review_settlement', 'respond'] | facts: {'days': 4} | extras: {} | llm_error: None | agent_failure: None
+
+WORKER: over time के लिए ₹500 हर घंटे
+AGENT [agent, ASK_RATE, 7.6s, voice=sarvam/sarvam]: धन्यवाद, ओवरटाइम का रेट मिल गया। कृपया बताएं, आपको रोज़ के काम का कितना पैसा मिलता है?
+  tools: ['record_fact', 'review_settlement', 'record_fact', 'review_settlement', 'record_fact', 'respond'] | facts: {'days': 4} | extras: {} | llm_error: None | agent_failure: None
+
+WORKER: Overtime में मैंने कुल 7 घंटे काम किए।
+AGENT [agent, ASK_RATE, 5.1s, voice=sarvam/sarvam]: धन्यवाद, ओवरटाइम के 7 घंटे नोट कर लिया। कृपया बताएं, रोज़ के काम का कितना पैसा मिलता है?
+  tools: ['record_fact', 'review_settlement', 'respond'] | facts: {'days': 4} | extras: {'overtime_hours': 7, 'overtime_rate': 500} | llm_error: None | agent_failure: None
+
+WORKER: हाँ, मैंने बीच में कुछ 3,000 रुपये लिए थे उनसे।
+AGENT [agent, ASK_RATE, 7.0s, voice=sarvam/sarvam]: शुक्रिया, आपने बताया कि 3,000 रुपये बीच में लिए थे। कृपया बताएं, रोज़ के काम का कितना पैसा मिलता है?
+  tools: ['record_fact', 'review_settlement', 'record_fact', 'review_settlement', 'record_fact', 'respond'] | facts: {'advance': 3000, 'days': 4} | extras: {'overtime_hours': 7, 'overtime_rate': 500} | llm_error: None | agent_failure: None
+
+WORKER: ये पैसे मेरी मजदूरी से काटे गए।
+AGENT [agent, ASK_RATE, 7.6s, voice=sarvam/sarvam]: धन्यवाद, आपकी जानकारी मिल गई। कृपया बताएं, रोज़ के काम का कितना पैसा मिलता है?
+  tools: ['review_settlement', 'record_fact', 'record_fact', 'review_settlement', 'review_settlement', 'respond'] | facts: {'advance': 6000, 'days': 4} | extras: {'overtime_hours': 7, 'overtime_rate': 500} | llm_error: None | agent_failure: None
+
+WORKER: कहा ना, ₹3,000 मिले।
+AGENT [agent, ASK_RATE, 4.9s, voice=sarvam/sarvam]: शुक्रिया, आपने बताया कि ₹3,000 मिले। कृपया बताएं, रोज़ के काम का कितना पैसा मिलता है?
+  tools: ['record_fact', 'review_settlement', 'respond'] | facts: {'advance': 6000, 'days': 4, 'payments': 3000} | extras: {'overtime_hours': 7, 'overtime_rate': 500} | llm_error: None | agent_failure: None
+
+WORKER: ₹500 प्रति घंटे के हिसाब से मैंने 2 दिन overtime किया था... हफ्ते का कुछ ₹5,000 वो लोग मुझे देते हैं।
+AGENT [agent, CONFIRM, 7.4s, voice=sarvam/sarvam]: शुक्रिया, सारी जानकारी मिल गई। अब आपके हिसाब का पूरा ब्योरा पढ़कर सुनाऊंगा, कृपया ध्यान दें। हफ़्ते के 5000 को 6 काम के दिन से बाँटा: रोज़ के 833। कन्फ़र्म करता हूँ: 4 दिन, 833 रुपये रोज़, 6000 रुपये एडवांस, 3000 रुपये मिले, 7 घंटे ओवरटाइम 500 रुपये घंटा। सही है?
+  tools: ['record_fact', 'record_fact', 'review_settlement', 'respond'] | facts: {'advance': 6000, 'days': 4, 'payments': 3000, 'rate': 833} | extras: {'overtime_hours': 7, 'overtime_rate': 500} | llm_error: None | agent_failure: None
+
+WORKER: हाँ, सही है
+AGENT [llm, DONE, 6.8s, voice=sarvam/sarvam]: कुल कमाई 6832 रुपये। एडवांस 6000 रुपये, अब तक मिला 3000 रुपये, कुल मिला 9000 रुपये। हिसाब के हिसाब से कोई पैसा बाकी नहीं है। केस सेव हो गया।
+  tools: [] | facts: {'advance': 6000, 'days': 4, 'payments': 3000, 'rate': 833} | extras: {'overtime_hours': 7, 'overtime_rate': 500} | llm_error: None | agent_failure: None
+
+CASE: {'days': 4, 'rate': 833, 'advance': 6000, 'payments': 3000, 'overtime': 3500, 'expected': 6832, 'outstanding': 0}

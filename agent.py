@@ -159,9 +159,17 @@ def _check_value(session, text, kind, value, quote):
     return None
 
 
+def _source_msg(session, quote):
+    """Index of the latest worker message that contains the quote (which message an amount came from)."""
+    q = _norm(quote)
+    said = [t["worker"] for t in session["turns"] if t.get("worker")]
+    return next((i for i in range(len(said) - 1, -1, -1) if q and q in _norm(said[i])), None)
+
+
 def _store(session, kind, value, quote, entity, confidence, range_low=None, supersedes=None):
     entry = {"id": f"f{len(session['ledger']) + 1}", "entity": entity, "kind": kind, "value": value,
              "unit": UNIT[kind], "quote": str(quote)[:160], "turn": len(session["turns"]),
+             "msg": _source_msg(session, quote),
              "at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "confidence": confidence,
              "status": "active", "source": "worker_statement"}
     if isinstance(range_low, (int, float)) and 0 < range_low < value:
@@ -181,9 +189,18 @@ def record_fact(session, text, args):
     if entity != PRIMARY:
         memory(session)["entities"].setdefault(entity, {"role": "mentioned by the worker"})
     old = _active(session, kind, entity) if kind in derive.SINGLE else None
-    if kind in derive.SUMMED and any(e["kind"] == kind and e["value"] == value and _norm(e["quote"]) == _norm(quote)
-                                     and e.get("status") != "withdrawn" for e in session["ledger"]):
-        return {"ok": True, "note": "already stored"}
+    if kind in derive.SUMMED:
+        # amounts add up, so the same amount must never be counted twice. Live smoke test c4e1678:
+        # "3,000 रुपये लिए थे" was recorded again one turn later from another piece of the same sentence,
+        # and the advance became 6,000. The same kind and value is a new amount only when the worker
+        # says it is (separate=true, after asking).
+        msg = _source_msg(session, quote)
+        same = [e for e in session["ledger"] if e["kind"] == kind and e["value"] == value
+                and e.get("entity", PRIMARY) == entity and e.get("status", "active") in ("active", "confirmed")]
+        if same and (any(e.get("msg") == msg for e in same) or not args.get("separate")):
+            return {"ok": True, "note": f"already stored as {same[0]['id']} (from the worker's words "
+                                        f"'{same[0]['quote'][:60]}'); not counted again. If the worker clearly said "
+                                        "this is a second, separate amount, record it with separate=true"}
     if old and old["value"] == value:
         return {"ok": True, "note": "already stored", "id": old["id"]}
     if old:                                     # a later value of the same kind: the old one is kept, superseded
@@ -302,7 +319,9 @@ REGISTRY = {
                          "quote": {"type": "string", "description": "the worker's own words containing the number"},
                          "entity": {"type": "string", "description": "who it is about: 'worker' (default) or e.g. "
                                     "'brother', 'contractor_2'"},
-                         "range_low": {"type": "number"}, "confidence": {"type": "string", "enum": ["high", "low"]}},
+                         "range_low": {"type": "number"}, "confidence": {"type": "string", "enum": ["high", "low"]},
+                         "separate": {"type": "boolean", "description": "only when the worker said this is a "
+                                      "second, separate advance/payment of the same amount"}},
                         ("kind", "value", "quote")),
                     lambda s, t, a: record_fact(s, t, a)),
     "correct_fact": (_fn("correct_fact", "Re-file or change an earlier fact the worker corrected; the old one stays in "
