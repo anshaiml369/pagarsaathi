@@ -259,3 +259,39 @@ def test_a_second_separate_advance_of_the_same_amount_needs_the_worker_to_say_so
     agent.turn(s, "haan, phir alag se 2000 aur liye", chat=ScriptedModel([[[
         fact("advance", 2000, "alag se 2000 aur liye", separate=True)], [say("Theek hai, do baar 2000.")]]]))
     assert s["facts"]["advance"] == 4000
+
+
+LIVE_MANY = [  # replies from live smoke test 78b6a4f, each asking several things
+    "रोज़ की मज़दूरी कितनी थी? आपको इस हफ्ते कितने पैसे मिले और कोई एडवांस लिया था क्या?",
+    "समझ गया, आपने 4 दिन काम किया और 2 दिन ओवरटाइम किया। ओवरटाइम कुल कितने घंटे किया था और ओवरटाइम का कितना रेट मिलता है?",
+    "आपको इस हफ्ते कितने पैसे मिले? और कितने दिन काम किया था, और कितने रुपये मिलते हैं रोज़?",
+]
+
+
+@pytest.mark.parametrize("line", LIVE_MANY)
+def test_several_questions_are_counted_and_trimmed_to_one(line):
+    assert len(agent._asks(line)) > 1
+    assert len(agent._asks(agent.one_question(line))) == 1
+
+
+@pytest.mark.parametrize("line", ["धन्यवाद, ओवरटाइम का रेट मिल गया। ओवरटाइम कुल कितने घंटे किया था?",
+                                  "Theek hai. Kya yeh 3000 aapki mazdoori se kaate gaye?",
+                                  "2 + 2 = 4 hota hai. Ab bataiye, roz kitne rupaye milte hain?",
+                                  "6 din ya 7 din?"])
+def test_one_question_is_left_alone(line):
+    assert len(agent._asks(line)) == 1
+
+
+def test_agent_is_asked_once_to_ask_one_thing_then_python_trims():
+    s = fresh()
+    m = ScriptedModel([[[say(LIVE_MANY[0])], [say(LIVE_MANY[0])]]])
+    r = agent.turn(s, "pata nahi", chat=m)
+    assert "ONE question" in m.seen[0]["error"]
+    assert r["agent_text"] == "रोज़ की मज़दूरी कितनी थी?" and s["turns"][-1]["guarded"] == "one question (trimmed)"
+
+
+def test_a_reworded_single_question_passes_first_time():
+    s = fresh()
+    m = ScriptedModel([[[say(LIVE_MANY[0])], [say("Theek hai. Roz ki mazdoori kitni thi?")]]])
+    r = agent.turn(s, "pata nahi", chat=m)
+    assert r["agent_text"] == "Theek hai. Roz ki mazdoori kitni thi?" and "guarded" not in s["turns"][-1]

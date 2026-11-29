@@ -466,6 +466,7 @@ def think(session, text, chat=None, log=None):
     trace, executed = [], 0
     usage = session.setdefault("agent_usage", {"calls": 0, "prompt_tokens": 0, "completion_tokens": 0})
     session.pop("_repeat_warned", None)
+    session.pop("_many_warned", None)
     for step in range(MAX_STEPS):
         final_step = step == MAX_STEPS - 1
         if final_step:                     # last call: the model must reply now (no more tool rounds)
@@ -529,6 +530,43 @@ def _allowed_numbers(session, text):
     return said
 
 
+_QWORDS = {"kitna", "kitne", "kitni", "kab", "kaun", "kaunsa", "kya", "kaise", "how", "what", "when", "which", "who",
+           "कितना", "कितने", "कितनी", "कब", "कौन", "कौन-सा", "क्या", "कैसे", "किती", "कधी", "काय",
+           "કેટલા", "કેટલી", "કેટલું", "ક્યારે", "શું", "કોણ"}
+_AND = r"\s+(?:और|aur|and|ani|आणि|અને|या|ya|or)\s+|,\s*"
+_SENT = r"(?<=[.?!।？])\s+"
+
+
+def _asks(line):
+    """The separate things a line asks: question sentences, and clauses inside one question joined by
+    "aur / और / and" that each have a question word ("kitne ghante kiya aur rate kitna hai?" = 2)."""
+    out = []
+    for sent in re.split(_SENT, str(line or "").strip()):
+        if not sent.rstrip().endswith(("?", "？")):
+            continue
+        parts = [p for p in re.split(_AND, sent.rstrip("?？ ")) if p.strip()]
+        asking = [p for p in parts if {unicodedata.normalize("NFC", w) for w in tokens(p)} & _QWORDS]
+        out += asking or [sent]
+    return out
+
+
+def one_question(line):
+    """Python's trim: the statements before the first question, then only the first thing it asks."""
+    kept = []
+    for sent in re.split(_SENT, str(line or "").strip()):
+        if not sent.rstrip().endswith(("?", "？")):
+            kept.append(sent)
+            continue
+        body = sent.rstrip("?？ ")
+        parts = [p for p in re.split(_AND, body) if p.strip()]
+        first = next((p for p in parts if {unicodedata.normalize("NFC", w) for w in tokens(p)} & _QWORDS), None)
+        # keep the sentence up to the end of its first asking clause ("Ab bataiye, roz kitne milte hain")
+        end = body.find(first) + len(first) if first else len(body)
+        kept.append(body[:end].strip().rstrip(",") + "?")
+        break
+    return " ".join(k for k in kept if k).strip()
+
+
 def _check_reply(session, text, args):
     """A reply may only use numbers the worker said, Python derived, or a tool returned."""
     reply = str(args.get("reply") or "").strip()
@@ -547,6 +585,12 @@ def _check_reply(session, text, args):
         session["_repeat_warned"] = True
         return {"ok": False, "error": "that repeats your last question; ask it a different way (an example, or "
                                       "say why you need it)"}
+    if len(_asks(reply)) > 1 and not args.get("ready_for_readback"):
+        if not session.get("_many_warned"):
+            session["_many_warned"] = True
+            return {"ok": False, "error": f"you asked {len(_asks(reply))} things; ask ONE question per turn, "
+                                          "the most useful one"}
+        args["_trim"] = True               # asked again with several: Python keeps only the first question
     if args.get("ready_for_readback"):
         d = derive.derive_ledger(session.get("ledger"))
         if not d["complete"]:
@@ -660,6 +704,9 @@ def turn(session, text, chat=None, log=None):
     lang = session.get("language", "hi")
     reply = str(final["reply"]).strip()
     deva = str(final.get("reply_devanagari") or reply).strip()
+    if final.get("_trim"):
+        reply, deva = one_question(reply), one_question(deva)
+        session["turns"][-1]["guarded"] = "one question (trimmed)"
     line = (reply, deva if lang == "hi" else reply)
     extra = {"facts": dict(session["facts"]), "agent_tools": [t["tool"] for t in trace],
              "decision": session["turns"][-1]["decision"]}
