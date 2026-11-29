@@ -1,7 +1,7 @@
 """Generate the one language sentence from language_status.json and write it into the docs.
 
 The sentence is never hand-written: it lists the languages the app offers, the languages
-whose voice passed but which are not offered yet, and those not offered at all, with the reason.
+whose voice passed but whose fixed lines are not translated, and those with no voice, with the reason.
 A language is offered only if languages.offerable() holds: live voice check passed, every fixed
 line translated, and one full live LLM conversation reached the right amount (live_e2e).
 It replaces the text between <!-- lang-line --> and <!-- /lang-line --> in each file.
@@ -14,7 +14,7 @@ import sys
 
 from languages import LANGS, offerable, status
 
-ORDER = ["hi", "en-IN", "bn", "gu", "kn", "mr", "pa", "ta", "te", "ml", "or"]
+ORDER = ["hi", "mr", "gu", "en-IN", "bn", "kn", "pa", "ta", "te", "ml", "or"]
 FILES = ["README.md", "PITCH_DECK.md"]
 MARK = re.compile(r"(<!-- lang-line -->).*?(<!-- /lang-line -->)", re.S)
 NOTE_MARK = re.compile(r"(<!-- lang-note -->).*?(<!-- /lang-note -->)", re.S)
@@ -22,7 +22,7 @@ NOTE_MARK = re.compile(r"(<!-- lang-note -->).*?(<!-- /lang-note -->)", re.S)
 
 def names(codes):
     n = [LANGS[c]["name"] for c in codes]
-    return n[0] if len(n) == 1 else ", ".join(n[:-1]) + " and " + n[-1] if len(n) == 2 else ", ".join(n)
+    return n[0] if len(n) == 1 else ", ".join(n[:-1]) + " and " + n[-1]
 
 
 def sentence():

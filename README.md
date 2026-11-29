@@ -12,9 +12,9 @@ Built for the *India Runs on Voice* hackathon (Scaler × Wispr Flow).
 >
 > **Voice input is Wispr Flow dictation on the device** — Mac: double-tap Fn; iPhone: Wispr Flow keyboard. The app receives text. It has no microphone button and no speech-to-text, with or without keys, so a broken mic is never shown; a Hinglish caption above the answer box says how to speak. Sarvam provides only the agent's spoken output; without `SARVAM_API_KEY` the agent speaks with recorded clips or the browser's voice.
 >
-> <!-- lang-line -->Languages: Hindi and Marathi. Not offered, voice verified but the app's fixed lines are not translated: English, Bengali, Gujarati, Kannada, Punjabi, Tamil, Telugu. Not offered: Malayalam and Odia — no voice on the TTS model we use (Sarvam Bulbul v4-flash). Known gap in the live Marathi run, which reached the right amount: the day-count confirmation and the next acknowledgement came back in Roman Hinglish. Detection and reply happen in the worker's language when it is offered; otherwise the agent uses Hindi.<!-- /lang-line -->
+> <!-- lang-line -->Languages: Hindi, Marathi and Gujarati. Not offered, voice verified but the app's fixed lines are not translated: English, Bengali, Kannada, Punjabi, Tamil and Telugu. Not offered: Malayalam and Odia — no voice on the TTS model we use (Sarvam Bulbul v4-flash). Detection and reply happen in the worker's language when it is offered; otherwise the agent uses Hindi.<!-- /lang-line -->
 >
-> <!-- lang-note -->Translation note: the Marathi and Hindi UI strings were produced by the build and verified by a live conversation reaching the correct amount. A native-speaker review is planned before the finale.<!-- /lang-note -->
+> <!-- lang-note -->Translation note: the Gujarati, Marathi and Hindi UI strings were produced by the build and verified by a live conversation reaching the correct amount. A native-speaker review is planned before the finale.<!-- /lang-note -->
 
 > **Live app: https://pagarsaathi.up.railway.app** · Backup demo: [`/?mode=scripted`](https://pagarsaathi.up.railway.app/?mode=scripted) · Pitch deck: [`PITCH_DECK.md`](PITCH_DECK.md) · Where each reply comes from: [`PIPELINE.md`](PIPELINE.md) · Demo video: _link to be added_
 

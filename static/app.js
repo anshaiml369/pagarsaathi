@@ -28,7 +28,7 @@
       err_heard: 'Sun nahi paya, phir se boliye.', err_empty: 'Pehle Wispr Flow se boliye ya likhiye, phir Continue dabaiye.',
       err_server: 'Server se connection nahi hua.', err_draft: 'Draft nahi bana. Server se connection nahi hua.',
       keyless: 'Demo mode: rules + recorded voice (API keys nahi hain)',
-      speaking: 'bol raha hai', idle: 'Namaste. Shuru karne ke liye neeche Bolo dabaiye.', replay: 'Phir se suniye',
+      speaking: 'bol raha hai', bolo_word: 'Bolo', idle: 'Namaste. Shuru karne ke liye neeche Bolo dabaiye.', replay: 'Phir se suniye',
       answer_label: 'Aapka jawab', answer_src: 'Wispr Flow / typed', placeholder: 'Jaise: chhe din',
       caption: '<b>Bolein:</b> Mac par <b>Fn do baar</b> dabayein · iPhone par <b>keyboard ka mic</b>. Aapki awaaz text ban jaati hai.',
       hint: 'Jawab <b>Wispr Flow</b> se boliye: Mac par Fn do baar dabaiye · iPhone par Wispr Flow keyboard',
@@ -45,7 +45,7 @@
       err_heard: 'ऐकू आलं नाही, पुन्हा बोला.', err_empty: 'आधी Wispr Flow ने बोला किंवा लिहा, मग पुढे दाबा.',
       err_server: 'सर्व्हरशी कनेक्शन झालं नाही.', err_draft: 'मसुदा बनला नाही. सर्व्हरशी कनेक्शन झालं नाही.',
       keyless: 'डेमो मोड: नियम + रेकॉर्ड केलेला आवाज (API keys नाहीत)',
-      speaking: 'बोलतोय', idle: 'नमस्कार. सुरू करण्यासाठी खाली Bolo दाबा.', replay: 'पुन्हा ऐका',
+      speaking: 'बोलतोय', bolo_word: 'बोला', idle: 'नमस्कार. सुरू करण्यासाठी खाली बोला दाबा.', replay: 'पुन्हा ऐका',
       answer_label: 'तुमचे उत्तर', answer_src: 'Wispr Flow / टाइप केलेले', placeholder: 'उदा: सहा दिवस',
       caption: '<b>बोला:</b> Mac वर <b>Fn दोनदा</b> दाबा · iPhone वर <b>कीबोर्डचा माइक</b>. तुमचा आवाज मजकूर बनतो.',
       hint: 'उत्तर <b>Wispr Flow</b> ने बोला: Mac वर Fn दोनदा दाबा · iPhone वर Wispr Flow कीबोर्ड',
@@ -62,7 +62,7 @@
       err_heard: 'સંભળાયું નહીં, ફરી બોલો.', err_empty: 'પહેલાં Wispr Flow થી બોલો કે લખો, પછી આગળ દબાવો.',
       err_server: 'સર્વર સાથે કનેક્શન થયું નહીં.', err_draft: 'મુસદ્દો બન્યો નહીં. સર્વર સાથે કનેક્શન થયું નહીં.',
       keyless: 'ડેમો મોડ: નિયમો + રેકોર્ડ કરેલો અવાજ (API keys નથી)',
-      speaking: 'બોલી રહ્યો છું', idle: 'નમસ્તે. શરૂ કરવા માટે નીચે Bolo દબાવો.', replay: 'ફરી સાંભળો',
+      speaking: 'બોલી રહ્યો છું', bolo_word: 'બોલો', idle: 'નમસ્તે. શરૂ કરવા માટે નીચે બોલો દબાવો.', replay: 'ફરી સાંભળો',
       answer_label: 'તમારો જવાબ', answer_src: 'Wispr Flow / ટાઇપ કરેલું', placeholder: 'જેમ કે: છ દિવસ',
       caption: '<b>બોલો:</b> Mac પર <b>Fn બે વાર</b> દબાવો · iPhone પર <b>કીબોર્ડનું માઇક</b>. તમારો અવાજ લખાણ બની જાય છે.',
       hint: 'જવાબ <b>Wispr Flow</b> થી બોલો: Mac પર Fn બે વાર દબાવો · iPhone પર Wispr Flow કીબોર્ડ',
@@ -122,6 +122,7 @@
       if (n.id === 'agent-text' && started) return;        // the agent's line, not the idle label
       const v = t(n.dataset.i18n); if (v) n.textContent = v;
     });
+    if (t('bolo_word')) el.bolo.setAttribute('aria-label', t('bolo_word'));
     // Our own constant strings with <b> markup (never user or server text).
     document.querySelectorAll('[data-i18n-html]').forEach((n) => { const v = t(n.dataset.i18nHtml); if (v) n.innerHTML = v; });
     document.querySelectorAll('[data-i18n-ph]').forEach((n) => { const v = t(n.dataset.i18nPh); if (v) n.placeholder = v; });

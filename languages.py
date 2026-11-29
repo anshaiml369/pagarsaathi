@@ -8,7 +8,8 @@ without a call. Language codes are Sarvam's: Odia is `od-IN`, not `or-IN`.
 
 `app_code` is the code language.py and i18n.py use; None means the app has no lines for it.
 `app_support` is "full" (every fixed line, the read-back, the result and the derived-number
-confirmation are in the language: i18n.py), "beta" (the LLM replies in it; fixed lines are Hindi) or "none".
+confirmation are in the language: i18n.py), "voice_only" (the live voice check passed; the app's fixed
+lines are not translated) or "impossible_no_speaker" (no voice on the TTS model we use).
 `check` is the fixed sentence the live /voice-check route speaks, in the language's own script.
 
 verify_languages.py calls /voice-check on the live app once per language and writes
@@ -26,25 +27,25 @@ LANGS = {
     "hi": {"name": "Hindi", "name_native": "हिन्दी", "stt": "hi-IN", "tts_speaker": "shubh_enhi_companion", "app_code": "hi",
            "app_support": "full", "check": "मेरा नाम पगार साथी है, आपकी मज़दूरी का हिसाब।"},
     "en-IN": {"name": "English", "name_native": "English", "stt": "en-IN", "tts_speaker": "simran_en_conversation", "app_code": "en-mix",
-              "app_support": "beta", "check": "My name is PagarSaathi, the account of your wages."},
+              "app_support": "voice_only", "check": "My name is PagarSaathi, the account of your wages."},
     "mr": {"name": "Marathi", "name_native": "मराठी", "stt": "mr-IN", "tts_speaker": "nilesh_mr_conversation", "app_code": "mr",
            "app_support": "full", "check": "माझे नाव पगार साथी आहे, तुमच्या मजुरीचा हिशोब."},
     "bn": {"name": "Bengali", "name_native": "বাংলা", "stt": "bn-IN", "tts_speaker": "arnab_bn_conversation", "app_code": "bn",
-           "app_support": "beta", "check": "আমার নাম পগার সাথী, আপনার মজুরির হিসাব।"},
+           "app_support": "voice_only", "check": "আমার নাম পগার সাথী, আপনার মজুরির হিসাব।"},
     "gu": {"name": "Gujarati", "name_native": "ગુજરાતી", "stt": "gu-IN", "tts_speaker": "bhavik_gu_conversation", "app_code": "gu",
            "app_support": "full", "check": "મારું નામ પગાર સાથી છે, તમારી મજૂરીનો હિસાબ."},
     "kn": {"name": "Kannada", "name_native": "ಕನ್ನಡ", "stt": "kn-IN", "tts_speaker": "chaitra_kn_conversation", "app_code": None,
-           "app_support": "none", "check": "ನನ್ನ ಹೆಸರು ಪಗಾರ್ ಸಾಥಿ, ನಿಮ್ಮ ಕೂಲಿಯ ಲೆಕ್ಕ."},
+           "app_support": "voice_only", "check": "ನನ್ನ ಹೆಸರು ಪಗಾರ್ ಸಾಥಿ, ನಿಮ್ಮ ಕೂಲಿಯ ಲೆಕ್ಕ."},
     "ml": {"name": "Malayalam", "name_native": "മലയാളം", "stt": "ml-IN", "tts_speaker": None, "app_code": None,
-           "app_support": "none", "check": "എന്റെ പേര് പഗാർ സാഥി, നിങ്ങളുടെ കൂലിയുടെ കണക്ക്."},
+           "app_support": "impossible_no_speaker", "check": "എന്റെ പേര് പഗാർ സാഥി, നിങ്ങളുടെ കൂലിയുടെ കണക്ക്."},
     "or": {"name": "Odia", "name_native": "ଓଡ଼ିଆ", "stt": "od-IN", "tts_speaker": None, "app_code": None,
-           "app_support": "none", "check": "ମୋ ନାମ ପଗାର ସାଥୀ, ଆପଣଙ୍କ ମଜୁରୀର ହିସାବ।"},
+           "app_support": "impossible_no_speaker", "check": "ମୋ ନାମ ପଗାର ସାଥୀ, ଆପଣଙ୍କ ମଜୁରୀର ହିସାବ।"},
     "pa": {"name": "Punjabi", "name_native": "ਪੰਜਾਬੀ", "stt": "pa-IN", "tts_speaker": "anand_pa_conversation", "app_code": None,
-           "app_support": "none", "check": "ਮੇਰਾ ਨਾਮ ਪਗਾਰ ਸਾਥੀ ਹੈ, ਤੁਹਾਡੀ ਮਜ਼ਦੂਰੀ ਦਾ ਹਿਸਾਬ।"},
+           "app_support": "voice_only", "check": "ਮੇਰਾ ਨਾਮ ਪਗਾਰ ਸਾਥੀ ਹੈ, ਤੁਹਾਡੀ ਮਜ਼ਦੂਰੀ ਦਾ ਹਿਸਾਬ।"},
     "ta": {"name": "Tamil", "name_native": "தமிழ்", "stt": "ta-IN", "tts_speaker": "gokul_ta_narration", "app_code": "ta",
-           "app_support": "beta", "check": "என் பெயர் பகார் சாத்தி, உங்கள் கூலியின் கணக்கு."},
+           "app_support": "voice_only", "check": "என் பெயர் பகார் சாத்தி, உங்கள் கூலியின் கணக்கு."},
     "te": {"name": "Telugu", "name_native": "తెలుగు", "stt": "te-IN", "tts_speaker": "kavitha_te_conversation", "app_code": "te",
-           "app_support": "beta", "check": "నా పేరు పగార్ సాథీ, మీ కూలీ లెక్క."},
+           "app_support": "voice_only", "check": "నా పేరు పగార్ సాథీ, మీ కూలీ లెక్క."},
 }
 
 

@@ -25,7 +25,7 @@
       "speaker": "simran_en_conversation",
       "language_code": "en-IN",
       "error": null,
-      "app_support": "beta"
+      "app_support": "voice_only"
     },
     "mr": {
       "pass": true,
@@ -38,9 +38,9 @@
       "live_e2e": {
         "pass": true,
         "outstanding": 700,
-        "script_lines": "5 of 7 Devanagari",
-        "gap": "the day-count confirmation and the next acknowledgement came back in Roman Hinglish",
-        "evidence": "eval/results/live_marathi_e2e.txt"
+        "script_lines": "7 of 7 Devanagari",
+        "run": "2026-11-29, commit 6189baf",
+        "evidence": "eval/results/live_mr_e2e.txt"
       }
     },
     "bn": {
@@ -50,7 +50,7 @@
       "speaker": "arnab_bn_conversation",
       "language_code": "bn-IN",
       "error": null,
-      "app_support": "beta"
+      "app_support": "voice_only"
     },
     "gu": {
       "pass": true,
@@ -59,10 +59,13 @@
       "speaker": "bhavik_gu_conversation",
       "language_code": "gu-IN",
       "error": null,
-      "app_support": "none",
+      "app_support": "full",
       "live_e2e": {
-        "pass": false,
-        "not_run": "app_support is not full: the read-back, result and joined lines in conversation.py have no Gujarati branch"
+        "pass": true,
+        "outstanding": 700,
+        "script_lines": "7 of 7 Gujarati",
+        "run": "2026-11-29, commit 6189baf, second run after one fix (Gujarati number words in the reader; run 1 failed: eval/results/live_gu_e2e_run1_fail.txt)",
+        "evidence": "eval/results/live_gu_e2e.txt"
       }
     },
     "kn": {
@@ -72,17 +75,17 @@
       "speaker": "chaitra_kn_conversation",
       "language_code": "kn-IN",
       "error": null,
-      "app_support": "none"
+      "app_support": "voice_only"
     },
     "ml": {
       "pass": false,
       "reason": "no_sarvam_tts_speaker",
-      "app_support": "none"
+      "app_support": "impossible_no_speaker"
     },
     "or": {
       "pass": false,
       "reason": "no_sarvam_tts_speaker",
-      "app_support": "none"
+      "app_support": "impossible_no_speaker"
     },
     "pa": {
       "pass": true,
@@ -91,7 +94,7 @@
       "speaker": "anand_pa_conversation",
       "language_code": "pa-IN",
       "error": null,
-      "app_support": "none"
+      "app_support": "voice_only"
     },
     "ta": {
       "pass": true,
@@ -100,7 +103,7 @@
       "speaker": "gokul_ta_narration",
       "language_code": "ta-IN",
       "error": null,
-      "app_support": "beta"
+      "app_support": "voice_only"
     },
     "te": {
       "pass": true,
@@ -109,7 +112,7 @@
       "speaker": "kavitha_te_conversation",
       "language_code": "te-IN",
       "error": null,
-      "app_support": "beta"
+      "app_support": "voice_only"
     }
   }
 }

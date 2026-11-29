@@ -1,0 +1,24 @@
+# Live gu A1, LLM path, https://pagarsaathi.up.railway.app, one session, no resends
+Agent [fallback] Gujarati=1.00: નમસ્તે, હું પગાર સાથી છું. કહો, પૈસાને લઈને શી તકલીફ છે?
+
+Worker: મારા પગાર પૂરા મળ્યા નથી.
+Agent  (4.1s, state=ASK_DAYS, lang=gu, source=llm, Gujarati=1.00): માફ કરશો, તમે કેટલા દિવસ કામ કર્યું હતું તે જણાવશો?
+
+Worker: લગભગ પાંચ-છ મહિના, અઠવાડિયે પાંચ દિવસ કામ કર્યું.
+Agent  (6.9s, state=ASK_DAYS, lang=gu, source=llm, Gujarati=1.00): 5-6 મહિના, અઠવાડિયે 5 દિવસ — એટલે આશરે 130 દિવસ. બરાબર છે?
+
+Worker: રોજ 700
+Agent  (5.0s, state=ASK_ADVANCE, lang=gu, source=llm, Gujarati=1.00): ઠીક છે, 130 દિવસ. રોજ 700. પહેલાં કોઈ એડવાન્સ મળ્યો હતો?
+
+Worker: એડવાન્સ નહીં
+Agent  (5.6s, state=ASK_PAYMENTS, lang=gu, source=llm, Gujarati=1.00): સારી રીતે સમજાયું, એડવાન્સ નહીં મળ્યો. હવે, તમે આ કામ માટે અત્યાર સુધી કેટલા રૂપિયા પામ્યા છે?
+
+Worker: 90,300 મળ્યા
+Agent  (6.6s, state=CONFIRM, lang=gu, source=llm, Gujarati=1.00): તમારા જણાવ્યા મુજબ, હવે સુધી ₹90,300 મળ્યા છે. કન્ફર્મ કરું છું: 130 દિવસ, રોજ 700 રૂપિયા, એડવાન્સ નથી, 90300 રૂપિયા મળ્યા. બરાબર છે? ઓવરટાઇમ કે કપાત હોય તો તે પણ કહો.
+
+Worker: હા
+Agent  (6.4s, state=ASK_SEND, lang=gu, source=llm, Gujarati=1.00): કુલ કમાણી 91000 રૂપિયા. એડવાન્સ 0 રૂપિયા, અત્યાર સુધી મળ્યા 90300 રૂપિયા, કુલ મળ્યા 90300 રૂપિયા. બાકી 700 રૂપિયા. હવે શું કરું: મેસેજ મોકલું, ફરિયાદ કરું, કે ફક્ત કેસ સેવ કરું?
+
+outstanding: 700 | days: 130 | state: ASK_SEND
+agent lines in Gujarati (>60% of letters): 7 of 7
+RESULT: PASS

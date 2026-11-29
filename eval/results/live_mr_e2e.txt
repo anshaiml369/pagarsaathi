@@ -1,0 +1,24 @@
+# Live mr A1, LLM path, https://pagarsaathi.up.railway.app, one session, no resends
+Agent [fallback] Devanagari=1.00: नमस्कार, मी पगार साथी. सांगा, पैशांबद्दल काय अडचण आहे?
+
+Worker: मला पूर्ण पैसे मिळाले नाहीत.
+Agent  (5.4s, state=ASK_DAYS, lang=mr, source=llm, Devanagari=1.00): मला समजलं की तुम्हाला पूर्ण पैसे मिळाले नाहीत. कृपया सांगा, तुम्ही किती दिवस काम केलं?
+
+Worker: साधारण पाच-सहा महिने, आठवड्यात पाच दिवस काम केलं.
+Agent  (5.6s, state=ASK_DAYS, lang=mr, source=llm, Devanagari=1.00): 5-6 महिने, आठवड्यात 5 दिवस — म्हणजे साधारण 130 दिवस. बरोबर आहे का?
+
+Worker: रोज 700
+Agent  (5.0s, state=ASK_ADVANCE, lang=mr, source=llm, Devanagari=1.00): ठीक आहे, 130 दिवस. रोज 700. आधी काही ॲडव्हान्स मिळाला होता का?
+
+Worker: अ‍ॅडव्हान्स नाही
+Agent  (5.3s, state=ASK_PAYMENTS, lang=mr, source=llm, Devanagari=1.00): ठीक आहे, तुम्हाला कोणताही अ‍ॅडव्हान्स मिळाला नाही. आता, तुम्हाला कामासाठी आतापर्यंत किती पैसे मिळाले आहेत?
+
+Worker: 90,300 मिळाले
+Agent  (9.0s, state=CONFIRM, lang=mr, source=llm, Devanagari=1.00): ठीक आहे, तुम्हाला आतापर्यंत 90,300 रुपये मिळाले. कन्फर्म करतो: 130 दिवस, रोज 700 रुपये, ॲडव्हान्स नाही, 90300 रुपये मिळाले. बरोबर आहे का? ओव्हरटाइम किंवा कपात असेल तर तीही सांगा.
+
+Worker: हो
+Agent  (7.6s, state=ASK_SEND, lang=mr, source=llm, Devanagari=1.00): एकूण कमाई 91000 रुपये. ॲडव्हान्स 0 रुपये, आतापर्यंत मिळाले 90300 रुपये, एकूण मिळाले 90300 रुपये. बाकी 700 रुपये. आता काय करू: मेसेज पाठवू, तक्रार करू, की फक्त केस सेव्ह करू?
+
+outstanding: 700 | days: 130 | state: ASK_SEND
+agent lines in Devanagari (>60% of letters): 7 of 7
+RESULT: PASS

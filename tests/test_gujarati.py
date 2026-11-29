@@ -116,3 +116,9 @@ def test_gujarati_yes_no_and_detection():
     import language
     assert parse_yes_no("હા") is True and parse_yes_no("ના") is False
     assert language.choose("મારા પગાર પૂરા મળ્યા નથી, મેં છ દિવસ કામ કર્યું") == "gu"
+
+
+@pytest.mark.parametrize("lang", ["gu", "mr"])
+def test_the_button_word_is_translated(lang):
+    labels = page_strings(lang)
+    assert labels["bolo_word"] and "Bolo" not in labels["bolo_word"] + labels["idle"]
