@@ -60,6 +60,7 @@ Every agent line shows its source: `Text: LLM` or `Text: Rules`, plus the voice 
 - **No guaranteed payment.** We write the claim. We can't make the contractor pay.
 - **No contractor-side app.** Contractor payroll apps already exist. The worker's side is the gap.
 - **No eKYC.** Identity checks add friction and data risk before trust exists.
+- **One extra confirmation question.** We accept one extra confirmation question per case. It is the price of the derivation, and it is why the number is right.
 - **Not instant.** Each turn makes one LLM call, measured at about 1–5 seconds live **[SOURCED: our live runs, text only]**.
 
 ---
