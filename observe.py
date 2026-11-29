@@ -142,7 +142,7 @@ def extract(text, frame=None):
         # "pichhle hafte" / "is hafte" is a time reference, not a frequency
         per_week = re.search(r"(?<!pichhle )(?<!pichle )(?<!is )(?<!agle )(?<!last )(?<!this )"
                              r"(hafte|हफ्ते|हफ़्ते|week)\S*\s+(mein|me|ke|में|के)\b|\b(har|every|per|हर)\s+(hafte|week|हफ्ते|हफ़्ते)|"
-                             r"din\s+(hafte|week)|आठवड्यात|आठवड्याला|દર\s+અઠવાડિયે|અઠવાડિયે", t)
+                             r"din\s+(hafte|week)|\bdays?\s+a\s+week\b|आठवड्यात|आठवड्याला|દર\s+અઠવાડિયે|અઠવાડિયે", t)
         for lo, hi, before, after in groups:
             if lo == hi and 0 < lo <= 7 and set(after[:1]) & DAY:
                 if weeks == [1] and not re.search(r"\b(har|every|हर)\b", t):
@@ -259,7 +259,7 @@ def extract(text, frame=None):
         obs.append({"type": "explicit_days", "value": d})
     # "…800 roz, advance nahi, 2000 mile": no advance, said inside a longer sentence
     if not any(o["type"] == "advance" for o in obs) and any(
-            set(tokens(c)) & ADVANCE and set(tokens(c)) & N("nahi", "nahin", "नहीं", "na", "नाही", "નહીં", "નહિ", "નથી") and not _number_groups(c)
+            set(tokens(c)) & ADVANCE and set(tokens(c)) & N("nahi", "nahin", "नहीं", "na", "no", "नाही", "નહીં", "નહિ", "નથી") and not _number_groups(c)
             for c in _clauses(t)):
         obs.append({"type": "advance", "value": 0, "ambiguous": False})
     if correcting and obs:

@@ -41,7 +41,8 @@ def server_strings(lang):
 def page_strings(lang):
     js = (ROOT / "static" / "app.js").read_text(encoding="utf-8")
     block = re.search(r"\n    " + lang + r": \{(.*?)\n    \w[\w-]*: \{", js, re.S).group(1)
-    return dict(re.findall(r"(\w+): '((?:[^'\\]|\\.)*)'", block))
+    pairs = re.findall(r"""(\w+): (?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")""", block)
+    return {k: a or b for k, a, b in pairs}
 
 
 def test_gujarati_server_strings_are_gujarati_script():

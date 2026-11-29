@@ -330,3 +330,14 @@ body { padding-bottom: 48px; }
 #answer-form, #preview-wrap, #draft-wrap { scroll-margin-top: calc(var(--qh) + 8px); }
 
 .answer-caption { margin: -2px 0 6px; font-size: 14px; color: var(--ink); }
+
+/* the edit panel (Phase 65) */
+.edit-btn { align-self: flex-start; min-height: 48px; border: var(--line); }
+.edit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.edit-field { display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 600; }
+.edit-field input {
+  width: 100%; min-height: 52px; border: var(--line); border-radius: var(--r-btn); background: #fff;
+  padding: 10px 12px; font-size: 20px; font-variant-numeric: tabular-nums;
+}
+.edit-field input:focus { outline: 3px solid var(--teal); outline-offset: 2px; }
+#edit-panel { scroll-margin-top: calc(var(--qh) + 8px); }

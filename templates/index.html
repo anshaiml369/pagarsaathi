@@ -90,6 +90,20 @@
     <ul id="notes" class="notes"></ul>
   </div>
 
+  <!-- the edit panel: the four numbers, editable by typing or by Wispr Flow dictation into a field.
+       Recalculate sends them to /edit; Python (wage_math.py) does the maths and the transcript logs the edit. -->
+  <section id="edit-panel" class="card hidden" aria-labelledby="edit-title">
+    <h2 id="edit-title" class="card-title" data-i18n="edit_btn">Number badalna hai?</h2>
+    <div class="edit-grid">
+      <label class="edit-field"><span data-i18n="f_days">Din</span><input id="edit-days" data-field="days" inputmode="numeric" autocomplete="off"></label>
+      <label class="edit-field"><span data-i18n="f_rate">Roz</span><input id="edit-rate" data-field="rate" inputmode="numeric" autocomplete="off"></label>
+      <label class="edit-field"><span data-i18n="f_advance">Advance</span><input id="edit-advance" data-field="advance" inputmode="numeric" autocomplete="off"></label>
+      <label class="edit-field"><span data-i18n="f_payments">Mila</span><input id="edit-payments" data-field="payments" inputmode="numeric" autocomplete="off"></label>
+    </div>
+    <p id="edit-error" class="err hidden" role="alert"></p>
+    <button id="recalc" type="button" class="btn btn-primary" data-i18n="recalc">Dobara hisaab</button>
+  </section>
+
   <!-- the calculation: every number comes from the server (wage_math.py) -->
   <section id="result" class="card hidden" aria-labelledby="hisaab-title">
     <h2 id="hisaab-title" class="card-title" data-i18n="hisaab">Hisaab</h2>
@@ -105,6 +119,7 @@
     </div>
     <dl id="calc" class="calc"></dl>
     <p id="nodue" class="nodue hidden" data-i18n="nodue">Hisaab ke hisaab se koi paisa baaki nahi hai.</p>
+    <button id="edit-open" type="button" class="btn btn-ghost edit-btn hidden" data-i18n="edit_btn">Number badalna hai?</button>
 
     <div id="preview-wrap" class="hidden">
       <h3 class="preview-title" data-i18n="msg">Thekedar ko message</h3>

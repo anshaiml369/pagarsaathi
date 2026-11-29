@@ -184,11 +184,11 @@ def test_correction_at_confirm_reads_back_again_and_haan_does_not_loop():
     assert r["state"] == c.ASK_SEND and r["case"]["outstanding"] == 1800
 
 
-def test_bare_nahi_at_read_back_asks_what_is_wrong_without_guessing():
+def test_bare_nahi_at_read_back_opens_the_edit_panel_without_guessing():
     s = started()
     s["state"], s["facts"] = c.CONFIRM, {"days": 6, "rate": 700, "advance": 0, "payments": 3000}
     r = c.step_policy(s, "nahi", decided(intent="no", text="To ab tak kitne paise mile?"))
-    assert r["agent_text"] == c.WHAT_WRONG[0]
+    assert r["agent_text"] == c.EDIT_OPEN[0] and r["edit_open"] and s["state"] == c.CONFIRM
 
 
 def test_slow_llm_is_cut_off_at_the_deadline(monkeypatch):

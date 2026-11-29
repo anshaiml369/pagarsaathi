@@ -8,8 +8,8 @@ import re
 import unicodedata
 
 SUPPORTED = ("hi", "mr", "gu", "bho", "ta", "te", "bn", "en-mix")
-# Full fixed-line translations exist for hi, mr and gu. The others are beta (see README "Languages").
-BETA = {"bho", "ta", "te", "bn", "en-mix"}
+# Full fixed-line translations exist for hi, mr, gu and en-mix (English). The others are beta.
+BETA = {"bho", "ta", "te", "bn"}
 MIN_CONFIDENCE = 0.6
 
 _SCRIPTS = (("gu", "\u0A80", "\u0AFF"), ("ta", "஀", "௿"), ("te", "ఀ", "౿"), ("bn", "ঀ", "৿"))
@@ -25,7 +25,12 @@ _MARKERS = {
 }
 # "नाही" is Marathi, "नहीं" Hindi; "किती" Marathi, "कितना" Hindi.
 _EN = {"i", "the", "worked", "days", "day", "rate", "got", "paid", "salary", "my", "is", "was", "and",
-       "so", "far", "received", "per", "advance", "money", "not", "he", "gave", "only"}
+       "so", "far", "received", "per", "advance", "money", "not", "he", "gave", "only", "yes", "no", "a",
+       "week", "weeks", "month", "months", "did", "work", "have", "has", "me", "pay", "wages", "of", "for",
+       "it", "that", "correct", "right", "wrong", "nothing", "none", "about", "around"}
+# The English words that only English uses ("din", "roz" are Hinglish; "advance" is both).
+_EN_FUNCTION = {"i", "worked", "days", "received", "no", "yes", "the", "my", "was", "is", "per", "week",
+                "weeks", "month", "months", "did", "work", "paid", "got", "nothing", "correct"}
 _WORD = re.compile(r"[ऀ-ॿ]+|[a-z]+")
 
 
@@ -46,7 +51,8 @@ def detect(text):
     best = max(("mr", "bho"), key=lambda c: hits[c])
     if hits[best] >= 2 and hits[best] > hits["hi"]:
         return best, round(min(1.0, 0.5 + 0.1 * (hits[best] - hits["hi"]) + 0.1 * hits[best]), 2)
-    if english / len(words) >= 0.5 and hits["hi"] <= 1:
+    latin = sum("a" <= ch <= "z" for ch in letters) / len(letters)
+    if latin > 0.6 and english / len(words) >= 0.5 and hits["hi"] <= 1 and set(words) & _EN_FUNCTION:
         return "en-mix", round(min(1.0, english / len(words)), 2)
     return "hi", round(min(1.0, 0.5 + 0.1 * hits["hi"]), 2)
 
@@ -55,3 +61,41 @@ def choose(text):
     """The language to switch to, or 'hi' when unsure."""
     code, conf = detect(text)
     return code if conf >= MIN_CONFIDENCE else "hi"
+
+
+_RANGES = {"latin": ("a", "z"), "deva": ("\u0900", "\u097F"), "gu": ("\u0A80", "\u0AFF")}
+
+
+def script_mix(text):
+    """Share of letters per script: {"latin": .., "deva": .., "gu": ..}; all 0 when there are no letters."""
+    letters = [ch for ch in unicodedata.normalize("NFC", (text or "").lower()) if ch.isalpha()]
+    if not letters:
+        return {k: 0.0 for k in _RANGES}
+    return {k: sum(lo <= ch <= hi for ch in letters) / len(letters) for k, (lo, hi) in _RANGES.items()}
+
+
+def mirror(text, current, current_script="roman"):
+    """The language of the worker's most recent message, for the next reply: (code, hindi_script).
+    hindi_script is "deva" when the worker wrote Hindi in Devanagari, else "roman". A message with
+    no letters (a bare number) or an unclear one keeps the current language."""
+    mix = script_mix(text)
+    keep = (current, current_script)
+    if mix["gu"] > 0.6:
+        return "gu", "roman"
+    if mix["deva"] > 0.6:
+        code, conf = detect(text)
+        if code == "mr" and conf >= MIN_CONFIDENCE:
+            return "mr", "roman"
+        if current == "mr" or (current == "hi" and current_script == "deva" and code != "hi"):
+            return keep
+        return ("hi", "deva") if code == "hi" or current not in ("mr",) else keep
+    if mix["latin"] > 0.6:
+        code, conf = detect(text)
+        if code == "en-mix" and conf >= MIN_CONFIDENCE:
+            return "en-mix", "roman"
+        words = _WORD.findall(unicodedata.normalize("NFC", text.lower()))
+        if sum(w in _MARKERS["hi"] for w in words) >= 1 and code == "hi":
+            return "hi", "roman"
+        if code == "mr" and conf >= MIN_CONFIDENCE:
+            return "mr", "roman"
+    return keep

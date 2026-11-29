@@ -49,9 +49,11 @@ def test_confirm_is_mandatory():
     assert out["reasked"] and s["case"] is None and s["state"] == c.CONFIRM
 
 
-def test_confirm_no_goes_back_to_days():
-    s, _ = run(DEMO[:5] + ["Nahi, galat hai"])
-    assert s["state"] == c.ASK_DAYS and s["facts"] == {}
+def test_confirm_no_opens_the_edit_panel():
+    # Phase 65d: a "no" at the read-back opens the edit panel with the numbers kept, not a restart
+    s, out = run(DEMO[:5] + ["Nahi, galat hai"])
+    assert s["state"] == c.CONFIRM and out[-1]["edit_open"] and out[-1]["agent_text"] == c.EDIT_OPEN[0]
+    assert all(s["facts"].get(f) is not None for f in c.EDIT_FIELDS)
 
 
 def test_reask_once_then_needs_assistance():

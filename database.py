@@ -69,6 +69,18 @@ def save_case(session_id, case, case_json=None, case_hash=None, language=None):
         return conn.execute("SELECT id FROM wage_cases WHERE session_id = ?", (session_id,)).fetchone()["id"]
 
 
+def revise_case(session_id, case, case_json, case_hash):
+    """The worker edited the numbers on the result card: the case is recalculated and sealed again.
+    The new record's transcript holds every edit (field, old, new) and the hash it replaces."""
+    with connect() as conn:
+        conn.execute(
+            """UPDATE wage_cases SET days = ?, rate = ?, advance = ?, payments = ?, expected = ?, received = ?,
+                   outstanding = ?, payment_request = NULL, escalation_draft = NULL, sent_at = NULL,
+                   case_json = ?, case_hash = ? WHERE session_id = ?""",
+            (case["days"], case["rate"], case["advance"], case["payments"], case["expected"], case["received"],
+             case["outstanding"], case_json, case_hash, session_id))
+
+
 def mark_sent(session_id, at=None):
     """The worker tapped Send: store when. Returns the stored time, or None if there is no case."""
     at = at or now_iso()

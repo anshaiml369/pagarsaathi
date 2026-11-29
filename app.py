@@ -104,6 +104,12 @@ def _case_view(row):
 def save_sealed(session, source):
     """Save the case. The first save seals it: canonical JSON + sha256, never overwritten."""
     case_json = case_hash = None
+    if session.pop("edited", False) and session.get("case_hash"):
+        # the worker edited the numbers on the result card: seal the edited case again; its
+        # transcript logs each edit with the hash it replaces
+        case_json, case_hash = audit.seal(session, source)
+        session["case_hash"] = case_hash
+        database.revise_case(session["id"], session["case"], case_json, case_hash)
     if not session.get("case_hash"):
         case_json, case_hash = audit.seal(session, source)
         session["case_hash"] = case_hash
@@ -126,6 +132,9 @@ def respond(session, reply, scripted, heard=None, text_source="rules"):
     if reply.get("followup") and session.get("followup_of"):
         database.add_followup(session["followup_of"], reply["followup"], reply.get("commitment_date"))
     lang = reply.get("line_lang") or "hi"
+    if lang == "hi" and session.get("language") == "hi" and session.get("hi_script") == "deva":
+        reply["agent_text"] = reply["speak_text"]            # Hindi typed in Devanagari: show the Devanagari line
+        session["last_agent_text"] = reply["agent_text"]
     audio_url, audio_source = agent_audio(reply["agent_text"], reply["speak_text"], scripted, lang)
     row = database.get_case(session["id"]) if session.get("case_id") else None
     prior = database.get_case(session["followup_of"]) if session.get("followup_of") else None
@@ -153,6 +162,8 @@ def respond(session, reply, scripted, heard=None, text_source="rules"):
         "context_notes": list(session.get("context_notes", [])),
         "policy_source": policy_source,
         "action": reply.get("action"),
+        "edit_open": bool(reply.get("edit_open")),  # a "no" at the read-back: show the edit panel
+        "edits": reply.get("edits") or [],
         "llm_error": session.get("llm_error"),     # why a turn fell back, e.g. "HTTPStatusError 429 @ api.openai.com"
         "node_path": list(session.get("node_path", [])),
         "choice": reply.get("choice"),
@@ -280,11 +291,13 @@ def turn():
         return jsonify({"session_id": session["id"], "state": session["state"],
                         "error": "Jawab khaali hai. Wispr Flow se boliye ya likhiye."}), 400
 
-    if not session.get("language_locked") and not session["turn_count"] and \
-            session["state"] in (conversation.START, conversation.FOLLOWUP):
-        chosen = language.choose(text)                      # first message decides; unsure -> Hindi
-        session["language"] = chosen if chosen in OFFERED_CODES else "hi"   # only offered languages
-        session["language_locked"] = session["language"] != "hi"
+    # Mirror the worker: the most recent message decides the reply's language (and, for Hindi,
+    # whether it is shown in Roman or Devanagari). Only offered languages, or the one this session
+    # was explicitly started in; a bare number or an unclear line keeps the current language.
+    cur = session.get("language", "hi")
+    code, script = language.mirror(text, cur, session.get("hi_script", "roman"))
+    if code in OFFERED_CODES or code == cur:
+        session["language"], session["hi_script"] = code, script
 
     has_case = bool(database.get_case(session["id"]) or
                     (session.get("followup_of") and database.get_case(session["followup_of"])))
@@ -296,7 +309,8 @@ def turn():
     python_only = session["state"] in (conversation.FOLLOWUP, conversation.ASK_EXTRAS)
     session.pop("llm_error", None)
     if not scripted and agent_llm.enabled() and not python_only:
-        decision = agent_llm.decide(session, text, app.logger)
+        decision = conversation.decide_mirrored(
+            session, text, lambda s_, t_, nudge=None: agent_llm.decide(s_, t_, app.logger, nudge=nudge))
         if decision:
             reply, source = conversation.step_policy(session, text, decision), "llm"
     if reply is None:   # no key, scripted demo, or the LLM failed: built-in rules
@@ -338,6 +352,23 @@ def mark_sent_route():
     at = database.mark_sent(str(data.get("session_id") or ""))   # a saved case from an earlier visit
     return (jsonify({"session_id": data.get("session_id"), "sent_at": at}) if at
             else (jsonify({"error": "Yeh case nahi mila."}), 404))
+
+
+@app.route("/edit", methods=["POST"])
+def edit_route():
+    """{session_id, days, rate, advance, payments}: the edit panel's Recalculate button. Python
+    (wage_math) recalculates; the transcript logs each changed number."""
+    data = _json()
+    scripted = data.get("mode", "") == "scripted"
+    if not scripted and rate_limited():
+        return jsonify({"error": "Bahut zyada koshish ho gayi. Thodi der baad phir try kijiye."}), 429
+    session = get_session(data.get("session_id"))
+    if session is None:
+        return jsonify({"error": "Yeh case nahi mila."}), 404
+    reply = conversation.apply_edit(session, {f: data.get(f) for f in conversation.EDIT_FIELDS if f in data})
+    if isinstance(reply, str):
+        return jsonify({"session_id": session["id"], "state": session["state"], "error": reply}), 400
+    return respond(session, reply, scripted, text_source="rules")
 
 
 @app.route("/escalate", methods=["POST"])

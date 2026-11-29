@@ -28,6 +28,7 @@
       err_heard: 'Sun nahi paya, phir se boliye.', err_empty: 'Pehle Wispr Flow se boliye ya likhiye, phir Continue dabaiye.',
       err_server: 'Server se connection nahi hua.', err_draft: 'Draft nahi bana. Server se connection nahi hua.',
       keyless: 'Demo mode: rules + recorded voice (API keys nahi hain)',
+      edit_btn: 'Number badalna hai?', recalc: 'Dobara hisaab',
       speaking: 'bol raha hai', bolo_word: 'Bolo', idle: 'Namaste. Shuru karne ke liye neeche Bolo dabaiye.', replay: 'Phir se suniye',
       answer_label: 'Aapka jawab', answer_src: 'Wispr Flow / typed', placeholder: 'Jaise: chhe din',
       caption: '<b>Bolein:</b> Mac par <b>Fn do baar</b> dabayein · iPhone par <b>keyboard ka mic</b>. Aapki awaaz text ban jaati hai.',
@@ -45,6 +46,7 @@
       err_heard: 'ऐकू आलं नाही, पुन्हा बोला.', err_empty: 'आधी Wispr Flow ने बोला किंवा लिहा, मग पुढे दाबा.',
       err_server: 'सर्व्हरशी कनेक्शन झालं नाही.', err_draft: 'मसुदा बनला नाही. सर्व्हरशी कनेक्शन झालं नाही.',
       keyless: 'डेमो मोड: नियम + रेकॉर्ड केलेला आवाज (API keys नाहीत)',
+      edit_btn: 'आकडे बदला', recalc: 'पुन्हा हिशोब',
       speaking: 'बोलतोय', bolo_word: 'बोला', idle: 'नमस्कार. सुरू करण्यासाठी खाली बोला दाबा.', replay: 'पुन्हा ऐका',
       answer_label: 'तुमचे उत्तर', answer_src: 'Wispr Flow / टाइप केलेले', placeholder: 'उदा: सहा दिवस',
       caption: '<b>बोला:</b> Mac वर <b>Fn दोनदा</b> दाबा · iPhone वर <b>कीबोर्डचा माइक</b>. तुमचा आवाज मजकूर बनतो.',
@@ -62,6 +64,7 @@
       err_heard: 'સંભળાયું નહીં, ફરી બોલો.', err_empty: 'પહેલાં Wispr Flow થી બોલો કે લખો, પછી આગળ દબાવો.',
       err_server: 'સર્વર સાથે કનેક્શન થયું નહીં.', err_draft: 'મુસદ્દો બન્યો નહીં. સર્વર સાથે કનેક્શન થયું નહીં.',
       keyless: 'ડેમો મોડ: નિયમો + રેકોર્ડ કરેલો અવાજ (API keys નથી)',
+      edit_btn: 'આંકડા બદલો', recalc: 'ફરી હિસાબ',
       speaking: 'બોલી રહ્યો છું', bolo_word: 'બોલો', idle: 'નમસ્તે. શરૂ કરવા માટે નીચે બોલો દબાવો.', replay: 'ફરી સાંભળો',
       answer_label: 'તમારો જવાબ', answer_src: 'Wispr Flow / ટાઇપ કરેલું', placeholder: 'જેમ કે: છ દિવસ',
       caption: '<b>બોલો:</b> Mac પર <b>Fn બે વાર</b> દબાવો · iPhone પર <b>કીબોર્ડનું માઇક</b>. તમારો અવાજ લખાણ બની જાય છે.',
@@ -75,15 +78,24 @@
       copy: 'કૉપી કરો', copied: 'કૉપી થયું', msg: 'ઠેકેદારને મેસેજ', send: 'વોટ્સએપ પર મોકલો', again: 'નવો હિસાબ', log: 'વાતચીત',
       notes: 'તમે કહ્યું', f_days: 'દિવસ', f_rate: 'રોજ', f_advance: 'એડવાન્સ', f_payments: 'મળ્યા', sent: 'મોકલ્યો',
       reminder: 'ઠેકેદારનું વચન', followup: 'ગયો કેસ', beta: '' },
-    en: { tagline: 'Your wages, worked out by voice', start: 'Start', bolo: 'Tap, then speak with Wispr Flow',
+    en: {
+      err_heard: 'I could not hear that, please say it again.', err_empty: 'First speak or type with Wispr Flow, then press Continue.',
+      err_server: 'Could not connect to the server.', err_draft: 'The draft was not made. Could not connect to the server.',
+      keyless: 'Demo mode: rules + recorded voice (no API keys)',
+      edit_btn: 'Edit numbers', recalc: 'Recalculate',
+      speaking: 'speaking', bolo_word: 'Speak', idle: 'Hello. To start, press Speak below.', replay: 'Play again',
+      answer_label: 'Your answer', answer_src: 'Wispr Flow / typed', placeholder: 'Like: six days',
+      caption: '<b>Speak:</b> on a Mac press <b>Fn twice</b> · on an iPhone use <b>the keyboard mic</b>. Your voice becomes text.',
+      hint: 'Answer with <b>Wispr Flow</b>: on a Mac press Fn twice · on an iPhone use the Wispr Flow keyboard',
+      assist: 'Need help? Ask a friend and just say the number.', empty: 'Nothing has been said yet.',
+      tagline: 'Your wages, worked out by voice', start: 'Start', bolo: 'Tap, then speak with Wispr Flow',
       continue: 'Continue', hisaab: 'Calculation', baaki: 'Owed', confirmed: 'Confirmed',
       nodue: 'By this calculation nothing is owed.', case_id: 'Case ID',
       hash_caption: "This hash is the case's fingerprint. If the case is changed, the hash will no longer match, so the change can be detected.",
       escalate: 'Escalate: complaint draft', share: 'Union / legal aid', delete: 'Delete case', safety: 'This app does not send money. It only works out the sum and writes the message.', thinking: 'thinking…', draft: 'Complaint draft (copy it to SAMADHAN)',
       copy: 'Copy', copied: 'Copied', msg: 'Message to contractor', send: 'Send on WhatsApp', again: 'New calculation', log: 'Conversation',
       notes: 'You told us', f_days: 'Days', f_rate: 'Daily', f_advance: 'Advance', f_payments: 'Paid', sent: 'Sent',
-      reminder: "Contractor's promise", followup: 'Earlier case',
-      beta: 'Beta: the agent replies in your language, but the read-back and the result are in Hindi.' },
+      reminder: "Contractor's promise", followup: 'Earlier case', beta: '', },
     bn: { tagline: 'মজুরির হিসাব, কণ্ঠে', start: 'শুরু করুন', continue: 'এগিয়ে যান', hisaab: 'হিসাব', baaki: 'বাকি',
       f_days: 'দিন', f_rate: 'রোজ', f_advance: 'অগ্রিম', f_payments: 'পেয়েছি', again: 'নতুন হিসাব', log: 'কথোপকথন',
       beta: 'বেটা: এজেন্ট বাংলায় উত্তর দেয়, কিন্তু পড়ে শোনানো হিসাব ও ফল হিন্দিতে।' },
@@ -97,8 +109,9 @@
       beta: 'Beta: Bhojpuri mein jawab, lekin read-back aur nateeja Hindi mein, Hindi aawaz se.' },
   };
   UI['en-mix'] = UI.en;
-  const BETA = new Set(['bho', 'bn', 'ta', 'te', 'en-mix']);
-  const VOICE_BCP = { hi: 'hi-IN', mr: 'mr-IN', gu: 'gu-IN', bn: 'bn-IN', ta: 'ta-IN', te: 'te-IN' };
+  const BETA = new Set(['bho', 'bn', 'ta', 'te']);
+  const BETA_NOTE = 'Beta: the agent replies in your language, but the read-back and the result are in Hindi.';
+  const VOICE_BCP = { hi: 'hi-IN', 'en-mix': 'en-IN', mr: 'mr-IN', gu: 'gu-IN', bn: 'bn-IN', ta: 'ta-IN', te: 'te-IN' };
   let lang = 'hi';
   try { lang = localStorage.getItem('ps_lang') || 'hi'; } catch { /* storage blocked */ }
   let langChosen = false;       // the worker picked it on the toggle (sent to the server)
@@ -127,7 +140,7 @@
     document.querySelectorAll('[data-i18n-html]').forEach((n) => { const v = t(n.dataset.i18nHtml); if (v) n.innerHTML = v; });
     document.querySelectorAll('[data-i18n-ph]').forEach((n) => { const v = t(n.dataset.i18nPh); if (v) n.placeholder = v; });
     const note = $('beta-note');
-    note.textContent = BETA.has(lang) ? (UI[lang].beta || UI.en.beta) : '';
+    note.textContent = BETA.has(lang) ? (UI[lang].beta || BETA_NOTE) : '';
     show(note, BETA.has(lang));
     $('lang').value = lang;
     el.caption.textContent = started ? t('bolo') : t('start');
@@ -529,6 +542,7 @@
     show(el.assist, !!data.needs_assistance && !data.case_data);
     setStatus('');
     if (data.case_data) renderCase(data.case_data);
+    show($('edit-open'), !!data.case_data && !data.deleted);
     renderAudit(data);
     renderDebug(data);
     if (data.case_hash_short) {
@@ -539,7 +553,8 @@
     const preview = data.state === 'SHOW_PREVIEW' && data.case_data && data.case_data.payment_request;
     if (finished || preview) { show(el.form, false); setBolo('disabled'); } else setBolo('idle');
     if (finished) show(el.again, true);
-    if (!finished && !preview && !scripted) el.answer.focus({ preventScroll: true });   // Wispr Flow types into the focused field
+    if (data.edit_open) openEdit(data.facts);
+    else if (!finished && !preview && !scripted) el.answer.focus({ preventScroll: true });   // Wispr Flow types into the focused field
 
     const spoken = speak(data).then((voice) => { prov.textContent += ' · ' + VOICE_LABEL[voice]; });
     if (preview) {
@@ -564,13 +579,13 @@
   let queued = false;
   async function submit(text) {
     if (!text) { showError(t('err_empty')); el.answer.focus(); return; }
-    if (busy) { queued = true; setStatus('Ek second…'); return; }   // sent when the current reply arrives
+    if (busy) { queued = true; setStatus(t('thinking')); return; }   // sent when the current reply arrives
     busy = true;
     el.cont.disabled = true;
     setBolo('processing');
     stopSpeaking();
     clearError();
-    setStatus('Samajh raha hoon…');
+    setStatus(t('thinking'));
     const pending = thinking(text);
     try {
       const data = await post({ text });
@@ -696,6 +711,37 @@
   $('copy-msg').addEventListener('click', () => copyFrom($('preview'), $('copy-msg'), markSent));
 
   el.again.addEventListener('click', () => location.reload());
+
+  // ---------- the edit panel (Phase 65): change a number, Python recalculates ----------
+  const editPanel = $('edit-panel');
+  const editInputs = [...editPanel.querySelectorAll('input[data-field]')];
+  function openEdit(facts) {
+    for (const input of editInputs) {
+      const v = facts && facts[input.dataset.field];
+      input.value = v === null || v === undefined ? '' : String(v);
+    }
+    show($('edit-error'), false);
+    show(editPanel, true);
+    editPanel.scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', block: 'start' });
+    editInputs[0].focus({ preventScroll: true });     // Wispr Flow types into the focused field
+  }
+  $('edit-open').addEventListener('click', () => openEdit(last && (last.facts || last.case_data)));
+  $('recalc').addEventListener('click', async () => {
+    const body = { session_id: sessionId, mode: scripted ? 'scripted' : '' };
+    for (const input of editInputs) body[input.dataset.field] = input.value.trim();
+    const btn = $('recalc');
+    btn.disabled = true;
+    try {
+      const data = await postJSON('/edit', body);
+      if (data.error) { $('edit-error').textContent = t('err_empty'); show($('edit-error'), true); return; }
+      show(editPanel, false);
+      await handle(data);
+    } catch {
+      $('edit-error').textContent = t('err_server'); show($('edit-error'), true);
+    } finally {
+      btn.disabled = false;
+    }
+  });
 
   $('escalate').addEventListener('click', async () => {
     const errLine = $('escalate-error');

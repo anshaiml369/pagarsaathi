@@ -17,7 +17,8 @@ from datetime import datetime, timezone
 import audit
 import derive
 import observe
-from i18n import confirm_line_local, localise, readback_gu, readback_mr, result_gu, result_mr, said_local
+from i18n import (confirm_line_local, localise, readback_en, readback_gu, readback_mr, result_en, result_gu,
+                  result_mr, said_local)
 
 from hinglish_numbers import amount_groups, parse_amounts, parse_yes_no, says_none, says_nothing, to_words, tokens
 from wage_math import calculate_wages, payment_request
@@ -169,6 +170,8 @@ def readback(f, lang="hi", offer_extras=False, extras=None):
         return readback_mr(f, offer_extras, extras)
     if lang == "gu":
         return readback_gu(f, offer_extras, extras)
+    if lang == "en-mix":
+        return readback_en(f, offer_extras, extras)
     adv = (f"{to_words(f['advance'])} advance", f"{f['advance']} रुपये एडवांस") if f["advance"] else \
           ("koi advance nahi", "कोई एडवांस नहीं")
     paid = (f"{to_words(f['payments'])} paid", f"{f['payments']} रुपये मिले") if f["payments"] else \
@@ -196,6 +199,8 @@ def result_line(case, lang="hi"):
         return result_mr(case)
     if lang == "gu":
         return result_gu(case)
+    if lang == "en-mix":
+        return result_en(case)
     shown = [f"Kul kamaai {to_words(case['expected'])}."]
     spoken = [f"कुल कमाई {case['expected']} रुपये।"]
     if case["received"]:
@@ -330,12 +335,8 @@ def _step_core(session, text, extract):
             said = (f"Theek hai, {SLOT_HI[f][0]} {to_words(v)} kar diya. ", f"ठीक है, {v} {SLOT_HI[f][1]} कर दिया। ")
             return _reply(session, _ask(session, CONFIRM, prefix=said), corrected=True,
                           parsed={"field": f, "value": v}, facts=dict(session["facts"]))
-        if not ok:
-            session["facts"] = {}
-            session["extras"] = {}
-            session["needs_assistance"] = []
-            _advance_to(session, ASK_DAYS)
-            return _reply(session, RESTART, restarted=True)
+        if not ok:                        # "nahi" / "no" / "नाही" / "ના": the edit panel, not a restart
+            return _reply(session, EDIT_OPEN, edit_open=True, facts=dict(session["facts"]))
         return calculate(session)
 
     if state == ASK_EXTRAS:
@@ -364,6 +365,10 @@ ASK_STATE = dict(ORDER)
 WHAT_WRONG = ("Kya galat hai? Din, roz ki mazdoori, advance ya mila hua paisa: sahi number boliye.",
               "क्या गलत है? दिन, रोज़ की मज़दूरी, एडवांस या मिला हुआ पैसा: सही नंबर बोलिए।")
 SORRY = ("Maaf kijiye, theek se samajh nahi aaya. ", "माफ़ कीजिए, ठीक से समझ नहीं आया। ")
+# Phase 65d: a "no" at the read-back opens the edit panel (the four numbers, editable) instead of
+# asking again which one is wrong.
+EDIT_OPEN = ("Koi baat nahi. Neeche number badaliye, phir Dobara hisaab dabaiye.",
+             "कोई बात नहीं। नीचे नंबर बदलिए, फिर दोबारा हिसाब दबाइए।")
 STALL_LIMIT = 3        # one ask + two rephrases of the same number with nothing new -> Python moves on
 TURN_CAP = 12          # worker turns; after this the agent stops collecting and points to help
 HELPLINE = ("Abhi poora hisaab nahi ban paaya. Jo aapne bataya woh screen par hai. Kisi saathi, union ya "
@@ -541,13 +546,13 @@ def _mix(session, llm, py):
         return py, None
     if lang in BETA_FIXED_HINDI:          # beta: never one reply in two voices; the fixed line wins
         return py, None
-    if lang in ("mr", "gu"):
+    if lang in ("mr", "gu", "en-mix"):
         return _join(llm, localise(session, py)[0]), lang
     return _join(llm, py), None
 
 
 _SCRIPT = {"mr": ("\u0900", "\u097F"), "gu": ("\u0A80", "\u0AFF"), "bn": ("\u0980", "\u09FF"), "ta": ("\u0B80", "\u0BFF"),
-           "te": ("\u0C00", "\u0C7F")}
+           "te": ("\u0C00", "\u0C7F"), "en-mix": ("A", "z")}
 
 
 def _script_ok(session, line):
@@ -560,9 +565,39 @@ def _script_ok(session, line):
     return bool(letters) and sum(rng[0] <= ch <= rng[1] for ch in letters) / len(letters) > 0.6
 
 
+# Phase 64c: the language rule is checked, not hoped for. If the worker's message is mostly one
+# script and the policy's reply (the field that will be shown) is mostly not, ask the LLM once more.
+LANG_NUDGE = {"latin": "Reply in English or Hinglish, not in Devanagari.",
+              "deva": "Reply in Devanagari (Hindi or Marathi, as the worker wrote), not in Latin script.",
+              "gu": "Reply in Gujarati script, not in Latin or Devanagari."}
+
+
+def script_nudge(session, text, decision):
+    """The re-prompt for a reply in the wrong script, or None. Worker >60% one script and reply <40% it."""
+    import language
+    worker = language.script_mix(text)
+    for k in ("latin", "deva", "gu"):
+        if worker[k] > 0.6:
+            hindi_deva = k == "deva" and session.get("language") == "hi"
+            shown = decision.get("agent_text_hi" if hindi_deva else "agent_text") or ""
+            return LANG_NUDGE[k] if language.script_mix(shown)[k] < 0.4 else None
+    return None
+
+
+def decide_mirrored(session, text, decide):
+    """decide(session, text, nudge=None) -> decision. At most one re-prompt; the turn log records it."""
+    first = decide(session, text)
+    nudge = first and script_nudge(session, text, first)
+    if not nudge:
+        return first
+    again = decide(session, text, nudge=nudge)
+    session["mirror_retry"] = {"nudge": nudge, "fixed": bool(again and not script_nudge(session, text, again))}
+    return again or first
+
+
 def _llm_lang(session):
     lang = session.get("language", "hi")
-    return lang if lang in ("mr", "gu") + BETA_FIXED_HINDI else None
+    return lang if lang in ("mr", "gu", "en-mix") + BETA_FIXED_HINDI else None
 
 
 _CORRECTION = {"nahi", "nahin", "galat", "sorry", "actually", "matlab", "asal", "sahi", "दरअसल", "गलत", "नहीं",
@@ -703,14 +738,8 @@ def _step_policy_core(session, text, decision):
         rules_yes = parse_yes_no(text)
         if (decision["intent"] == "yes" and rules_yes is not False) or (rules_yes is True and decision["intent"] == "other"):
             return _step_core(_undo_turn(session), text, lambda *a: {"value": True, "confidence": "high"})
-        if decision["intent"] == "no":
-            session["failures"] += 1
-            if session["failures"] >= 2:
-                session["facts"] = {}
-                session["needs_assistance"] = []
-                _advance_to(session, ASK_DAYS)
-                return _reply(session, RESTART, restarted=True, facts={})
-            return _reply(session, WHAT_WRONG, **extra)   # never guess which number is wrong
+        if decision["intent"] == "no" or rules_yes is False:
+            return _reply(session, EDIT_OPEN, edit_open=True, **extra)   # never guess which number is wrong
         session["failures"] += 1
         return _policy_reask(session, line, STATES[CONFIRM]["simpler"], extra)
 
@@ -754,6 +783,38 @@ def calculate(session):
     line = result_line(session["case"], session.get("language", "hi"))
     _advance_to(session, DONE if session["case"]["outstanding"] <= 0 else ASK_SEND)
     return _reply(session, line, save=True)
+
+
+EDIT_FIELDS = ("days", "rate", "advance", "payments")
+EDIT_STATES = (CONFIRM, ASK_SEND, SHOW_PREVIEW, DONE)
+
+
+def apply_edit(session, values):
+    """Phase 65: the worker changed numbers in the edit panel (typed, or dictated by Wispr Flow into
+    the field). Each field is read like a spoken number; every change is logged in the transcript as
+    {"edit": {"field", "old", "new", "turn"}}; wage_math recalculates. Returns the reply, or an error
+    string for a missing or out-of-range number."""
+    if session["state"] not in EDIT_STATES or not all(session["facts"].get(f) is not None for f in EDIT_FIELDS):
+        return "nothing to edit yet"
+    new = {}
+    for f in EDIT_FIELDS:
+        raw = str(values.get(f, session["facts"][f])).replace(",", "").strip()
+        nums = [0] if says_none(raw) else parse_amounts(raw)
+        if not nums or not LIMITS[f][0] <= nums[0] <= LIMITS[f][1]:
+            return f"{f}: not a number in range"
+        new[f] = int(nums[0])
+    edits = [{"field": f, "old": session["facts"][f], "new": v, "turn": session["turn_count"]}
+             for f, v in new.items() if session["facts"][f] != v]
+    for e in edits:
+        session["turns"].append({"at": _now(), "agent": session["last_agent_text"], "worker": None,
+                                 "state": session["state"], "edit": {**e, "replaces_hash": session.get("case_hash")}})
+    session["facts"].update(new)
+    session.pop("choice", None)
+    if edits:
+        session["edited"] = True                 # the next save seals the edited case again
+    reply = calculate(session)
+    reply["edits"] = edits
+    return reply
 
 
 _CHOICE_WORDS = {
@@ -1680,7 +1741,7 @@ def _post(session, text, reply, before_state, policy=False):
             len(_asks_many(reply["agent_text"])) > 1:
         _set_line(session, reply, _one_question(reply, st))
         session["turns"][-1]["guarded"] = "one question"
-    if slot_state and st in STATES and session.get("language", "hi") in ("hi", "en-mix", "bho"):
+    if slot_state and st in STATES and session.get("language", "hi") in ("hi", "bho"):
         # "…52 din. Sahi hai?" then "…26 din. Sahi hai?" is a new number, not a repeat
         new_number = reply.get("action") == "confirm_derived" and \
             set(re.findall(r"\d+", reply["agent_text"])) != set(re.findall(r"\d+", prev))
@@ -1699,7 +1760,7 @@ def _post(session, text, reply, before_state, policy=False):
     if contexts and before_state in COLLECT:
         ack = next((a for a in map(_ack_for, contexts) if a), None)
         if ack and not any(m in reply["agent_text"].lower() for m in ACK_MARKERS) and \
-                session.get("language", "hi") in ("hi", "en-mix", "bho"):
+                session.get("language", "hi") in ("hi", "bho"):
             body = (reply["agent_text"], reply["speak_text"])
             if policy:            # the LLM acknowledged in its own words: one acknowledgement, Python's
                 body = (_question_only(body[0]), _question_only(body[1]))
@@ -1745,7 +1806,10 @@ def step(session, text, extract):
 def step_policy(session, text, decision):
     """One worker turn driven by the LLM dialogue policy (see _step_policy_core); observations it
     tagged go through derive.py first."""
+    retry = session.pop("mirror_retry", None)
     reply, state = _pre(session, text, decision.get("observations") or [], policy=True)
-    if reply is not None:
-        return reply
-    return _post(session, (text or "").strip(), _step_policy_core(session, text, decision), state, policy=True)
+    if reply is None:
+        reply = _post(session, (text or "").strip(), _step_policy_core(session, text, decision), state, policy=True)
+    if retry and session["turns"]:
+        session["turns"][-1]["mirror_retry"] = retry
+    return reply

@@ -1,6 +1,6 @@
 """Agent lines in the worker's language.
 
-Hindi (Roman shown + Devanagari spoken) is the source. Marathi and Gujarati have full translations
+Hindi (Roman shown + Devanagari spoken) is the source. Marathi, Gujarati and English have full translations
 of every fixed line, the read-back, the result and the derived-number confirmation. Bengali, Tamil, Telugu and Bhojpuri are beta: the LLM policy
 replies in that language, but Python's fixed lines (read-back, result, choices) stay Hindi and are
 spoken with the Hindi voice, so the amounts are never in a voice that misreads them.
@@ -9,11 +9,20 @@ localise(session, line, lang) -> (line, lang_of_line). lang_of_line picks the vo
 """
 _TABLES = {}
 SCRIPT = {"mr": ("\u0900", "\u097F"), "gu": ("\u0A80", "\u0AFF")}
+LOCAL = ("mr", "gu", "en-mix")          # languages with every fixed line translated
+_MADE = set()                           # English lines built here (read-back, result, derived): already local
 
 
 def _in_script(text, lang):
+    if lang == "en-mix":                # Latin, like Hinglish: only lines this module built count
+        return text in _MADE
     lo, hi = SCRIPT[lang]
     return any(lo <= ch <= hi for ch in text)
+
+
+def _made(text):
+    _MADE.add(text)
+    return (text, text)
 
 
 def _table(lang="mr"):
@@ -21,7 +30,7 @@ def _table(lang="mr"):
     if lang in _TABLES:
         return _TABLES[lang]
     import conversation as c
-    m = _MR_LINES(c) if lang == "mr" else _GU_LINES(c)
+    m = {"mr": _MR_LINES, "gu": _GU_LINES, "en-mix": _EN_LINES}[lang](c)
     _TABLES[lang] = {hi[0]: (t, t) for hi, t in m.items()}
     return _TABLES[lang]
 
@@ -61,6 +70,7 @@ def _MR_LINES(c):
         c.ASSIST_NUMBER: "काही हरकत नाही. एखाद्या साथीदाराची मदत घ्या. ",
         c.ASSIST_ZERO: "काही हरकत नाही, आत्तासाठी शून्य धरूया. कन्फर्म करताना बदलू शकता. ",
         c.WHAT_WRONG: "काय चुकलं? दिवस, रोजची मजुरी, ॲडव्हान्स की मिळालेले पैसे: बरोबर आकडा सांगा.",
+        c.EDIT_OPEN: "काही हरकत नाही. खाली आकडे बदला, मग पुन्हा हिशोब दाबा.",
         c.SORRY: "माफ करा, नीट समजलं नाही. ",
         c.HELPLINE: "आत्ता पूर्ण हिशोब झाला नाही. तुम्ही सांगितलेलं स्क्रीनवर आहे. एखादा साथीदार, युनियन किंवा "
                     "इंडिया लेबरलाइन 1800 1800 999 कडून मदत घ्या.",
@@ -102,24 +112,72 @@ def _GU_LINES(c):
         c.ASSIST_NUMBER: "કોઈ વાંધો નહીં. કોઈ સાથીની મદદ લો. ",
         c.ASSIST_ZERO: "કોઈ વાંધો નહીં, અત્યારે શૂન્ય ગણીએ. કન્ફર્મ કરતી વખતે બદલી શકો. ",
         c.WHAT_WRONG: "શું ખોટું છે? દિવસ, રોજની મજૂરી, એડવાન્સ કે મળેલા પૈસા: સાચો આંકડો કહો.",
+        c.EDIT_OPEN: "કોઈ વાંધો નહીં. નીચે આંકડા બદલો, પછી ફરી હિસાબ દબાવો.",
         c.SORRY: "માફ કરજો, બરાબર સમજાયું નહીં. ",
         c.HELPLINE: "અત્યારે પૂરો હિસાબ થયો નથી. તમે કહ્યું તે સ્ક્રીન પર છે. કોઈ સાથી, યુનિયન કે "
                     "ઇન્ડિયા લેબરલાઇન 1800 1800 999 પાસેથી મદદ લો.",
     }
 
 
+def _EN_LINES(c):
+    return {
+        c.GREETING: "Hello, I am PagarSaathi. Tell me, what is the problem with your pay?",
+        c.STATES[c.ASK_DAYS]["question_hi"]: "How many days did you work?",
+        c.STATES[c.ASK_DAYS]["simpler"]: "How many days did you work? Just say the number, like six days.",
+        c.STATES[c.ASK_DAYS]["example"]: "Think of one week: in the week you were not paid for, how many days did you go to work?",
+        c.STATES[c.ASK_RATE]["question_hi"]: "What was the agreed pay per day?",
+        c.STATES[c.ASK_RATE]["simpler"]: "How many rupees for one day? Like seven hundred rupees.",
+        c.STATES[c.ASK_RATE]["example"]: "What did the contractor say he would pay for one day? Just the rupees.",
+        c.STATES[c.ASK_ADVANCE]["question_hi"]: "Did you get any advance before?",
+        c.STATES[c.ASK_ADVANCE]["simpler"]: "How much money did you get before the work? If none, say no.",
+        c.STATES[c.ASK_ADVANCE]["example"]: "Before or during the work, how much money did you take that comes out of your wages?",
+        c.STATES[c.ASK_PAYMENTS]["question_hi"]: "How much have you received so far?",
+        c.STATES[c.ASK_PAYMENTS]["simpler"]: "Leaving out the advance, how many rupees have you received so far? If nothing, say no.",
+        c.STATES[c.ASK_PAYMENTS]["example"]: "How many rupees have come into your hand for this work? If nothing, say nothing.",
+        c.STATES[c.CONFIRM]["simpler"]: "Is all of this correct? Say yes or no.",
+        c.STATES[c.ASK_SEND]["simpler"]: "Send the message, draft a complaint, or only save the case? Say one.",
+        c.RESTART: "All right, let us start again. How many days did you work?",
+        c.PREVIEW: "Here is the message. Check it, then press the Send on WhatsApp button.",
+        c.NO_SEND: "All right, I will not send the message. Your account is on the screen.",
+        c.SENT: "WhatsApp is open. Send the message. Thank you.",
+        c.DONE_LINE: "The account is done. Thank you.",
+        c.CHOICES: "What should I do now: send the message, file a complaint, or only save the case?",
+        c.SAVED: "The case is saved. The hash is on the card. You can still send a message or a complaint later.",
+        c.ESCALATED: "The complaint draft is on the screen. Copy it and give it on the Samadhan portal or at the labour office.",
+        c.EXTRAS_Q: "All right. How many hours of overtime, how much per hour, and how much was deducted?",
+        c.EXTRAS_SIMPLER: "Like: ten hours overtime, one hundred rupees an hour, two hundred deducted. If none, say no.",
+        c.FOLLOWUP_Q: "Hello, PagarSaathi again. About the last case: what did the contractor or manager say?",
+        c.DELETE_ASK: "Should I really delete the case? It cannot come back. Say yes or no.",
+        c.DELETED: "The case is deleted. There is no record of it now.",
+        c.NOT_DELETED: "All right, the case is not deleted. ",
+        c.NO_CASE: "There is no saved case right now. ",
+        c.ASSIST_NUMBER: "No problem. Take help from a friend. ",
+        c.ASSIST_ZERO: "No problem, let us take zero for now. You can change it when you confirm. ",
+        c.WHAT_WRONG: "What is wrong? Days, daily pay, advance or money received: say the right number.",
+        c.EDIT_OPEN: "No problem. Change the numbers below, then press Recalculate.",
+        c.SORRY: "Sorry, I did not understand that well. ",
+        c.HELPLINE: "The full account is not done yet. What you said is on the screen. Take help from a friend, a union or "
+                    "India Labourline 1800 1800 999.",
+    }
+
+
 def _pieces(shown, lang="mr"):
-    """Split a joined line back into known fixed lines (longest match first)."""
+    """Split a joined line back into known fixed lines (longest match first). A piece may be a
+    Hindi fixed line (translated), a line already in `lang`, or a line this module built."""
     table = _table(lang)
+    known = {k: v[0] for k, v in table.items()}
+    known.update({v[0]: v[0] for v in table.values()})
+    if lang == "en-mix":
+        known.update({m: m for m in _MADE})
     out, rest = [], shown
     while rest:
-        for key in sorted(table, key=len, reverse=True):
+        for key in sorted(known, key=len, reverse=True):
             if rest.startswith(key):
-                out.append(table[key][0])
+                out.append(known[key])
                 rest = rest[len(key):].lstrip()
                 break
         else:
-            if _in_script(rest[0], lang):         # already localised (readback / result)
+            if lang != "en-mix" and _in_script(rest[0], lang):   # already localised (readback / result)
                 out.append(rest)
                 return out
             return None
@@ -129,9 +187,11 @@ def _pieces(shown, lang="mr"):
 def localise(session, line, lang=None):
     """(shown, spoken) in the session language where a translation exists, and the line's language."""
     if lang:                              # the LLM already wrote this line in the worker's language
+        if lang == "en-mix":              # English in both fields: the English line is also the one spoken
+            return (line[0], line[0]), lang
         return line, lang
     want = session.get("language", "hi")
-    if want in SCRIPT:
+    if want in LOCAL:
         if line[1] and _in_script(line[0], want):
             return line, want             # already localised (readback / result / derived lines)
         parts = _pieces(line[0], want)
@@ -207,6 +267,39 @@ def result_gu(case):
     return (text, text)
 
 
+def _inr_en(n):
+    return f"{n} rupees"
+
+
+def readback_en(f, offer_extras=False, extras=None):
+    adv = f"{_inr_en(f['advance'])} advance" if f["advance"] else "no advance"
+    paid = f"{_inr_en(f['payments'])} received" if f["payments"] else "nothing received so far"
+    ex = ""
+    if extras and extras.get("overtime_hours"):
+        ex += f", {extras['overtime_hours']} hours overtime at {extras['overtime_rate']} rupees an hour"
+    if extras and extras.get("deductions"):
+        ex += f", {_inr_en(extras['deductions'])} deducted"
+    text = f"Let me confirm: {f['days']} days, {_inr_en(f['rate'])} a day, {adv}, {paid}{ex}. Is that correct?"
+    if offer_extras:
+        text += " If there was overtime or a deduction, say that too."
+    return _made(text)
+
+
+def result_en(case):
+    parts = [f"Total earned {_inr_en(case['expected'])}."]
+    if case["received"]:
+        parts.append(f"Advance {_inr_en(case['advance'])}, received so far {_inr_en(case['payments'])}, "
+                     f"total received {_inr_en(case['received'])}.")
+    else:
+        parts.append("Nothing received so far.")
+    if case["outstanding"] <= 0:
+        parts.append("By this account no money is outstanding. The case is saved.")
+    else:
+        parts.append(f"Outstanding {_inr_en(case['outstanding'])}. What should I do now: send the message, "
+                     f"file a complaint, or only save the case?")
+    return _made(" ".join(parts))
+
+
 # Derived numbers ("5-6 mahine, hafte mein 5 din — matlab kareeb 130 din. Sahi hai?") in mr / gu.
 # Python computed the number; only the words change. Same assumptions as conversation._confirm_line.
 _W = {
@@ -236,6 +329,19 @@ _W = {
            "generic": "આશરે {v}. બરાબર છે?",
            "said": {"days": "ઠીક છે, {v} દિવસ. ", "rate": "ઠીક છે, રોજ {v} રૂપિયા. "},
            "also": {"days": "{v} દિવસ. ", "rate": "રોજ {v}. ", "advance": "એડવાન્સ {v}. ", "payments": "{v} મળ્યા. "}},
+    "en-mix": {"month": ("month", "months"), "week": ("week", "weeks"), "day": ("day", "days"),
+               "freq": "{d} days a week", "rate": {"day": "{n} a day", "week": "{n} a week",
+                                                   "month": "{n} a month", "trip": "{n} a trip"},
+               "both": "{p}, {f} — that is about {v} days. Is that correct?",
+               "month_only": "{p}, {w} working days a month — that is about {v} days. Is that correct, or did you work fewer days a week?",
+               "week_only": "{p}, {w} days a week — that is {v} days. Is that correct, or were there fewer days a week?",
+               "period_only": "You said {p}: shall I write {v} days?",
+               "rate_month": "{r} — that is about {v} rupees a day ({w} working days). Is that correct?",
+               "rate_week": "{r} — that is about {v} rupees a day (a {w}-day week). Is that correct?",
+               "rate_trip": "{r}, {n} trips a day — that is {v} rupees a day. Is that correct?",
+               "generic": "About {v}. Is that correct?",
+               "said": {"days": "All right, {v} days. ", "rate": "All right, {v} rupees a day. "},
+               "also": {"days": "{v} days. ", "rate": "{v} a day. ", "advance": "Advance {v}. ", "payments": "{v} received. "}},
 }
 
 
@@ -277,7 +383,7 @@ def confirm_line_local(lang, slot, entry, observations):
             else:
                 line = w["rate_" + r["per"]].format(r=said, v=v, w=derive.WORK_DAYS_PER_MONTH if r["per"] == "month"
                                                     else derive.DEFAULT_DAYS_PER_WEEK)
-    return (line, line)
+    return _made(line)
 
 
 def said_local(lang, slot, value, also):
@@ -286,4 +392,4 @@ def said_local(lang, slot, value, also):
         return None
     w = _W[lang]
     text = w["said"][slot].format(v=value) + "".join(w["also"][k].format(v=v) for k, v in also.items())
-    return (text, text)
+    return _made(text)

@@ -168,12 +168,13 @@ def _call(url, key, model, messages):
     return normalise(json.loads(resp.json()["choices"][0]["message"]["content"]))
 
 
-def decide(session, text, log=None):
+def decide(session, text, log=None, nudge=None):
     """Ask the policy for the next move. Returns the normalised decision, or None to fall back.
     TIMEOUT_S is a hard wall-clock limit for the whole turn, across providers (httpx's own timeout
     is per network step, so a slow server could otherwise hold the worker for much longer)."""
     messages = [{"role": "system", "content": PROMPT},
-                {"role": "user", "content": build_user_message(session, text)}]
+                {"role": "user", "content": build_user_message(session, text) +
+                 (f"\nLANGUAGE CHECK: your last reply was in the wrong script. {nudge}" if nudge else "")}]
     deadline = time.monotonic() + TIMEOUT_S
     for url, key, model in providers():
         left = deadline - time.monotonic()

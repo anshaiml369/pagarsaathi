@@ -27,7 +27,7 @@ LANGS = {
     "hi": {"name": "Hindi", "name_native": "हिन्दी", "stt": "hi-IN", "tts_speaker": "shubh_enhi_companion", "app_code": "hi",
            "app_support": "full", "check": "मेरा नाम पगार साथी है, आपकी मज़दूरी का हिसाब।"},
     "en-IN": {"name": "English", "name_native": "English", "stt": "en-IN", "tts_speaker": "simran_en_conversation", "app_code": "en-mix",
-              "app_support": "voice_only", "check": "My name is PagarSaathi, the account of your wages."},
+              "app_support": "full", "check": "My name is PagarSaathi, the account of your wages."},
     "mr": {"name": "Marathi", "name_native": "मराठी", "stt": "mr-IN", "tts_speaker": "nilesh_mr_conversation", "app_code": "mr",
            "app_support": "full", "check": "माझे नाव पगार साथी आहे, तुमच्या मजुरीचा हिशोब."},
     "bn": {"name": "Bengali", "name_native": "বাংলা", "stt": "bn-IN", "tts_speaker": "arnab_bn_conversation", "app_code": "bn",

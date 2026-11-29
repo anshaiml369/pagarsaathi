@@ -26,7 +26,10 @@ def case_record(session, policy_source):
         "session_id": session["id"],
         "slots": {k: case.get(k, 0) for k in SLOT_KEYS},
         "expected": case["expected"], "received": case["received"], "outstanding": case["outstanding"],
-        "transcript": [{k: t.get(k) for k in ("at", "state", "agent", "worker")} for t in session["turns"]],
+        # an edit on the result card is logged as its own transcript entry (only when there is one,
+        # so the record of an unedited case is unchanged)
+        "transcript": [{**{k: t.get(k) for k in ("at", "state", "agent", "worker")},
+                        **({"edit": t["edit"]} if t.get("edit") else {})} for t in session["turns"]],
         "context_notes": list(session.get("context_notes", [])),
         "language": session.get("language", "hi"),
         "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
