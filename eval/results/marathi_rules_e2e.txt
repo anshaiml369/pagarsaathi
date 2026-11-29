@@ -1,0 +1,17 @@
+# Marathi, one full case, rules path, no keys, local Flask test client
+Worker: मला पूर्ण पैसे मिळाले नाहीत, मी सहा दिवस काम केलं आहे
+Agent : रोजची मजुरी किती ठरली होती?
+  language mr state ASK_RATE
+Worker: रोज सातशे रुपये
+Agent : आधी काही ॲडव्हान्स मिळाला होता का?
+  language mr state ASK_ADVANCE
+Worker: पाचशे ॲडव्हान्स मिळाला होता
+Agent : आतापर्यंत किती पैसे मिळाले?
+  language mr state ASK_PAYMENTS
+Worker: तीन हजार मिळाले
+Agent : कन्फर्म करतो: 6 दिवस, रोज 700 रुपये, 500 रुपये ॲडव्हान्स, 3000 रुपये मिळाले. बरोबर आहे का? ओव्हरटाइम किंवा कपात असेल तर तीही सांगा.
+  language mr state CONFIRM
+Worker: हो
+Agent : एकूण कमाई 4200 रुपये. ॲडव्हान्स 500 रुपये, आतापर्यंत मिळाले 3000 रुपये, एकूण मिळाले 3500 रुपये. बाकी 700 रुपये. आता काय करू: मेसेज पाठवू, तक्रार करू, की फक्त केस सेव्ह करू?
+  language mr state ASK_SEND
+outstanding 700

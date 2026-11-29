@@ -6,6 +6,14 @@ What PagarSaathi does not claim is in [`LIMITATIONS.md`](LIMITATIONS.md).
 
 Built for the *India Runs on Voice* hackathon (Scaler × Wispr Flow).
 
+> **Live link (optional bonus):** https://pagarsaathi.up.railway.app — deployed from `main`. If it is ever unreachable, `docker compose up` reproduces the same app locally.
+>
+> **Open http://localhost:5050** after `docker compose up`. The port is 5050 (declared in docker-compose.yml), not 3000. It is not 5000 because macOS AirPlay Receiver already listens on port 5000.
+>
+> **Voice input is Wispr Flow dictation on the device** — Mac: double-tap Fn; iPhone: Wispr Flow keyboard. The app receives text. It has no microphone button and no speech-to-text, with or without keys, so a broken mic is never shown; a Hinglish caption above the answer box says how to speak. Sarvam provides only the agent's spoken output; without `SARVAM_API_KEY` the agent speaks with recorded clips or the browser's voice.
+>
+> **Languages:** Hindi verified end to end on both paths (live LLM runs and the 115-case rules corpus). Marathi verified end to end on the rules path: one full case reaches ₹700 with every line in Marathi ([`eval/results/marathi_rules_e2e.txt`](eval/results/marathi_rules_e2e.txt)), plus unit tests; not yet run live on the LLM path. Bhojpuri is in beta: the LLM replies in Bhojpuri, the fixed lines and voice are Hindi. Gujarati is not in the app; Sarvam's voice supports `gu-IN`, so it is a pilot candidate, not a claim.
+
 > **Live app: https://pagarsaathi.up.railway.app** · Backup demo: [`/?mode=scripted`](https://pagarsaathi.up.railway.app/?mode=scripted) · Pitch deck: [`PITCH_DECK.md`](PITCH_DECK.md) · Where each reply comes from: [`PIPELINE.md`](PIPELINE.md) · Demo video: _link to be added_
 
 ## The problem
@@ -141,11 +149,7 @@ Open http://127.0.0.1:5050. No `.env` is needed. The dev server uses port 5050, 
 docker compose up
 ```
 
-Open http://localhost:5000. On a Mac, macOS AirPlay already holds port 5000. Use another port there:
-
-```bash
-HOST_PORT=5050 docker compose up
-```
+Open http://localhost:5050. The container listens on 5000 and docker-compose.yml maps it to host port 5050, because macOS AirPlay Receiver holds port 5000. To use another host port: `HOST_PORT=8080 docker compose up`.
 
 ## The audit layer
 
