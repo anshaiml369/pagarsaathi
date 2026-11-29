@@ -34,10 +34,11 @@ def test_gujarati_chosen_hindi_typed_stays_gujarati_with_one_notice(cl):
     assert out[-1]["case_data"]["outstanding"] == 1200
     assert all(r["language"] == "gu" and r["voice_lang"] == "gu" for r in out)
     notices = [r["language_notice"] for r in out if r.get("language_notice")]
-    assert len(notices) == 1 and notices[0].startswith("(Aap Hindi mein likh rahe hain; main Gujarati mein")
-    for r in out:                                   # every agent line (the notice aside) is Gujarati script
-        line = r["agent_text"].split("\n(")[0]
-        assert share(line, *GU) > 0.6, line
+    # the notice is in the worker's script (Devanagari Hindi), shown once, and never part of the spoken line
+    assert len(notices) == 1 and notices[0].startswith("(आप हिंदी में लिख रहे हैं; मैं गुजराती में")
+    for r in out:
+        assert r["language_notice"] is None or r["language_notice"] not in r["agent_text"]
+        assert share(r["agent_text"], *GU) > 0.6, r["agent_text"]
     assert database.get_language(sid)["language"] == "gu" and database.get_language(sid)["how"] == "chosen"
 
 

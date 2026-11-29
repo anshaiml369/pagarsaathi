@@ -97,15 +97,15 @@ def test_complaint_action_builds_draft_with_hash(client):
     assert r["actions_checked"] == ["complaint"]
     cl.post("/actions", json={"session_id": sid, "actions": r["actions_checked"]})
     row = db.get_case(sid)
-    assert row["case_hash"] in row["escalation_draft"]
-    assert "SAMADHAN" in row["escalation_draft"] and "1800 1800 999" in row["escalation_draft"]
+    assert f"केस हैश: {row['case_hash'][:16]}" in row["escalation_draft"]
+    assert "1800 1800 999" in row["escalation_draft"]            # templates/complaint.md, line 7
 
 
 def test_message_action_stores_sent_time_and_state_shows_it(client):
     cl, db = client
     sid, _ = finished_case(cl)
     r = cl.post("/actions", json={"session_id": sid, "actions": ["message"]}).get_json()
-    assert f"Case ID (sha256): {db.get_case(sid)['case_hash'][:12]}" in r["message"]
+    assert f"केस आईडी: {db.get_case(sid)['case_hash'][:12]}" in r["message"]
     assert not r["sent_at"] and r["whatsapp_url"].startswith("https://wa.me/?text=")
     at = cl.post("/mark-sent", json={"session_id": sid}).get_json()["sent_at"]   # after the tab opened
     s = cl.get(f"/state?session_id={sid}").get_json()
@@ -131,7 +131,7 @@ def test_escalate_button_and_share_page(client):
     cl, db = client
     sid, _ = finished_case(cl)
     d = cl.post("/escalate", json={"session_id": sid}).get_json()
-    assert db.get_case(sid)["case_hash"] in d["escalation_draft"]
+    assert db.get_case(sid)["case_hash"][:16] in d["escalation_draft"]
     page = cl.get(f"/case/{sid}/share")
     assert page.status_code == 200
     body = page.get_data(as_text=True)

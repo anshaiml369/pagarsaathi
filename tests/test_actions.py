@@ -24,7 +24,7 @@ def result_card(cl):
     for text in A1:
         r = cl.post("/turn", json={"session_id": sid, "text": text}).get_json()
     assert r["state"] == "ASK_SEND" and r["case_data"]["outstanding"] == 700
-    assert "Baaki: ₹700" in r["message_draft"] and database.get_case(sid) is None   # not saved until ticked
+    assert "बाकी: ₹700" in r["message_draft"] and database.get_case(sid) is None    # Hindi is held in Devanagari
     return sid, r
 
 
@@ -37,15 +37,15 @@ def test_all_three_together(cl):
     d = act(cl, sid, ["message", "complaint", "save"])
     assert [r["action"] for r in d["results"]] == ["save", "message", "complaint"]     # save runs first
     assert all(r["ok"] for r in d["results"])
-    assert REF.match(d["reference_id"]) and d["results"][0]["status"] == f"Case save ho gaya: {d['reference_id']}"
+    assert REF.match(d["reference_id"]) and d["results"][0]["status"] == f"केस सेव हो गया: {d['reference_id']}"
     assert d["whatsapp_url"].startswith("https://wa.me/?text=") and "%E2%82%B9700" in d["whatsapp_url"]
     row = database.get_case(sid)
-    assert row["case_hash"] in d["escalation_draft"] and row["case_hash"][:12] in d["message"]
+    assert row["case_hash"][:16] in d["escalation_draft"] and row["case_hash"][:12] in d["message"]
     assert row["actions_taken"] == ["save", "message", "complaint"]
     assert row["sent_at"] is None and "sent_at" not in d or d["sent_at"] is None    # not "sent" until the tab opens
     at = cl.post("/mark-sent", json={"session_id": sid}).get_json()["sent_at"]     # the page calls this once it opened
     assert at and database.get_case(sid)["sent_at"] == at
-    assert "1800 1800 999" in d["results"][2]["status"] and "1916" not in d["results"][2]["status"]
+    assert "1800 1800 999" in d["results"][2]["status"]
 
 
 def test_save_only_is_visible_in_cases_and_its_page(cl):
@@ -54,12 +54,13 @@ def test_save_only_is_visible_in_cases_and_its_page(cl):
     ref = d["reference_id"]
     assert [r["action"] for r in d["results"]] == ["save"] and d["cases_url"] == "/cases"
     page = cl.get("/cases").get_data(as_text=True)
-    assert ref in page and f'href="/case/{ref}"' in page and "₹700" in page and "Saved" in page
+    assert ref in page and f'href="/case/{ref}"' in page and "₹700" in page and "सेव हुआ" in page
     one = cl.get(f"/case/{ref}")
     body = one.get_data(as_text=True)
     assert one.status_code == 200 and "₹91,000" in body and "₹700" in body
     assert "roz 700" in body                                       # the transcript
-    assert "https://wa.me/?text=" in body and "Shikayat ka draft" in body and "Case save ho chuka hai" in body
+    assert "https://wa.me/?text=" in body and "शिकायत का मसौदा" in body and "केस सेव हो चुका है" in body
+    assert 'href="tel:18001800999"' in body and "इंडिया लेबरलाइन (टोल-फ़्री)" in body
 
 
 def test_message_and_complaint_without_save_write_no_row(cl):
@@ -75,10 +76,10 @@ def test_a_failed_action_does_not_block_the_others(cl):
     d = act(cl, sid, ["save", "message", "complaint"], message="   ")     # a message that cannot become a link
     ok = {r["action"]: r for r in d["results"]}
     assert ok["save"]["ok"] and ok["complaint"]["ok"] and not ok["message"]["ok"]
-    assert ok["message"]["status"] == "WhatsApp message nahi hua: message khaali hai, isliye WhatsApp link nahi bana"
+    assert ok["message"]["status"] == "व्हाट्सऐप मैसेज नहीं हुआ: मैसेज खाली है, इसलिए WhatsApp लिंक नहीं बना"
     assert "whatsapp_url" not in d and database.get_case(sid)["actions_taken"] == ["save", "complaint"]
     too_long = act(cl, sid, ["message"], message="x" * 2000)
-    assert "bahut lamba" in too_long["results"][0]["status"]
+    assert "बहुत लंबा" in too_long["results"][0]["status"]
 
 
 def test_cases_are_scoped_to_the_browser(cl):

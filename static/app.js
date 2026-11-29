@@ -25,27 +25,27 @@
   // UI strings per language. Agent lines come from the server; these are the page's own labels.
   const UI = {
     hi: {
-      err_heard: 'Sun nahi paya, phir se boliye.', err_empty: 'Pehle Wispr Flow se boliye ya likhiye, phir Continue dabaiye.',
-      err_server: 'Server se connection nahi hua.', err_draft: 'Draft nahi bana. Server se connection nahi hua.',
-      keyless: 'Demo mode: rules + recorded voice (API keys nahi hain)',
-      edit_btn: 'Number badalna hai?', recalc: 'Dobara hisaab',
-      speaking: 'bol raha hai', bolo_word: 'Bolo', idle: 'Namaste. Shuru karne ke liye neeche Bolo dabaiye.', replay: 'Phir se suniye',
-      answer_label: 'Aapka jawab', answer_src: 'Wispr Flow / typed', placeholder: 'Jaise: chhe din',
-      caption: '<b>Bolein:</b> Mac par <b>Fn do baar</b> dabayein · iPhone par <b>keyboard ka mic</b>. Aapki awaaz text ban jaati hai.',
-      hint: 'Jawab <b>Wispr Flow</b> se boliye: Mac par Fn do baar dabaiye · iPhone par Wispr Flow keyboard',
-      assist: 'Madad chahiye? Kisi saathi se poochh kar sirf number boliye.', empty: 'Abhi koi baat nahi hui.',
-      tagline: 'Mazdoori ka hisaab, aawaz se', start: 'Shuru karein', bolo: 'Dabaiye, phir Wispr Flow se boliye',
-      continue: 'Continue', hisaab: 'Hisaab', baaki: 'Baaki', confirmed: 'Confirmed',
-      nodue: 'Hisaab ke hisaab se koi paisa baaki nahi hai.', case_id: 'Case ID',
-      hash_caption: 'Yeh hash case ka fingerprint hai. Case mein koi badlav hua to hash mel nahi khayega, isse badlav pakda ja sakta hai.',
-      escalate: 'Escalate: shikayat ka draft', share: 'Union / legal aid', delete: 'Case delete', safety: 'Yeh app paise nahi bhejti. Sirf hisaab aur message banati hai.', thinking: 'soch raha hoon…', draft: 'Shikayat ka draft (copy karke SAMADHAN par dijiye)',
-      copy: 'Copy karein', copied: 'Copy ho gaya', msg: 'Thekedar ko message', send: 'WhatsApp par bhejein', again: 'Naya hisaab', log: 'Baatcheet',
-      notes: 'Aapne bataya', f_days: 'Din', f_rate: 'Roz', f_advance: 'Advance', f_payments: 'Mila', sent: 'Bheja gaya',
-      reminder: 'Thekedar ka vaada', followup: 'Pichhla case', beta: '' },
+      err_heard: 'सुन नहीं पाया, फिर से बोलिए।', err_empty: 'पहले Wispr Flow से बोलिए या लिखिए, फिर आगे दबाइए।',
+      err_server: 'सर्वर से कनेक्शन नहीं हुआ।', err_draft: 'मसौदा नहीं बना। सर्वर से कनेक्शन नहीं हुआ।',
+      keyless: 'डेमो मोड: नियम + रिकॉर्ड की हुई आवाज़ (की नहीं हैं)',
+      edit_btn: 'नंबर बदलना है?', recalc: 'दोबारा हिसाब',
+      speaking: 'बोल रहा है', bolo_word: 'बोलो', idle: 'नमस्ते। शुरू करने के लिए नीचे बोलो दबाइए।', replay: 'फिर से सुनिए',
+      answer_label: 'आपका जवाब', answer_src: 'Wispr Flow / टाइप किया', placeholder: 'जैसे: छह दिन',
+      caption: '<b>बोलें:</b> Mac पर <b>Fn दो बार</b> दबाएँ · iPhone पर <b>कीबोर्ड का माइक</b>। आपकी आवाज़ लिखावट बन जाती है।',
+      hint: 'जवाब <b>Wispr Flow</b> से बोलिए: Mac पर Fn दो बार दबाइए · iPhone पर Wispr Flow कीबोर्ड',
+      assist: 'मदद चाहिए? किसी साथी से पूछकर सिर्फ़ नंबर बोलिए।', empty: 'अभी कोई बात नहीं हुई।',
+      tagline: 'मज़दूरी का हिसाब, आवाज़ से', start: 'शुरू करें', bolo: 'दबाइए, फिर Wispr Flow से बोलिए',
+      continue: 'आगे', hisaab: 'हिसाब', baaki: 'बाकी', confirmed: 'पक्का',
+      nodue: 'हिसाब के हिसाब से कोई पैसा बाकी नहीं है।', case_id: 'केस आईडी',
+      hash_caption: 'यह हैश केस की पहचान है। केस में कोई बदलाव हुआ तो हैश मेल नहीं खाएगा, इससे बदलाव पकड़ा जा सकता है।',
+      escalate: 'शिकायत: मसौदा', share: 'यूनियन / कानूनी मदद', delete: 'केस डिलीट', safety: 'यह ऐप पैसे नहीं भेजती। सिर्फ़ हिसाब और मैसेज बनाती है।', thinking: 'सोच रहा हूँ…', draft: 'शिकायत का मसौदा (कॉपी करके समाधान पोर्टल पर दीजिए)',
+      copy: 'कॉपी करें', copied: 'कॉपी हो गया', msg: 'ठेकेदार को मैसेज', send: 'WhatsApp पर भेजें', again: 'नया हिसाब', log: 'बातचीत',
+      notes: 'आपने बताया', f_days: 'दिन', f_rate: 'रोज़', f_advance: 'एडवांस', f_payments: 'मिला', sent: 'भेजा गया',
+      reminder: 'ठेकेदार का वादा', followup: 'पिछला केस', beta: '' },
     mr: {
       err_heard: 'ऐकू आलं नाही, पुन्हा बोला.', err_empty: 'आधी Wispr Flow ने बोला किंवा लिहा, मग पुढे दाबा.',
       err_server: 'सर्व्हरशी कनेक्शन झालं नाही.', err_draft: 'मसुदा बनला नाही. सर्व्हरशी कनेक्शन झालं नाही.',
-      keyless: 'डेमो मोड: नियम + रेकॉर्ड केलेला आवाज (API keys नाहीत)',
+      keyless: 'डेमो मोड: नियम + रेकॉर्ड केलेला आवाज (की नाहीत)',
       edit_btn: 'आकडे बदला', recalc: 'पुन्हा हिशोब',
       speaking: 'बोलतोय', bolo_word: 'बोला', idle: 'नमस्कार. सुरू करण्यासाठी खाली बोला दाबा.', replay: 'पुन्हा ऐका',
       answer_label: 'तुमचे उत्तर', answer_src: 'Wispr Flow / टाइप केलेले', placeholder: 'उदा: सहा दिवस',
@@ -63,7 +63,7 @@
     gu: {
       err_heard: 'સંભળાયું નહીં, ફરી બોલો.', err_empty: 'પહેલાં Wispr Flow થી બોલો કે લખો, પછી આગળ દબાવો.',
       err_server: 'સર્વર સાથે કનેક્શન થયું નહીં.', err_draft: 'મુસદ્દો બન્યો નહીં. સર્વર સાથે કનેક્શન થયું નહીં.',
-      keyless: 'ડેમો મોડ: નિયમો + રેકોર્ડ કરેલો અવાજ (API keys નથી)',
+      keyless: 'ડેમો મોડ: નિયમો + રેકોર્ડ કરેલો અવાજ (કી નથી)',
       edit_btn: 'આંકડા બદલો', recalc: 'ફરી હિસાબ',
       speaking: 'બોલી રહ્યો છું', bolo_word: 'બોલો', idle: 'નમસ્તે. શરૂ કરવા માટે નીચે બોલો દબાવો.', replay: 'ફરી સાંભળો',
       answer_label: 'તમારો જવાબ', answer_src: 'Wispr Flow / ટાઇપ કરેલું', placeholder: 'જેમ કે: છ દિવસ',
@@ -109,26 +109,30 @@
       beta: 'Beta: Bhojpuri mein jawab, lekin read-back aur nateeja Hindi mein, Hindi aawaz se.' },
   };
   // the chooser, the header links and the three-action checklist
-  Object.assign(UI.hi, { lang_link: 'Language / भाषा', my_cases: 'My cases / मेरे केस', act_title: 'Ab kya karna hai?',
-    act_message: 'WhatsApp message bhejna hai', act_complaint: 'Shikayat ka draft banana hai (labour commissioner / Labourline)',
-    act_save: 'Case save karna hai', do_it: 'Kar dijiye / Do it', act_hint: 'Ek se zyada chun sakte hain.',
-    act_none: 'Kam se kam ek kaam chuniye.', wa_opened: 'WhatsApp khul gaya', wa_blocked: 'WhatsApp nahi khula: browser ne naya tab roka. Message copy karke bhejiye.',
-    see_cases: 'Mere case dekhiye' });
+  Object.assign(UI.hi, { lang_link: 'भाषा', my_cases: 'मेरे केस', act_title: 'अब क्या करना है?',
+    act_message: 'WhatsApp मैसेज भेजना है', act_complaint: 'शिकायत का मसौदा बनाना है (श्रम आयुक्त / लेबरलाइन)',
+    act_save: 'केस सेव करना है', do_it: 'कर दीजिए', act_hint: 'एक से ज़्यादा चुन सकते हैं।',
+    act_none: 'कम से कम एक काम चुनिए।', wa_opened: 'WhatsApp खुल गया', wa_blocked: 'WhatsApp नहीं खुला: ब्राउज़र ने नया टैब रोका। मैसेज कॉपी करके भेजिए।',
+    see_cases: 'मेरे केस देखिए', helpline: 'इंडिया लेबरलाइन (टोल-फ़्री)', samadhan: 'समाधान पोर्टल', built: 'Wispr Flow से बना', demo: 'डेमो',
+    wa_copy: 'यह मैसेज कॉपी करके WhatsApp पर भेजिए:' });
   Object.assign(UI.mr, { lang_link: 'भाषा', my_cases: 'माझ्या केस', act_title: 'आता काय करायचं?',
-    act_message: 'व्हॉट्सॲप मेसेज पाठवायचा आहे', act_complaint: 'तक्रारीचा मसुदा बनवायचा आहे (कामगार आयुक्त / Labourline)',
-    act_save: 'केस सेव्ह करायची आहे', do_it: 'करून द्या / Do it', act_hint: 'एकापेक्षा जास्त निवडू शकता.',
+    act_message: 'व्हॉट्सॲप मेसेज पाठवायचा आहे', act_complaint: 'तक्रारीचा मसुदा बनवायचा आहे (कामगार आयुक्त / लेबरलाइन)',
+    act_save: 'केस सेव्ह करायची आहे', do_it: 'करून द्या', act_hint: 'एकापेक्षा जास्त निवडू शकता.',
     act_none: 'किमान एक काम निवडा.', wa_opened: 'व्हॉट्सॲप उघडलं', wa_blocked: 'व्हॉट्सॲप उघडलं नाही: ब्राउझरने नवीन टॅब थांबवला. मेसेज कॉपी करून पाठवा.',
-    see_cases: 'माझ्या केस बघा' });
+    see_cases: 'माझ्या केस बघा', helpline: 'इंडिया लेबरलाइन (टोल-फ्री)', samadhan: 'समाधान पोर्टल', built: 'Wispr Flow ने बनवले', demo: 'डेमो',
+    wa_copy: 'हा मेसेज कॉपी करून WhatsApp वर पाठवा:' });
   Object.assign(UI.gu, { lang_link: 'ભાષા', my_cases: 'મારા કેસ', act_title: 'હવે શું કરવું છે?',
-    act_message: 'વોટ્સએપ મેસેજ મોકલવો છે', act_complaint: 'ફરિયાદનો મુસદ્દો બનાવવો છે (શ્રમ કમિશનર / Labourline)',
-    act_save: 'કેસ સેવ કરવો છે', do_it: 'કરી આપો / Do it', act_hint: 'એકથી વધુ પસંદ કરી શકો.',
+    act_message: 'વોટ્સએપ મેસેજ મોકલવો છે', act_complaint: 'ફરિયાદનો મુસદ્દો બનાવવો છે (શ્રમ કમિશનર / લેબરલાઇન)',
+    act_save: 'કેસ સેવ કરવો છે', do_it: 'કરી આપો', act_hint: 'એકથી વધુ પસંદ કરી શકો.',
     act_none: 'ઓછામાં ઓછું એક કામ પસંદ કરો.', wa_opened: 'વોટ્સએપ ખૂલ્યું', wa_blocked: 'વોટ્સએપ ન ખૂલ્યું: બ્રાઉઝરે નવું ટેબ રોક્યું. મેસેજ કૉપી કરીને મોકલો.',
-    see_cases: 'મારા કેસ જુઓ' });
+    see_cases: 'મારા કેસ જુઓ', helpline: 'ઇન્ડિયા લેબરલાઇન (ટોલ-ફ્રી)', samadhan: 'સમાધાન પોર્ટલ', built: 'Wispr Flow થી બનેલું', demo: 'ડેમો',
+    wa_copy: 'આ મેસેજ કૉપી કરીને WhatsApp પર મોકલો:' });
   Object.assign(UI.en, { lang_link: 'Language', my_cases: 'My cases', act_title: 'What do you want done?',
-    act_message: 'Send a WhatsApp message', act_complaint: 'Make a complaint draft (labour commissioner / Labourline)',
+    act_message: 'Send a WhatsApp message', act_complaint: 'Make a complaint draft (labour commissioner / India Labourline)',
     act_save: 'Save the case', do_it: 'Do it', act_hint: 'You can pick more than one.',
     act_none: 'Pick at least one.', wa_opened: 'WhatsApp opened', wa_blocked: 'WhatsApp did not open: the browser blocked the new tab. Copy the message and send it.',
-    see_cases: 'See my cases' });
+    see_cases: 'See my cases', helpline: 'India Labourline (toll-free)', samadhan: 'SAMADHAN portal', built: 'Built with Wispr Flow', demo: 'Demo',
+    wa_copy: 'Copy this message and send it on WhatsApp:' });
   UI['en-mix'] = UI.en;
   const BETA = new Set(['bho', 'bn', 'ta', 'te']);
   const BETA_NOTE = 'Beta: the agent replies in your language, but the read-back and the result are in Hindi.';
@@ -136,6 +140,7 @@
   // The language is chosen on the first screen and held by the server for the whole conversation.
   let lang = 'hi';
   let langChosen = false;
+  // the four chosen languages have every key (tests/test_language_lock.py); beta languages fall back to Hindi
   const t = (key) => (UI[lang] && UI[lang][key]) || UI.hi[key] || (UI.en[key] || '');
 
   const $ = (id) => document.getElementById(id);
@@ -523,11 +528,12 @@
 
   // ---------- server ----------
   async function postJSON(url, body) {
-    const resp = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    // keepalive: the request still completes if a blocked popup sends this tab on to WhatsApp
+    const resp = await fetch(url, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     let data = {};
     try { data = await resp.json(); } catch { /* an HTML or empty error page: never shown */ }
     if (!data || typeof data !== 'object') data = {};
-    if (!resp.ok && typeof data.error !== 'string') data.error = 'Server se jawab nahi aaya. Thodi der mein phir koshish kijiye.';
+    if (!resp.ok && typeof data.error !== 'string') data.error = t('err_server');
     return data;
   }
   // the chosen language goes with the first request only; a later change goes through /language
@@ -837,30 +843,39 @@
     const err = $('act-error');
     show(err, false);
     if (!picked.length) { err.textContent = t('act_none'); show(err, true); return; }
-    // open the WhatsApp tab inside the tap (browsers block it later); filled once the link is ready
-    const w = picked.includes('message') ? window.open('', '_blank') : null;
+    // FIX A: the wa.me link is built here, from the message box, and opened on this same click: a popup
+    // opened later (after a fetch) is blocked by browsers. The server still records the actions.
+    const message = $('act-text').value.trim();
+    const waUrl = picked.includes('message') && message && message.length <= 1500
+      ? 'https://wa.me/?text=' + encodeURIComponent(message) : null;
     $('do-it').disabled = true;
     $('act-status').textContent = '';
+    const pending = postJSON('/actions', { session_id: sessionId, actions: picked, message: $('act-text').value });
+    let opened = null;
+    if (waUrl) {
+      opened = window.open(waUrl, '_blank');
+      window.__waPopup = { url: waUrl, opened: !!opened };      // read by the automated smoke test
+      if (!opened) {
+        // blocked: show the message to copy, then go to WhatsApp in this tab (same tick)
+        $('wa-fallback-text').textContent = message;
+        show($('wa-fallback'), true);
+        window.location.href = waUrl;
+      }
+    }
     let d;
-    try {
-      d = await postJSON('/actions', { session_id: sessionId, actions: picked, message: $('act-text').value });
-    } catch { d = { error: t('err_server') }; }
+    try { d = await pending; } catch { d = { error: t('err_server') }; }
     $('do-it').disabled = false;
-    if (d.error) { if (w) w.close(); err.textContent = d.error; show(err, true); return; }
+    if (d.error) { err.textContent = d.error; show(err, true); return; }
     for (const r of d.results) {
       if (r.action === 'message' && r.ok) {
-        if (w) {
-          try { w.opener = null; } catch { /* already cross-origin */ }
-          w.location = d.whatsapp_url;
+        if (opened) {
           statusLine(t('wa_opened'), true);
           // only now, with the tab really open, is the saved case marked as sent
           postJSON('/mark-sent', { session_id: sessionId }).then((m) => { if (m.sent_at) renderAudit({ ...last, ...d, sent_at: m.sent_at }); }).catch(() => {});
-        }
-        else statusLine(t('wa_blocked'), false);
+        } else statusLine(t('wa_blocked'), false);
       } else if (r.action === 'save' && r.ok) {
         statusLine(r.status, true, { href: '/cases', text: t('see_cases') });
       } else {
-        if (r.action === 'message' && w) w.close();
         statusLine(r.status, r.ok);
       }
     }

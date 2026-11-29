@@ -1,0 +1,167 @@
+"""The WhatsApp message and the complaint draft, in the session language (the language lock).
+
+Python's numbers only. The complaint is rendered from templates/complaint.md, line by line.
+"""
+import os
+import re
+
+from wage_math import format_inr
+
+TEMPLATE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "templates", "complaint.md")
+LANGS = ("en-mix", "hi", "mr", "gu")
+
+
+def _lang(lang):
+    return "en-mix" if lang in ("en", "en-mix") else (lang if lang in LANGS else "hi")
+
+
+def load_template(path=TEMPLATE_PATH):
+    """{lang: {"lines": [7 lines], "unsaved": str, "statement": str, "not_stated": str, "this_period": str}}"""
+    text = re.sub(r"<!--.*?-->", "", open(path, encoding="utf-8").read(), flags=re.S)
+    out = {}
+    for block in re.split(r"^## ", text, flags=re.M)[1:]:
+        head, *rows = [r for r in block.splitlines() if r.strip()]
+        entry = {"lines": []}
+        for r in rows:
+            m = re.match(r"^(unsaved|statement|not_stated|this_period) = (.*)$", r)
+            if m:
+                entry[m.group(1)] = m.group(2)
+            else:
+                entry["lines"].append(r)
+        out[head.strip()] = entry
+    return out
+
+
+def _n(x):
+    return format_inr(x or 0)[1:]          # "₹5,498" -> "5,498"; the template writes the ₹
+
+
+def complaint(case, lang, case_hash, saved, employer=None, period=None):
+    """The 7-line draft (plus the unsaved line when the case is not saved)."""
+    t = load_template()[_lang(lang)]
+    days = case.get("days", 0)
+    fields = {"days": days, "outstanding": _n(case.get("outstanding")), "earned": _n(case.get("expected")),
+              "received": _n(case.get("received")), "hash16": (case_hash or "")[:16], "hash12": (case_hash or "")[:12]}
+    fields["statement"] = t["statement"].format(**fields)
+    fields["employer"] = employer or t["not_stated"]
+    fields["period"] = period or t["this_period"]
+    lines = [line.format(**fields) for line in t["lines"]]
+    if not saved:
+        lines.append(t["unsaved"].format(**fields))
+    return "\n".join(lines)
+
+
+MESSAGE = {
+    "en-mix": {"greet": "Hello,", "head": "My wage account:", "work": "• Work: {d} days × {r} = {w}",
+               "ot": "• Overtime: {h} hours × {r} = {o}", "bonus": "• Bonus: {x}", "ded": "• Deductions: {x}",
+               "earned": "• Total earned: {x}", "adv": "• Advance received: {x}", "paid": "• Paid so far: {x}",
+               "recv": "• Total received: {x}", "out": "Outstanding: {x}",
+               "ask": "Please pay the outstanding {x} soon. Thank you.", "by": "(Worked out with PagarSaathi)",
+               "id": "Case ID (sha256): {x}"},
+    "hi": {"greet": "नमस्ते ठेकेदार जी,", "head": "मेरी मज़दूरी का हिसाब:", "work": "• काम: {d} दिन × {r} = {w}",
+           "ot": "• ओवरटाइम: {h} घंटे × {r} = {o}", "bonus": "• बोनस: {x}", "ded": "• कटौती: {x}",
+           "earned": "• कुल कमाई: {x}", "adv": "• एडवांस मिला: {x}", "paid": "• अब तक मिला: {x}",
+           "recv": "• कुल मिला: {x}", "out": "बाकी: {x}", "ask": "कृपया बाकी {x} जल्दी दे दीजिए। धन्यवाद।",
+           "by": "(PagarSaathi से हिसाब)", "id": "केस आईडी: {x}"},
+    "mr": {"greet": "नमस्कार ठेकेदार साहेब,", "head": "माझ्या मजुरीचा हिशोब:", "work": "• काम: {d} दिवस × {r} = {w}",
+           "ot": "• ओव्हरटाइम: {h} तास × {r} = {o}", "bonus": "• बोनस: {x}", "ded": "• कपात: {x}",
+           "earned": "• एकूण कमाई: {x}", "adv": "• ॲडव्हान्स मिळाला: {x}", "paid": "• आतापर्यंत मिळाले: {x}",
+           "recv": "• एकूण मिळाले: {x}", "out": "बाकी: {x}", "ask": "कृपया बाकी {x} लवकर द्या. धन्यवाद.",
+           "by": "(PagarSaathi ने केलेला हिशोब)", "id": "केस आयडी: {x}"},
+    "gu": {"greet": "નમસ્તે ઠેકેદાર સાહેબ,", "head": "મારી મજૂરીનો હિસાબ:", "work": "• કામ: {d} દિવસ × {r} = {w}",
+           "ot": "• ઓવરટાઇમ: {h} કલાક × {r} = {o}", "bonus": "• બોનસ: {x}", "ded": "• કપાત: {x}",
+           "earned": "• કુલ કમાણી: {x}", "adv": "• એડવાન્સ મળ્યો: {x}", "paid": "• અત્યાર સુધી મળ્યા: {x}",
+           "recv": "• કુલ મળ્યા: {x}", "out": "બાકી: {x}", "ask": "કૃપા કરી બાકી {x} જલદી આપો. આભાર.",
+           "by": "(PagarSaathi થી બનેલો હિસાબ)", "id": "કેસ આઈડી: {x}"},
+}
+
+
+def whatsapp_message(case, lang, case_hash=None):
+    w = MESSAGE[_lang(lang)]
+    f = format_inr
+    lines = [w["greet"], w["head"],
+             w["work"].format(d=case["days"], r=f(case["rate"]), w=f(case["days"] * case["rate"]))]
+    if case.get("overtime"):
+        lines.append(w["ot"].format(h=case["overtime_hours"], r=f(case["overtime_rate"]), o=f(case["overtime"])))
+    if case.get("bonus"):
+        lines.append(w["bonus"].format(x=f(case["bonus"])))
+    if case.get("deductions"):
+        lines.append(w["ded"].format(x=f(case["deductions"])))
+    if case.get("overtime") or case.get("deductions") or case.get("bonus"):
+        lines.append(w["earned"].format(x=f(case["expected"])))
+    lines += [w["adv"].format(x=f(case["advance"])), w["paid"].format(x=f(case["payments"])),
+              w["recv"].format(x=f(case["received"])), w["out"].format(x=f(case["outstanding"])), "",
+              w["ask"].format(x=f(case["outstanding"])), w["by"]]
+    if case_hash:
+        lines.append(w["id"].format(x=case_hash[:12]))
+    return "\n".join(lines)
+
+
+# one status line per action ({ref}, {name}, {why}); the helpline is written in the session script
+STATUS = {
+    "hi": {"save": "केस सेव हो गया: {ref}", "message": "WhatsApp खुल रहा है",
+           "complaint": "शिकायत का मसौदा तैयार है — कॉपी कीजिए या इंडिया लेबरलाइन 1800 1800 999 पर कॉल कीजिए",
+           "fail": "{name} नहीं हुआ: {why}"},
+    "en-mix": {"save": "Case saved: {ref}", "message": "Opening WhatsApp",
+               "complaint": "Complaint draft ready — copy it or call India Labourline 1800 1800 999",
+               "fail": "{name} failed: {why}"},
+    "mr": {"save": "केस सेव्ह झाली: {ref}", "message": "WhatsApp उघडत आहे",
+           "complaint": "तक्रारीचा मसुदा तयार आहे — कॉपी करा किंवा इंडिया लेबरलाइन 1800 1800 999 वर कॉल करा",
+           "fail": "{name} झालं नाही: {why}"},
+    "gu": {"save": "કેસ સેવ થયો: {ref}", "message": "WhatsApp ખૂલી રહ્યું છે",
+           "complaint": "ફરિયાદનો મુસદ્દો તૈયાર છે — કૉપી કરો અથવા ઇન્ડિયા લેબરલાઇન 1800 1800 999 પર કૉલ કરો",
+           "fail": "{name} ન થયું: {why}"},
+}
+WHY = {
+    "hi": {"empty": "मैसेज खाली है, इसलिए WhatsApp लिंक नहीं बना",
+           "long": "मैसेज बहुत लंबा है ({n} अक्षर, {limit} तक चलेगा); छोटा कीजिए", "other": "कुछ गड़बड़ हो गई, फिर से दबाइए"},
+    "en-mix": {"empty": "the message is empty, so no WhatsApp link was made",
+               "long": "the message is too long ({n} characters, up to {limit} works); shorten it",
+               "other": "something went wrong, press again"},
+    "mr": {"empty": "मेसेज रिकामा आहे, म्हणून WhatsApp लिंक बनली नाही",
+           "long": "मेसेज खूप मोठा आहे ({n} अक्षरे, {limit} पर्यंत चालेल); लहान करा", "other": "काहीतरी चुकलं, पुन्हा दाबा"},
+    "gu": {"empty": "મેસેજ ખાલી છે, એટલે WhatsApp લિંક ન બની",
+           "long": "મેસેજ બહુ લાંબો છે ({n} અક્ષર, {limit} સુધી ચાલશે); નાનો કરો", "other": "કંઈક ગડબડ થઈ, ફરી દબાવો"},
+}
+HELPLINE = {"hi": "इंडिया लेबरलाइन (टोल-फ़्री)", "en-mix": "India Labourline (toll-free)",
+            "mr": "इंडिया लेबरलाइन (टोल-फ्री)", "gu": "ઇન્ડિયા લેબરલાઇન (ટોલ-ફ્રી)"}
+
+# /cases and /case/<ref>, in the case's language
+PAGE = {
+    "en-mix": {"my_cases": "My cases", "intro": "Cases saved on this phone or browser. Nobody else sees this list.",
+               "none": "No case saved yet. After the calculation, tick \"Save the case\".", "earned": "Total earned",
+               "received": "Received", "owed": "Outstanding", "open": "See the full case →", "saved": "Saved",
+               "did": {"save": "Saved", "message": "WhatsApp", "complaint": "Complaint draft"},
+               "calc": "Calculation", "days": "Days", "rate": "Daily", "advance": "Advance", "paid": "Paid",
+               "three": "Actions", "send": "Send the WhatsApp message", "share": "Union / legal aid",
+               "kept": "The case is saved ✓", "msg": "WhatsApp message", "draft": "Complaint draft",
+               "talk": "Conversation", "you": "You", "case_hash": "Case hash", "back": "Home"},
+    "hi": {"my_cases": "मेरे केस", "intro": "इस फ़ोन या ब्राउज़र पर सेव किए गए केस। यह सूची किसी और को नहीं दिखती।",
+           "none": "अभी कोई केस सेव नहीं हुआ। हिसाब के बाद \"केस सेव करना है\" चुनिए।", "earned": "कुल कमाई",
+           "received": "मिला", "owed": "बाकी", "open": "पूरा केस देखिए →", "saved": "सेव हुआ",
+           "did": {"save": "सेव हुआ", "message": "WhatsApp", "complaint": "शिकायत का मसौदा"},
+           "calc": "हिसाब", "days": "दिन", "rate": "रोज़", "advance": "एडवांस", "paid": "मिला",
+           "three": "काम", "send": "WhatsApp मैसेज भेजिए", "share": "यूनियन / कानूनी मदद",
+           "kept": "केस सेव हो चुका है ✓", "msg": "WhatsApp मैसेज", "draft": "शिकायत का मसौदा",
+           "talk": "बातचीत", "you": "आप", "case_hash": "केस हैश", "back": "होम"},
+    "mr": {"my_cases": "माझ्या केस", "intro": "या फोन किंवा ब्राउझरवर सेव्ह केलेल्या केस. ही यादी इतर कोणाला दिसत नाही.",
+           "none": "अजून कोणतीही केस सेव्ह झाली नाही. हिशोबानंतर \"केस सेव्ह करायची आहे\" निवडा.",
+           "earned": "एकूण कमाई", "received": "मिळाले", "owed": "बाकी", "open": "पूर्ण केस बघा →", "saved": "सेव्ह झाली",
+           "did": {"save": "सेव्ह झाली", "message": "WhatsApp", "complaint": "तक्रारीचा मसुदा"},
+           "calc": "हिशोब", "days": "दिवस", "rate": "रोज", "advance": "ॲडव्हान्स", "paid": "मिळाले",
+           "three": "कामे", "send": "WhatsApp मेसेज पाठवा", "share": "युनियन / कायदेशीर मदत",
+           "kept": "केस सेव्ह झाली आहे ✓", "msg": "WhatsApp मेसेज", "draft": "तक्रारीचा मसुदा",
+           "talk": "संवाद", "you": "तुम्ही", "case_hash": "केस हॅश", "back": "मुख्य पान"},
+    "gu": {"my_cases": "મારા કેસ", "intro": "આ ફોન કે બ્રાઉઝર પર સેવ કરેલા કેસ. આ યાદી બીજા કોઈને દેખાતી નથી.",
+           "none": "હજી કોઈ કેસ સેવ થયો નથી. હિસાબ પછી \"કેસ સેવ કરવો છે\" પસંદ કરો.", "earned": "કુલ કમાણી",
+           "received": "મળ્યા", "owed": "બાકી", "open": "આખો કેસ જુઓ →", "saved": "સેવ થયો",
+           "did": {"save": "સેવ થયો", "message": "WhatsApp", "complaint": "ફરિયાદનો મુસદ્દો"},
+           "calc": "હિસાબ", "days": "દિવસ", "rate": "રોજ", "advance": "એડવાન્સ", "paid": "મળ્યા",
+           "three": "કામ", "send": "WhatsApp મેસેજ મોકલો", "share": "યુનિયન / કાનૂની મદદ",
+           "kept": "કેસ સેવ થઈ ગયો છે ✓", "msg": "WhatsApp મેસેજ", "draft": "ફરિયાદનો મુસદ્દો",
+           "talk": "વાતચીત", "you": "તમે", "case_hash": "કેસ હેશ", "back": "હોમ"},
+}
+
+
+def page_words(lang):
+    return PAGE[_lang(lang)]

@@ -1,30 +1,30 @@
 <!doctype html>
-<html lang="hi">
+<html lang="{{ 'en' if lang in ('en', 'en-mix') else lang }}">
 <head>
-<title>My cases · PagarSaathi</title>
+<title>{{ w.my_cases }} · PagarSaathi</title>
 {% include "_case_head.html" %}
 </head>
 <body>
 <main class="page">
   <nav class="crumbs"><a href="/">← PagarSaathi</a></nav>
-  <h1>My cases / मेरे केस</h1>
-  <p class="meta">Is phone/browser par save kiye gaye case. Doosre kisi ko yeh list nahi dikhti.</p>
+  <h1>{{ w.my_cases }}</h1>
+  <p class="meta">{{ w.intro }}</p>
   {% if not cases %}
-  <p class="case-row" id="no-cases">Abhi koi case save nahi hua. Hisaab ke baad "Case save karna hai" chuniye.</p>
+  <p class="case-row" id="no-cases">{{ w.none }}</p>
   {% endif %}
   {% for c in cases %}
   <article class="case-row" data-ref="{{ c.reference_id }}">
     <h2><a href="/case/{{ c.reference_id }}">{{ c.reference_id }}</a></h2>
-    <p class="meta">{{ c.created_at[:10] }} · {{ c.created_at[11:16] }} UTC</p>
+    <p class="meta">{{ c.created_at[:10] }} · {{ c.created_at[11:16] }}</p>
     <dl class="nums">
-      <dt>Kul kamaai</dt><dd>₹{{ "{:,}".format(c.expected) }}</dd>
-      <dt>Mila</dt><dd>₹{{ "{:,}".format(c.received) }}</dd>
-      <dt>Baaki</dt><dd>₹{{ "{:,}".format(c.outstanding) }}</dd>
+      <dt>{{ w.earned }}</dt><dd>₹{{ "{:,}".format(c.expected) }}</dd>
+      <dt>{{ w.received }}</dt><dd>₹{{ "{:,}".format(c.received) }}</dd>
+      <dt>{{ w.owed }}</dt><dd>₹{{ "{:,}".format(c.outstanding) }}</dd>
     </dl>
-    <ul class="done-list" aria-label="Actions">
-      {% for a in c.actions_taken %}<li>{{ {"save": "Saved", "message": "WhatsApp", "complaint": "Complaint draft"}[a] }}</li>{% endfor %}
+    <ul class="done-list" aria-label="{{ w.three }}">
+      {% for a in c.actions_taken %}<li data-action="{{ a }}">{{ w.did[a] }}</li>{% endfor %}
     </ul>
-    <p><a href="/case/{{ c.reference_id }}">Poora case dekhiye →</a></p>
+    <p><a href="/case/{{ c.reference_id }}">{{ w.open }}</a></p>
   </article>
   {% endfor %}
 </main>

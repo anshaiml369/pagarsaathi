@@ -469,3 +469,14 @@ outstanding = 700
 2. Is any amount stored that the worker never said? See `_valid_llm_observations` and `backstop` in `conversation.py`.
 3. Do the live transcripts show Python's derived numbers being confirmed *before* they are used?
 4. Does the corpus's expected outstanding amount match the worker's words, for a sample of cases in `test_corpus.json`?
+
+## 10. Targeted fixes (v1.9)
+
+Only the tests that touch the changed files were run for this change (no corpus or held-out run).
+
+- **Language lock.** Hindi is held in Devanagari; the mismatch notice is its own field in the worker's script and is never spoken; a model reply that breaks the lock is re-prompted once, then replaced by a pre-written line. The WhatsApp message, the complaint draft, the status lines, the case pages and the UI strings follow the session language. Tests: `tests/test_language_lock.py` (a full session in hi, en, mr and gu, every agent line scanned; fails above 5% other-script letters, product names allowed), `tests/test_language_hold.py`.
+- **Fix A, WhatsApp popup.** The wa.me link is built from the message box and opened with `window.open(url, '_blank')` on the same click. If the browser returns null, the page shows the message in a copy box and sets `window.location.href = url` in the same tick. `/actions` is sent with `keepalive`. Test: the live run below (Playwright `expect_popup`).
+- **Fix B, helpline.** The old helpline number is removed from the repo; the only mention left is the required README sentence under "Helpline". The card, the complaint and the case page link India Labourline 1800 1800 999 (`tel:18001800999`, captioned "India Labourline (toll-free)" in the session language).
+- **Fix C, hash in the draft.** The case is sealed (canonical JSON + sha256) when the worker confirms the numbers, and again after an edit. Every `/actions` call uses that seal, so the message, the draft and the saved row carry the same hash. Without save the draft ends with the "Unsaved draft" line. The draft is rendered from `templates/complaint.md`. Tests: `tests/test_complaint_draft.py` (i) without save: hash + unsaved line; (ii) all three: draft hash = saved hash; (iii) the draft matches the template line by line in all four languages; `tests/test_actions.py`.
+- **A1 regression:** `tests/test_a1_regression.py` (130 days, ₹700).
+- **Live evidence:** `evidence/v1.9_live_smoke.json` (English overtime conversation, all three actions, /cases, /case/<ref>, the complaint draft, the popup URL).

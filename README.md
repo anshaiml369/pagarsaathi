@@ -179,12 +179,13 @@ The language sentence and the translation note at the top of this README are gen
 - **The gate.** A language is offered only if (a) `verify_languages.py` got more than 2000 bytes of audio from the live `GET /voice-check/<code>`, (b) every fixed line, the read-back and the result are in that language's own script, and (c) one full live conversation reached ₹700 (`live_e2e`). [`languages.py`](languages.py) lists each speaker and its doc source.
 - **The app never uses speech-to-text**: the worker's words always come from Wispr Flow.
 
-## Help lines
+## Helpline
 
-The result card has tap-to-call links. Only numbers we could source are used:
+1916 is a state police helpline, not a labour grievance line. PagarSaathi uses India Labourline 1800 1800 999, which is the sourced labour helpline.
+
+The result card, the complaint draft and the case page have a tap-to-call link captioned "India Labourline (toll-free)" (in the session language), plus the SAMADHAN portal. Only numbers we could source are used:
 - **India Labourline 1800 1800 999** (`tel:18001800999`), a helpline for informal workers that helps recover unpaid wages ([The Leaflet](https://theleaflet.in/india-labourline-launched-a-new-national-labour-helpline-to-serve-indias-informal-workers), [The Mooknayak](https://en.themooknayak.com/labourer/india-labour-line-helps-788-laborers-to-claim-outstanding-wages-of-rs-1-crore-34-lakhs)).
 - **SAMADHAN portal** (https://samadhan.labour.gov.in), the Ministry of Labour's portal for wage claims.
-- **Not used: 1916.** It was suggested as a labour helpline. A web search found no national 1916 labour line; listings tie the number to local services instead, for example a Deccan Herald list of Bengaluru SOS numbers gives 1916 as the water board's (BWSSB) ([Deccan Herald](https://www.deccanherald.com/india/karnataka/bengaluru/no-one-picks-up-sos-numbers-760942.html)).
 
 ## What happens without keys
 
@@ -276,8 +277,9 @@ The **Hugging Face Inference API** is a documented alternative LLM provider: any
 | How many workers are short-paid each week, and by how much | UNVERIFIED | No reliable national figure found |
 | Speaking is faster than typing for this user | UNVERIFIED | Not measured |
 
-## Honest limits
+## Known limits
 
+- **WhatsApp popup verification is by human click in production; the automated test records popup_blocked_by_automation when the browser blocks it.**
 - **It calculates; it does not enforce.** The message is sent by the worker, if they choose to.
 - **Simple cases only:** one daily rate. Overtime and deductions are optional extras at the read-back; half days and a bonus are not handled.
 - **No accounts.** Conversations in progress live in server memory (one gunicorn worker); finished cases go to SQLite. The follow-up depends on the same browser keeping the case id.

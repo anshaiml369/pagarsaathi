@@ -1,0 +1,108 @@
+"""The language lock: every agent line of a full session is in the chosen language's script.
+
+Scans the turns, the three action status lines, the WhatsApp message, the complaint draft and the
+case pages, for hi, en, mr and gu. Fails if more than 5% of a line's letters are in another script
+(product names, digits, the case hash and the case reference are allowed)."""
+import re
+
+import pytest
+
+import agent
+import agent_llm
+import lock
+from scripts.live_e2e import CASES
+from tests.agent_script import ScriptedModel, say
+
+SESSIONS = {"hi": CASES["mirror-hindi"]["lines"], "en-mix": CASES["en"]["lines"],
+            "mr": CASES["mr"]["lines"], "gu": CASES["gu"]["lines"]}
+
+
+@pytest.fixture()
+def cl(monkeypatch):
+    import app as A
+    monkeypatch.setattr(A, "env_key", lambda name: None)
+    monkeypatch.setattr(agent_llm, "enabled", lambda: False)
+    monkeypatch.setattr(A, "OFFERED_CODES", {"hi", "mr", "gu", "en-mix"})
+    return A.app.test_client()
+
+
+def page_lines(html):
+    body = re.sub(r"<(script|style|head)\b.*?</\1>", " ", html, flags=re.S)
+    return [t.strip() for t in re.sub(r"<[^>]+>", "\n", body).split("\n") if t.strip()]
+
+
+def full_session(cl, lang, lines):
+    r = cl.post("/turn", json={"language": lang}).get_json()
+    sid, out = r["session_id"], [r]
+    for text in lines:
+        out.append(cl.post("/turn", json={"session_id": sid, "text": text}).get_json())
+    d = cl.post("/actions", json={"session_id": sid, "actions": ["save", "message", "complaint"]}).get_json()
+    shown = [("turn", x["agent_text"]) for x in out] + [("status", x["status"]) for x in d["results"]]
+    shown += [("message", line) for line in d["message"].split("\n")]
+    shown += [("draft", line) for line in d["escalation_draft"].split("\n")]
+    shown += [("cases", t) for t in page_lines(cl.get("/cases").get_data(as_text=True))]
+    # the case page's transcript repeats the worker's own words; only PagarSaathi's lines are scanned
+    case = page_lines(cl.get(f"/case/{d['reference_id']}").get_data(as_text=True))
+    worker = set(lines)
+    shown += [("case", t) for t in case if t not in worker]
+    return out, d, shown
+
+
+@pytest.mark.parametrize("lang", ["hi", "en-mix", "mr", "gu"])
+def test_every_agent_line_is_in_the_chosen_language(cl, lang):
+    out, d, shown = full_session(cl, lang, SESSIONS[lang])
+    assert d["results"] and all(r["ok"] for r in d["results"])
+    bad = [(k, round(lock.foreign_share(t, lang), 2), t) for k, t in shown if lock.violates(t, lang)]
+    assert not bad, bad
+    assert all(r["language"] == lang for r in out)
+
+
+def test_hindi_chosen_roman_typed_stays_devanagari_with_one_roman_notice(cl):
+    lines = ["meri pagar poori nahi mili", "kuch 5-6 mahine, hafte mein 5 din", "haan", "roz 700",
+             "advance nahi mila", "90300 mile", "haan"]
+    _, d, shown = full_session(cl, "hi", lines)
+    assert not [t for _, t in shown if lock.violates(t, "hi")]
+    out = [cl]  # noqa: F841 - the notices are read from the turns below
+    r = cl.post("/turn", json={"language": "hi"}).get_json()
+    notices = []
+    for text in lines:
+        r = cl.post("/turn", json={"session_id": r["session_id"], "text": text}).get_json()
+        notices.append(r["language_notice"])
+        assert r["language_notice"] is None or r["language_notice"] not in r["agent_text"]   # never spoken
+    shown_notices = [n for n in notices if n]
+    assert len(shown_notices) == 1 and shown_notices[0].startswith("(Aap Roman mein likh rahe hain")
+
+
+def test_a_reply_that_breaks_the_lock_twice_becomes_the_template_line(monkeypatch):
+    import app as A
+    mixed = "आपको रोज़ कितने पैसे मिलते थे?"            # Hindi, while Gujarati was chosen
+    model = ScriptedModel([[[say(mixed)], [say(mixed)]]])
+    monkeypatch.setenv("PAGARSAATHI_AGENT", "on")
+    monkeypatch.setattr(agent_llm, "enabled", lambda: True)
+    monkeypatch.setattr(agent_llm, "providers", lambda: [("https://scripted.invalid", "k", "m")])
+    monkeypatch.setattr(agent_llm, "decide", lambda *a, **k: None)
+    monkeypatch.setattr(agent, "_provider_chat", lambda deadline: model)
+    monkeypatch.setattr(A, "agent_audio", lambda *a: (None, None))
+    monkeypatch.setattr(A, "OFFERED_CODES", {"hi", "mr", "gu", "en-mix"})
+    cl = A.app.test_client()
+    sid = cl.post("/turn", json={"language": "gu"}).get_json()["session_id"]
+    r = cl.post("/turn", json={"session_id": sid, "text": "મેં છ દિવસ કામ કર્યું."}).get_json()
+    assert model.calls == 2                                # rejected once, re-prompted once
+    assert any("reply only in Gujarati" in str(s) for s in model.seen)
+    assert r["agent_text"] == lock.template_line("gu") and r["speak_text"] == lock.template_line("gu")
+    assert mixed not in r["agent_text"]
+
+
+def test_ui_strings_of_the_four_languages_are_complete_and_locked():
+    js = open("static/app.js", encoding="utf-8").read()
+    keys = {}
+    for lang in ("hi", "mr", "gu", "en"):
+        block = re.search(r"\n    %s: \{(.*?)\n    \w+: \{" % lang, js, re.S).group(1)
+        extra = re.search(r"Object\.assign\(UI\.%s, \{(.*?)\}\);" % lang, js, re.S).group(1)
+        pairs = re.findall(r"(\w+): (?:'((?:[^'\\]|\\.)*)'|\"([^\"]*)\")", block + extra)
+        keys[lang] = {k: (a or b) for k, a, b in pairs}
+        code = "en-mix" if lang == "en" else lang
+        bad = {k: v for k, v in keys[lang].items() if v and lock.violates(re.sub(r"<[^>]+>", " ", v), code)}
+        assert not bad, (lang, bad)
+    assert set(keys["hi"]) == set(keys["mr"]) == set(keys["gu"]) == set(keys["en"])
+    assert keys["en"]["helpline"] == "India Labourline (toll-free)"

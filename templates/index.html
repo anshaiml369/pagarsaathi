@@ -140,6 +140,10 @@
       <p class="caption" data-i18n="act_hint">Ek se zyada chun sakte hain.</p>
       <p id="act-error" class="err hidden" role="alert"></p>
       <ul id="act-status" class="act-status" aria-live="polite"></ul>
+      <div id="wa-fallback" class="hidden">
+        <p class="caption" data-i18n="wa_copy">Copy this message and send it on WhatsApp:</p>
+        <pre id="wa-fallback-text" class="preview" tabindex="0"></pre>
+      </div>
     </section>
 
     <div id="preview-wrap" class="hidden">
@@ -177,8 +181,8 @@
     </div>
 
     <div class="help">
-      <a href="tel:18001800999" class="btn btn-ghost">India Labourline 1800 1800 999</a>
-      <a href="https://samadhan.labour.gov.in" target="_blank" rel="noopener" class="btn btn-ghost">SAMADHAN portal ↗</a>
+      <a href="tel:18001800999" class="btn btn-ghost" id="helpline-link"><span data-i18n="helpline">India Labourline (toll-free)</span>&nbsp;1800 1800 999</a>
+      <a href="https://samadhan.labour.gov.in" target="_blank" rel="noopener" class="btn btn-ghost"><span data-i18n="samadhan">SAMADHAN portal</span>&nbsp;↗</a>
     </div>
   </section>
 
@@ -208,7 +212,7 @@
 
   <footer class="foot">
     <p class="safety" data-i18n="safety">Yeh app paise nahi bhejti. Sirf hisaab aur message banati hai.</p>
-    Built with Wispr Flow + Claude Code · Demo mode: <a href="/?mode=scripted">?mode=scripted</a>
+    <span data-i18n="built">Built with Wispr Flow</span> · <a href="/?mode=scripted" data-i18n="demo">Demo</a>
   </footer>
 </main>
 

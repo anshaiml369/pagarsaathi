@@ -11,7 +11,7 @@ from datetime import date, datetime, timedelta, timezone
 from wage_math import format_inr
 
 SAMADHAN_URL = "https://samadhan.labour.gov.in"     # Ministry of Labour portal for wage claims (sourced in README)
-LABOURLINE = "1800 1800 999"                        # India Labourline (sourced in README); 1916 is NOT a labour line
+LABOURLINE = "1800 1800 999"                        # India Labourline (sourced in README, "Helpline")
 SLOT_KEYS = ("days", "rate", "advance", "payments", "overtime_hours", "overtime_rate", "deductions")
 
 

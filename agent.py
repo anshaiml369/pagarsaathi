@@ -34,6 +34,7 @@ import amount_model
 import conversation as c
 import derive
 import feedback
+import lock
 from hinglish_numbers import parse_amounts, parse_yes_no, says_nothing, tokens
 from wage_math import calculate_wages
 
@@ -472,6 +473,7 @@ def think(session, text, chat=None, log=None):
     usage = session.setdefault("agent_usage", {"calls": 0, "prompt_tokens": 0, "completion_tokens": 0})
     session.pop("_repeat_warned", None)
     session.pop("_many_warned", None)
+    session.pop("_lock_warned", None)
     for step in range(MAX_STEPS):
         # last call when the steps, the tool budget or the time is nearly used up: the model must reply
         # now, and Python accepts that reply after fixing its style (live b78992d: 2 of 8 turns ended
@@ -603,6 +605,17 @@ def _check_reply(session, text, args, last=False):
     if bad:
         return {"ok": False, "error": f"{bad} were not said by the worker or returned by a tool. Never state a total "
                                       "or invent an amount: use calculate / compare_scenarios, or let Python read back"}
+    held = session.get("language", "hi")
+    if session.get("language_locked") and held in lock.TEMPLATE:
+        shown_line = str(args.get("reply_devanagari") or reply) if held == "hi" else reply
+        if lock.violates(shown_line, held) and not session.get("_lock_warned"):
+            # the language lock: one re-prompt; a second violation reaches app.respond, which sends
+            # the pre-written template line instead (a mixed reply never reaches the worker)
+            session["_lock_warned"] = True
+            name = {"hi": "Hindi, in Devanagari script", "mr": "Marathi", "gu": "Gujarati",
+                    "en-mix": "English"}[held]
+            return {"ok": False, "error": f"reply only in {name}; only PagarSaathi, WhatsApp and numbers may "
+                                          "stay in Latin letters"}
     if c.same_question(reply, session.get("last_agent_text")) and not session.get("_repeat_warned") and not last:
         # one chance to reword it; a second repeat is accepted and the shared guard in app.respond
         # rewords it (live smoke test d3b936d: a strict check here failed 4 turns where the worker

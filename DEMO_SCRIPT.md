@@ -27,7 +27,7 @@
 | 80–86s | Screen | *Point at **India Labourline 1800 1800 999** on the card. Tapping it opens the phone's dialer (`tel:18001800999`).* Point at the footer: "Yeh app paise nahi bhejti. Sirf hisaab aur message banati hai." |
 | 86–90s | Close | "PagarSaathi. Bolo, hisaab pao. Built with Wispr Flow and Claude Code." End card: **pagarsaathi.up.railway.app** |
 
-**About the "1916" link from the brief.** The brief asked for a "1916" tap-to-call link. The repo's own check (README, "Not used: 1916") found no national 1916 labour line; listings tie that number to local services. The card links India Labourline instead, which is sourced in the README.
+**About the helpline link.** The card links India Labourline 1800 1800 999 (toll-free), the sourced labour helpline; see README, "Helpline".
 
 ## If the live demo stutters
 
