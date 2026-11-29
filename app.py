@@ -219,8 +219,10 @@ def voice_check(code):
             with open(path, "wb") as f:
                 f.write(audio)
         except Exception as e:                       # report Sarvam's status, never the key
-            status = getattr(getattr(e, "response", None), "status_code", None)
-            error = f"sarvam HTTP {status}" if status else f"tts failed ({type(e).__name__})"
+            resp = getattr(e, "response", None)
+            status = getattr(resp, "status_code", None)
+            reason = (resp.text or "")[:200] if resp is not None else ""   # Sarvam's message, no key
+            error = f"sarvam HTTP {status}: {reason}" if status else f"tts failed ({type(e).__name__})"
     size = os.path.getsize(path) if os.path.exists(path) else 0
     return jsonify({"code": code, "pass": size > 2000 and not error, "bytes": size,
                     "speaker": lang["tts_speaker"], "language_code": lang["stt"], "error": error})
