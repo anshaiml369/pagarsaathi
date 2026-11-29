@@ -34,7 +34,7 @@ body {
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
-body.has-toast { padding-bottom: 96px; }
+body.has-toast { padding-bottom: 136px; }
 .hidden { display: none !important; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 a { color: var(--teal); text-underline-offset: 3px; }
@@ -281,10 +281,22 @@ ol#log {
 
 pre.debug { white-space: pre-wrap; word-break: break-all; border: var(--line); border-radius: var(--r-btn); padding: 12px; font-family: var(--mono); font-size: 14px; background: #fff; }
 .foot { text-align: center; font-size: 14px; color: var(--muted); padding: 8px 0 4px; }
+.foot a { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 6px; color: var(--ink); }
+/* always on screen: what the app does not do */
+.foot .safety {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; margin: 0;
+  padding: 6px 16px calc(6px + env(safe-area-inset-bottom)); border-top: 2px solid var(--ink);
+  background: var(--canvas); color: var(--ink); font-size: 14px; font-weight: 600; text-align: center;
+}
+body { padding-bottom: 48px; }
+/* while a reply is awaited: a small status line where the agent's answer will appear */
+#log .msg.pending.worker { opacity: 0.6; }
+#log .msg.thinking { border-style: dashed; color: var(--muted); font-style: italic; animation: think 1.2s ease-in-out infinite; }
+@keyframes think { 50% { opacity: 0.45; } }
 
 /* ---------- the "sent" overlay at the end: glass ---------- */
 .toast {
-  position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 20;
+  position: fixed; left: 50%; bottom: 56px; transform: translateX(-50%); z-index: 20;
   width: calc(100% - 32px); max-width: 528px;
   display: flex; align-items: center; gap: 10px;
   border: 2px solid var(--teal); border-radius: 24px; background: var(--canvas);
@@ -308,6 +320,7 @@ pre.debug { white-space: pre-wrap; word-break: break-all; border: var(--line); b
 
 /* ---------- reduced motion: nothing moves or scales ---------- */
 @media (prefers-reduced-motion: reduce) {
+  #log .msg.thinking { animation: none; }
   .bolo, .bolo[data-state='listening'], .bolo[data-state='processing']::after { animation: none !important; }
   .btn:active { transform: none; }
   * { scroll-behavior: auto !important; }

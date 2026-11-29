@@ -28,7 +28,7 @@
       continue: 'Continue', hisaab: 'Hisaab', baaki: 'Baaki', confirmed: 'Confirmed',
       nodue: 'Hisaab ke hisaab se koi paisa baaki nahi hai.', case_id: 'Case ID',
       hash_caption: 'Yeh hash case ka fingerprint hai. Case mein koi badlav hua to hash mel nahi khayega, isse badlav pakda ja sakta hai.',
-      escalate: 'Escalate: shikayat ka draft', share: 'Union / legal aid', delete: 'Case delete', draft: 'Shikayat ka draft (copy karke SAMADHAN par dijiye)',
+      escalate: 'Escalate: shikayat ka draft', share: 'Union / legal aid', delete: 'Case delete', safety: 'Yeh app paise nahi bhejti. Sirf hisaab aur message banati hai.', thinking: 'soch raha hoon…', draft: 'Shikayat ka draft (copy karke SAMADHAN par dijiye)',
       copy: 'Copy karein', copied: 'Copy ho gaya', msg: 'Thekedar ko message', send: 'WhatsApp par bhejein', again: 'Naya hisaab', log: 'Baatcheet',
       notes: 'Aapne bataya', f_days: 'Din', f_rate: 'Roz', f_advance: 'Advance', f_payments: 'Mila', sent: 'Bheja gaya',
       reminder: 'Thekedar ka vaada', followup: 'Pichhla case', beta: '' },
@@ -36,7 +36,7 @@
       continue: 'पुढे', hisaab: 'हिशोब', baaki: 'बाकी', confirmed: 'निश्चित',
       nodue: 'हिशोबानुसार कोणतेही पैसे बाकी नाहीत.', case_id: 'केस आयडी',
       hash_caption: 'हा हॅश केसचा फिंगरप्रिंट आहे. केसमध्ये बदल झाला तर हॅश जुळणार नाही, त्यामुळे बदल पकडता येतो.',
-      escalate: 'तक्रार: मसुदा', share: 'युनियन / कायदेशीर मदत', delete: 'केस डिलीट', draft: 'तक्रारीचा मसुदा (कॉपी करून समाधानवर द्या)',
+      escalate: 'तक्रार: मसुदा', share: 'युनियन / कायदेशीर मदत', delete: 'केस डिलीट', safety: 'हे ॲप पैसे पाठवत नाही. फक्त हिशोब आणि मेसेज बनवते.', thinking: 'विचार करतोय…', draft: 'तक्रारीचा मसुदा (कॉपी करून समाधानवर द्या)',
       copy: 'कॉपी करा', copied: 'कॉपी झाले', msg: 'ठेकेदाराला मेसेज', send: 'व्हॉट्सॲपवर पाठवा', again: 'नवीन हिशोब', log: 'संवाद',
       notes: 'तुम्ही सांगितले', f_days: 'दिवस', f_rate: 'रोज', f_advance: 'ॲडव्हान्स', f_payments: 'मिळाले', sent: 'पाठवले',
       reminder: 'ठेकेदाराचे वचन', followup: 'मागची केस', beta: '' },
@@ -44,7 +44,7 @@
       continue: 'Continue', hisaab: 'Calculation', baaki: 'Owed', confirmed: 'Confirmed',
       nodue: 'By this calculation nothing is owed.', case_id: 'Case ID',
       hash_caption: "This hash is the case's fingerprint. If the case is changed, the hash will no longer match, so the change can be detected.",
-      escalate: 'Escalate: complaint draft', share: 'Union / legal aid', delete: 'Delete case', draft: 'Complaint draft (copy it to SAMADHAN)',
+      escalate: 'Escalate: complaint draft', share: 'Union / legal aid', delete: 'Delete case', safety: 'This app does not send money. It only works out the sum and writes the message.', thinking: 'thinking…', draft: 'Complaint draft (copy it to SAMADHAN)',
       copy: 'Copy', copied: 'Copied', msg: 'Message to contractor', send: 'Send on WhatsApp', again: 'New calculation', log: 'Conversation',
       notes: 'You told us', f_days: 'Days', f_rate: 'Daily', f_advance: 'Advance', f_payments: 'Paid', sent: 'Sent',
       reminder: "Contractor's promise", followup: 'Earlier case',
@@ -287,6 +287,23 @@
     return li;
   }
 
+  // While a reply is awaited: the worker's words already in the log, then a small agent status line
+  // ("soch raha hoon…"). handle() re-adds the worker bubble with its fact tag, so the preview goes first.
+  function thinking(text) {
+    const empty = el.log.querySelector('.empty');
+    if (empty) empty.remove();
+    const said = document.createElement('li');
+    said.className = 'msg worker pending';
+    said.textContent = text;
+    const li = document.createElement('li');
+    li.className = 'msg agent pending thinking';
+    li.setAttribute('role', 'status');
+    li.textContent = t('thinking');
+    el.log.append(said, li);
+    el.log.scrollTop = el.log.scrollHeight;
+    return { remove() { said.remove(); li.remove(); } };
+  }
+
   function showFact(parsed) {
     const box = parsed && document.querySelector(`.fact[data-field="${parsed.field}"]`);
     if (!box) return;
@@ -512,8 +529,10 @@
     stopSpeaking();
     clearError();
     setStatus('Samajh raha hoon…');
+    const pending = thinking(text);
     try {
       const data = await post({ text });
+      pending.remove();
       // Clear only what was sent: anything dictated meanwhile stays in the box.
       if (!data.error && el.answer.value.trim() === text) el.answer.value = '';
       busy = false;
@@ -522,6 +541,7 @@
       if (queued) { queued = false; const next = el.answer.value.trim(); if (next) await submit(next); }
       await handled;
     } catch {
+      pending.remove();
       showError('Server se connection nahi hua.', { inLog: true });
     } finally {
       busy = false;
