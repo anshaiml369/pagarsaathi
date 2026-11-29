@@ -1,0 +1,39 @@
+AGENT: Namaste, main PagarSaathi hoon. Bataiye, paise ko lekar kya pareshani hai?
+
+WORKER: ठेकेदार ने इस हफ्ते पूरे पैसे नहीं दिए।
+AGENT [llm, ASK_DAYS, 9.9s, voice=sarvam/sarvam]: पैसा कब मिलेगा यह ठेकेदार पर है; हम हिसाब और मैसेज तैयार करते हैं। इस हफ्ते में आपने कितने दिन काम किया?
+  tools: [] | facts: {} | extras: {} | llm_error: agent did not finish | agent_failure: [{'error': '0 is only for advance / payment / deduction / bonus', 'tool': 'record_fact'}, {'error': "0 needs the worker to say they got nothing ('kuch nahi mila', 'advance nahi', 'no advance'); 'poore paise nahi diye' means not paid IN FULL,", 'tool': 'record_fact'}, {'error': 'None', 'tool': 'explain_term'}, {'error': 'you asked 2 things; ask ONE question per turn, the most useful one', 'tool': 'respond'}]
+
+WORKER: इस हफ्ते मैंने चार दिन काम किया। और 2 दिन का overtime किया।
+AGENT [agent, ASK_RATE, 6.2s, voice=sarvam/sarvam]: समझ गया, 4 दिन काम और 2 दिन ओवरटाइम किया। रोज़ के काम का कितना पैसा मिलता है?
+  tools: ['record_fact', 'record_fact', 'review_settlement', 'respond', 'respond'] | facts: {'days': 4} | extras: {} | llm_error: None | agent_failure: None
+
+WORKER: over time के लिए ₹500 हर घंटे
+AGENT [agent, ASK_RATE, 4.9s, voice=sarvam/sarvam]: धन्यवाद, ओवरटाइम का रेट मिल गया। ओवरटाइम कुल कितने घंटे किया था?
+  tools: ['record_fact', 'review_settlement', 'respond'] | facts: {'days': 4} | extras: {} | llm_error: None | agent_failure: None
+
+WORKER: Overtime में मैंने कुल 7 घंटे काम किए।
+AGENT [agent, ASK_RATE, 5.2s, voice=sarvam/sarvam]: धन्यवाद, ओवरटाइम के घंटे मिल गए। रोज़ के काम का कितना पैसा मिलता है?
+  tools: ['record_fact', 'review_settlement', 'respond'] | facts: {'days': 4} | extras: {'overtime_hours': 7, 'overtime_rate': 500} | llm_error: None | agent_failure: None
+
+WORKER: हाँ, मैंने बीच में कुछ 3,000 रुपये लिए थे उनसे।
+AGENT [agent, ASK_RATE, 8.4s, voice=sarvam/sarvam]: धन्यवाद, आपने 3,000 रुपये एडवांस लिए थे। रोज़ के काम का कितना पैसा मिलता है?
+  tools: ['record_fact', 'review_settlement', 'review_settlement', 'review_settlement', 'record_fact', 'record_fact', 'respond'] | facts: {'advance': 3000, 'days': 4} | extras: {'overtime_hours': 7, 'overtime_rate': 500} | llm_error: None | agent_failure: None
+
+WORKER: ये पैसे मेरी मजदूरी से काटे गए।
+AGENT [agent, ASK_RATE, 6.8s, voice=sarvam/sarvam]: कृपया बताइए, रोज़ के काम का कितना पैसा मिलता है?
+  tools: ['review_settlement', 'record_fact', 'record_fact', 'review_settlement', 'record_fact', 'respond'] | facts: {'advance': 3000, 'days': 4} | extras: {'overtime_hours': 7, 'overtime_rate': 500} | llm_error: None | agent_failure: None
+
+WORKER: कहा ना, ₹3,000 मिले।
+AGENT [llm, ASK_RATE, 8.8s, voice=sarvam/sarvam]: सिर्फ एडवांस नहीं, रोज का रेट बताएं। रोज़ की मज़दूरी कितनी तय हुई थी?
+  tools: [] | facts: {'advance': 3000, 'days': 4} | extras: {'overtime_hours': 7, 'overtime_rate': 500} | llm_error: agent did not finish | agent_failure: [{'error': 'None', 'tool': 'explain_term'}, {'error': 'None', 'tool': 'explain_term'}, {'error': 'that repeats your last question; ask it a different way (an example, or say why you need it)', 'tool': 'respond'}]
+
+WORKER: ₹500 प्रति घंटे के हिसाब से मैंने 2 दिन overtime किया था... हफ्ते का कुछ ₹5,000 वो लोग मुझे देते हैं।
+AGENT [agent, CONFIRM, 8.6s, voice=sarvam/sarvam]: धन्यवाद, अब सारा हिसाब मिल गया। अभी आपके सारे नंबर पढ़कर सुनाऊँगा, कृपया ध्यान दें। हफ़्ते के 5000 को 6 काम के दिन से बाँटा: रोज़ के 833। 3000 एडवांस और अलग से 3000 मिले, दोनों घटाए। कन्फ़र्म करता हूँ: 4 दिन, 833 रुपये रोज़, 3000 रुपये एडवांस, 3000 रुपये मिले, 7 घंटे ओवरटाइम 500 रुपये घंटा। सही है?
+  tools: ['record_fact', 'record_fact', 'review_settlement', 'respond'] | facts: {'advance': 3000, 'days': 4, 'payments': 3000, 'rate': 833} | extras: {'overtime_hours': 7, 'overtime_rate': 500} | llm_error: None | agent_failure: None
+
+WORKER: हाँ, सही है
+AGENT [llm, ASK_SEND, 6.3s, voice=sarvam/sarvam]: कुल कमाई 6832 रुपये। एडवांस 3000 रुपये, अब तक मिला 3000 रुपये, कुल मिला 6000 रुपये। बाकी 832 रुपये। अब क्या करूँ: मैसेज भेजूँ, एस्केलेट करूँ, या सिर्फ़ केस सेव करूँ?
+  tools: [] | facts: {'advance': 3000, 'days': 4, 'payments': 3000, 'rate': 833} | extras: {'overtime_hours': 7, 'overtime_rate': 500} | llm_error: None | agent_failure: None
+
+CASE: {'days': 4, 'rate': 833, 'advance': 3000, 'payments': 3000, 'overtime': 3500, 'expected': 6832, 'outstanding': 832}

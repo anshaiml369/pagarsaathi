@@ -42,6 +42,7 @@ PROMPT = open(os.path.join(BASE_DIR, "prompts", "agent.txt"), encoding="utf-8").
 TIMEOUT_S = float(os.getenv("AGENT_TIMEOUT_S", "20"))     # wall clock for the whole turn
 MAX_STEPS = 6                                             # model calls per turn (loop guard)
 MAX_TOOL_CALLS = 16                                       # tool executions per turn
+LAST_CALL_S = 7.0                                         # time kept for the forced last reply
 COLLECT = (c.START, c.ASK_DAYS, c.ASK_RATE, c.ASK_ADVANCE, c.ASK_PAYMENTS)
 PRIMARY = "worker"                                        # the person this conversation's hisaab is for
 
@@ -299,7 +300,8 @@ def compare_scenarios(session, args):
 def explain_term(args):
     term = _norm(args.get("term"))
     hit = next((v for k, v in GLOSSARY.items() if k in term or term in k), None)
-    return {"ok": bool(hit), "text": hit or "not in the checked glossary; say you are not sure"}
+    # not in the glossary is an answer, not a failure (it showed up as a "rejected tool" in live runs)
+    return {"ok": True, "found": bool(hit), "text": hit or "not in the checked glossary; say you are not sure"}
 
 
 # ---------- the tool registry ----------
@@ -373,7 +375,7 @@ def _calc_tool(session, args):
     return {"ok": True, "result": r}
 
 
-def run_tool(session, text, name, args):
+def run_tool(session, text, name, args, last=False):
     """Typed dispatch with error capture. Unknown tools and bad arguments come back as errors."""
     if name not in REGISTRY or not isinstance(args, dict):
         return {"ok": False, "error": "unknown tool or bad arguments"}
@@ -381,7 +383,7 @@ def run_tool(session, text, name, args):
         if name == "calculate":
             return _calc_tool(session, args)
         if name == "respond":
-            return _check_reply(session, text, args)
+            return _check_reply(session, text, args, last)
         return REGISTRY[name][1](session, text, args)
     except Exception as e:  # noqa: BLE001 - a broken tool call is reported to the agent, never raised
         return {"ok": False, "error": f"tool failed: {type(e).__name__}"}
@@ -451,6 +453,7 @@ def _provider_chat(deadline):
                     raise
             order.pop(0)
         raise RuntimeError("no provider")
+    chat.deadline = deadline
     return chat
 
 
@@ -462,13 +465,19 @@ def think(session, text, chat=None, log=None):
         if not agent_llm.providers():
             return None, []
         chat = _provider_chat(time.monotonic() + TIMEOUT_S)
+    deadline = getattr(chat, "deadline", None)
     messages = [{"role": "system", "content": PROMPT}, {"role": "user", "content": _frame(session, text)}]
-    trace, executed = [], 0
+    trace, executed, rounds = [], 0, []
+    session["agent_rounds"] = rounds       # which tools each model call chose (diagnostics, no worker words)
     usage = session.setdefault("agent_usage", {"calls": 0, "prompt_tokens": 0, "completion_tokens": 0})
     session.pop("_repeat_warned", None)
     session.pop("_many_warned", None)
     for step in range(MAX_STEPS):
-        final_step = step == MAX_STEPS - 1
+        # last call when the steps, the tool budget or the time is nearly used up: the model must reply
+        # now, and Python accepts that reply after fixing its style (live b78992d: 2 of 8 turns ended
+        # with no accepted reply)
+        final_step = (step == MAX_STEPS - 1 or executed >= MAX_TOOL_CALLS
+                      or (deadline is not None and deadline - time.monotonic() < LAST_CALL_S))
         if final_step:                     # last call: the model must reply now (no more tool rounds)
             messages.append({"role": "user", "content": "Last step: call respond now. If something is still "
                                                         "missing, ask for it; ready_for_readback=false."})
@@ -484,9 +493,12 @@ def think(session, text, chat=None, log=None):
         usage["prompt_tokens"] += int(used.get("prompt_tokens", 0) or 0)
         usage["completion_tokens"] += int(used.get("completion_tokens", 0) or 0)
         calls = msg.get("tool_calls") or []
+        rounds.append([call["function"]["name"] for call in calls] or ["(text, no tool)"])
         if not calls:
             messages += [{"role": "assistant", "content": msg.get("content") or ""},
                          {"role": "user", "content": "Use the tools; end the turn with respond."}]
+            if final_step:
+                break
             continue
         messages.append({"role": "assistant", "content": msg.get("content"), "tool_calls": calls})
         final = None
@@ -497,7 +509,8 @@ def think(session, text, chat=None, log=None):
             except json.JSONDecodeError:
                 args = None
             executed += 1
-            result = run_tool(session, text, name, args) if executed <= MAX_TOOL_CALLS else \
+            result = run_tool(session, text, name, args, final_step) \
+                if executed <= MAX_TOOL_CALLS or name == "respond" else \
                 {"ok": False, "error": "tool budget used up; respond now"}
             trace.append({"tool": name, "args": args, "result": result})
             if not result.get("ok", True) and name != "respond":
@@ -509,6 +522,8 @@ def think(session, text, chat=None, log=None):
                              "content": json.dumps(result, ensure_ascii=False)})
         if final:
             return final, trace
+        if final_step:
+            break
     session["llm_error"] = session["agent_error"] = "agent did not finish"
     return None, trace
 
@@ -567,8 +582,10 @@ def one_question(line):
     return " ".join(k for k in kept if k).strip()
 
 
-def _check_reply(session, text, args):
-    """A reply may only use numbers the worker said, Python derived, or a tool returned."""
+def _check_reply(session, text, args, last=False):
+    """A reply may only use numbers the worker said, Python derived, or a tool returned. On the last
+    call (last=True) style problems no longer reject the reply: Python fixes them, so the turn ends.
+    Invented numbers are still refused (the rules path takes the turn)."""
     reply = str(args.get("reply") or "").strip()
     if not reply:
         return {"ok": False, "error": "empty reply"}
@@ -578,7 +595,7 @@ def _check_reply(session, text, args):
     if bad:
         return {"ok": False, "error": f"{bad} were not said by the worker or returned by a tool. Never state a total "
                                       "or invent an amount: use calculate / compare_scenarios, or let Python read back"}
-    if c.same_question(reply, session.get("last_agent_text")) and not session.get("_repeat_warned"):
+    if c.same_question(reply, session.get("last_agent_text")) and not session.get("_repeat_warned") and not last:
         # one chance to reword it; a second repeat is accepted and the shared guard in app.respond
         # rewords it (live smoke test d3b936d: a strict check here failed 4 turns where the worker
         # still had not given the rate, so asking again was right)
@@ -586,14 +603,18 @@ def _check_reply(session, text, args):
         return {"ok": False, "error": "that repeats your last question; ask it a different way (an example, or "
                                       "say why you need it)"}
     if len(_asks(reply)) > 1 and not args.get("ready_for_readback"):
-        if not session.get("_many_warned"):
+        if not session.get("_many_warned") and not last:
             session["_many_warned"] = True
             return {"ok": False, "error": f"you asked {len(_asks(reply))} things; ask ONE question per turn, "
                                           "the most useful one"}
         args["_trim"] = True               # asked again with several: Python keeps only the first question
     if args.get("ready_for_readback"):
         d = derive.derive_ledger(session.get("ledger"))
-        if not d["complete"]:
+        if not d["complete"] and last and _asks(reply):
+            args["ready_for_readback"] = False     # it asked for the missing fact: send it as a question
+            if len(_asks(reply)) > 1:
+                args["_trim"] = True
+        elif not d["complete"]:
             return {"ok": False, "error": f"not ready: missing {d['missing']}, contradictions {d['questions']}"}
     return {"ok": True}
 
@@ -688,7 +709,8 @@ def turn(session, text, chat=None, log=None):
                                               if isinstance(t["args"], dict) and "kind" in t["args"] else {})}
                                           for t in trace]
     if final is None:
-        session["agent_failure"] = _failure(trace) or [{"tool": None, "error": session.get("llm_error")}]
+        session["agent_failure"] = (_failure(trace) or [{"tool": None, "error": session.get("llm_error")}]) + \
+            [{"tool": "rounds", "error": " | ".join(",".join(r) for r in session.get("agent_rounds", []))}]
         if log:
             log.warning("agent did not finish: %s", session["agent_failure"])
         feedback.record("agent_fallback", reason=session.get("llm_error"), language=session.get("language"),

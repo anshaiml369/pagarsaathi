@@ -234,8 +234,9 @@ def test_a_turn_that_does_not_finish_says_why():
     s = fresh()
     m = ScriptedModel([[[say("Aapne 6832 kamaaye.")]] * agent.MAX_STEPS])
     assert agent.turn(s, "hello", chat=m) is None
-    assert s["agent_failure"] and s["agent_failure"][-1]["tool"] == "respond"
-    assert "not said by the worker" in s["agent_failure"][-1]["error"]
+    assert s["agent_failure"][-2]["tool"] == "respond"
+    assert "not said by the worker" in s["agent_failure"][-2]["error"]
+    assert s["agent_failure"][-1] == {"tool": "rounds", "error": " | ".join(["respond"] * agent.MAX_STEPS)}
 
 
 def test_the_same_advance_is_never_counted_twice():
@@ -295,3 +296,55 @@ def test_a_reworded_single_question_passes_first_time():
     m = ScriptedModel([[[say(LIVE_MANY[0])], [say("Theek hai. Roz ki mazdoori kitni thi?")]]])
     r = agent.turn(s, "pata nahi", chat=m)
     assert r["agent_text"] == "Theek hai. Roz ki mazdoori kitni thi?" and "guarded" not in s["turns"][-1]
+
+
+def _stall(n):
+    return [[("review_settlement", {})]] * n
+
+
+def test_last_reply_repeating_the_question_is_accepted():
+    """Live b78992d turn 7: a repeated question was rejected and no accepted reply followed."""
+    s = fresh()
+    s["last_agent_text"] = "Roz ke kitne paise milte the?"
+    m = ScriptedModel([_stall(agent.MAX_STEPS - 1) + [[say("Roz ke kitne paise milte the?")]]])
+    r = agent.turn(s, "pata nahi", chat=m)
+    assert r is not None and m.final_calls == 1
+
+
+def test_last_reply_with_two_questions_is_trimmed_not_rejected():
+    """Live b78992d turn 1: a two-question reply was rejected and the turn never finished."""
+    s = fresh()
+    m = ScriptedModel([_stall(agent.MAX_STEPS - 1) + [[say("Kitne din kaam kiya? Roz kitna milta tha?")]]])
+    r = agent.turn(s, "hello", chat=m)
+    assert r is not None and r["agent_text"].count("?") == 1
+    assert s["turns"][-1]["guarded"] == "one question (trimmed)"
+
+
+def test_last_reply_marked_ready_too_early_is_sent_as_a_question():
+    s = fresh()
+    m = ScriptedModel([_stall(agent.MAX_STEPS - 1) + [[say("Kitne din kaam kiya?", ready=True)]]])
+    r = agent.turn(s, "hello", chat=m)
+    assert r is not None and s["state"] != c.CONFIRM and "?" in r["agent_text"]
+
+
+def test_tool_budget_used_up_still_lets_respond_through():
+    s = fresh()
+    first = [[("review_settlement", {})] * agent.MAX_TOOL_CALLS]
+    m = ScriptedModel([first + [[say("Kitne din kaam kiya?")]]])
+    r = agent.turn(s, "hello", chat=m)
+    assert r is not None and m.final_calls == 1 and m.calls == 2
+
+
+def test_little_time_left_makes_the_next_call_the_last():
+    import time
+    s = fresh()
+    m = ScriptedModel([[[say("Kitne din kaam kiya?")]]])      # forced respond, as tool_choice makes the API do
+    m.deadline = time.monotonic() + agent.LAST_CALL_S - 1
+    r = agent.turn(s, "hello", chat=m)
+    assert r is not None and m.final_calls == 1 and m.calls == 1
+
+
+def test_invented_numbers_are_still_refused_on_the_last_step():
+    s = fresh()
+    m = ScriptedModel([_stall(agent.MAX_STEPS - 1) + [[say("Aapke 6832 bante hain.")]]])
+    assert agent.turn(s, "hello", chat=m) is None
