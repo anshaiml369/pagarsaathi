@@ -250,6 +250,8 @@ def health():
                     "key_set": llm or voice,
                     "llm": llm,
                     "llm_provider": agent_llm.provider_name(),
+                    # the deployed commit (Railway sets RAILWAY_GIT_COMMIT_SHA), so a check can compare it with main
+                    "commit": (os.getenv("RAILWAY_GIT_COMMIT_SHA") or "")[:7] or None,
                     "voice": voice,
                     "stt": False,        # by design: Wispr Flow does speech-to-text on the device
                     "mode": "live" if (llm or voice) else "keyless",

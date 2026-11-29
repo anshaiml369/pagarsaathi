@@ -25,7 +25,14 @@
       "speaker": "simran_en_conversation",
       "language_code": "en-IN",
       "error": null,
-      "app_support": "voice_only"
+      "app_support": "full",
+      "live_e2e": {
+        "pass": true,
+        "outstanding": 700,
+        "script_lines": "6 of 6 Latin (the brief's English A1 has 5 worker lines)",
+        "run": "2026-11-29, commit d907352",
+        "evidence": "eval/results/live_en_e2e.txt"
+      }
     },
     "mr": {
       "pass": true,

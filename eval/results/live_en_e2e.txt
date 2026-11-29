@@ -1,0 +1,21 @@
+# Live en, LLM path, https://pagarsaathi.up.railway.app, one session, no resends, start {"language": "en-mix"}
+Agent [fallback] Latin=1.00: Hello, I am PagarSaathi. Tell me, what is the problem with your pay?
+
+Worker: I worked 5-6 months, 5 days a week.
+Agent  (6.9s, state=ASK_DAYS, lang=en-mix, source=llm, Latin=1.00): 5-6 months, 5 days a week — that is about 130 days. Is that correct?
+
+Worker: 700 per day.
+Agent  (5.1s, state=ASK_ADVANCE, lang=en-mix, source=llm, Latin=1.00): All right, 130 days. 700 a day. Did you get any advance before?
+
+Worker: No advance.
+Agent  (4.6s, state=ASK_PAYMENTS, lang=en-mix, source=llm, Latin=1.00): Okay, no advance received. How much payment have you received so far for this work?
+
+Worker: 90,300 received.
+Agent  (7.1s, state=CONFIRM, lang=en-mix, source=llm, Latin=1.00): Thanks for telling me ₹90,300 received so far. Let me confirm: 130 days, 700 rupees a day, no advance, 90300 rupees received. Is that correct? If there was overtime or a deduction, say that too.
+
+Worker: Yes.
+Agent  (6.8s, state=ASK_SEND, lang=en-mix, source=llm, Latin=1.00): Total earned 91000 rupees. Advance 0 rupees, received so far 90300 rupees, total received 90300 rupees. Outstanding 700 rupees. What should I do now: send the message, file a complaint, or only save the case?
+
+outstanding: 700 (expected 700) | days: 130 | state: ASK_SEND
+agent lines in Latin (>60% of letters): 6 of 6
+RESULT: PASS
