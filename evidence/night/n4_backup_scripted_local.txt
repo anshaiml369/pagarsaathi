@@ -1,0 +1,2 @@
+$ backup http://localhost:5050/?mode=scripted, clicked हिन्दी
+turn requests: 5 | outstanding on card: ₹700 | checklist visible: True | after 40s

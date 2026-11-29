@@ -1,0 +1,6 @@
+$ pytest -q tests/test_actions.py tests/test_language_hold.py tests/test_a1_regression.py tests/test_gujarati.py tests/test_english.py tests/test_mirroring.py tests/test_rephrase_fallback.py tests/test_edit_path.py tests/test_llm_path.py
+
+
+no tests ran in 0.00s
+$ (same list, tests/test_rephrase_guard.py in place of the missing tests/test_rephrase_fallback.py)
+112 passed in 1.93s

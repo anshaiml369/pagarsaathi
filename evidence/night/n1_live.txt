@@ -1,0 +1,10 @@
+$ curl -s https://pagarsaathi.up.railway.app/health
+{"commit":"766fb11","key_set":true,"languages":["hi","en-mix","mr","gu"],"llm":true,"llm_provider":"openai","missing":[],"mode":"live","status":"ok","stt":false,"voice":true}
+
+$ curl -s https://pagarsaathi.up.railway.app/ | grep -c 'data-lang'
+4
+data-lang="hi" data-lang="en-mix" data-lang="mr" data-lang="gu" 
+<body class="choosing"
+$ git rev-parse --short HEAD; git rev-parse --short origin/main
+766fb11
+766fb11

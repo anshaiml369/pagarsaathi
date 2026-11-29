@@ -1,0 +1,11 @@
+$ pdfinfo PITCH_DECK.pdf | grep -E "Pages|File size"
+Pages:           11
+File size:       142086 bytes
+$ ls -l PITCH_DECK.pdf
+142086 bytes = 0.135504 MB
+$ pdftotext PITCH_DECK.pdf - | grep -n "5,498\|PS-2026-0005\|three independent"
+35:The agent turns ₹5,000 a week into ₹833 a day (6 working days, said back to the worker), reads every number back, and Python ends at ₹5,498
+37:Then three independent actions, ticked together, one Do it: a WhatsApp message, a complaint draft, and saving the case. The saved case gets a
+39:reference PS-2026-0005, live run on deployment 3291798].
+$ pdftotext PITCH_DECK.pdf - | grep -c "₹700 owed"
+0

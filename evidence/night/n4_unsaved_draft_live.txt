@@ -1,0 +1,13 @@
+live: 3291798 | path: rules (mode=scripted), no LLM or voice calls
+state: ASK_SEND outstanding: 700
+saved row: None | case_hash_used: bbf62a6dc99ecc27
+message last line: Case ID (sha256): bbf62a6dc99e
+--- draft (no save) ---
+Complaint — wage dispute (draft)
+Worker statement: I worked 130 days and ₹700 of my wages is still unpaid.
+Employer / contractor: not stated
+Period: 130 working days, this period
+Amount outstanding: ₹700 (earned ₹91,000, received ₹90,300)
+Case hash: bbf62a6dc99ecc27
+Prepared with PagarSaathi. Labour helpline: India Labourline 1800 1800 999.
+(Unsaved draft. Case hash: bbf62a6dc99e… Save the case to keep this record.)

@@ -39,13 +39,13 @@ def sentence():
     if failed:
         parts.append(f"Not offered, live voice check failed: {names(failed)}.")
     if no_voice:
-        parts.append(f"Not offered: {names(no_voice)} — no voice on the TTS model we use (Sarvam Bulbul v4-flash).")
+        parts.append(f"Not offered: {names(no_voice)} — no voice on the TTS model we use (Sarvam Bulbul `v4-flash`).")
     for c in offered:
         gap = res[c].get("live_e2e", {}).get("gap")
         if gap:
             parts.append(f"Known gap in the live {LANGS[c]['name']} run, which reached the right amount: {gap}.")
-    parts.append("Each reply follows the language of the worker's most recent message when it is offered; "
-                 "otherwise the agent uses Hindi.")
+    parts.append("The worker picks the language on the first screen; it is held for the whole session and changes "
+                 "only when the worker asks for another one.")
     return " ".join(parts)
 
 

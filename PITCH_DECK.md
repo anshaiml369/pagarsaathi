@@ -40,11 +40,13 @@ For daily-wage workers paid by word of mouth, and for the union or legal-aid vol
 
 **What you will see next is the live app, not a video.**
 
-The worker says one sentence with a context line and every number in it, in the way people talk:
+The worker chooses English on the first screen and says four short lines, the way people talk, with Wispr Flow:
 
-> "thekedar bhaag gaya, 5-6 mahine hafte mein 5 din kaam kiya, roz 700, advance nahi, 90,300 mila" **[SOURCED: the worker line used in the live run, EVALUATION.md]**
+> "This week I worked 6 days." · "They pay me ₹5,000 a week." · "I also did 7 hours of overtime at ₹500 per hour." · "I took ₹3,000 advance. I got nothing else." **[SOURCED: live run on deployment 3291798, evidence/night/n4_live_compound.json]**
 
-The agent acknowledges the worker, works out 130 days, and asks "Sahi hai?". Then it reads everything back and ends at **₹700 owed** **[SOURCED: live run on deployment 0c71d09, EVALUATION.md]**.
+The agent turns ₹5,000 a week into ₹833 a day (6 working days, said back to the worker), reads every number back, and Python ends at **₹5,498 owed** (6 × ₹833 + 7 × ₹500 − ₹3,000) **[SOURCED: live run on deployment 3291798, evidence/night/n4_live_compound.json]**.
+
+Then three independent actions, ticked together, one Do it: a WhatsApp message, a complaint draft, and saving the case. The saved case gets a reference ID, listed on /cases with its own page, and the message, the draft and the saved case carry the same sha256 hash **[SOURCED: reference PS-2026-0005, live run on deployment 3291798]**.
 
 ---
 
@@ -78,7 +80,7 @@ Every agent line shows its source: `Text: LLM` or `Text: Rules`, plus the voice 
 
 If Sarvam raises its price or goes down, the rules path still completes the case, and the case record is still hashed and stored. There is no worker audio to store: Wispr Flow turns speech into text on the device. The voice providers are an experience layer; the arithmetic and the case record do not depend on them.
 
-<!-- lang-line -->Languages: Hindi, Marathi, Gujarati and English. Not offered, voice verified but the app's fixed lines are not translated: Bengali, Kannada, Punjabi, Tamil and Telugu. Not offered: Malayalam and Odia — no voice on the TTS model we use (Sarvam Bulbul v4-flash). Each reply follows the language of the worker's most recent message when it is offered; otherwise the agent uses Hindi.<!-- /lang-line -->
+<!-- lang-line -->Languages: Hindi, Marathi, Gujarati and English. Not offered, voice verified but the app's fixed lines are not translated: Bengali, Kannada, Punjabi, Tamil and Telugu. Not offered: Malayalam and Odia — no voice on the TTS model we use (Sarvam Bulbul `v4-flash`). The worker picks the language on the first screen; it is held for the whole session and changes only when the worker asks for another one.<!-- /lang-line -->
 
 <!-- lang-note -->Translation note: the English, Gujarati, Marathi and Hindi UI strings were produced by the build and verified by a live conversation reaching the correct amount. A native-speaker review is planned before the finale.<!-- /lang-note -->
 

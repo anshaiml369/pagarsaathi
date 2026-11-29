@@ -10,9 +10,9 @@ Built for the *India Runs on Voice* hackathon (Scaler × Wispr Flow).
 >
 > **Open http://localhost:5050** after `docker compose up`. The port is 5050 (declared in docker-compose.yml), not 3000. It is not 5000 because macOS AirPlay Receiver already listens on port 5000.
 >
-> **Voice input is Wispr Flow dictation on the device** — Mac: double-tap Fn; iPhone: Wispr Flow keyboard. The app receives text. It has no microphone button and no speech-to-text, with or without keys, so a broken mic is never shown; a Hinglish caption above the answer box says how to speak. Sarvam provides only the agent's spoken output; without `SARVAM_API_KEY` the agent speaks with recorded clips or the browser's voice.
+> **Voice input is Wispr Flow dictation on the device** — Mac: double-tap Fn; iPhone: Wispr Flow keyboard. The app receives text. It has no microphone button and no speech-to-text, with or without keys, so a broken mic is never shown; a caption above the answer box, in the chosen language, says how to speak (Mac: Fn twice; iPhone: the keyboard mic), and `/health` shows `"stt": false`. Sarvam provides only the agent's spoken output; without `SARVAM_API_KEY` the agent speaks with recorded clips or the browser's voice.
 >
-> <!-- lang-line -->Languages: Hindi, Marathi, Gujarati and English. Not offered, voice verified but the app's fixed lines are not translated: Bengali, Kannada, Punjabi, Tamil and Telugu. Not offered: Malayalam and Odia — no voice on the TTS model we use (Sarvam Bulbul v4-flash). Each reply follows the language of the worker's most recent message when it is offered; otherwise the agent uses Hindi.<!-- /lang-line -->
+> <!-- lang-line -->Languages: Hindi, Marathi, Gujarati and English. Not offered, voice verified but the app's fixed lines are not translated: Bengali, Kannada, Punjabi, Tamil and Telugu. Not offered: Malayalam and Odia — no voice on the TTS model we use (Sarvam Bulbul `v4-flash`). The worker picks the language on the first screen; it is held for the whole session and changes only when the worker asks for another one.<!-- /lang-line -->
 >
 > <!-- lang-note -->Translation note: the English, Gujarati, Marathi and Hindi UI strings were produced by the build and verified by a live conversation reaching the correct amount. A native-speaker review is planned before the finale.<!-- /lang-note -->
 
@@ -181,7 +181,7 @@ The language sentence and the translation note at the top of this README are gen
 
 ## Helpline
 
-1916 is a state police helpline, not a labour grievance line. PagarSaathi uses India Labourline 1800 1800 999, which is the sourced labour helpline.
+India Labourline 1800 1800 999. 1916 is a police helpline, not a labour line.
 
 The result card, the complaint draft and the case page have a tap-to-call link captioned "India Labourline (toll-free)" (in the session language), plus the SAMADHAN portal. Only numbers we could source are used:
 - **India Labourline 1800 1800 999** (`tel:18001800999`), a helpline for informal workers that helps recover unpaid wages ([The Leaflet](https://theleaflet.in/india-labourline-launched-a-new-national-labour-helpline-to-serve-indias-informal-workers), [The Mooknayak](https://en.themooknayak.com/labourer/india-labour-line-helps-788-laborers-to-claim-outstanding-wages-of-rs-1-crore-34-lakhs)).
