@@ -266,6 +266,9 @@ LIVE_MANY = [  # replies from live smoke test 78b6a4f, each asking several thing
     "रोज़ की मज़दूरी कितनी थी? आपको इस हफ्ते कितने पैसे मिले और कोई एडवांस लिया था क्या?",
     "समझ गया, आपने 4 दिन काम किया और 2 दिन ओवरटाइम किया। ओवरटाइम कुल कितने घंटे किया था और ओवरटाइम का कितना रेट मिलता है?",
     "आपको इस हफ्ते कितने पैसे मिले? और कितने दिन काम किया था, और कितने रुपये मिलते हैं रोज़?",
+    # live 16fb765, first reply: the second sentence asks two things with no question mark
+    "आपको इस हफ्ते कितने पैसे मिले? कृपया बताएं कि कुल कितने दिन काम किया और रोज़ का कितना मिलता था।",
+    "Kripya bataiye ki kitne din kaam kiya aur roz kitna milta tha.",
 ]
 
 
@@ -278,7 +281,9 @@ def test_several_questions_are_counted_and_trimmed_to_one(line):
 @pytest.mark.parametrize("line", ["धन्यवाद, ओवरटाइम का रेट मिल गया। ओवरटाइम कुल कितने घंटे किया था?",
                                   "Theek hai. Kya yeh 3000 aapki mazdoori se kaate gaye?",
                                   "2 + 2 = 4 hota hai. Ab bataiye, roz kitne rupaye milte hain?",
-                                  "6 din ya 7 din?"])
+                                  "6 din ya 7 din?",
+                                  "कृपया बताएं कि कुल कितने दिन काम किया।",
+                                  "मैं अभी बताता हूँ कि कितना बनता है। रोज़ का कितना मिलता था?"])
 def test_one_question_is_left_alone(line):
     assert len(agent._asks(line)) == 1
 

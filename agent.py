@@ -550,6 +550,14 @@ _QWORDS = {"kitna", "kitne", "kitni", "kab", "kaun", "kaunsa", "kya", "kaise", "
            "કેટલા", "કેટલી", "કેટલું", "ક્યારે", "શું", "કોણ"}
 _AND = r"\s+(?:और|aur|and|ani|आणि|અને|या|ya|or)\s+|,\s*"
 _SENT = r"(?<=[.?!।？])\s+"
+# "कृपया बताएं कि कितने दिन…" asks without a question mark (live 16fb765, first reply)
+_TELL = {"बताएं", "बताएँ", "बतायें", "बताइए", "बताइये", "बताओ", "bataiye", "bataye", "batayein", "batao", "bataen",
+         "सांगा", "सांगाल", "કહો", "જણાવો", "tell"}
+
+
+def _is_ask(sent):
+    words = {unicodedata.normalize("NFC", w) for w in tokens(sent)}
+    return sent.rstrip().endswith(("?", "？")) or bool(words & _TELL and words & _QWORDS)
 
 
 def _asks(line):
@@ -557,9 +565,9 @@ def _asks(line):
     "aur / और / and" that each have a question word ("kitne ghante kiya aur rate kitna hai?" = 2)."""
     out = []
     for sent in re.split(_SENT, str(line or "").strip()):
-        if not sent.rstrip().endswith(("?", "？")):
+        if not _is_ask(sent):
             continue
-        parts = [p for p in re.split(_AND, sent.rstrip("?？ ")) if p.strip()]
+        parts = [p for p in re.split(_AND, sent.rstrip("?？.।! ")) if p.strip()]
         asking = [p for p in parts if {unicodedata.normalize("NFC", w) for w in tokens(p)} & _QWORDS]
         out += asking or [sent]
     return out
@@ -569,10 +577,10 @@ def one_question(line):
     """Python's trim: the statements before the first question, then only the first thing it asks."""
     kept = []
     for sent in re.split(_SENT, str(line or "").strip()):
-        if not sent.rstrip().endswith(("?", "？")):
+        if not _is_ask(sent):
             kept.append(sent)
             continue
-        body = sent.rstrip("?？ ")
+        body = sent.rstrip("?？.।! ")
         parts = [p for p in re.split(_AND, body) if p.strip()]
         first = next((p for p in parts if {unicodedata.normalize("NFC", w) for w in tokens(p)} & _QWORDS), None)
         # keep the sentence up to the end of its first asking clause ("Ab bataiye, roz kitne milte hain")
