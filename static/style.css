@@ -328,3 +328,5 @@ body { padding-bottom: 48px; }
 
 /* blocks the page scrolls to land below the sticky question */
 #answer-form, #preview-wrap, #draft-wrap { scroll-margin-top: calc(var(--qh) + 8px); }
+
+.answer-caption { margin: -2px 0 6px; font-size: 14px; color: var(--ink); }

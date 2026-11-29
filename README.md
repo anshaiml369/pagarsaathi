@@ -55,6 +55,12 @@ The worker speaks, and the words land in PagarSaathi's text box. **The app recei
 
 Setup steps are in [`WISPR_FLOW_SETUP.md`](WISPR_FLOW_SETUP.md).
 
+**How voice works.**
+- **Voice in** is Wispr Flow dictation on the device: double-tap Fn on a Mac, or the Wispr Flow keyboard on an iPhone. The app receives text.
+- **Voice out** is Sarvam, which speaks the agent's lines.
+- **The app has no microphone or recording code of its own,** so `/health` always shows `"stt": false`. The big "Bolo" button (a chat icon, not a mic) starts the conversation, then puts the cursor in the answer box. Under the box it says "Wispr Flow se bolein (Mac: Fn do baar · iPhone: keyboard mein mic)". A button that pretends to record is never shown.
+- **Without `SARVAM_API_KEY`,** only voice out changes: recorded clips play, then the browser's own voice.
+
 | Part | With keys | With no keys |
 |---|---|---|
 | Voice in | Wispr Flow (OS-level dictation) | Same: Wispr Flow needs no key |
