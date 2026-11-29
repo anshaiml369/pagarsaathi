@@ -211,10 +211,19 @@ def voice_check(code):
         return jsonify({"code": code, "pass": False, "error": "rate limited"}), 429
     if not env_key("SARVAM_API_KEY"):
         return jsonify({"code": code, "pass": False, "error": "key not set"})
-    name = sarvam_tts.synthesize(lang["check"], env_key("SARVAM_API_KEY"), TTS_DIR, app.logger, code)
-    size = os.path.getsize(os.path.join(TTS_DIR, name)) if name else 0
-    return jsonify({"code": code, "pass": size > 2000, "bytes": size, "speaker": lang["tts_speaker"],
-                    "language_code": lang["stt"], "error": None if name else "tts failed"})
+    name, error = sarvam_tts.audio_name(lang["check"], code), None
+    path = os.path.join(TTS_DIR, name)
+    if not os.path.exists(path):                     # cached after the first success
+        try:
+            audio = sarvam_tts._request(lang["check"], env_key("SARVAM_API_KEY"), code)
+            with open(path, "wb") as f:
+                f.write(audio)
+        except Exception as e:                       # report Sarvam's status, never the key
+            status = getattr(getattr(e, "response", None), "status_code", None)
+            error = f"sarvam HTTP {status}" if status else f"tts failed ({type(e).__name__})"
+    size = os.path.getsize(path) if os.path.exists(path) else 0
+    return jsonify({"code": code, "pass": size > 2000 and not error, "bytes": size,
+                    "speaker": lang["tts_speaker"], "language_code": lang["stt"], "error": error})
 
 
 @app.route("/health")
