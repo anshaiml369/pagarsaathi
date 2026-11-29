@@ -16,6 +16,8 @@ from dotenv import load_dotenv
 from flask import Flask, jsonify, render_template, request
 from werkzeug.middleware.proxy_fix import ProxyFix
 
+import agent
+import feedback
 import agent_llm
 import audit
 import conversation
@@ -65,6 +67,33 @@ def agent_audio(agent_text, speak_text, scripted, lang="hi"):
     name = sarvam_tts.synthesize(speak_text, env_key("SARVAM_API_KEY"), TTS_DIR, app.logger, lang)
     app.logger.info("tts sarvam %s in %.2fs", "ok" if name else "FAILED", time.time() - started)
     return (f"/static/tts/{name}", "sarvam") if name else (None, None)
+
+
+def agent_enabled():
+    """The tool-using agent runs whenever an LLM key is set (PAGARSAATHI_AGENT=off turns it off)."""
+    return agent_llm.enabled() and os.getenv("PAGARSAATHI_AGENT", "on").lower() != "off"
+
+
+def voice_plan(reply, audio_url, audio_source, session):
+    """Every turn ends in speech or in a logged voice_off with its reason, never silently.
+    The browser speaks when there is no clip (its own voice), so the server names that plan."""
+    if not (reply.get("speak_text") or "").strip():
+        reply["speak_text"] = reply.get("agent_text") or ""
+    if not reply["speak_text"].strip():
+        plan, reason = "none", "empty line"
+    elif audio_url:
+        plan, reason = audio_source, None
+    else:
+        plan = "browser"
+        reason = None
+        if env_key("SARVAM_API_KEY") and not reply.get("_scripted"):
+            reason = "sarvam unavailable for this line; browser voice instead"
+    if plan == "none" and session.get("turns"):
+        session["turns"][-1]["voice_off"] = reason
+    if plan == "none":
+        app.logger.warning("voice_off session=%s reason=%s", session["id"][:8], reason)
+        feedback.record("voice_off", reason=reason, state=reply.get("state"))
+    return {"plan": plan, "note": reason}
 
 
 def rate_limited():
@@ -122,7 +151,10 @@ def save_sealed(session, source):
 def respond(session, reply, scripted, heard=None, text_source="rules"):
     """text_source: "llm" when the LLM read the message and wrote the reply, "rules" for the
     built-in state machine. Shown in the UI as a provenance badge."""
-    policy_source = "llm" if text_source == "llm" else "fallback"
+    policy_source = "llm" if text_source in ("llm", "agent") else "fallback"
+    reply = conversation.guard_repeat(session, reply, text_source)   # one repeat guard for every path
+    if reply.get("save") and session.get("ledger"):
+        agent.confirm_all(session)                 # the worker said yes to the read-back
     if reply.pop("save", False) and session["case"]:
         save_sealed(session, policy_source)
     if reply.get("delete"):
@@ -136,6 +168,7 @@ def respond(session, reply, scripted, heard=None, text_source="rules"):
         reply["agent_text"] = reply["speak_text"]            # Hindi typed in Devanagari: show the Devanagari line
         session["last_agent_text"] = reply["agent_text"]
     audio_url, audio_source = agent_audio(reply["agent_text"], reply["speak_text"], scripted, lang)
+    voice = voice_plan(reply, audio_url, audio_source, session)
     row = database.get_case(session["id"]) if session.get("case_id") else None
     prior = database.get_case(session["followup_of"]) if session.get("followup_of") else None
     return jsonify({
@@ -144,6 +177,10 @@ def respond(session, reply, scripted, heard=None, text_source="rules"):
         "speak_text": reply["speak_text"],
         "agent_audio_url": audio_url,
         "audio_source": audio_source,
+        "voice": voice,                            # {"plan": sarvam|recorded|browser|none, "note": why}
+        "turn_no": len(session.get("turns", [])),  # the browser speaks each new turn, even a repeated line
+        "agent_tools": reply.get("agent_tools") or [],
+        "decision": reply.get("decision"),
         "voice_lang": lang,
         "language": session.get("language", "hi"),
         "language_beta": session.get("language", "hi") in language.BETA,
@@ -310,7 +347,11 @@ def turn():
     reply, source, started = None, "rules", time.time()
     python_only = session["state"] in (conversation.FOLLOWUP, conversation.ASK_EXTRAS)
     session.pop("llm_error", None)
-    if not scripted and agent_llm.enabled() and not python_only:
+    if not scripted and agent_enabled() and not python_only and agent.handles(session, text):
+        reply = agent.turn(session, text, log=app.logger)      # the tool-using agent (agent.py)
+        if reply is not None:
+            source = "agent"
+    if reply is None and not scripted and agent_llm.enabled() and not python_only:
         decision = conversation.decide_mirrored(
             session, text, lambda s_, t_, nudge=None: agent_llm.decide(s_, t_, app.logger, nudge=nudge))
         if decision:

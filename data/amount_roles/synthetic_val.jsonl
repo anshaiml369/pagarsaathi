@@ -1,0 +1,640 @@
+{"text": "dekhiye 21 days of work this month.", "value": 21, "label": "regular_days", "template": 5, "source": "synthetic"}
+{"text": "17 days of work this month tha", "value": 17, "label": "regular_days", "template": 5, "source": "synthetic"}
+{"text": "haan, 9 days of work this month hai", "value": 9, "label": "regular_days", "template": 5, "source": "synthetic"}
+{"text": "toh 13 days of work this month", "value": 13, "label": "regular_days", "template": 5, "source": "synthetic"}
+{"text": "13 days of work this month ji", "value": 13, "label": "regular_days", "template": 5, "source": "synthetic"}
+{"text": "dekhiye 10 days of work this month tha", "value": 10, "label": "regular_days", "template": 5, "source": "synthetic"}
+{"text": "aur 19 days of work this month hai", "value": 19, "label": "regular_days", "template": 5, "source": "synthetic"}
+{"text": "toh 22 days of work this month सही है", "value": 22, "label": "regular_days", "template": 5, "source": "synthetic"}
+{"text": "हाँ, 25 days of work this month samjhe?", "value": 25, "label": "regular_days", "template": 5, "source": "synthetic"}
+{"text": "sahab, 5 days of work this month hai", "value": 5, "label": "regular_days", "template": 5, "source": "synthetic"}
+{"text": "aur 2 days of work this month सही है", "value": 2, "label": "regular_days", "template": 5, "source": "synthetic"}
+{"text": "aur 24 days of work this month hai", "value": 24, "label": "regular_days", "template": 5, "source": "synthetic"}
+{"text": "aur 30 days of work this month na", "value": 30, "label": "regular_days", "template": 5, "source": "synthetic"}
+{"text": "19 days of work this month.", "value": 19, "label": "regular_days", "template": 5, "source": "synthetic"}
+{"text": "3 days of work this month", "value": 3, "label": "regular_days", "template": 5, "source": "synthetic"}
+{"text": "हाँ, 5 days of work this month tha", "value": 5, "label": "regular_days", "template": 5, "source": "synthetic"}
+{"text": "actually 13 days of work this month na", "value": 13, "label": "regular_days", "template": 5, "source": "synthetic"}
+{"text": "2 days of work this month na", "value": 2, "label": "regular_days", "template": 5, "source": "synthetic"}
+{"text": "dekhiye 22 days of work this month samjhe?", "value": 22, "label": "regular_days", "template": 5, "source": "synthetic"}
+{"text": "9 days of work this month samjhe?", "value": 9, "label": "regular_days", "template": 5, "source": "synthetic"}
+{"text": "haan, 26 days of work this month na", "value": 26, "label": "regular_days", "template": 5, "source": "synthetic"}
+{"text": "aur 29 days of work this month tha", "value": 29, "label": "regular_days", "template": 5, "source": "synthetic"}
+{"text": "aur 22 days of work this month tha", "value": 22, "label": "regular_days", "template": 5, "source": "synthetic"}
+{"text": "actually 24 days of work this month ji", "value": 24, "label": "regular_days", "template": 5, "source": "synthetic"}
+{"text": "haan, 26 days of work this month ji", "value": 26, "label": "regular_days", "template": 5, "source": "synthetic"}
+{"text": "dekhiye 8 days of work this month.", "value": 8, "label": "regular_days", "template": 5, "source": "synthetic"}
+{"text": "actually 24 days of work this month samjhe?", "value": 24, "label": "regular_days", "template": 5, "source": "synthetic"}
+{"text": "बोला ना, 28 days of work this month tha", "value": 28, "label": "regular_days", "template": 5, "source": "synthetic"}
+{"text": "sahab, 16 days of work this month", "value": 16, "label": "regular_days", "template": 5, "source": "synthetic"}
+{"text": "dekhiye 20 days of work this month tha", "value": 20, "label": "regular_days", "template": 5, "source": "synthetic"}
+{"text": "ji 20 days of work this month bas", "value": 20, "label": "regular_days", "template": 5, "source": "synthetic"}
+{"text": "sahab, 9 days of work this month hai", "value": 9, "label": "regular_days", "template": 5, "source": "synthetic"}
+{"text": "actually 1 days of work this month", "value": 1, "label": "regular_days", "template": 5, "source": "synthetic"}
+{"text": "sahab, 16 days of work this month tha", "value": 16, "label": "regular_days", "template": 5, "source": "synthetic"}
+{"text": "dekhiye 23 days of work this month samjhe?", "value": 23, "label": "regular_days", "template": 5, "source": "synthetic"}
+{"text": "aur 10 days of work this month ji", "value": 10, "label": "regular_days", "template": 5, "source": "synthetic"}
+{"text": "actually 15 days of work this month samjhe?", "value": 15, "label": "regular_days", "template": 5, "source": "synthetic"}
+{"text": "haan, 25 days of work this month na", "value": 25, "label": "regular_days", "template": 5, "source": "synthetic"}
+{"text": "sahab, 7 days of work this month tha", "value": 7, "label": "regular_days", "template": 5, "source": "synthetic"}
+{"text": "actually 30 days of work this month", "value": 30, "label": "regular_days", "template": 5, "source": "synthetic"}
+{"text": "actually मी 10 दिवस काम केलं tha", "value": 10, "label": "regular_days", "template": 6, "source": "synthetic"}
+{"text": "aur मी 27 दिवस काम केलं samjhe?", "value": 27, "label": "regular_days", "template": 6, "source": "synthetic"}
+{"text": "बोला ना, मी 9 दिवस काम केलं.", "value": 9, "label": "regular_days", "template": 6, "source": "synthetic"}
+{"text": "dekhiye मी 30 दिवस काम केलं tha", "value": 30, "label": "regular_days", "template": 6, "source": "synthetic"}
+{"text": "haan, मी 19 दिवस काम केलं hai", "value": 19, "label": "regular_days", "template": 6, "source": "synthetic"}
+{"text": "aur मी 24 दिवस काम केलं ji", "value": 24, "label": "regular_days", "template": 6, "source": "synthetic"}
+{"text": "ji मी 12 दिवस काम केलं na", "value": 12, "label": "regular_days", "template": 6, "source": "synthetic"}
+{"text": "haan, मी 9 दिवस काम केलं bas", "value": 9, "label": "regular_days", "template": 6, "source": "synthetic"}
+{"text": "actually मी 8 दिवस काम केलं samjhe?", "value": 8, "label": "regular_days", "template": 6, "source": "synthetic"}
+{"text": "मी 13 दिवस काम केलं hai", "value": 13, "label": "regular_days", "template": 6, "source": "synthetic"}
+{"text": "actually मी 1 दिवस काम केलं samjhe?", "value": 1, "label": "regular_days", "template": 6, "source": "synthetic"}
+{"text": "sahab, मी 13 दिवस काम केलं hai", "value": 13, "label": "regular_days", "template": 6, "source": "synthetic"}
+{"text": "हाँ, मी 14 दिवस काम केलं सही है", "value": 14, "label": "regular_days", "template": 6, "source": "synthetic"}
+{"text": "haan, मी 11 दिवस काम केलं bas", "value": 11, "label": "regular_days", "template": 6, "source": "synthetic"}
+{"text": "हाँ, मी 1 दिवस काम केलं bas", "value": 1, "label": "regular_days", "template": 6, "source": "synthetic"}
+{"text": "बोला ना, मी 27 दिवस काम केलं tha", "value": 27, "label": "regular_days", "template": 6, "source": "synthetic"}
+{"text": "dekhiye मी 30 दिवस काम केलं", "value": 30, "label": "regular_days", "template": 6, "source": "synthetic"}
+{"text": "sahab, मी 29 दिवस काम केलं ji", "value": 29, "label": "regular_days", "template": 6, "source": "synthetic"}
+{"text": "haan, मी 12 दिवस काम केलं सही है", "value": 12, "label": "regular_days", "template": 6, "source": "synthetic"}
+{"text": "toh मी 13 दिवस काम केलं tha", "value": 13, "label": "regular_days", "template": 6, "source": "synthetic"}
+{"text": "बोला ना, मी 12 दिवस काम केलं ji", "value": 12, "label": "regular_days", "template": 6, "source": "synthetic"}
+{"text": "मी 28 दिवस काम केलं ji", "value": 28, "label": "regular_days", "template": 6, "source": "synthetic"}
+{"text": "मी 4 दिवस काम केलं ji", "value": 4, "label": "regular_days", "template": 6, "source": "synthetic"}
+{"text": "ji मी 21 दिवस काम केलं.", "value": 21, "label": "regular_days", "template": 6, "source": "synthetic"}
+{"text": "बोला ना, मी 9 दिवस काम केलं na", "value": 9, "label": "regular_days", "template": 6, "source": "synthetic"}
+{"text": "dekhiye मी 11 दिवस काम केलं bas", "value": 11, "label": "regular_days", "template": 6, "source": "synthetic"}
+{"text": "बोला ना, मी 26 दिवस काम केलं", "value": 26, "label": "regular_days", "template": 6, "source": "synthetic"}
+{"text": "बोला ना, मी 26 दिवस काम केलं na", "value": 26, "label": "regular_days", "template": 6, "source": "synthetic"}
+{"text": "dekhiye मी 18 दिवस काम केलं tha", "value": 18, "label": "regular_days", "template": 6, "source": "synthetic"}
+{"text": "बोला ना, मी 2 दिवस काम केलं samjhe?", "value": 2, "label": "regular_days", "template": 6, "source": "synthetic"}
+{"text": "ji मी 20 दिवस काम केलं ji", "value": 20, "label": "regular_days", "template": 6, "source": "synthetic"}
+{"text": "मी 16 दिवस काम केलं na", "value": 16, "label": "regular_days", "template": 6, "source": "synthetic"}
+{"text": "ji मी 5 दिवस काम केलं samjhe?", "value": 5, "label": "regular_days", "template": 6, "source": "synthetic"}
+{"text": "हाँ, मी 14 दिवस काम केलं ji", "value": 14, "label": "regular_days", "template": 6, "source": "synthetic"}
+{"text": "sahab, मी 10 दिवस काम केलं ji", "value": 10, "label": "regular_days", "template": 6, "source": "synthetic"}
+{"text": "dekhiye मी 13 दिवस काम केलं ji", "value": 13, "label": "regular_days", "template": 6, "source": "synthetic"}
+{"text": "aur मी 16 दिवस काम केलं सही है", "value": 16, "label": "regular_days", "template": 6, "source": "synthetic"}
+{"text": "ji मी 4 दिवस काम केलं hai", "value": 4, "label": "regular_days", "template": 6, "source": "synthetic"}
+{"text": "dekhiye मी 3 दिवस काम केलं na", "value": 3, "label": "regular_days", "template": 6, "source": "synthetic"}
+{"text": "actually मी 29 दिवस काम केलं na", "value": 29, "label": "regular_days", "template": 6, "source": "synthetic"}
+{"text": "हाँ, overtime on 2 days.", "value": 2, "label": "overtime_days", "template": 13, "source": "synthetic"}
+{"text": "हाँ, overtime on 4 days.", "value": 4, "label": "overtime_days", "template": 13, "source": "synthetic"}
+{"text": "aur overtime on 4 days samjhe?", "value": 4, "label": "overtime_days", "template": 13, "source": "synthetic"}
+{"text": "aur overtime on 4 days", "value": 4, "label": "overtime_days", "template": 13, "source": "synthetic"}
+{"text": "बोला ना, overtime on 1 days.", "value": 1, "label": "overtime_days", "template": 13, "source": "synthetic"}
+{"text": "sahab, overtime on 5 days.", "value": 5, "label": "overtime_days", "template": 13, "source": "synthetic"}
+{"text": "toh overtime on 4 days tha", "value": 4, "label": "overtime_days", "template": 13, "source": "synthetic"}
+{"text": "ji overtime on 5 days hai", "value": 5, "label": "overtime_days", "template": 13, "source": "synthetic"}
+{"text": "overtime on 1 days tha", "value": 1, "label": "overtime_days", "template": 13, "source": "synthetic"}
+{"text": "toh overtime on 1 days hai", "value": 1, "label": "overtime_days", "template": 13, "source": "synthetic"}
+{"text": "ji overtime on 3 days", "value": 3, "label": "overtime_days", "template": 13, "source": "synthetic"}
+{"text": "overtime on 1 days hai", "value": 1, "label": "overtime_days", "template": 13, "source": "synthetic"}
+{"text": "overtime on 6 days tha", "value": 6, "label": "overtime_days", "template": 13, "source": "synthetic"}
+{"text": "हाँ, overtime on 5 days.", "value": 5, "label": "overtime_days", "template": 13, "source": "synthetic"}
+{"text": "haan, overtime on 5 days सही है", "value": 5, "label": "overtime_days", "template": 13, "source": "synthetic"}
+{"text": "dekhiye overtime on 1 days.", "value": 1, "label": "overtime_days", "template": 13, "source": "synthetic"}
+{"text": "haan, overtime on 2 days", "value": 2, "label": "overtime_days", "template": 13, "source": "synthetic"}
+{"text": "haan, overtime on 1 days ji", "value": 1, "label": "overtime_days", "template": 13, "source": "synthetic"}
+{"text": "haan, overtime on 4 days hai", "value": 4, "label": "overtime_days", "template": 13, "source": "synthetic"}
+{"text": "dekhiye overtime on 1 days ji", "value": 1, "label": "overtime_days", "template": 13, "source": "synthetic"}
+{"text": "हाँ, overtime on 3 days सही है", "value": 3, "label": "overtime_days", "template": 13, "source": "synthetic"}
+{"text": "overtime on 3 days bas", "value": 3, "label": "overtime_days", "template": 13, "source": "synthetic"}
+{"text": "sahab, overtime on 3 days", "value": 3, "label": "overtime_days", "template": 13, "source": "synthetic"}
+{"text": "हाँ, overtime on 6 days bas", "value": 6, "label": "overtime_days", "template": 13, "source": "synthetic"}
+{"text": "aur overtime on 5 days samjhe?", "value": 5, "label": "overtime_days", "template": 13, "source": "synthetic"}
+{"text": "toh overtime on 3 days", "value": 3, "label": "overtime_days", "template": 13, "source": "synthetic"}
+{"text": "overtime on 4 days सही है", "value": 4, "label": "overtime_days", "template": 13, "source": "synthetic"}
+{"text": "haan, overtime on 5 days bas", "value": 5, "label": "overtime_days", "template": 13, "source": "synthetic"}
+{"text": "overtime on 4 days na", "value": 4, "label": "overtime_days", "template": 13, "source": "synthetic"}
+{"text": "dekhiye overtime on 5 days tha", "value": 5, "label": "overtime_days", "template": 13, "source": "synthetic"}
+{"text": "sahab, overtime on 5 days hai", "value": 5, "label": "overtime_days", "template": 13, "source": "synthetic"}
+{"text": "sahab, overtime on 2 days", "value": 2, "label": "overtime_days", "template": 13, "source": "synthetic"}
+{"text": "हाँ, overtime on 1 days samjhe?", "value": 1, "label": "overtime_days", "template": 13, "source": "synthetic"}
+{"text": "actually overtime on 1 days hai", "value": 1, "label": "overtime_days", "template": 13, "source": "synthetic"}
+{"text": "toh overtime on 4 days bas", "value": 4, "label": "overtime_days", "template": 13, "source": "synthetic"}
+{"text": "dekhiye overtime on 3 days.", "value": 3, "label": "overtime_days", "template": 13, "source": "synthetic"}
+{"text": "ji overtime on 4 days tha", "value": 4, "label": "overtime_days", "template": 13, "source": "synthetic"}
+{"text": "haan, overtime on 6 days samjhe?", "value": 6, "label": "overtime_days", "template": 13, "source": "synthetic"}
+{"text": "aur overtime on 6 days tha", "value": 6, "label": "overtime_days", "template": 13, "source": "synthetic"}
+{"text": "बोला ना, overtime on 1 days सही है", "value": 1, "label": "overtime_days", "template": 13, "source": "synthetic"}
+{"text": "हाँ, 37 तास ओव्हरटाइम tha", "value": 37, "label": "overtime_hours", "template": 24, "source": "synthetic"}
+{"text": "aur 23 तास ओव्हरटाइम सही है", "value": 23, "label": "overtime_hours", "template": 24, "source": "synthetic"}
+{"text": "बोला ना, 23 तास ओव्हरटाइम tha", "value": 23, "label": "overtime_hours", "template": 24, "source": "synthetic"}
+{"text": "बोला ना, 9 तास ओव्हरटाइम bas", "value": 9, "label": "overtime_hours", "template": 24, "source": "synthetic"}
+{"text": "dekhiye 37 तास ओव्हरटाइम सही है", "value": 37, "label": "overtime_hours", "template": 24, "source": "synthetic"}
+{"text": "actually 14 तास ओव्हरटाइम ji", "value": 14, "label": "overtime_hours", "template": 24, "source": "synthetic"}
+{"text": "dekhiye 24 तास ओव्हरटाइम सही है", "value": 24, "label": "overtime_hours", "template": 24, "source": "synthetic"}
+{"text": "sahab, 4 तास ओव्हरटाइम", "value": 4, "label": "overtime_hours", "template": 24, "source": "synthetic"}
+{"text": "ji 23 तास ओव्हरटाइम.", "value": 23, "label": "overtime_hours", "template": 24, "source": "synthetic"}
+{"text": "haan, 10 तास ओव्हरटाइम.", "value": 10, "label": "overtime_hours", "template": 24, "source": "synthetic"}
+{"text": "aur 19 तास ओव्हरटाइम hai", "value": 19, "label": "overtime_hours", "template": 24, "source": "synthetic"}
+{"text": "actually 37 तास ओव्हरटाइम samjhe?", "value": 37, "label": "overtime_hours", "template": 24, "source": "synthetic"}
+{"text": "ji 17 तास ओव्हरटाइम bas", "value": 17, "label": "overtime_hours", "template": 24, "source": "synthetic"}
+{"text": "toh 26 तास ओव्हरटाइम.", "value": 26, "label": "overtime_hours", "template": 24, "source": "synthetic"}
+{"text": "actually 21 तास ओव्हरटाइम na", "value": 21, "label": "overtime_hours", "template": 24, "source": "synthetic"}
+{"text": "dekhiye 15 तास ओव्हरटाइम samjhe?", "value": 15, "label": "overtime_hours", "template": 24, "source": "synthetic"}
+{"text": "sahab, 10 तास ओव्हरटाइम samjhe?", "value": 10, "label": "overtime_hours", "template": 24, "source": "synthetic"}
+{"text": "हाँ, 39 तास ओव्हरटाइम na", "value": 39, "label": "overtime_hours", "template": 24, "source": "synthetic"}
+{"text": "बोला ना, 17 तास ओव्हरटाइम na", "value": 17, "label": "overtime_hours", "template": 24, "source": "synthetic"}
+{"text": "ji 15 तास ओव्हरटाइम tha", "value": 15, "label": "overtime_hours", "template": 24, "source": "synthetic"}
+{"text": "haan, 34 तास ओव्हरटाइम na", "value": 34, "label": "overtime_hours", "template": 24, "source": "synthetic"}
+{"text": "बोला ना, 19 तास ओव्हरटाइम", "value": 19, "label": "overtime_hours", "template": 24, "source": "synthetic"}
+{"text": "ji 38 तास ओव्हरटाइम ji", "value": 38, "label": "overtime_hours", "template": 24, "source": "synthetic"}
+{"text": "बोला ना, 2 तास ओव्हरटाइम tha", "value": 2, "label": "overtime_hours", "template": 24, "source": "synthetic"}
+{"text": "dekhiye 13 तास ओव्हरटाइम bas", "value": 13, "label": "overtime_hours", "template": 24, "source": "synthetic"}
+{"text": "haan, 14 तास ओव्हरटाइम tha", "value": 14, "label": "overtime_hours", "template": 24, "source": "synthetic"}
+{"text": "हाँ, 37 तास ओव्हरटाइम na", "value": 37, "label": "overtime_hours", "template": 24, "source": "synthetic"}
+{"text": "dekhiye 21 तास ओव्हरटाइम tha", "value": 21, "label": "overtime_hours", "template": 24, "source": "synthetic"}
+{"text": "haan, 21 तास ओव्हरटाइम.", "value": 21, "label": "overtime_hours", "template": 24, "source": "synthetic"}
+{"text": "ji 20 तास ओव्हरटाइम सही है", "value": 20, "label": "overtime_hours", "template": 24, "source": "synthetic"}
+{"text": "हाँ, 20 तास ओव्हरटाइम सही है", "value": 20, "label": "overtime_hours", "template": 24, "source": "synthetic"}
+{"text": "ji 31 तास ओव्हरटाइम ji", "value": 31, "label": "overtime_hours", "template": 24, "source": "synthetic"}
+{"text": "13 तास ओव्हरटाइम bas", "value": 13, "label": "overtime_hours", "template": 24, "source": "synthetic"}
+{"text": "बोला ना, 24 तास ओव्हरटाइम", "value": 24, "label": "overtime_hours", "template": 24, "source": "synthetic"}
+{"text": "dekhiye 31 तास ओव्हरटाइम सही है", "value": 31, "label": "overtime_hours", "template": 24, "source": "synthetic"}
+{"text": "haan, 24 तास ओव्हरटाइम hai", "value": 24, "label": "overtime_hours", "template": 24, "source": "synthetic"}
+{"text": "haan, 20 तास ओव्हरटाइम ji", "value": 20, "label": "overtime_hours", "template": 24, "source": "synthetic"}
+{"text": "dekhiye 40 तास ओव्हरटाइम", "value": 40, "label": "overtime_hours", "template": 24, "source": "synthetic"}
+{"text": "27 तास ओव्हरटाइम hai", "value": 27, "label": "overtime_hours", "template": 24, "source": "synthetic"}
+{"text": "dekhiye 29 तास ओव्हरटाइम ji", "value": 29, "label": "overtime_hours", "template": 24, "source": "synthetic"}
+{"text": "toh ek din 23 ghante overtime ji", "value": 23, "label": "overtime_hours", "template": 26, "source": "synthetic"}
+{"text": "actually ek din 8 ghante overtime सही है", "value": 8, "label": "overtime_hours", "template": 26, "source": "synthetic"}
+{"text": "dekhiye ek din 33 ghante overtime na", "value": 33, "label": "overtime_hours", "template": 26, "source": "synthetic"}
+{"text": "ek din 22 ghante overtime bas", "value": 22, "label": "overtime_hours", "template": 26, "source": "synthetic"}
+{"text": "sahab, ek din 7 ghante overtime ji", "value": 7, "label": "overtime_hours", "template": 26, "source": "synthetic"}
+{"text": "haan, ek din 17 ghante overtime hai", "value": 17, "label": "overtime_hours", "template": 26, "source": "synthetic"}
+{"text": "ek din 3 ghante overtime सही है", "value": 3, "label": "overtime_hours", "template": 26, "source": "synthetic"}
+{"text": "sahab, ek din 11 ghante overtime bas", "value": 11, "label": "overtime_hours", "template": 26, "source": "synthetic"}
+{"text": "aur ek din 13 ghante overtime hai", "value": 13, "label": "overtime_hours", "template": 26, "source": "synthetic"}
+{"text": "sahab, ek din 8 ghante overtime bas", "value": 8, "label": "overtime_hours", "template": 26, "source": "synthetic"}
+{"text": "ji ek din 26 ghante overtime bas", "value": 26, "label": "overtime_hours", "template": 26, "source": "synthetic"}
+{"text": "dekhiye ek din 22 ghante overtime bas", "value": 22, "label": "overtime_hours", "template": 26, "source": "synthetic"}
+{"text": "aur ek din 10 ghante overtime bas", "value": 10, "label": "overtime_hours", "template": 26, "source": "synthetic"}
+{"text": "dekhiye ek din 18 ghante overtime", "value": 18, "label": "overtime_hours", "template": 26, "source": "synthetic"}
+{"text": "haan, ek din 4 ghante overtime सही है", "value": 4, "label": "overtime_hours", "template": 26, "source": "synthetic"}
+{"text": "dekhiye ek din 5 ghante overtime samjhe?", "value": 5, "label": "overtime_hours", "template": 26, "source": "synthetic"}
+{"text": "actually ek din 29 ghante overtime hai", "value": 29, "label": "overtime_hours", "template": 26, "source": "synthetic"}
+{"text": "toh ek din 21 ghante overtime tha", "value": 21, "label": "overtime_hours", "template": 26, "source": "synthetic"}
+{"text": "dekhiye ek din 11 ghante overtime hai", "value": 11, "label": "overtime_hours", "template": 26, "source": "synthetic"}
+{"text": "actually ek din 10 ghante overtime सही है", "value": 10, "label": "overtime_hours", "template": 26, "source": "synthetic"}
+{"text": "ek din 7 ghante overtime samjhe?", "value": 7, "label": "overtime_hours", "template": 26, "source": "synthetic"}
+{"text": "dekhiye ek din 32 ghante overtime.", "value": 32, "label": "overtime_hours", "template": 26, "source": "synthetic"}
+{"text": "ek din 25 ghante overtime", "value": 25, "label": "overtime_hours", "template": 26, "source": "synthetic"}
+{"text": "बोला ना, ek din 34 ghante overtime hai", "value": 34, "label": "overtime_hours", "template": 26, "source": "synthetic"}
+{"text": "haan, ek din 20 ghante overtime", "value": 20, "label": "overtime_hours", "template": 26, "source": "synthetic"}
+{"text": "बोला ना, ek din 34 ghante overtime bas", "value": 34, "label": "overtime_hours", "template": 26, "source": "synthetic"}
+{"text": "actually ek din 6 ghante overtime", "value": 6, "label": "overtime_hours", "template": 26, "source": "synthetic"}
+{"text": "ji ek din 13 ghante overtime सही है", "value": 13, "label": "overtime_hours", "template": 26, "source": "synthetic"}
+{"text": "ek din 20 ghante overtime samjhe?", "value": 20, "label": "overtime_hours", "template": 26, "source": "synthetic"}
+{"text": "हाँ, ek din 38 ghante overtime.", "value": 38, "label": "overtime_hours", "template": 26, "source": "synthetic"}
+{"text": "haan, ek din 32 ghante overtime na", "value": 32, "label": "overtime_hours", "template": 26, "source": "synthetic"}
+{"text": "aur ek din 22 ghante overtime samjhe?", "value": 22, "label": "overtime_hours", "template": 26, "source": "synthetic"}
+{"text": "aur ek din 29 ghante overtime hai", "value": 29, "label": "overtime_hours", "template": 26, "source": "synthetic"}
+{"text": "toh ek din 27 ghante overtime tha", "value": 27, "label": "overtime_hours", "template": 26, "source": "synthetic"}
+{"text": "हाँ, ek din 5 ghante overtime ji", "value": 5, "label": "overtime_hours", "template": 26, "source": "synthetic"}
+{"text": "toh ek din 38 ghante overtime सही है", "value": 38, "label": "overtime_hours", "template": 26, "source": "synthetic"}
+{"text": "actually ek din 25 ghante overtime hai", "value": 25, "label": "overtime_hours", "template": 26, "source": "synthetic"}
+{"text": "हाँ, ek din 21 ghante overtime na", "value": 21, "label": "overtime_hours", "template": 26, "source": "synthetic"}
+{"text": "dekhiye ek din 3 ghante overtime.", "value": 3, "label": "overtime_hours", "template": 26, "source": "synthetic"}
+{"text": "haan, ek din 30 ghante overtime hai", "value": 30, "label": "overtime_hours", "template": 26, "source": "synthetic"}
+{"text": "aur 650 per day na", "value": 650, "label": "daily_rate", "template": 32, "source": "synthetic"}
+{"text": "actually 600 per day tha", "value": 600, "label": "daily_rate", "template": 32, "source": "synthetic"}
+{"text": "बोला ना, 600 per day ji", "value": 600, "label": "daily_rate", "template": 32, "source": "synthetic"}
+{"text": "haan, 750 per day samjhe?", "value": 750, "label": "daily_rate", "template": 32, "source": "synthetic"}
+{"text": "actually 950 per day hai", "value": 950, "label": "daily_rate", "template": 32, "source": "synthetic"}
+{"text": "aur 1,100 per day hai", "value": 1100, "label": "daily_rate", "template": 32, "source": "synthetic"}
+{"text": "actually 700 per day na", "value": 700, "label": "daily_rate", "template": 32, "source": "synthetic"}
+{"text": "dekhiye 1000 per day na", "value": 1000, "label": "daily_rate", "template": 32, "source": "synthetic"}
+{"text": "बोला ना, 650 per day ji", "value": 650, "label": "daily_rate", "template": 32, "source": "synthetic"}
+{"text": "aur 300 per day.", "value": 300, "label": "daily_rate", "template": 32, "source": "synthetic"}
+{"text": "toh 300 per day ji", "value": 300, "label": "daily_rate", "template": 32, "source": "synthetic"}
+{"text": "toh 350 per day hai", "value": 350, "label": "daily_rate", "template": 32, "source": "synthetic"}
+{"text": "aur 600 per day ji", "value": 600, "label": "daily_rate", "template": 32, "source": "synthetic"}
+{"text": "sahab, 650 per day.", "value": 650, "label": "daily_rate", "template": 32, "source": "synthetic"}
+{"text": "actually 550 per day tha", "value": 550, "label": "daily_rate", "template": 32, "source": "synthetic"}
+{"text": "actually 850 per day tha", "value": 850, "label": "daily_rate", "template": 32, "source": "synthetic"}
+{"text": "ji 500 per day सही है", "value": 500, "label": "daily_rate", "template": 32, "source": "synthetic"}
+{"text": "sahab, 1100 per day bas", "value": 1100, "label": "daily_rate", "template": 32, "source": "synthetic"}
+{"text": "actually 350 per day सही है", "value": 350, "label": "daily_rate", "template": 32, "source": "synthetic"}
+{"text": "700 per day ji", "value": 700, "label": "daily_rate", "template": 32, "source": "synthetic"}
+{"text": "बोला ना, 700 per day ji", "value": 700, "label": "daily_rate", "template": 32, "source": "synthetic"}
+{"text": "dekhiye 650 per day सही है", "value": 650, "label": "daily_rate", "template": 32, "source": "synthetic"}
+{"text": "toh 1,150 per day.", "value": 1150, "label": "daily_rate", "template": 32, "source": "synthetic"}
+{"text": "haan, 650 per day tha", "value": 650, "label": "daily_rate", "template": 32, "source": "synthetic"}
+{"text": "actually 1,050 per day na", "value": 1050, "label": "daily_rate", "template": 32, "source": "synthetic"}
+{"text": "actually 700 per day", "value": 700, "label": "daily_rate", "template": 32, "source": "synthetic"}
+{"text": "toh 400 per day samjhe?", "value": 400, "label": "daily_rate", "template": 32, "source": "synthetic"}
+{"text": "बोला ना, 750 per day सही है", "value": 750, "label": "daily_rate", "template": 32, "source": "synthetic"}
+{"text": "ji 800 per day tha", "value": 800, "label": "daily_rate", "template": 32, "source": "synthetic"}
+{"text": "बोला ना, 750 per day samjhe?", "value": 750, "label": "daily_rate", "template": 32, "source": "synthetic"}
+{"text": "aur 450 per day", "value": 450, "label": "daily_rate", "template": 32, "source": "synthetic"}
+{"text": "dekhiye 1000 per day सही है", "value": 1000, "label": "daily_rate", "template": 32, "source": "synthetic"}
+{"text": "850 per day ji", "value": 850, "label": "daily_rate", "template": 32, "source": "synthetic"}
+{"text": "हाँ, 850 per day सही है", "value": 850, "label": "daily_rate", "template": 32, "source": "synthetic"}
+{"text": "actually 1,100 per day.", "value": 1100, "label": "daily_rate", "template": 32, "source": "synthetic"}
+{"text": "haan, 1150 per day", "value": 1150, "label": "daily_rate", "template": 32, "source": "synthetic"}
+{"text": "actually 400 per day tha", "value": 400, "label": "daily_rate", "template": 32, "source": "synthetic"}
+{"text": "dekhiye 1150 per day", "value": 1150, "label": "daily_rate", "template": 32, "source": "synthetic"}
+{"text": "dekhiye 1150 per day samjhe?", "value": 1150, "label": "daily_rate", "template": 32, "source": "synthetic"}
+{"text": "1200 per day सही है", "value": 1200, "label": "daily_rate", "template": 32, "source": "synthetic"}
+{"text": "ji रोजची मजुरी 700 ji", "value": 700, "label": "daily_rate", "template": 34, "source": "synthetic"}
+{"text": "aur रोजची मजुरी 550 tha", "value": 550, "label": "daily_rate", "template": 34, "source": "synthetic"}
+{"text": "actually रोजची मजुरी 500 hai", "value": 500, "label": "daily_rate", "template": 34, "source": "synthetic"}
+{"text": "ji रोजची मजुरी 1050 सही है", "value": 1050, "label": "daily_rate", "template": 34, "source": "synthetic"}
+{"text": "रोजची मजुरी 400 bas", "value": 400, "label": "daily_rate", "template": 34, "source": "synthetic"}
+{"text": "dekhiye रोजची मजुरी 400 na", "value": 400, "label": "daily_rate", "template": 34, "source": "synthetic"}
+{"text": "haan, रोजची मजुरी 850 ji", "value": 850, "label": "daily_rate", "template": 34, "source": "synthetic"}
+{"text": "हाँ, रोजची मजुरी 800", "value": 800, "label": "daily_rate", "template": 34, "source": "synthetic"}
+{"text": "actually रोजची मजुरी 1050 tha", "value": 1050, "label": "daily_rate", "template": 34, "source": "synthetic"}
+{"text": "actually रोजची मजुरी 500 ji", "value": 500, "label": "daily_rate", "template": 34, "source": "synthetic"}
+{"text": "sahab, रोजची मजुरी 1200 na", "value": 1200, "label": "daily_rate", "template": 34, "source": "synthetic"}
+{"text": "haan, रोजची मजुरी 1,050 samjhe?", "value": 1050, "label": "daily_rate", "template": 34, "source": "synthetic"}
+{"text": "dekhiye रोजची मजुरी 600 ji", "value": 600, "label": "daily_rate", "template": 34, "source": "synthetic"}
+{"text": "toh रोजची मजुरी 350 tha", "value": 350, "label": "daily_rate", "template": 34, "source": "synthetic"}
+{"text": "हाँ, रोजची मजुरी 300.", "value": 300, "label": "daily_rate", "template": 34, "source": "synthetic"}
+{"text": "sahab, रोजची मजुरी 450", "value": 450, "label": "daily_rate", "template": 34, "source": "synthetic"}
+{"text": "हाँ, रोजची मजुरी 500 bas", "value": 500, "label": "daily_rate", "template": 34, "source": "synthetic"}
+{"text": "actually रोजची मजुरी 750.", "value": 750, "label": "daily_rate", "template": 34, "source": "synthetic"}
+{"text": "हाँ, रोजची मजुरी 650 hai", "value": 650, "label": "daily_rate", "template": 34, "source": "synthetic"}
+{"text": "sahab, रोजची मजुरी 400 tha", "value": 400, "label": "daily_rate", "template": 34, "source": "synthetic"}
+{"text": "aur रोजची मजुरी 1050 na", "value": 1050, "label": "daily_rate", "template": 34, "source": "synthetic"}
+{"text": "ji रोजची मजुरी 400 सही है", "value": 400, "label": "daily_rate", "template": 34, "source": "synthetic"}
+{"text": "रोजची मजुरी 750", "value": 750, "label": "daily_rate", "template": 34, "source": "synthetic"}
+{"text": "aur रोजची मजुरी 350 tha", "value": 350, "label": "daily_rate", "template": 34, "source": "synthetic"}
+{"text": "ji रोजची मजुरी 700 सही है", "value": 700, "label": "daily_rate", "template": 34, "source": "synthetic"}
+{"text": "हाँ, रोजची मजुरी 900 tha", "value": 900, "label": "daily_rate", "template": 34, "source": "synthetic"}
+{"text": "ji रोजची मजुरी 700 bas", "value": 700, "label": "daily_rate", "template": 34, "source": "synthetic"}
+{"text": "haan, रोजची मजुरी 450 bas", "value": 450, "label": "daily_rate", "template": 34, "source": "synthetic"}
+{"text": "actually रोजची मजुरी 300 ji", "value": 300, "label": "daily_rate", "template": 34, "source": "synthetic"}
+{"text": "sahab, रोजची मजुरी 450 tha", "value": 450, "label": "daily_rate", "template": 34, "source": "synthetic"}
+{"text": "dekhiye रोजची मजुरी 400 tha", "value": 400, "label": "daily_rate", "template": 34, "source": "synthetic"}
+{"text": "actually रोजची मजुरी 450 ji", "value": 450, "label": "daily_rate", "template": 34, "source": "synthetic"}
+{"text": "aur रोजची मजुरी 850 tha", "value": 850, "label": "daily_rate", "template": 34, "source": "synthetic"}
+{"text": "actually रोजची मजुरी 650.", "value": 650, "label": "daily_rate", "template": 34, "source": "synthetic"}
+{"text": "toh रोजची मजुरी 450 na", "value": 450, "label": "daily_rate", "template": 34, "source": "synthetic"}
+{"text": "aur रोजची मजुरी 350 ji", "value": 350, "label": "daily_rate", "template": 34, "source": "synthetic"}
+{"text": "dekhiye रोजची मजुरी 700 ji", "value": 700, "label": "daily_rate", "template": 34, "source": "synthetic"}
+{"text": "aur रोजची मजुरी 700.", "value": 700, "label": "daily_rate", "template": 34, "source": "synthetic"}
+{"text": "dekhiye रोजची मजुरी 450 na", "value": 450, "label": "daily_rate", "template": 34, "source": "synthetic"}
+{"text": "dekhiye रोजची मजुरी 800 tha", "value": 800, "label": "daily_rate", "template": 34, "source": "synthetic"}
+{"text": "हाँ, हफ़्ते के 2,150 रुपये bas", "value": 2150, "label": "weekly_rate", "template": 40, "source": "synthetic"}
+{"text": "हाँ, हफ़्ते के 8,700 रुपये.", "value": 8700, "label": "weekly_rate", "template": 40, "source": "synthetic"}
+{"text": "haan, हफ़्ते के 4800 रुपये tha", "value": 4800, "label": "weekly_rate", "template": 40, "source": "synthetic"}
+{"text": "हाँ, हफ़्ते के 2300 रुपये bas", "value": 2300, "label": "weekly_rate", "template": 40, "source": "synthetic"}
+{"text": "haan, हफ़्ते के 5000 रुपये samjhe?", "value": 5000, "label": "weekly_rate", "template": 40, "source": "synthetic"}
+{"text": "dekhiye हफ़्ते के 3300 रुपये na", "value": 3300, "label": "weekly_rate", "template": 40, "source": "synthetic"}
+{"text": "बोला ना, हफ़्ते के 4000 रुपये na", "value": 4000, "label": "weekly_rate", "template": 40, "source": "synthetic"}
+{"text": "haan, हफ़्ते के 7650 रुपये.", "value": 7650, "label": "weekly_rate", "template": 40, "source": "synthetic"}
+{"text": "हफ़्ते के 4350 रुपये सही है", "value": 4350, "label": "weekly_rate", "template": 40, "source": "synthetic"}
+{"text": "haan, हफ़्ते के 7850 रुपये hai", "value": 7850, "label": "weekly_rate", "template": 40, "source": "synthetic"}
+{"text": "actually हफ़्ते के 7000 रुपये hai", "value": 7000, "label": "weekly_rate", "template": 40, "source": "synthetic"}
+{"text": "sahab, हफ़्ते के 7650 रुपये.", "value": 7650, "label": "weekly_rate", "template": 40, "source": "synthetic"}
+{"text": "sahab, हफ़्ते के 4800 रुपये tha", "value": 4800, "label": "weekly_rate", "template": 40, "source": "synthetic"}
+{"text": "dekhiye हफ़्ते के 7650 रुपये hai", "value": 7650, "label": "weekly_rate", "template": 40, "source": "synthetic"}
+{"text": "haan, हफ़्ते के 7350 रुपये सही है", "value": 7350, "label": "weekly_rate", "template": 40, "source": "synthetic"}
+{"text": "haan, हफ़्ते के 4,500 रुपये tha", "value": 4500, "label": "weekly_rate", "template": 40, "source": "synthetic"}
+{"text": "हफ़्ते के 6,400 रुपये tha", "value": 6400, "label": "weekly_rate", "template": 40, "source": "synthetic"}
+{"text": "aur हफ़्ते के 3,150 रुपये samjhe?", "value": 3150, "label": "weekly_rate", "template": 40, "source": "synthetic"}
+{"text": "aur हफ़्ते के 7300 रुपये ji", "value": 7300, "label": "weekly_rate", "template": 40, "source": "synthetic"}
+{"text": "actually हफ़्ते के 8,300 रुपये tha", "value": 8300, "label": "weekly_rate", "template": 40, "source": "synthetic"}
+{"text": "sahab, हफ़्ते के 4,100 रुपये hai", "value": 4100, "label": "weekly_rate", "template": 40, "source": "synthetic"}
+{"text": "haan, हफ़्ते के 5650 रुपये samjhe?", "value": 5650, "label": "weekly_rate", "template": 40, "source": "synthetic"}
+{"text": "हाँ, हफ़्ते के 4800 रुपये", "value": 4800, "label": "weekly_rate", "template": 40, "source": "synthetic"}
+{"text": "dekhiye हफ़्ते के 5,200 रुपये.", "value": 5200, "label": "weekly_rate", "template": 40, "source": "synthetic"}
+{"text": "हाँ, हफ़्ते के 8600 रुपये ji", "value": 8600, "label": "weekly_rate", "template": 40, "source": "synthetic"}
+{"text": "हफ़्ते के 7100 रुपये tha", "value": 7100, "label": "weekly_rate", "template": 40, "source": "synthetic"}
+{"text": "ji हफ़्ते के 2750 रुपये ji", "value": 2750, "label": "weekly_rate", "template": 40, "source": "synthetic"}
+{"text": "sahab, हफ़्ते के 7,400 रुपये hai", "value": 7400, "label": "weekly_rate", "template": 40, "source": "synthetic"}
+{"text": "haan, हफ़्ते के 5950 रुपये", "value": 5950, "label": "weekly_rate", "template": 40, "source": "synthetic"}
+{"text": "sahab, हफ़्ते के 5150 रुपये.", "value": 5150, "label": "weekly_rate", "template": 40, "source": "synthetic"}
+{"text": "haan, हफ़्ते के 2,500 रुपये ji", "value": 2500, "label": "weekly_rate", "template": 40, "source": "synthetic"}
+{"text": "ji हफ़्ते के 9000 रुपये bas", "value": 9000, "label": "weekly_rate", "template": 40, "source": "synthetic"}
+{"text": "aur हफ़्ते के 5000 रुपये hai", "value": 5000, "label": "weekly_rate", "template": 40, "source": "synthetic"}
+{"text": "sahab, हफ़्ते के 5,000 रुपये hai", "value": 5000, "label": "weekly_rate", "template": 40, "source": "synthetic"}
+{"text": "haan, हफ़्ते के 6300 रुपये hai", "value": 6300, "label": "weekly_rate", "template": 40, "source": "synthetic"}
+{"text": "बोला ना, हफ़्ते के 4350 रुपये", "value": 4350, "label": "weekly_rate", "template": 40, "source": "synthetic"}
+{"text": "dekhiye हफ़्ते के 3850 रुपये सही है", "value": 3850, "label": "weekly_rate", "template": 40, "source": "synthetic"}
+{"text": "हाँ, हफ़्ते के 9,000 रुपये samjhe?", "value": 9000, "label": "weekly_rate", "template": 40, "source": "synthetic"}
+{"text": "हफ़्ते के 4,150 रुपये सही है", "value": 4150, "label": "weekly_rate", "template": 40, "source": "synthetic"}
+{"text": "हाँ, हफ़्ते के 8,850 रुपये", "value": 8850, "label": "weekly_rate", "template": 40, "source": "synthetic"}
+{"text": "toh મહિને 25,050 રૂપિયા tha", "value": 25050, "label": "monthly_rate", "template": 53, "source": "synthetic"}
+{"text": "મહિને 12200 રૂપિયા ji", "value": 12200, "label": "monthly_rate", "template": 53, "source": "synthetic"}
+{"text": "sahab, મહિને 9,400 રૂપિયા na", "value": 9400, "label": "monthly_rate", "template": 53, "source": "synthetic"}
+{"text": "haan, મહિને 13,300 રૂપિયા tha", "value": 13300, "label": "monthly_rate", "template": 53, "source": "synthetic"}
+{"text": "મહિને 17800 રૂપિયા bas", "value": 17800, "label": "monthly_rate", "template": 53, "source": "synthetic"}
+{"text": "toh મહિને 13,900 રૂપિયા na", "value": 13900, "label": "monthly_rate", "template": 53, "source": "synthetic"}
+{"text": "haan, મહિને 21,600 રૂપિયા samjhe?", "value": 21600, "label": "monthly_rate", "template": 53, "source": "synthetic"}
+{"text": "actually મહિને 17850 રૂપિયા सही है", "value": 17850, "label": "monthly_rate", "template": 53, "source": "synthetic"}
+{"text": "बोला ना, મહિને 11500 રૂપિયા सही है", "value": 11500, "label": "monthly_rate", "template": 53, "source": "synthetic"}
+{"text": "हाँ, મહિને 14550 રૂપિયા सही है", "value": 14550, "label": "monthly_rate", "template": 53, "source": "synthetic"}
+{"text": "aur મહિને 20900 રૂપિયા ji", "value": 20900, "label": "monthly_rate", "template": 53, "source": "synthetic"}
+{"text": "toh મહિને 11,600 રૂપિયા samjhe?", "value": 11600, "label": "monthly_rate", "template": 53, "source": "synthetic"}
+{"text": "dekhiye મહિને 16,600 રૂપિયા सही है", "value": 16600, "label": "monthly_rate", "template": 53, "source": "synthetic"}
+{"text": "sahab, મહિને 27,950 રૂપિયા na", "value": 27950, "label": "monthly_rate", "template": 53, "source": "synthetic"}
+{"text": "बोला ना, મહિને 13,600 રૂપિયા ji", "value": 13600, "label": "monthly_rate", "template": 53, "source": "synthetic"}
+{"text": "haan, મહિને 15800 રૂપિયા सही है", "value": 15800, "label": "monthly_rate", "template": 53, "source": "synthetic"}
+{"text": "મહિને 10700 રૂપિયા ji", "value": 10700, "label": "monthly_rate", "template": 53, "source": "synthetic"}
+{"text": "actually મહિને 27200 રૂપિયા tha", "value": 27200, "label": "monthly_rate", "template": 53, "source": "synthetic"}
+{"text": "haan, મહિને 11350 રૂપિયા na", "value": 11350, "label": "monthly_rate", "template": 53, "source": "synthetic"}
+{"text": "बोला ना, મહિને 8,650 રૂપિયા samjhe?", "value": 8650, "label": "monthly_rate", "template": 53, "source": "synthetic"}
+{"text": "મહિને 10,900 રૂપિયા na", "value": 10900, "label": "monthly_rate", "template": 53, "source": "synthetic"}
+{"text": "haan, મહિને 15300 રૂપિયા na", "value": 15300, "label": "monthly_rate", "template": 53, "source": "synthetic"}
+{"text": "toh મહિને 14350 રૂપિયા hai", "value": 14350, "label": "monthly_rate", "template": 53, "source": "synthetic"}
+{"text": "बोला ना, મહિને 17500 રૂપિયા.", "value": 17500, "label": "monthly_rate", "template": 53, "source": "synthetic"}
+{"text": "મહિને 18250 રૂપિયા tha", "value": 18250, "label": "monthly_rate", "template": 53, "source": "synthetic"}
+{"text": "बोला ना, મહિને 25,800 રૂપિયા", "value": 25800, "label": "monthly_rate", "template": 53, "source": "synthetic"}
+{"text": "haan, મહિને 11650 રૂપિયા.", "value": 11650, "label": "monthly_rate", "template": 53, "source": "synthetic"}
+{"text": "sahab, મહિને 27250 રૂપિયા ji", "value": 27250, "label": "monthly_rate", "template": 53, "source": "synthetic"}
+{"text": "toh મહિને 14100 રૂપિયા ji", "value": 14100, "label": "monthly_rate", "template": 53, "source": "synthetic"}
+{"text": "toh મહિને 22,950 રૂપિયા na", "value": 22950, "label": "monthly_rate", "template": 53, "source": "synthetic"}
+{"text": "aur મહિને 17,000 રૂપિયા na", "value": 17000, "label": "monthly_rate", "template": 53, "source": "synthetic"}
+{"text": "हाँ, મહિને 24,250 રૂપિયા tha", "value": 24250, "label": "monthly_rate", "template": 53, "source": "synthetic"}
+{"text": "aur મહિને 18350 રૂપિયા ji", "value": 18350, "label": "monthly_rate", "template": 53, "source": "synthetic"}
+{"text": "हाँ, મહિને 18,100 રૂપિયા na", "value": 18100, "label": "monthly_rate", "template": 53, "source": "synthetic"}
+{"text": "toh મહિને 16950 રૂપિયા.", "value": 16950, "label": "monthly_rate", "template": 53, "source": "synthetic"}
+{"text": "actually મહિને 22,250 રૂપિયા.", "value": 22250, "label": "monthly_rate", "template": 53, "source": "synthetic"}
+{"text": "aur મહિને 12400 રૂપિયા na", "value": 12400, "label": "monthly_rate", "template": 53, "source": "synthetic"}
+{"text": "haan, મહિને 8,500 રૂપિયા hai", "value": 8500, "label": "monthly_rate", "template": 53, "source": "synthetic"}
+{"text": "sahab, મહિને 19800 રૂપિયા.", "value": 19800, "label": "monthly_rate", "template": 53, "source": "synthetic"}
+{"text": "actually મહિને 21,100 રૂપિયા tha", "value": 21100, "label": "monthly_rate", "template": 53, "source": "synthetic"}
+{"text": "haan, કલાકના 200 રૂપિયા ji", "value": 200, "label": "overtime_rate_per_hour", "template": 63, "source": "synthetic"}
+{"text": "dekhiye કલાકના 150 રૂપિયા सही है", "value": 150, "label": "overtime_rate_per_hour", "template": 63, "source": "synthetic"}
+{"text": "કલાકના 90 રૂપિયા na", "value": 90, "label": "overtime_rate_per_hour", "template": 63, "source": "synthetic"}
+{"text": "aur કલાકના 350 રૂપિયા na", "value": 350, "label": "overtime_rate_per_hour", "template": 63, "source": "synthetic"}
+{"text": "बोला ना, કલાકના 250 રૂપિયા na", "value": 250, "label": "overtime_rate_per_hour", "template": 63, "source": "synthetic"}
+{"text": "ji કલાકના 150 રૂપિયા.", "value": 150, "label": "overtime_rate_per_hour", "template": 63, "source": "synthetic"}
+{"text": "ji કલાકના 150 રૂપિયા samjhe?", "value": 150, "label": "overtime_rate_per_hour", "template": 63, "source": "synthetic"}
+{"text": "dekhiye કલાકના 51 રૂપિયા", "value": 51, "label": "overtime_rate_per_hour", "template": 63, "source": "synthetic"}
+{"text": "કલાકના 300 રૂપિયા.", "value": 300, "label": "overtime_rate_per_hour", "template": 63, "source": "synthetic"}
+{"text": "बोला ना, કલાકના 200 રૂપિયા na", "value": 200, "label": "overtime_rate_per_hour", "template": 63, "source": "synthetic"}
+{"text": "ji કલાકના 200 રૂપિયા na", "value": 200, "label": "overtime_rate_per_hour", "template": 63, "source": "synthetic"}
+{"text": "actually કલાકના 450 રૂપિયા ji", "value": 450, "label": "overtime_rate_per_hour", "template": 63, "source": "synthetic"}
+{"text": "dekhiye કલાકના 54 રૂપિયા bas", "value": 54, "label": "overtime_rate_per_hour", "template": 63, "source": "synthetic"}
+{"text": "aur કલાકના 350 રૂપિયા samjhe?", "value": 350, "label": "overtime_rate_per_hour", "template": 63, "source": "synthetic"}
+{"text": "हाँ, કલાકના 85 રૂપિયા सही है", "value": 85, "label": "overtime_rate_per_hour", "template": 63, "source": "synthetic"}
+{"text": "toh કલાકના 200 રૂપિયા samjhe?", "value": 200, "label": "overtime_rate_per_hour", "template": 63, "source": "synthetic"}
+{"text": "toh કલાકના 200 રૂપિયા na", "value": 200, "label": "overtime_rate_per_hour", "template": 63, "source": "synthetic"}
+{"text": "કલાકના 400 રૂપિયા samjhe?", "value": 400, "label": "overtime_rate_per_hour", "template": 63, "source": "synthetic"}
+{"text": "કલાકના 200 રૂપિયા bas", "value": 200, "label": "overtime_rate_per_hour", "template": 63, "source": "synthetic"}
+{"text": "बोला ना, કલાકના 550 રૂપિયા bas", "value": 550, "label": "overtime_rate_per_hour", "template": 63, "source": "synthetic"}
+{"text": "actually કલાકના 78 રૂપિયા", "value": 78, "label": "overtime_rate_per_hour", "template": 63, "source": "synthetic"}
+{"text": "actually કલાકના 200 રૂપિયા tha", "value": 200, "label": "overtime_rate_per_hour", "template": 63, "source": "synthetic"}
+{"text": "toh કલાકના 150 રૂપિયા सही है", "value": 150, "label": "overtime_rate_per_hour", "template": 63, "source": "synthetic"}
+{"text": "dekhiye કલાકના 400 રૂપિયા ji", "value": 400, "label": "overtime_rate_per_hour", "template": 63, "source": "synthetic"}
+{"text": "haan, કલાકના 500 રૂપિયા samjhe?", "value": 500, "label": "overtime_rate_per_hour", "template": 63, "source": "synthetic"}
+{"text": "toh કલાકના 500 રૂપિયા ji", "value": 500, "label": "overtime_rate_per_hour", "template": 63, "source": "synthetic"}
+{"text": "toh કલાકના 600 રૂપિયા na", "value": 600, "label": "overtime_rate_per_hour", "template": 63, "source": "synthetic"}
+{"text": "actually કલાકના 400 રૂપિયા.", "value": 400, "label": "overtime_rate_per_hour", "template": 63, "source": "synthetic"}
+{"text": "haan, કલાકના 500 રૂપિયા सही है", "value": 500, "label": "overtime_rate_per_hour", "template": 63, "source": "synthetic"}
+{"text": "aur કલાકના 200 રૂપિયા bas", "value": 200, "label": "overtime_rate_per_hour", "template": 63, "source": "synthetic"}
+{"text": "aur કલાકના 200 રૂપિયા सही है", "value": 200, "label": "overtime_rate_per_hour", "template": 63, "source": "synthetic"}
+{"text": "dekhiye કલાકના 250 રૂપિયા.", "value": 250, "label": "overtime_rate_per_hour", "template": 63, "source": "synthetic"}
+{"text": "dekhiye કલાકના 300 રૂપિયા bas", "value": 300, "label": "overtime_rate_per_hour", "template": 63, "source": "synthetic"}
+{"text": "बोला ना, કલાકના 73 રૂપિયા ji", "value": 73, "label": "overtime_rate_per_hour", "template": 63, "source": "synthetic"}
+{"text": "કલાકના 350 રૂપિયા", "value": 350, "label": "overtime_rate_per_hour", "template": 63, "source": "synthetic"}
+{"text": "बोला ना, કલાકના 600 રૂપિયા ji", "value": 600, "label": "overtime_rate_per_hour", "template": 63, "source": "synthetic"}
+{"text": "toh કલાકના 450 રૂપિયા ji", "value": 450, "label": "overtime_rate_per_hour", "template": 63, "source": "synthetic"}
+{"text": "actually કલાકના 200 રૂપિયા samjhe?", "value": 200, "label": "overtime_rate_per_hour", "template": 63, "source": "synthetic"}
+{"text": "sahab, કલાકના 500 રૂપિયા सही है", "value": 500, "label": "overtime_rate_per_hour", "template": 63, "source": "synthetic"}
+{"text": "haan, કલાકના 91 રૂપિયા samjhe?", "value": 91, "label": "overtime_rate_per_hour", "template": 63, "source": "synthetic"}
+{"text": "ji ghante ke 400 milte na", "value": 400, "label": "overtime_rate_per_hour", "template": 64, "source": "synthetic"}
+{"text": "actually ghante ke 78 milte hai", "value": 78, "label": "overtime_rate_per_hour", "template": 64, "source": "synthetic"}
+{"text": "sahab, ghante ke 300 milte bas", "value": 300, "label": "overtime_rate_per_hour", "template": 64, "source": "synthetic"}
+{"text": "हाँ, ghante ke 150 milte", "value": 150, "label": "overtime_rate_per_hour", "template": 64, "source": "synthetic"}
+{"text": "हाँ, ghante ke 400 milte सही है", "value": 400, "label": "overtime_rate_per_hour", "template": 64, "source": "synthetic"}
+{"text": "हाँ, ghante ke 150 milte bas", "value": 150, "label": "overtime_rate_per_hour", "template": 64, "source": "synthetic"}
+{"text": "sahab, ghante ke 400 milte hai", "value": 400, "label": "overtime_rate_per_hour", "template": 64, "source": "synthetic"}
+{"text": "ghante ke 250 milte tha", "value": 250, "label": "overtime_rate_per_hour", "template": 64, "source": "synthetic"}
+{"text": "aur ghante ke 500 milte bas", "value": 500, "label": "overtime_rate_per_hour", "template": 64, "source": "synthetic"}
+{"text": "aur ghante ke 300 milte tha", "value": 300, "label": "overtime_rate_per_hour", "template": 64, "source": "synthetic"}
+{"text": "हाँ, ghante ke 52 milte.", "value": 52, "label": "overtime_rate_per_hour", "template": 64, "source": "synthetic"}
+{"text": "aur ghante ke 450 milte ji", "value": 450, "label": "overtime_rate_per_hour", "template": 64, "source": "synthetic"}
+{"text": "sahab, ghante ke 400 milte na", "value": 400, "label": "overtime_rate_per_hour", "template": 64, "source": "synthetic"}
+{"text": "haan, ghante ke 76 milte na", "value": 76, "label": "overtime_rate_per_hour", "template": 64, "source": "synthetic"}
+{"text": "aur ghante ke 300 milte bas", "value": 300, "label": "overtime_rate_per_hour", "template": 64, "source": "synthetic"}
+{"text": "toh ghante ke 100 milte na", "value": 100, "label": "overtime_rate_per_hour", "template": 64, "source": "synthetic"}
+{"text": "toh ghante ke 450 milte ji", "value": 450, "label": "overtime_rate_per_hour", "template": 64, "source": "synthetic"}
+{"text": "हाँ, ghante ke 68 milte सही है", "value": 68, "label": "overtime_rate_per_hour", "template": 64, "source": "synthetic"}
+{"text": "sahab, ghante ke 75 milte ji", "value": 75, "label": "overtime_rate_per_hour", "template": 64, "source": "synthetic"}
+{"text": "हाँ, ghante ke 66 milte", "value": 66, "label": "overtime_rate_per_hour", "template": 64, "source": "synthetic"}
+{"text": "dekhiye ghante ke 100 milte na", "value": 100, "label": "overtime_rate_per_hour", "template": 64, "source": "synthetic"}
+{"text": "actually ghante ke 600 milte tha", "value": 600, "label": "overtime_rate_per_hour", "template": 64, "source": "synthetic"}
+{"text": "haan, ghante ke 400 milte na", "value": 400, "label": "overtime_rate_per_hour", "template": 64, "source": "synthetic"}
+{"text": "हाँ, ghante ke 300 milte tha", "value": 300, "label": "overtime_rate_per_hour", "template": 64, "source": "synthetic"}
+{"text": "haan, ghante ke 200 milte samjhe?", "value": 200, "label": "overtime_rate_per_hour", "template": 64, "source": "synthetic"}
+{"text": "dekhiye ghante ke 500 milte hai", "value": 500, "label": "overtime_rate_per_hour", "template": 64, "source": "synthetic"}
+{"text": "sahab, ghante ke 600 milte na", "value": 600, "label": "overtime_rate_per_hour", "template": 64, "source": "synthetic"}
+{"text": "actually ghante ke 400 milte ji", "value": 400, "label": "overtime_rate_per_hour", "template": 64, "source": "synthetic"}
+{"text": "toh ghante ke 450 milte na", "value": 450, "label": "overtime_rate_per_hour", "template": 64, "source": "synthetic"}
+{"text": "haan, ghante ke 250 milte", "value": 250, "label": "overtime_rate_per_hour", "template": 64, "source": "synthetic"}
+{"text": "toh ghante ke 600 milte", "value": 600, "label": "overtime_rate_per_hour", "template": 64, "source": "synthetic"}
+{"text": "actually ghante ke 200 milte bas", "value": 200, "label": "overtime_rate_per_hour", "template": 64, "source": "synthetic"}
+{"text": "बोला ना, ghante ke 250 milte सही है", "value": 250, "label": "overtime_rate_per_hour", "template": 64, "source": "synthetic"}
+{"text": "बोला ना, ghante ke 350 milte.", "value": 350, "label": "overtime_rate_per_hour", "template": 64, "source": "synthetic"}
+{"text": "haan, ghante ke 52 milte na", "value": 52, "label": "overtime_rate_per_hour", "template": 64, "source": "synthetic"}
+{"text": "ji ghante ke 200 milte ji", "value": 200, "label": "overtime_rate_per_hour", "template": 64, "source": "synthetic"}
+{"text": "toh ghante ke 500 milte hai", "value": 500, "label": "overtime_rate_per_hour", "template": 64, "source": "synthetic"}
+{"text": "ghante ke 55 milte bas", "value": 55, "label": "overtime_rate_per_hour", "template": 64, "source": "synthetic"}
+{"text": "ghante ke 400 milte", "value": 400, "label": "overtime_rate_per_hour", "template": 64, "source": "synthetic"}
+{"text": "sahab, ghante ke 500 milte.", "value": 500, "label": "overtime_rate_per_hour", "template": 64, "source": "synthetic"}
+{"text": "7 days a week samjhe?", "value": 7, "label": "days_per_week", "template": 68, "source": "synthetic"}
+{"text": "aur 4 days a week ji", "value": 4, "label": "days_per_week", "template": 68, "source": "synthetic"}
+{"text": "haan, 5 days a week samjhe?", "value": 5, "label": "days_per_week", "template": 68, "source": "synthetic"}
+{"text": "haan, 6 days a week tha", "value": 6, "label": "days_per_week", "template": 68, "source": "synthetic"}
+{"text": "actually 4 days a week samjhe?", "value": 4, "label": "days_per_week", "template": 68, "source": "synthetic"}
+{"text": "actually 5 days a week na", "value": 5, "label": "days_per_week", "template": 68, "source": "synthetic"}
+{"text": "aur 5 days a week bas", "value": 5, "label": "days_per_week", "template": 68, "source": "synthetic"}
+{"text": "toh 6 days a week hai", "value": 6, "label": "days_per_week", "template": 68, "source": "synthetic"}
+{"text": "6 days a week na", "value": 6, "label": "days_per_week", "template": 68, "source": "synthetic"}
+{"text": "हाँ, 3 days a week ji", "value": 3, "label": "days_per_week", "template": 68, "source": "synthetic"}
+{"text": "हाँ, 4 days a week bas", "value": 4, "label": "days_per_week", "template": 68, "source": "synthetic"}
+{"text": "बोला ना, 5 days a week samjhe?", "value": 5, "label": "days_per_week", "template": 68, "source": "synthetic"}
+{"text": "7 days a week hai", "value": 7, "label": "days_per_week", "template": 68, "source": "synthetic"}
+{"text": "dekhiye 4 days a week bas", "value": 4, "label": "days_per_week", "template": 68, "source": "synthetic"}
+{"text": "बोला ना, 4 days a week bas", "value": 4, "label": "days_per_week", "template": 68, "source": "synthetic"}
+{"text": "ji 6 days a week samjhe?", "value": 6, "label": "days_per_week", "template": 68, "source": "synthetic"}
+{"text": "toh 7 days a week na", "value": 7, "label": "days_per_week", "template": 68, "source": "synthetic"}
+{"text": "toh 3 days a week.", "value": 3, "label": "days_per_week", "template": 68, "source": "synthetic"}
+{"text": "5 days a week hai", "value": 5, "label": "days_per_week", "template": 68, "source": "synthetic"}
+{"text": "toh 7 days a week tha", "value": 7, "label": "days_per_week", "template": 68, "source": "synthetic"}
+{"text": "हाँ, 5 days a week सही है", "value": 5, "label": "days_per_week", "template": 68, "source": "synthetic"}
+{"text": "sahab, 6 days a week सही है", "value": 6, "label": "days_per_week", "template": 68, "source": "synthetic"}
+{"text": "हाँ, 7 days a week.", "value": 7, "label": "days_per_week", "template": 68, "source": "synthetic"}
+{"text": "aur 5 days a week.", "value": 5, "label": "days_per_week", "template": 68, "source": "synthetic"}
+{"text": "actually 4 days a week ji", "value": 4, "label": "days_per_week", "template": 68, "source": "synthetic"}
+{"text": "actually 4 days a week na", "value": 4, "label": "days_per_week", "template": 68, "source": "synthetic"}
+{"text": "dekhiye 3 days a week samjhe?", "value": 3, "label": "days_per_week", "template": 68, "source": "synthetic"}
+{"text": "बोला ना, 3 days a week na", "value": 3, "label": "days_per_week", "template": 68, "source": "synthetic"}
+{"text": "haan, 5 days a week tha", "value": 5, "label": "days_per_week", "template": 68, "source": "synthetic"}
+{"text": "हाँ, 3 days a week samjhe?", "value": 3, "label": "days_per_week", "template": 68, "source": "synthetic"}
+{"text": "actually 4 days a week tha", "value": 4, "label": "days_per_week", "template": 68, "source": "synthetic"}
+{"text": "हाँ, 6 days a week ji", "value": 6, "label": "days_per_week", "template": 68, "source": "synthetic"}
+{"text": "actually 4 days a week hai", "value": 4, "label": "days_per_week", "template": 68, "source": "synthetic"}
+{"text": "ji 3 days a week.", "value": 3, "label": "days_per_week", "template": 68, "source": "synthetic"}
+{"text": "actually 7 days a week hai", "value": 7, "label": "days_per_week", "template": 68, "source": "synthetic"}
+{"text": "6 days a week tha", "value": 6, "label": "days_per_week", "template": 68, "source": "synthetic"}
+{"text": "sahab, 6 days a week.", "value": 6, "label": "days_per_week", "template": 68, "source": "synthetic"}
+{"text": "toh 7 days a week ji", "value": 7, "label": "days_per_week", "template": 68, "source": "synthetic"}
+{"text": "sahab, 3 days a week", "value": 3, "label": "days_per_week", "template": 68, "source": "synthetic"}
+{"text": "ji 5 days a week.", "value": 5, "label": "days_per_week", "template": 68, "source": "synthetic"}
+{"text": "ji 2,400 एडवांस लिया", "value": 2400, "label": "advance", "template": 74, "source": "synthetic"}
+{"text": "toh 8450 एडवांस लिया samjhe?", "value": 8450, "label": "advance", "template": 74, "source": "synthetic"}
+{"text": "sahab, 6950 एडवांस लिया na", "value": 6950, "label": "advance", "template": 74, "source": "synthetic"}
+{"text": "4050 एडवांस लिया.", "value": 4050, "label": "advance", "template": 74, "source": "synthetic"}
+{"text": "toh 8,100 एडवांस लिया hai", "value": 8100, "label": "advance", "template": 74, "source": "synthetic"}
+{"text": "1950 एडवांस लिया.", "value": 1950, "label": "advance", "template": 74, "source": "synthetic"}
+{"text": "ji 2,000 एडवांस लिया सही है", "value": 2000, "label": "advance", "template": 74, "source": "synthetic"}
+{"text": "aur 900 एडवांस लिया bas", "value": 900, "label": "advance", "template": 74, "source": "synthetic"}
+{"text": "haan, 8800 एडवांस लिया samjhe?", "value": 8800, "label": "advance", "template": 74, "source": "synthetic"}
+{"text": "बोला ना, 3,550 एडवांस लिया tha", "value": 3550, "label": "advance", "template": 74, "source": "synthetic"}
+{"text": "haan, 7750 एडवांस लिया bas", "value": 7750, "label": "advance", "template": 74, "source": "synthetic"}
+{"text": "haan, 6600 एडवांस लिया na", "value": 6600, "label": "advance", "template": 74, "source": "synthetic"}
+{"text": "toh 9,350 एडवांस लिया samjhe?", "value": 9350, "label": "advance", "template": 74, "source": "synthetic"}
+{"text": "actually 3,800 एडवांस लिया samjhe?", "value": 3800, "label": "advance", "template": 74, "source": "synthetic"}
+{"text": "dekhiye 3,550 एडवांस लिया na", "value": 3550, "label": "advance", "template": 74, "source": "synthetic"}
+{"text": "actually 4450 एडवांस लिया samjhe?", "value": 4450, "label": "advance", "template": 74, "source": "synthetic"}
+{"text": "6900 एडवांस लिया.", "value": 6900, "label": "advance", "template": 74, "source": "synthetic"}
+{"text": "बोला ना, 8400 एडवांस लिया bas", "value": 8400, "label": "advance", "template": 74, "source": "synthetic"}
+{"text": "8,600 एडवांस लिया bas", "value": 8600, "label": "advance", "template": 74, "source": "synthetic"}
+{"text": "aur 5,200 एडवांस लिया hai", "value": 5200, "label": "advance", "template": 74, "source": "synthetic"}
+{"text": "haan, 3,900 एडवांस लिया bas", "value": 3900, "label": "advance", "template": 74, "source": "synthetic"}
+{"text": "haan, 3000 एडवांस लिया", "value": 3000, "label": "advance", "template": 74, "source": "synthetic"}
+{"text": "aur 4,950 एडवांस लिया ji", "value": 4950, "label": "advance", "template": 74, "source": "synthetic"}
+{"text": "actually 3600 एडवांस लिया tha", "value": 3600, "label": "advance", "template": 74, "source": "synthetic"}
+{"text": "aur 2,350 एडवांस लिया tha", "value": 2350, "label": "advance", "template": 74, "source": "synthetic"}
+{"text": "actually 9,500 एडवांस लिया hai", "value": 9500, "label": "advance", "template": 74, "source": "synthetic"}
+{"text": "ji 9150 एडवांस लिया tha", "value": 9150, "label": "advance", "template": 74, "source": "synthetic"}
+{"text": "haan, 2950 एडवांस लिया", "value": 2950, "label": "advance", "template": 74, "source": "synthetic"}
+{"text": "actually 5150 एडवांस लिया na", "value": 5150, "label": "advance", "template": 74, "source": "synthetic"}
+{"text": "9650 एडवांस लिया ji", "value": 9650, "label": "advance", "template": 74, "source": "synthetic"}
+{"text": "toh 1600 एडवांस लिया ji", "value": 1600, "label": "advance", "template": 74, "source": "synthetic"}
+{"text": "haan, 8250 एडवांस लिया hai", "value": 8250, "label": "advance", "template": 74, "source": "synthetic"}
+{"text": "actually 3250 एडवांस लिया hai", "value": 3250, "label": "advance", "template": 74, "source": "synthetic"}
+{"text": "हाँ, 700 एडवांस लिया bas", "value": 700, "label": "advance", "template": 74, "source": "synthetic"}
+{"text": "9700 एडवांस लिया hai", "value": 9700, "label": "advance", "template": 74, "source": "synthetic"}
+{"text": "haan, 3,800 एडवांस लिया", "value": 3800, "label": "advance", "template": 74, "source": "synthetic"}
+{"text": "dekhiye 3150 एडवांस लिया", "value": 3150, "label": "advance", "template": 74, "source": "synthetic"}
+{"text": "dekhiye 2,550 एडवांस लिया tha", "value": 2550, "label": "advance", "template": 74, "source": "synthetic"}
+{"text": "actually 8,800 एडवांस लिया samjhe?", "value": 8800, "label": "advance", "template": 74, "source": "synthetic"}
+{"text": "actually 2350 एडवांस लिया na", "value": 2350, "label": "advance", "template": 74, "source": "synthetic"}
+{"text": "34900 મળ્યા bas", "value": 34900, "label": "payment", "template": 86, "source": "synthetic"}
+{"text": "aur 89400 મળ્યા bas", "value": 89400, "label": "payment", "template": 86, "source": "synthetic"}
+{"text": "dekhiye 45600 મળ્યા samjhe?", "value": 45600, "label": "payment", "template": 86, "source": "synthetic"}
+{"text": "ji 44400 મળ્યા bas", "value": 44400, "label": "payment", "template": 86, "source": "synthetic"}
+{"text": "हाँ, 69050 મળ્યા hai", "value": 69050, "label": "payment", "template": 86, "source": "synthetic"}
+{"text": "aur 56750 મળ્યા bas", "value": 56750, "label": "payment", "template": 86, "source": "synthetic"}
+{"text": "ji 67200 મળ્યા bas", "value": 67200, "label": "payment", "template": 86, "source": "synthetic"}
+{"text": "aur 26,850 મળ્યા.", "value": 26850, "label": "payment", "template": 86, "source": "synthetic"}
+{"text": "toh 29,700 મળ્યા hai", "value": 29700, "label": "payment", "template": 86, "source": "synthetic"}
+{"text": "haan, 18850 મળ્યા", "value": 18850, "label": "payment", "template": 86, "source": "synthetic"}
+{"text": "बोला ना, 40350 મળ્યા na", "value": 40350, "label": "payment", "template": 86, "source": "synthetic"}
+{"text": "हाँ, 42500 મળ્યા tha", "value": 42500, "label": "payment", "template": 86, "source": "synthetic"}
+{"text": "बोला ना, 6,900 મળ્યા", "value": 6900, "label": "payment", "template": 86, "source": "synthetic"}
+{"text": "बोला ना, 53750 મળ્યા ji", "value": 53750, "label": "payment", "template": 86, "source": "synthetic"}
+{"text": "हाँ, 6500 મળ્યા bas", "value": 6500, "label": "payment", "template": 86, "source": "synthetic"}
+{"text": "actually 78450 મળ્યા hai", "value": 78450, "label": "payment", "template": 86, "source": "synthetic"}
+{"text": "actually 3300 મળ્યા ji", "value": 3300, "label": "payment", "template": 86, "source": "synthetic"}
+{"text": "toh 57200 મળ્યા ji", "value": 57200, "label": "payment", "template": 86, "source": "synthetic"}
+{"text": "बोला ना, 80050 મળ્યા tha", "value": 80050, "label": "payment", "template": 86, "source": "synthetic"}
+{"text": "17250 મળ્યા samjhe?", "value": 17250, "label": "payment", "template": 86, "source": "synthetic"}
+{"text": "actually 61,900 મળ્યા tha", "value": 61900, "label": "payment", "template": 86, "source": "synthetic"}
+{"text": "actually 600 મળ્યા", "value": 600, "label": "payment", "template": 86, "source": "synthetic"}
+{"text": "हाँ, 64750 મળ્યા", "value": 64750, "label": "payment", "template": 86, "source": "synthetic"}
+{"text": "aur 75,650 મળ્યા ji", "value": 75650, "label": "payment", "template": 86, "source": "synthetic"}
+{"text": "dekhiye 84300 મળ્યા tha", "value": 84300, "label": "payment", "template": 86, "source": "synthetic"}
+{"text": "haan, 39300 મળ્યા.", "value": 39300, "label": "payment", "template": 86, "source": "synthetic"}
+{"text": "28450 મળ્યા ji", "value": 28450, "label": "payment", "template": 86, "source": "synthetic"}
+{"text": "actually 36600 મળ્યા", "value": 36600, "label": "payment", "template": 86, "source": "synthetic"}
+{"text": "toh 87,900 મળ્યા samjhe?", "value": 87900, "label": "payment", "template": 86, "source": "synthetic"}
+{"text": "toh 83350 મળ્યા tha", "value": 83350, "label": "payment", "template": 86, "source": "synthetic"}
+{"text": "aur 11,350 મળ્યા bas", "value": 11350, "label": "payment", "template": 86, "source": "synthetic"}
+{"text": "actually 65500 મળ્યા tha", "value": 65500, "label": "payment", "template": 86, "source": "synthetic"}
+{"text": "61,800 મળ્યા सही है", "value": 61800, "label": "payment", "template": 86, "source": "synthetic"}
+{"text": "actually 54,550 મળ્યા na", "value": 54550, "label": "payment", "template": 86, "source": "synthetic"}
+{"text": "aur 61000 મળ્યા hai", "value": 61000, "label": "payment", "template": 86, "source": "synthetic"}
+{"text": "ji 2,750 મળ્યા", "value": 2750, "label": "payment", "template": 86, "source": "synthetic"}
+{"text": "sahab, 69250 મળ્યા tha", "value": 69250, "label": "payment", "template": 86, "source": "synthetic"}
+{"text": "66550 મળ્યા hai", "value": 66550, "label": "payment", "template": 86, "source": "synthetic"}
+{"text": "बोला ना, 71,700 મળ્યા tha", "value": 71700, "label": "payment", "template": 86, "source": "synthetic"}
+{"text": "बोला ना, 30450 મળ્યા samjhe?", "value": 30450, "label": "payment", "template": 86, "source": "synthetic"}
+{"text": "khane ke 400 kaate samjhe?", "value": 400, "label": "deduction", "template": 89, "source": "synthetic"}
+{"text": "हाँ, khane ke 1850 kaate hai", "value": 1850, "label": "deduction", "template": 89, "source": "synthetic"}
+{"text": "toh khane ke 1050 kaate tha", "value": 1050, "label": "deduction", "template": 89, "source": "synthetic"}
+{"text": "aur khane ke 200 kaate सही है", "value": 200, "label": "deduction", "template": 89, "source": "synthetic"}
+{"text": "actually khane ke 600 kaate.", "value": 600, "label": "deduction", "template": 89, "source": "synthetic"}
+{"text": "बोला ना, khane ke 1400 kaate bas", "value": 1400, "label": "deduction", "template": 89, "source": "synthetic"}
+{"text": "toh khane ke 1300 kaate samjhe?", "value": 1300, "label": "deduction", "template": 89, "source": "synthetic"}
+{"text": "khane ke 1,250 kaate tha", "value": 1250, "label": "deduction", "template": 89, "source": "synthetic"}
+{"text": "khane ke 1150 kaate सही है", "value": 1150, "label": "deduction", "template": 89, "source": "synthetic"}
+{"text": "ji khane ke 900 kaate na", "value": 900, "label": "deduction", "template": 89, "source": "synthetic"}
+{"text": "toh khane ke 1050 kaate ji", "value": 1050, "label": "deduction", "template": 89, "source": "synthetic"}
+{"text": "हाँ, khane ke 1850 kaate सही है", "value": 1850, "label": "deduction", "template": 89, "source": "synthetic"}
+{"text": "haan, khane ke 300 kaate सही है", "value": 300, "label": "deduction", "template": 89, "source": "synthetic"}
+{"text": "sahab, khane ke 1750 kaate सही है", "value": 1750, "label": "deduction", "template": 89, "source": "synthetic"}
+{"text": "ji khane ke 1650 kaate tha", "value": 1650, "label": "deduction", "template": 89, "source": "synthetic"}
+{"text": "बोला ना, khane ke 1500 kaate na", "value": 1500, "label": "deduction", "template": 89, "source": "synthetic"}
+{"text": "हाँ, khane ke 2,000 kaate", "value": 2000, "label": "deduction", "template": 89, "source": "synthetic"}
+{"text": "बोला ना, khane ke 1200 kaate सही है", "value": 1200, "label": "deduction", "template": 89, "source": "synthetic"}
+{"text": "dekhiye khane ke 1650 kaate सही है", "value": 1650, "label": "deduction", "template": 89, "source": "synthetic"}
+{"text": "toh khane ke 1,550 kaate hai", "value": 1550, "label": "deduction", "template": 89, "source": "synthetic"}
+{"text": "हाँ, khane ke 1,200 kaate na", "value": 1200, "label": "deduction", "template": 89, "source": "synthetic"}
+{"text": "dekhiye khane ke 1150 kaate सही है", "value": 1150, "label": "deduction", "template": 89, "source": "synthetic"}
+{"text": "बोला ना, khane ke 150 kaate hai", "value": 150, "label": "deduction", "template": 89, "source": "synthetic"}
+{"text": "toh khane ke 550 kaate सही है", "value": 550, "label": "deduction", "template": 89, "source": "synthetic"}
+{"text": "ji khane ke 1300 kaate.", "value": 1300, "label": "deduction", "template": 89, "source": "synthetic"}
+{"text": "khane ke 1,500 kaate bas", "value": 1500, "label": "deduction", "template": 89, "source": "synthetic"}
+{"text": "बोला ना, khane ke 1350 kaate bas", "value": 1350, "label": "deduction", "template": 89, "source": "synthetic"}
+{"text": "toh khane ke 650 kaate bas", "value": 650, "label": "deduction", "template": 89, "source": "synthetic"}
+{"text": "actually khane ke 650 kaate ji", "value": 650, "label": "deduction", "template": 89, "source": "synthetic"}
+{"text": "sahab, khane ke 1,000 kaate samjhe?", "value": 1000, "label": "deduction", "template": 89, "source": "synthetic"}
+{"text": "khane ke 1,500 kaate tha", "value": 1500, "label": "deduction", "template": 89, "source": "synthetic"}
+{"text": "toh khane ke 250 kaate na", "value": 250, "label": "deduction", "template": 89, "source": "synthetic"}
+{"text": "aur khane ke 750 kaate", "value": 750, "label": "deduction", "template": 89, "source": "synthetic"}
+{"text": "khane ke 1,400 kaate bas", "value": 1400, "label": "deduction", "template": 89, "source": "synthetic"}
+{"text": "sahab, khane ke 1750 kaate tha", "value": 1750, "label": "deduction", "template": 89, "source": "synthetic"}
+{"text": "dekhiye khane ke 1500 kaate samjhe?", "value": 1500, "label": "deduction", "template": 89, "source": "synthetic"}
+{"text": "haan, khane ke 1,750 kaate samjhe?", "value": 1750, "label": "deduction", "template": 89, "source": "synthetic"}
+{"text": "khane ke 250 kaate", "value": 250, "label": "deduction", "template": 89, "source": "synthetic"}
+{"text": "toh khane ke 1900 kaate samjhe?", "value": 1900, "label": "deduction", "template": 89, "source": "synthetic"}
+{"text": "aur khane ke 1550 kaate bas", "value": 1550, "label": "deduction", "template": 89, "source": "synthetic"}
+{"text": "ji a bonus of 4750 na", "value": 4750, "label": "bonus", "template": 97, "source": "synthetic"}
+{"text": "toh a bonus of 600 hai", "value": 600, "label": "bonus", "template": 97, "source": "synthetic"}
+{"text": "actually a bonus of 2,200 ji", "value": 2200, "label": "bonus", "template": 97, "source": "synthetic"}
+{"text": "बोला ना, a bonus of 4450 bas", "value": 4450, "label": "bonus", "template": 97, "source": "synthetic"}
+{"text": "ji a bonus of 2500 na", "value": 2500, "label": "bonus", "template": 97, "source": "synthetic"}
+{"text": "sahab, a bonus of 1,650 bas", "value": 1650, "label": "bonus", "template": 97, "source": "synthetic"}
+{"text": "a bonus of 1350 na", "value": 1350, "label": "bonus", "template": 97, "source": "synthetic"}
+{"text": "aur a bonus of 2,100 ji", "value": 2100, "label": "bonus", "template": 97, "source": "synthetic"}
+{"text": "a bonus of 3,400", "value": 3400, "label": "bonus", "template": 97, "source": "synthetic"}
+{"text": "ji a bonus of 2450 सही है", "value": 2450, "label": "bonus", "template": 97, "source": "synthetic"}
+{"text": "हाँ, a bonus of 2100 bas", "value": 2100, "label": "bonus", "template": 97, "source": "synthetic"}
+{"text": "toh a bonus of 1550.", "value": 1550, "label": "bonus", "template": 97, "source": "synthetic"}
+{"text": "haan, a bonus of 4,000 ji", "value": 4000, "label": "bonus", "template": 97, "source": "synthetic"}
+{"text": "aur a bonus of 3200", "value": 3200, "label": "bonus", "template": 97, "source": "synthetic"}
+{"text": "toh a bonus of 2400", "value": 2400, "label": "bonus", "template": 97, "source": "synthetic"}
+{"text": "actually a bonus of 4,700.", "value": 4700, "label": "bonus", "template": 97, "source": "synthetic"}
+{"text": "a bonus of 750 bas", "value": 750, "label": "bonus", "template": 97, "source": "synthetic"}
+{"text": "haan, a bonus of 2000 सही है", "value": 2000, "label": "bonus", "template": 97, "source": "synthetic"}
+{"text": "dekhiye a bonus of 1,000 hai", "value": 1000, "label": "bonus", "template": 97, "source": "synthetic"}
+{"text": "aur a bonus of 1,600 ji", "value": 1600, "label": "bonus", "template": 97, "source": "synthetic"}
+{"text": "हाँ, a bonus of 2800 hai", "value": 2800, "label": "bonus", "template": 97, "source": "synthetic"}
+{"text": "toh a bonus of 4,550 na", "value": 4550, "label": "bonus", "template": 97, "source": "synthetic"}
+{"text": "toh a bonus of 4,850 tha", "value": 4850, "label": "bonus", "template": 97, "source": "synthetic"}
+{"text": "sahab, a bonus of 2350", "value": 2350, "label": "bonus", "template": 97, "source": "synthetic"}
+{"text": "aur a bonus of 3,100 na", "value": 3100, "label": "bonus", "template": 97, "source": "synthetic"}
+{"text": "हाँ, a bonus of 800 ji", "value": 800, "label": "bonus", "template": 97, "source": "synthetic"}
+{"text": "a bonus of 4300 सही है", "value": 4300, "label": "bonus", "template": 97, "source": "synthetic"}
+{"text": "dekhiye a bonus of 4050 tha", "value": 4050, "label": "bonus", "template": 97, "source": "synthetic"}
+{"text": "a bonus of 750 na", "value": 750, "label": "bonus", "template": 97, "source": "synthetic"}
+{"text": "हाँ, a bonus of 2000", "value": 2000, "label": "bonus", "template": 97, "source": "synthetic"}
+{"text": "dekhiye a bonus of 750 सही है", "value": 750, "label": "bonus", "template": 97, "source": "synthetic"}
+{"text": "a bonus of 4550 tha", "value": 4550, "label": "bonus", "template": 97, "source": "synthetic"}
+{"text": "toh a bonus of 1550 na", "value": 1550, "label": "bonus", "template": 97, "source": "synthetic"}
+{"text": "a bonus of 4200 na", "value": 4200, "label": "bonus", "template": 97, "source": "synthetic"}
+{"text": "dekhiye a bonus of 1800 samjhe?", "value": 1800, "label": "bonus", "template": 97, "source": "synthetic"}
+{"text": "हाँ, a bonus of 1750 tha", "value": 1750, "label": "bonus", "template": 97, "source": "synthetic"}
+{"text": "ji a bonus of 3,250 hai", "value": 3250, "label": "bonus", "template": 97, "source": "synthetic"}
+{"text": "बोला ना, a bonus of 2800 tha", "value": 2800, "label": "bonus", "template": 97, "source": "synthetic"}
+{"text": "ji a bonus of 1650 tha", "value": 1650, "label": "bonus", "template": 97, "source": "synthetic"}
+{"text": "actually a bonus of 2400 bas", "value": 2400, "label": "bonus", "template": 97, "source": "synthetic"}

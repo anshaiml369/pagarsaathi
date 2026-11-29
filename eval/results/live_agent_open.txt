@@ -1,0 +1,56 @@
+AGENT: Namaste, main PagarSaathi hoon. Bataiye, paise ko lekar kya pareshani hai?
+WORKER: 6 din kaam kiya
+AGENT [agent, ASK_RATE, 12.1s, voice=browser]: Samajh gaya: 6 din kaam kiya. Roz kitne rupaye milte hain? (daily rate)
+  tools: [{"tool": "record_fact", "ok": true, "kind": "regular_days", "value": 6}, {"tool": "respond", "ok": true}]
+  decision: Recorded regular_days=6 from worker's statement. Now asking for daily rate.
+  facts: {'days': 6} extras: {}
+WORKER: waise 2 + 2 kitna hota hai?
+AGENT [agent, ASK_RATE, 15.6s, voice=browser]: 2 + 2 = 4 hota hai. Ab bataiye, roz kitne rupaye milte hain?
+  tools: [{"tool": "calculate", "ok": true}, {"tool": "respond", "ok": true}]
+  decision: Answered arithmetic question 2+2=4, then returned to asking for daily rate.
+  facts: {'days': 6} extras: {}
+WORKER: roz 700
+AGENT [agent, ASK_ADVANCE, 34.1s, voice=browser]: Samajh gaya: 6 din kaam, roz ₹700. Kya beech mein kuch advance liya tha jo mazduri se kaate?
+  tools: [{"tool": "record_fact", "ok": true, "kind": "daily_rate", "value": 700}, {"tool": "review_settlement", "ok": true}, {"tool": "respond", "ok": true}]
+  decision: Recorded daily_rate 700 from 'roz 700'. Missing advance and payment. Asking about advance first.
+  facts: {'days': 6, 'rate': 700} extras: {}
+WORKER: nahi galti ho gayi, 700 toh overtime ka ek ghante ka tha, roz ke 600 the
+AGENT [agent, ASK_ADVANCE, 17.0s, voice=browser]: Samajh gaya: roz ₹600, overtime ₹700 ghanta. Kul kitne ghante overtime kiya?
+  tools: [{"tool": "correct_fact", "ok": true, "kind": "daily_rate", "value": null}, {"tool": "record_fact", "ok": true, "kind": "overtime_rate_per_hour", "value": 700}, {"tool": "review_settlement", "ok": true}, {"tool": "respond", "ok": true}]
+  decision: Corrected daily rate to 600, recorded overtime rate 700/hr. Need overtime_hours, advance, payment.
+  facts: {'days': 6, 'rate': 600} extras: {}
+WORKER: mere bhai ko 800 roz milta hai, uska alag hai
+AGENT [agent, ASK_ADVANCE, 11.3s, voice=browser]: Samajh gaya, bhai ka alag hisaab hai. Aapka overtime kul kitne ghante hua?
+  tools: [{"tool": "respond", "ok": true}]
+  decision: Worker mentioned brother's rate (800/day) as separate info. Still need overtime_hours for worker's own calculation.
+  facts: {'days': 6, 'rate': 600} extras: {}
+WORKER: overtime 3 ghante kiya tha
+AGENT [rules, ASK_PAYMENTS, 35.7s, voice=browser]: Ab tak kitne paise mile?
+  tools: null
+  decision: None
+  facts: {'advance': 3, 'days': 6, 'rate': 600} extras: {}  llm_error: HTTPStatusError 402 @ openrouter.ai  agent_error: agent HTTPStatusError 429
+WORKER: advance ka matlab kya hota hai?
+AGENT [rules, ASK_PAYMENTS, 2.5s, voice=browser]: Cash ya UPI, jitna bhi ab tak mila, andaaz se jod ke boliye. Kuch nahi to boliye nahi.
+  tools: null
+  decision: None
+  facts: {'advance': 3, 'days': 6, 'rate': 600} extras: {}  guarded: rephrase changed type  llm_error: HTTPStatusError 402 @ openrouter.ai  agent_error: agent HTTPStatusError 429
+WORKER: advance nahi liya
+AGENT [rules, ASK_PAYMENTS, 3.0s, voice=browser]: Theek hai, advance 0. Ab tak kitne paise mile?
+  tools: null
+  decision: None
+  facts: {'advance': 0, 'days': 6, 'rate': 600} extras: {}  llm_error: HTTPStatusError 402 @ openrouter.ai  agent_error: agent HTTPStatusError 429
+WORKER: I received 2000 rupees
+AGENT [rules, CONFIRM, 3.0s, voice=browser]: Let me confirm: 6 days, 600 rupees a day, no advance, 2000 rupees received. Is that correct? If there was overtime or a deduction, say that too.
+  tools: null
+  decision: None
+  facts: {'advance': 0, 'days': 6, 'payments': 2000, 'rate': 600} extras: {}  llm_error: HTTPStatusError 402 @ openrouter.ai  agent_error: agent HTTPStatusError 429
+WORKER: yes
+AGENT [rules, ASK_SEND, 0.7s, voice=browser]: Total earned 3600 rupees. Advance 0 rupees, received so far 2000 rupees, total received 2000 rupees. Outstanding 1600 rupees. What should I do now: send the message, file a complaint, or only save the case?
+  tools: null
+  decision: None
+  facts: {'advance': 0, 'days': 6, 'payments': 2000, 'rate': 600} extras: {}  llm_error: HTTPStatusError 402 @ openrouter.ai
+
+CASE: {"days": 6, "rate": 600, "advance": 0, "payments": 2000, "expected": 3600, "outstanding": 1600}
+MEMORY: [{"id": "f1", "entity": "worker", "kind": "regular_days", "value": 6, "status": "confirmed", "quote": "6 din kaam kiya"}, {"id": "f2", "entity": "worker", "kind": "daily_rate", "value": 700, "status": "superseded", "quote": "roz 700"}, {"id": "f3", "entity": "worker", "kind": "daily_rate", "value": 600, "status": "confirmed", "quote": "roz ke 600 the"}, {"id": "f4", "entity": "worker", "kind": "overtime_rate_per_hour", "value": 700, "status": "confirmed", "quote": "700 toh overtime ka ek ghante ka tha"}, {"id": "f5", "entity": "worker", "kind": "overtime_hours", "value": 3, "status": "confirmed", "quote": "overtime 3 ghante kiya tha"}, {"id": "f6", "entity": "worker", "kind": "advance", "value": 0, "status": "confirmed", "quote": "nahi"}]
+UNCLASSIFIED: []
+USAGE: {'calls': 12, 'prompt_tokens': 43654, 'completion_tokens': 2582}  total 134.9s

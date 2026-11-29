@@ -23,7 +23,7 @@ RATE_DAY = N("roz", "roj", "rozana", "daily", "dihadi", "dihaadi", "रोज़
 TRIP = N("trip", "trips", "chakkar", "fera", "phera", "ट्रिप", "चक्कर", "फेरा")
 ADVANCE = N("advance", "advanced", "peshgi", "एडवांस", "पेशगी", "ॲडव्हान्स", "उचल", "એડવાન્સ", "ઉપાડ")
 LOAN = N("loan", "udhaar", "udhar", "karz", "karza", "qarz", "karj", "उधार", "कर्ज़", "कर्ज", "लोन", "liya", "liye",
-         "लिया")
+         "लिया", "लिए")
 PAID = N("mile", "mila", "mili", "milaa", "paid", "received", "payment", "मिले", "मिला", "मिली", "मिळाले", "मिळाला",
          "મળ્યા", "મળ્યો", "મળ્યું",
          "upi", "cash", "nakad", "gpay", "phonepe", "paytm", "transfer")
@@ -31,6 +31,8 @@ GAVE = N("diye", "diya", "दिए", "दिया")
 CUT = N("kata", "kaata", "kate", "kaate", "kaat", "kat", "katauti", "katoti", "deduction", "deductions", "jurmana",
         "fine", "charge", "कटौती", "जुर्माना", "कटे", "काटा", "काटे", "कपात")
 BONUS = N("bonus", "inaam", "inam", "इनाम", "बोनस", "extra")
+HOUR = N("ghanta", "ghante", "ghanton", "hour", "hours", "hr", "hrs", "घंटा", "घंटे", "घंटों", "तास", "કલાક")
+OVERTIME = N("overtime", "ot", "ओवरटाइम", "ओव्हरटाइम", "ઓવરટાઇમ", "extra")
 OFF = N("chhutti", "chutti", "off", "छुट्टी", "holiday")
 WEEKDAYS = {"sunday": "Sunday", "itwar": "Sunday", "itvaar": "Sunday", "raviwar": "Sunday", "रविवार": "Sunday",
             "इतवार": "Sunday", "monday": "Monday", "somvar": "Monday", "सोमवार": "Monday"}
@@ -176,7 +178,7 @@ def extract(text, frame=None):
         obs.append({"type": "period", "value": "1-2", "unit": "month", "range": [1, 2]})
 
     # numbers, clause by clause
-    days_said = []
+    days_said, days_clause = [], []
     for clause in _clauses(t):
         cw = set(tokens(clause))
         for lo, hi, before, after in _ranges(clause):
@@ -189,13 +191,27 @@ def extract(text, frame=None):
                 continue                                 # "7 din mein se 5"
             if nxt & YEAR or prv & YEAR:
                 continue                                 # "teen saal se": tenure, not the unpaid period
+            # Phase 67: an amount per hour is an hourly (overtime) rate, a small count of hours is
+            # overtime hours; neither is ever a daily rate or a day count
+            if nxt & HOUR or prv & HOUR:
+                if lo >= 30 or set(before[-1:]) & N("₹", "rs", "rupaye", "रुपये"):
+                    obs.append({"type": "rate", "value": val, "per": "hour", "range": rng,
+                                "overtime": bool(cw & OVERTIME or words & OVERTIME)})
+                else:
+                    obs.append({"type": "overtime_hours", "value": lo})
+                continue
+            if nxt & DAY and (set(after[1:3]) & OVERTIME or (after[1:2] and after[1] in N("ka", "का") and
+                                                             set(after[2:3]) & OVERTIME)):
+                obs.append({"type": "overtime_days", "value": lo})
+                continue                                 # "2 din ka overtime": not regular days
             if (nxt & MONTH or nxt & WEEK) and hi <= 36:
                 obs.append({"type": "period", "value": val, "unit": "month" if nxt & MONTH else "week", "range": rng})
                 continue
             if (prv & MONTH or nxt & MONTH or "month" in cw) and lo >= 500 and not (cw & PAID or cw & ADVANCE):
                 obs.append({"type": "rate", "value": val, "per": "month", "range": rng})
                 continue
-            if (prv & WEEK or nxt & WEEK) and lo >= 200 and not (cw & PAID or cw & ADVANCE):
+            if ((prv & WEEK or nxt & WEEK) and lo >= 200 or cw & WEEK and lo >= 1000 and cw & N("का", "के", "ka", "ke")
+                    and not cw & CUT) and not (cw & PAID or cw & ADVANCE):
                 obs.append({"type": "rate", "value": val, "per": "week", "range": rng})
                 continue
             if (prv & TRIP or nxt & TRIP) and lo >= 30:
@@ -216,6 +232,7 @@ def extract(text, frame=None):
                     obs.append({"type": "period", "value": val, "unit": "day", "range": rng})
                 else:
                     days_said.append(lo)
+                    days_clause.append((lo, clause))
                 continue
             def tag_of(ws):
                 return ("cut" if ws & CUT else "bonus" if ws & BONUS else "advance" if ws & ADVANCE else
@@ -255,6 +272,12 @@ def extract(text, frame=None):
                 continue
             if rng and frame.get("asking") == "rate":
                 obs.append({"type": "rate", "value": val, "per": "day", "range": rng})
+    # "4 din kaam kiya aur 2 din ka overtime": the day count right before "overtime" is overtime days
+    for clause in {cl for _, cl in days_clause}:
+        if re.search(r"(din|दिन|days?|दिवस|દિવસ)\s+(ka\s+|का\s+|ki\s+|की\s+|of\s+)?(overtime|ओवरटाइम|ot)\b", clause):
+            last = [d for d, cl in days_clause if cl == clause][-1]
+            days_said.remove(last)
+            obs.append({"type": "overtime_days", "value": last})
     for d in days_said:
         obs.append({"type": "explicit_days", "value": d})
     # "…800 roz, advance nahi, 2000 mile": no advance, said inside a longer sentence

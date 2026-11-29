@@ -1,0 +1,129 @@
+{"text": "roz 700", "value": 700, "index": 0, "label": "daily_rate", "source": "corpus:A1"}
+{"text": "nabbe hazaar teen sau mile", "value": 90300, "index": 0, "label": "payment", "source": "corpus:A1"}
+{"text": "roz 600", "value": 600, "index": 0, "label": "daily_rate", "source": "corpus:A2"}
+{"text": "5000 mile", "value": 5000, "index": 0, "label": "payment", "source": "corpus:A2"}
+{"text": "700 roz", "value": 700, "index": 0, "label": "daily_rate", "source": "corpus:A3"}
+{"text": "10000", "value": 10000, "index": 0, "label": "payment", "source": "corpus:A3"}
+{"text": "500 roz", "value": 500, "index": 0, "label": "daily_rate", "source": "corpus:A4"}
+{"text": "4000 mile", "value": 4000, "index": 0, "label": "payment", "source": "corpus:A4"}
+{"text": "roz 500", "value": 500, "index": 0, "label": "daily_rate", "source": "corpus:A5"}
+{"text": "1000 advance", "value": 1000, "index": 0, "label": "advance", "source": "corpus:A5"}
+{"text": "8000 mile", "value": 8000, "index": 0, "label": "payment", "source": "corpus:A5"}
+{"text": "800 roz", "value": 800, "index": 0, "label": "daily_rate", "source": "corpus:A6"}
+{"text": "20000 mile", "value": 20000, "index": 0, "label": "payment", "source": "corpus:A6"}
+{"text": "600 roz", "value": 600, "index": 0, "label": "daily_rate", "source": "corpus:A7"}
+{"text": "25000", "value": 25000, "index": 0, "label": "payment", "source": "corpus:A7"}
+{"text": "650", "value": 650, "index": 0, "label": "daily_rate", "source": "corpus:A8"}
+{"text": "7000", "value": 7000, "index": 0, "label": "payment", "source": "corpus:A8"}
+{"text": "500 advance", "value": 500, "index": 0, "label": "advance", "source": "corpus:A9"}
+{"text": "10000 mile", "value": 10000, "index": 0, "label": "payment", "source": "corpus:A9"}
+{"text": "roz 550", "value": 550, "index": 0, "label": "daily_rate", "source": "corpus:A10"}
+{"text": "2000 advance", "value": 2000, "index": 0, "label": "advance", "source": "corpus:A11"}
+{"text": "40000 mile", "value": 40000, "index": 0, "label": "payment", "source": "corpus:A11"}
+{"text": "15000", "value": 15000, "index": 0, "label": "payment", "source": "corpus:A12"}
+{"text": "15000 mile", "value": 15000, "index": 0, "label": "payment", "source": "corpus:A13"}
+{"text": "3000", "value": 3000, "index": 0, "label": "payment", "source": "corpus:A14"}
+{"text": "20 din", "value": 20, "index": 0, "label": "regular_days", "source": "corpus:B1"}
+{"text": "12 din", "value": 12, "index": 0, "label": "regular_days", "source": "corpus:B2"}
+{"text": "4000", "value": 4000, "index": 0, "label": "payment", "source": "corpus:B2"}
+{"text": "10 din", "value": 10, "index": 0, "label": "regular_days", "source": "corpus:B3"}
+{"text": "5000", "value": 5000, "index": 0, "label": "payment", "source": "corpus:B3"}
+{"text": "6 din", "value": 6, "index": 0, "label": "regular_days", "source": "corpus:B4"}
+{"text": "600-700 roz", "value": 700, "index": 1, "label": "daily_rate", "source": "corpus:B4"}
+{"text": "700", "value": 700, "index": 0, "label": "daily_rate", "source": "corpus:B4"}
+{"text": "8 din", "value": 8, "index": 0, "label": "regular_days", "source": "corpus:B5"}
+{"text": "2000", "value": 2000, "index": 0, "label": "payment", "source": "corpus:B5"}
+{"text": "26 din", "value": 26, "index": 0, "label": "regular_days", "source": "corpus:B6"}
+{"text": "5 din", "value": 5, "index": 0, "label": "regular_days", "source": "corpus:B8"}
+{"text": "1000", "value": 1000, "index": 0, "label": "payment", "source": "corpus:B8"}
+{"text": "500-550 roz", "value": 550, "index": 1, "label": "daily_rate", "source": "corpus:B9"}
+{"text": "550", "value": 550, "index": 0, "label": "daily_rate", "source": "corpus:B9"}
+{"text": "15 din", "value": 15, "index": 0, "label": "regular_days", "source": "corpus:B10"}
+{"text": "6000", "value": 6000, "index": 0, "label": "payment", "source": "corpus:B10"}
+{"text": "9 din", "value": 9, "index": 0, "label": "regular_days", "source": "corpus:B11"}
+{"text": "roz 650", "value": 650, "index": 0, "label": "daily_rate", "source": "corpus:B11"}
+{"text": "har hafte 3000", "value": 3000, "index": 0, "label": "payment", "source": "corpus:B12"}
+{"text": "4 din", "value": 4, "index": 0, "label": "regular_days", "source": "corpus:B13"}
+{"text": "7 din", "value": 7, "index": 0, "label": "regular_days", "source": "corpus:B14"}
+{"text": "800-900", "value": 800, "index": 0, "label": "daily_rate", "source": "corpus:B14"}
+{"text": "800", "value": 800, "index": 0, "label": "daily_rate", "source": "corpus:B14"}
+{"text": "6 din, 700 roz", "value": 6, "index": 0, "label": "regular_days", "source": "corpus:C1"}
+{"text": "6 din, 700 roz", "value": 700, "index": 1, "label": "daily_rate", "source": "corpus:C1"}
+{"text": "3000 mile", "value": 3000, "index": 0, "label": "payment", "source": "corpus:C1"}
+{"text": "8 din kaam kiya", "value": 8, "index": 0, "label": "regular_days", "source": "corpus:C2"}
+{"text": "2000 mile", "value": 2000, "index": 0, "label": "payment", "source": "corpus:C2"}
+{"text": "7 din, 800 roz", "value": 7, "index": 0, "label": "regular_days", "source": "corpus:C6"}
+{"text": "7 din, 800 roz", "value": 800, "index": 1, "label": "daily_rate", "source": "corpus:C6"}
+{"text": "550 roz", "value": 550, "index": 0, "label": "daily_rate", "source": "corpus:C7"}
+{"text": "6 din, 900 roz", "value": 6, "index": 0, "label": "regular_days", "source": "corpus:C9"}
+{"text": "6 din, 900 roz", "value": 900, "index": 1, "label": "daily_rate", "source": "corpus:C9"}
+{"text": "400 roz", "value": 400, "index": 0, "label": "daily_rate", "source": "corpus:C12"}
+{"text": "750 roz", "value": 750, "index": 0, "label": "daily_rate", "source": "corpus:C13"}
+{"text": "manager se 5000 liya tha", "value": 5000, "index": 0, "label": "advance", "source": "corpus:D1"}
+{"text": "advance 1000 mila tha", "value": 1000, "index": 0, "label": "advance", "source": "corpus:D3"}
+{"text": "seth se 2000 liye the", "value": 2000, "index": 0, "label": "advance", "source": "corpus:D4"}
+{"text": "pehle 3000 advance liya", "value": 3000, "index": 0, "label": "advance", "source": "corpus:D6"}
+{"text": "thekedar se 1000 liya tha", "value": 1000, "index": 0, "label": "advance", "source": "corpus:D8"}
+{"text": "650 roz", "value": 650, "index": 0, "label": "daily_rate", "source": "corpus:D10"}
+{"text": "900 roz", "value": 900, "index": 0, "label": "daily_rate", "source": "corpus:D12"}
+{"text": "1000 mile", "value": 1000, "index": 0, "label": "payment", "source": "corpus:D12"}
+{"text": "advance 2000", "value": 2000, "index": 0, "label": "advance", "source": "corpus:D13"}
+{"text": "do hazaar advance", "value": 2000, "index": 0, "label": "advance", "source": "corpus:D14"}
+{"text": "teen hazaar", "value": 3000, "index": 0, "label": "payment", "source": "corpus:D14"}
+{"text": "1500", "value": 1500, "index": 0, "label": "payment", "source": "corpus:D15"}
+{"text": "pichhle hafte hospital mein tha, 6 din kaam kiya", "value": 6, "index": 0, "label": "regular_days", "source": "corpus:E1"}
+{"text": "pehle 700 bola tha, 650 sahi hai", "value": 650, "index": 1, "label": "daily_rate", "source": "corpus:F2"}
+{"text": "600", "value": 600, "index": 0, "label": "daily_rate", "source": "corpus:F5"}
+{"text": "7 din nahi 8 din", "value": 8, "index": 1, "label": "regular_days", "source": "corpus:F6"}
+{"text": "nahi, 3000 mile the", "value": 3000, "index": 0, "label": "payment", "source": "corpus:F8"}
+{"text": "500 nahi 550 roz", "value": 550, "index": 1, "label": "daily_rate", "source": "corpus:F9"}
+{"text": "nahi, roz 750 the", "value": 750, "index": 0, "label": "daily_rate", "source": "corpus:F11"}
+{"text": "nahi, sirf 40 din", "value": 40, "index": 0, "label": "regular_days", "source": "corpus:F12"}
+{"text": "same 6 din", "value": 6, "index": 0, "label": "regular_days", "source": "corpus:F13"}
+{"text": "nahi 1500 advance", "value": 1500, "index": 0, "label": "advance", "source": "corpus:F14"}
+{"text": "500", "value": 500, "index": 0, "label": "advance", "source": "corpus:G1"}
+{"text": "chhe din", "value": 6, "index": 0, "label": "regular_days", "source": "corpus:G2"}
+{"text": "saat sau", "value": 700, "index": 0, "label": "daily_rate", "source": "corpus:G2"}
+{"text": "paanch sau", "value": 500, "index": 0, "label": "advance", "source": "corpus:G2"}
+{"text": "६ दिन", "value": 6, "index": 0, "label": "regular_days", "source": "corpus:G3"}
+{"text": "७०० रोज़", "value": 700, "index": 0, "label": "daily_rate", "source": "corpus:G3"}
+{"text": "५००", "value": 500, "index": 0, "label": "advance", "source": "corpus:G3"}
+{"text": "३०००", "value": 3000, "index": 0, "label": "payment", "source": "corpus:G3"}
+{"text": "six days", "value": 6, "index": 0, "label": "regular_days", "source": "corpus:G4"}
+{"text": "seven hundred per day", "value": 700, "index": 0, "label": "daily_rate", "source": "corpus:G4"}
+{"text": "five hundred", "value": 500, "index": 0, "label": "advance", "source": "corpus:G4"}
+{"text": "three thousand", "value": 3000, "index": 0, "label": "payment", "source": "corpus:G4"}
+{"text": "6-7 din", "value": 7, "index": 1, "label": "regular_days", "source": "corpus:G6"}
+{"text": "chhah din", "value": 6, "index": 0, "label": "regular_days", "source": "corpus:G7"}
+{"text": "das din", "value": 10, "index": 0, "label": "regular_days", "source": "corpus:G8"}
+{"text": "do sau", "value": 200, "index": 0, "label": "advance", "source": "corpus:G8"}
+{"text": "छह दिन", "value": 6, "index": 0, "label": "regular_days", "source": "corpus:G9"}
+{"text": "सात सौ", "value": 700, "index": 0, "label": "daily_rate", "source": "corpus:G9"}
+{"text": "पांच सौ", "value": 500, "index": 0, "label": "advance", "source": "corpus:G9"}
+{"text": "तीन हज़ार", "value": 3000, "index": 0, "label": "payment", "source": "corpus:G9"}
+{"text": "6 days", "value": 6, "index": 0, "label": "regular_days", "source": "corpus:G10"}
+{"text": "700 rupees", "value": 700, "index": 0, "label": "daily_rate", "source": "corpus:G10"}
+{"text": "Chhe din kaam kiya, saat sau roz, paanch sau advance, teen hazaar mila", "value": 6, "index": 0, "label": "regular_days", "source": "corpus:G11"}
+{"text": "Chhe din kaam kiya, saat sau roz, paanch sau advance, teen hazaar mila", "value": 700, "index": 1, "label": "daily_rate", "source": "corpus:G11"}
+{"text": "Chhe din kaam kiya, saat sau roz, paanch sau advance, teen hazaar mila", "value": 500, "index": 2, "label": "advance", "source": "corpus:G11"}
+{"text": "Chhe din kaam kiya, saat sau roz, paanch sau advance, teen hazaar mila", "value": 3000, "index": 3, "label": "payment", "source": "corpus:G11"}
+{"text": "8 din, 650 roz", "value": 8, "index": 0, "label": "regular_days", "source": "corpus:G12"}
+{"text": "8 din, 650 roz", "value": 650, "index": 1, "label": "daily_rate", "source": "corpus:G12"}
+{"text": "₹600", "value": 600, "index": 0, "label": "daily_rate", "source": "corpus:G14"}
+{"text": "₹5000", "value": 5000, "index": 0, "label": "payment", "source": "corpus:G14"}
+{"text": "nau din", "value": 9, "index": 0, "label": "regular_days", "source": "corpus:G15"}
+{"text": "aath sau", "value": 800, "index": 0, "label": "daily_rate", "source": "corpus:G15"}
+{"text": "hazaar", "value": 1000, "index": 0, "label": "advance", "source": "corpus:G15"}
+{"text": "do hazaar", "value": 2000, "index": 0, "label": "payment", "source": "corpus:G15"}
+{"text": "50000 mile", "value": 50000, "index": 0, "label": "payment", "source": "corpus:X1"}
+{"text": "750", "value": 750, "index": 0, "label": "daily_rate", "source": "corpus:X7"}
+{"text": "5 din, 600 roz", "value": 5, "index": 0, "label": "regular_days", "source": "corpus:X8"}
+{"text": "5 din, 600 roz", "value": 600, "index": 1, "label": "daily_rate", "source": "corpus:X8"}
+{"text": "thekedar se 2000 liya tha", "value": 2000, "index": 0, "label": "advance", "source": "corpus:X11"}
+{"text": "nahi nahi 6 din", "value": 6, "index": 0, "label": "regular_days", "source": "corpus:X15"}
+{"text": "galti se bola, 300 advance", "value": 300, "index": 0, "label": "advance", "source": "corpus:X16"}
+{"text": "saat din", "value": 7, "index": 0, "label": "regular_days", "source": "corpus:X17"}
+{"text": "chhe sau pachaas", "value": 650, "index": 0, "label": "daily_rate", "source": "corpus:X17"}
+{"text": "७ दिन", "value": 7, "index": 0, "label": "regular_days", "source": "corpus:X18"}
+{"text": "६५० रोज़", "value": 650, "index": 0, "label": "daily_rate", "source": "corpus:X18"}
+{"text": "२०००", "value": 2000, "index": 0, "label": "payment", "source": "corpus:X18"}

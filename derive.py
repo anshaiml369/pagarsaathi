@@ -25,7 +25,8 @@ WEEKS_PER_MONTH = 4.33
 DEFAULT_DAYS_PER_WEEK = 6
 SLOTS = ("days", "rate", "advance", "payments")
 TYPES = ("period", "frequency", "explicit_days", "rate", "trips", "advance", "payment", "deduction", "bonus",
-         "context")
+         "context", "overtime_hours", "overtime_days")
+# a rate "per": "hour" is an overtime rate: derive_rate() never turns it into a daily rate
 
 
 def _num(v):
@@ -114,7 +115,8 @@ def derive_days(observations):
 
 def derive_rate(observations):
     amb = []
-    rate = _last(observations, "rate")
+    # an hourly (overtime) rate is never the regular rate: the last regular rate decides
+    rate = _last([o for o in observations if o.get("per") != "hour"], "rate")
     if not rate:
         return None, amb
     lo, hi = _span(rate)
@@ -206,9 +208,9 @@ def contradiction(stored, new):
     """{"slot", "old", "new"} when `new` disagrees with the latest stored observation of its type
     (and is not marked as a correction), else None. Nothing is overwritten here."""
     kind = new.get("type")
-    if kind not in _COMPARE or new.get("correction"):
+    if kind not in _COMPARE or new.get("correction") or new.get("per") == "hour":
         return None
-    old = _last(stored, kind)
+    old = _last([o for o in stored if o.get("per") != "hour"], kind)
     if not old or _COMPARE[kind](old) == _COMPARE[kind](new):
         return None
     return {"slot": kind, "old": old, "new": new}
@@ -226,7 +228,7 @@ def describe(o):
         lo, hi = _span(o)
         n = _fmt(lo) if lo == hi else f"{_fmt(lo)}-{_fmt(hi)}"
         per = {"day": ("roz", "रोज़"), "week": ("hafte ke", "हफ़्ते के"), "month": ("mahine ke", "महीने के"),
-               "trip": ("trip ke", "ट्रिप के")}[o.get("per", "day")]
+               "trip": ("trip ke", "ट्रिप के"), "hour": ("ghante ke", "घंटे के")}[o.get("per", "day")]
         return (f"{n} {per[0]}", f"{n} {per[1]}")
     if kind == "period":
         n, _ = _period_text(o)
@@ -237,3 +239,118 @@ def describe(o):
         return (f"{n} {unit[0]}", f"{n} {unit[1]}")
     v = _fmt(o.get("value", 0))
     return (v, v)
+
+
+# ---------- typed ledger: the agent's facts (Phase 67) ----------
+# One kind per fact, so ₹500 an hour of overtime can never become the daily rate, and ₹5,000 a
+# week is never taken as ₹5,000 a day. The agent (agent.py) records facts with the worker's own
+# words; this function turns them into the numbers wage_math.calculate_wages() takes.
+
+SINGLE = ("regular_days", "overtime_days", "overtime_hours", "daily_rate", "weekly_rate", "monthly_rate",
+          "overtime_rate_per_hour", "days_per_week", "period_months", "period_weeks")
+SUMMED = ("advance", "payment", "deduction", "bonus")
+KINDS = SINGLE + SUMMED
+# Plausible ranges. A value outside one is not stored; the agent is told to check it with the worker
+# ("₹1 crore a day" is a mishearing or a test, not a wage).
+PLAUSIBLE = {"regular_days": (1, 366), "overtime_days": (1, 366), "overtime_hours": (1, 2000),
+             "daily_rate": (50, 20_000), "weekly_rate": (300, 150_000), "monthly_rate": (1_000, 600_000),
+             "overtime_rate_per_hour": (10, 5_000), "days_per_week": (1, 7), "period_months": (0.5, 36),
+             "period_weeks": (1, 160), "advance": (0, 10_000_000), "payment": (0, 10_000_000),
+             "deduction": (0, 1_000_000), "bonus": (0, 1_000_000)}
+
+
+def _ledger_latest(ledger, kind):
+    found = [e for e in ledger if e.get("kind") == kind]
+    return found[-1] if found else None
+
+
+def derive_ledger(ledger):
+    """{"facts": {days, rate, advance, payments} found so far, "extras": {overtime_hours, overtime_rate,
+    deductions, bonus}, "assumptions": [(roman, devanagari, english)], "missing": [...], "questions": [...],
+    "complete": bool}. Every conversion is the existing derive_days / derive_rate rule, so the A1 case
+    (5-6 months, 5 days a week) is still 130 days."""
+    # only the speaking worker's facts that still stand: superseded and withdrawn ones stay in memory
+    # for the audit but are never counted, and another person's numbers never enter this hisaab
+    ledger = [e for e in ledger or [] if e.get("kind") in KINDS and e.get("entity", "worker") == "worker"
+              and e.get("status", "active") in ("active", "confirmed")]
+    got = {k: _ledger_latest(ledger, k) for k in SINGLE}
+    val = {k: (_num(e["value"]) if e else None) for k, e in got.items()}
+    facts, extras, assumptions, missing, questions = {}, {}, [], [], []
+
+    # days: a stated count of regular days wins; else period × days a week (the A1 rule).
+    # Overtime days are never added to regular days.
+    if val["regular_days"] is not None:
+        facts["days"] = round(val["regular_days"])
+    else:
+        obs = []
+        if val["period_months"] is not None or val["period_weeks"] is not None:
+            unit = "month" if val["period_months"] is not None else "week"
+            e = got["period_months"] or got["period_weeks"]
+            obs.append({"type": "period", "value": e["value"], "unit": unit, "range": e.get("range")})
+        if val["days_per_week"] is not None:
+            obs.append({"type": "frequency", "days_per_week": val["days_per_week"]})
+        entry, _ = derive_days(obs)
+        if entry:
+            facts["days"] = entry["value"]
+            assumptions.append((entry["formula"], entry["formula"], entry["formula"]))
+        else:
+            missing.append("regular_days")
+
+    # regular daily rate: said per day, or from a weekly / monthly wage by the documented rule
+    rates = [k for k in ("daily_rate", "weekly_rate", "monthly_rate") if val[k] is not None]
+    if len(rates) > 1:
+        questions.append("rate_conflict")             # two regular rates: the worker says which one
+    if "daily_rate" in rates:
+        facts["rate"] = round(val["daily_rate"])
+    elif "weekly_rate" in rates:
+        dpw = val["days_per_week"]
+        if dpw and dpw != DEFAULT_DAYS_PER_WEEK:
+            d = round(val["weekly_rate"] / dpw)
+            note = f"{_fmt(val['weekly_rate'])}/wk ÷ {_fmt(dpw)} d ≈ {d}/day"
+        else:
+            entry, _ = derive_rate([{"type": "rate", "value": val["weekly_rate"], "per": "week"}])
+            d, note = entry["value"], entry["formula"]
+        facts["rate"] = d
+        w = _fmt(val["weekly_rate"])
+        n = _fmt(dpw or DEFAULT_DAYS_PER_WEEK)
+        assumptions.append((f"Hafte ke {w} ko {n} kaam ke din se baanta: roz ke {d}.",
+                            f"हफ़्ते के {w} को {n} काम के दिन से बाँटा: रोज़ के {d}।",
+                            f"₹{w} a week over {n} working days: ₹{d} a day."))
+    elif "monthly_rate" in rates:
+        entry, _ = derive_rate([{"type": "rate", "value": val["monthly_rate"], "per": "month"}])
+        facts["rate"] = entry["value"]
+        m = _fmt(val["monthly_rate"])
+        assumptions.append((f"Mahine ke {m} ko {WORK_DAYS_PER_MONTH} kaam ke din se baanta: roz ke {entry['value']}.",
+                            f"महीने के {m} को {WORK_DAYS_PER_MONTH} काम के दिन से बाँटा: रोज़ के {entry['value']}।",
+                            f"₹{m} a month over {WORK_DAYS_PER_MONTH} working days: ₹{entry['value']} a day."))
+    else:
+        missing.append("regular_rate")
+
+    # overtime: hours × the hourly overtime rate, kept apart from the regular wage
+    ot_h, ot_r = val["overtime_hours"], val["overtime_rate_per_hour"]
+    if ot_h is not None or ot_r is not None or val["overtime_days"] is not None:
+        if ot_h is None:
+            missing.append("overtime_hours")
+        if ot_r is None:
+            missing.append("overtime_rate_per_hour")
+        if ot_h is not None and ot_r is not None:
+            extras.update(overtime_hours=round(ot_h), overtime_rate=round(ot_r))
+
+    for kind, slot in (("advance", "advance"), ("payment", "payments")):
+        items = [e for e in ledger if e["kind"] == kind]
+        if items:
+            facts[slot] = sum(round(_num(e["value"])) for e in items)
+        else:
+            missing.append(kind)
+    for kind, slot in (("deduction", "deductions"), ("bonus", "bonus")):
+        items = [e for e in ledger if e["kind"] == kind]
+        if items:
+            extras[slot] = sum(round(_num(e["value"])) for e in items)
+    if facts.get("advance") and facts.get("advance") == facts.get("payments"):
+        a = _fmt(facts["advance"])         # same amount twice: say both are subtracted, the worker confirms
+        assumptions.append((f"{a} advance aur alag se {a} mile, dono ghataye.",
+                            f"{a} एडवांस और अलग से {a} मिले, दोनों घटाए।",
+                            f"₹{a} advance and a separate ₹{a} paid: both are subtracted."))
+    complete = not missing and not questions and all(s in facts for s in SLOTS)
+    return {"facts": facts, "extras": extras, "assumptions": assumptions, "missing": missing,
+            "questions": questions, "complete": complete}

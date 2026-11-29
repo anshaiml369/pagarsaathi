@@ -1,0 +1,9 @@
+{"text": "इस हफ्ते मैंने चार दिन काम किया। और 2 दिन का overtime किया।", "value": 4, "label": "regular_days", "source": "transcript"}
+{"text": "इस हफ्ते मैंने चार दिन काम किया। और 2 दिन का overtime किया।", "value": 2, "label": "overtime_days", "source": "transcript"}
+{"text": "over time के लिए ₹500 हर घंटे", "value": 500, "label": "overtime_rate_per_hour", "source": "transcript"}
+{"text": "Overtime में मैंने कुल 7 घंटे काम किए।", "value": 7, "label": "overtime_hours", "source": "transcript"}
+{"text": "हाँ, मैंने बीच में कुछ 3,000 रुपये लिए थे उनसे।", "value": 3000, "label": "advance", "source": "transcript"}
+{"text": "कहा ना, ₹3,000 मिले।", "value": 3000, "label": "payment", "source": "transcript"}
+{"text": "₹500 प्रति घंटे के हिसाब से मैंने 2 दिन overtime किया था... हफ्ते का कुछ ₹5,000 वो लोग मुझे देते हैं।", "value": 500, "label": "overtime_rate_per_hour", "source": "transcript"}
+{"text": "₹500 प्रति घंटे के हिसाब से मैंने 2 दिन overtime किया था... हफ्ते का कुछ ₹5,000 वो लोग मुझे देते हैं।", "value": 2, "label": "overtime_days", "source": "transcript"}
+{"text": "₹500 प्रति घंटे के हिसाब से मैंने 2 दिन overtime किया था... हफ्ते का कुछ ₹5,000 वो लोग मुझे देते हैं।", "value": 5000, "label": "weekly_rate", "source": "transcript"}

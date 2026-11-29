@@ -1,0 +1,46 @@
+AGENT: Namaste, main PagarSaathi hoon. Bataiye, paise ko lekar kya pareshani hai?
+WORKER: इस हफ्ते मैंने चार दिन काम किया। और 2 दिन का overtime किया।
+AGENT [agent, ASK_RATE, 25.5s, voice=browser]: समझ गया: 4 दिन काम, 2 दिन ओवरटाइम। ओवरटाइम कुल कितने घंटे किया?
+  tools: [{"tool": "record_fact", "ok": true, "kind": "regular_days", "value": 4}, {"tool": "record_fact", "ok": true, "kind": "overtime_days", "value": 2}, {"tool": "respond", "ok": true}]
+  decision: Recorded 4 regular days and 2 overtime days. Asking for overtime hours.
+  facts: {'days': 4} extras: {}
+WORKER: over time के लिए ₹500 हर घंटे
+AGENT [rules, ASK_RATE, 16.9s, voice=browser]: एक दिन के कितने रुपये तय हुए थे? जैसे सात सौ रुपये।
+  tools: null
+  decision: None
+  facts: {'days': 4} extras: {}  llm_error: HTTPStatusError 402 @ openrouter.ai  agent_error: agent HTTPStatusError 400
+WORKER: Overtime में मैंने कुल 7 घंटे काम किए।
+AGENT [agent, ASK_RATE, 22.0s, voice=browser]: समझ गया: ओवरटाइम के 7 घंटे। एक दिन के कितने रुपये तय हुए थे?
+  tools: [{"tool": "record_fact", "ok": true, "kind": "overtime_hours", "value": 7}, {"tool": "review_settlement", "ok": true}, {"tool": "respond", "ok": false}, {"tool": "respond", "ok": true}]
+  decision: Recorded overtime_hours=7. Still missing daily_rate, advance, payment. Asked for daily_rate without example amount.
+  facts: {'days': 4} extras: {'overtime_hours': 7, 'overtime_rate': 500}
+WORKER: हाँ, मैंने बीच में कुछ 3,000 रुपये लिए थे उनसे।
+AGENT [agent, ASK_RATE, 16.0s, voice=browser]: समझ गया: ₹3,000 एडवांस लिए। एक दिन के कितने रुपये तय हुए थे?
+  tools: [{"tool": "record_fact", "ok": true, "kind": "advance", "value": 3000}, {"tool": "review_settlement", "ok": true}, {"tool": "respond", "ok": true}]
+  decision: Recorded advance of 3000. Still missing daily_rate and payment. Asking for daily_rate first.
+  facts: {'advance': 3000, 'days': 4} extras: {'overtime_hours': 7, 'overtime_rate': 500}
+WORKER: ये पैसे मेरी मजदूरी से काटे गए।
+AGENT [agent, ASK_RATE, 24.0s, voice=browser]: ठीक है, एडवांस नोट कर लिया। रोज की दिहाड़ी कितनी बनी थी?
+  tools: [{"tool": "respond", "ok": false}, {"tool": "respond", "ok": false}, {"tool": "respond", "ok": true}]
+  decision: Worker confirmed ₹3,000 advance deducted from wages. Still missing daily_rate. Asking generically for daily rate without suggesting amounts.
+  facts: {'advance': 3000, 'days': 4} extras: {'overtime_hours': 7, 'overtime_rate': 500}
+WORKER: कहा ना, ₹3,000 मिले।
+AGENT [rules, ASK_RATE, 21.6s, voice=browser]: ठीक है, 3000 रुपये मिले। रोज़ की मज़दूरी कितनी तय हुई थी?
+  tools: null
+  decision: None
+  facts: {'advance': 3000, 'days': 4, 'payments': 3000} extras: {'overtime_hours': 7, 'overtime_rate': 500}  llm_error: HTTPStatusError 402 @ openrouter.ai  agent_error: agent HTTPStatusError 400
+WORKER: ₹500 प्रति घंटे के हिसाब से मैंने 2 दिन overtime किया था... हफ्ते का कुछ ₹5,000 वो लोग मुझे देते हैं।
+AGENT [rules, ASK_RATE, 63.3s, voice=browser]: 5000 हफ़्ते के — मतलब रोज़ के क़रीब 833 रुपये (6 दिन का हफ़्ता)। सही है?
+  tools: null
+  decision: None
+  facts: {'advance': 3000, 'days': 4, 'payments': 3000} extras: {'overtime_hours': 7, 'overtime_rate': 500}  llm_error: HTTPStatusError 402 @ openrouter.ai  agent_error: agent TimeoutError
+WORKER: हाँ, सही है
+AGENT [agent, ASK_PAYMENTS, 23.4s, voice=browser]: ठीक है, हफ्ते के ₹5,000 नोट कर लिए (रोज़ के ₹833)। इस काम के लिए आपको कितने पैसे मिले?
+  tools: [{"tool": "record_fact", "ok": true, "kind": "weekly_rate", "value": 5000}, {"tool": "review_settlement", "ok": true}, {"tool": "respond", "ok": true}]
+  decision: Recorded weekly_rate 5000; review shows payment still missing. Asking for payment received.
+  facts: {'advance': 3000, 'days': 4, 'payments': 3000, 'rate': 833} extras: {'overtime_hours': 7, 'overtime_rate': 500}
+
+CASE: None
+MEMORY: [{"id": "f1", "entity": "worker", "kind": "regular_days", "value": 4, "status": "active", "quote": "चार दिन काम किया"}, {"id": "f2", "entity": "worker", "kind": "overtime_days", "value": 2, "status": "active", "quote": "2 दिन का overtime किया"}, {"id": "f3", "entity": "worker", "kind": "overtime_rate_per_hour", "value": 500, "status": "active", "quote": "over time के लिए ₹500 हर घंटे"}, {"id": "f4", "entity": "worker", "kind": "overtime_hours", "value": 7, "status": "active", "quote": "Overtime में मैंने कुल 7 घंटे काम किए।"}, {"id": "f5", "entity": "worker", "kind": "advance", "value": 3000, "status": "active", "quote": "मैंने बीच में कुछ 3,000 रुपये लिए थे उनसे"}, {"id": "f6", "entity": "worker", "kind": "weekly_rate", "value": 5000, "status": "active", "quote": "हफ्ते का कुछ ₹5,000 वो लोग मुझे देते हैं"}]
+UNCLASSIFIED: []
+USAGE: {'calls': 17, 'prompt_tokens': 64913, 'completion_tokens': 5764}  total 212.8s

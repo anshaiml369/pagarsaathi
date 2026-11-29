@@ -15,3 +15,5 @@ pytest.ini
 requirements-dev.txt
 scripts/
 .pytest_cache/
+data/
+eval/feedback/

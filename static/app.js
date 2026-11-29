@@ -274,7 +274,8 @@
   // Returns which voice actually spoke: "recorded", "sarvam", "browser" or "none".
   async function speak(reply, { force = false } = {}) {
     stopSpeaking();
-    const key = reply.state + '|' + (reply.agent_audio_url || reply.agent_text);
+    // one play per server turn: a line repeated in a NEW turn is spoken again (it was silent before)
+    const key = (reply.turn_no ?? reply.state) + '|' + (reply.agent_audio_url || reply.agent_text);
     if (!force && played.has(key)) { dlog('skip repeat', key); return 'none'; }
     played.add(key);
     show(el.speaking, true);
@@ -310,7 +311,7 @@
     if (inLog) bubble(line, 'agent');
   }
 
-  const TEXT_LABEL = { llm: 'Text: LLM', rules: 'Text: Rules' };
+  const TEXT_LABEL = { agent: 'Text: Agent', llm: 'Text: LLM', rules: 'Text: Rules' };
   const VOICE_LABEL = { recorded: 'Voice: Recorded', sarvam: 'Voice: Sarvam', browser: 'Voice: Browser', none: 'Voice: off' };
   const INPUT_LABEL = { typed: 'Wispr Flow / typed', scripted: 'Scripted demo' };
 
@@ -556,7 +557,12 @@
     if (data.edit_open) openEdit(data.facts);
     else if (!finished && !preview && !scripted) el.answer.focus({ preventScroll: true });   // Wispr Flow types into the focused field
 
-    const spoken = speak(data).then((voice) => { prov.textContent += ' · ' + VOICE_LABEL[voice]; });
+    const spoken = speak(data).then((voice) => {
+      // never silent without a reason: a voice-off turn says why, in the badge and the debug log
+      const why = voice === 'none' ? ((data.voice && data.voice.note) || 'no voice in this browser') : '';
+      if (why) dlog('voice_off', why);
+      prov.textContent += ' · ' + VOICE_LABEL[voice] + (why ? ' (' + why + ')' : '');
+    });
     if (preview) {
       // SHOW_PREVIEW: the message springs in first, the Send button after it.
       message = data.case_data.payment_request;

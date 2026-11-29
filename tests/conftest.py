@@ -9,3 +9,18 @@ def _fresh_rate_limit():
     with app.RATE_LOCK:
         app.RATE_HITS.clear()
     yield
+
+
+@pytest.fixture(autouse=True)
+def _feedback_to_tmp(tmp_path, monkeypatch):
+    """The failure review queue goes to a temp file in tests, never the real one."""
+    monkeypatch.setenv("FEEDBACK_PATH", str(tmp_path / "feedback.jsonl"))
+    yield
+
+
+@pytest.fixture(autouse=True)
+def _agent_off_by_default(monkeypatch):
+    """No test reaches a real model: the tool-using agent is off unless a test turns it on with a
+    scripted model (tests/test_agent.py)."""
+    monkeypatch.setenv("PAGARSAATHI_AGENT", "off")
+    yield

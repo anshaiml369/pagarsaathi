@@ -1,0 +1,622 @@
+"""PagarSaathi's tool-using agent (Phase 67).
+
+Each worker message runs a bounded loop: the LLM reads the conversation and its working memory,
+decides what the worker meant and what to do, and acts only through registered tools. It chooses
+which tools to call, in what order, what to ask and when it knows enough. The tools are where
+the rules live: what can be stored, how it is checked, and what the arithmetic returns.
+
+Responsibilities are split on purpose:
+- The LLM (gpt-4.1 by default, AGENT_MODEL to change it) understands, classifies, plans and
+  writes the reply, in the worker's language.
+- Python validates every fact (the number must be in the worker's own words, in a believable
+  range), keeps provenance (quote, turn, who it is about, superseded/confirmed), and does every
+  piece of arithmetic (calculate, derive.py, wage_math.py). A reply may contain only numbers the
+  worker said or a tool returned.
+- Consequential actions (sealing a case, sending a message, deleting) are not agent tools: they
+  happen only in conversation.py after the worker says yes to Python's read-back.
+
+With no API key, or when the loop fails or runs out of time, turn() returns None and the rules
+path (conversation.step) takes the turn, starting from the facts the agent already stored.
+"""
+import ast
+import json
+import operator
+import os
+import re
+import time
+import unicodedata
+from datetime import datetime, timezone
+
+import httpx
+
+import agent_llm
+import amount_model
+import conversation as c
+import derive
+import feedback
+from hinglish_numbers import parse_amounts, parse_yes_no
+from wage_math import calculate_wages
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+PROMPT = open(os.path.join(BASE_DIR, "prompts", "agent.txt"), encoding="utf-8").read()
+TIMEOUT_S = float(os.getenv("AGENT_TIMEOUT_S", "20"))     # wall clock for the whole turn
+MAX_STEPS = 6                                             # model calls per turn (loop guard)
+MAX_TOOL_CALLS = 16                                       # tool executions per turn
+COLLECT = (c.START, c.ASK_DAYS, c.ASK_RATE, c.ASK_ADVANCE, c.ASK_PAYMENTS)
+PRIMARY = "worker"                                        # the person this conversation's hisaab is for
+
+UNIT = {"regular_days": "days", "overtime_days": "days", "overtime_hours": "hours", "daily_rate": "INR/day",
+        "weekly_rate": "INR/week", "monthly_rate": "INR/month", "overtime_rate_per_hour": "INR/hour",
+        "days_per_week": "days/week", "period_months": "months", "period_weeks": "weeks", "advance": "INR",
+        "payment": "INR", "deduction": "INR", "bonus": "INR"}
+
+# Semantic memory: short, checked explanations the agent may quote. Nothing legal is invented here.
+GLOSSARY = {
+    "advance": "Money taken from the contractor before or during the work. It is subtracted from wages once.",
+    "overtime": "Hours worked beyond the normal day. Paid at the agreed overtime rate per hour, separately from "
+                "the daily wage.",
+    "deduction": "Money cut from wages for food, tools, room or a fine. The worker should know the reason.",
+    "outstanding": "What is still owed: total earned minus everything already received (advance and payments).",
+    "helpline": "India Labourline (Government of India, for workers' wage complaints): 1800 1800 999.",
+    "proof": "Keep the hisaab card, the case hash, payment screenshots, and the names of co-workers who saw the work.",
+}
+
+
+# ---------- tool implementations (pure Python) ----------
+
+_OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv,
+        ast.USub: operator.neg, ast.UAdd: operator.pos}
+
+
+def calculate(expression):
+    """Safe arithmetic: numbers, + - * / and brackets, nothing else is evaluated."""
+    expr = unicodedata.normalize("NFKC", str(expression or "")).replace("×", "*").replace("÷", "/").replace(",", "")
+    if not expr.strip() or len(expr) > 120:
+        raise ValueError("expression empty or too long")
+
+    def ev(node):
+        if isinstance(node, ast.Expression):
+            return ev(node.body)
+        if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)) and not isinstance(node.value, bool):
+            return node.value
+        if isinstance(node, ast.BinOp) and type(node.op) in _OPS:
+            return _OPS[type(node.op)](ev(node.left), ev(node.right))
+        if isinstance(node, ast.UnaryOp) and type(node.op) in _OPS:
+            return _OPS[type(node.op)](ev(node.operand))
+        raise ValueError("only numbers and + - * / ( )")
+    try:
+        out = ev(ast.parse(expr, mode="eval"))
+    except (SyntaxError, ZeroDivisionError) as e:
+        raise ValueError(type(e).__name__) from e
+    if abs(out) > 1e12:
+        raise ValueError("result too large")
+    return int(out) if float(out).is_integer() else round(out, 2)
+
+
+def _norm(s):
+    return re.sub(r"\s+", " ", unicodedata.normalize("NFC", str(s or "").lower())).strip(" .,!?।")
+
+
+_SCALE = {"crore": 10_000_000, "karod": 10_000_000, "करोड़": 10_000_000, "करोड": 10_000_000,
+          "lakh": 100_000, "lac": 100_000, "लाख": 100_000}
+
+
+def _numbers_in(text):
+    t = str(text or "")
+    out = set(parse_amounts(t)) | {int(d) for d in re.findall(r"\d+", t.replace(",", ""))}
+    for n, unit in re.findall(r"(\d+(?:\.\d+)?)\s*(crore|karod|करोड़|करोड|lakh|lac|लाख)", t.lower()):
+        out.add(round(float(n) * _SCALE[unit]))       # "1 crore", "2.5 lakh"
+    return out
+
+
+def _worker_words(session, text):
+    return [t["worker"] for t in session["turns"] if t.get("worker")] + [text]
+
+
+def memory(session):
+    m = session.setdefault("memory", {})
+    m.setdefault("unclassified", [])
+    m.setdefault("decisions", [])
+    m.setdefault("entities", {PRIMARY: {"role": "the worker speaking"}})
+    session.setdefault("ledger", [])          # the facts, with provenance (derive.derive_ledger reads it)
+    return m
+
+
+def _active(session, kind, entity=PRIMARY):
+    found = [e for e in session["ledger"] if e["kind"] == kind and e.get("entity", PRIMARY) == entity
+             and e.get("status", "active") in ("active", "confirmed")]
+    return found[-1] if found else None
+
+
+def _check_value(session, text, kind, value, quote):
+    if kind not in derive.KINDS or not isinstance(value, (int, float)) or isinstance(value, bool):
+        return "unknown kind or value; use note_unclassified for a kind of money not in the list"
+    q = _norm(quote)
+    if not q or not any(q in _norm(w) for w in _worker_words(session, text)):
+        return "quote is not in the worker's words; copy their exact words"
+    halves = kind in ("period_months", "period_weeks", "days_per_week") and value in (0.5, 1.5, 2.5, 3.5)
+    if value != 0 and round(value) not in _numbers_in(quote) and not halves:
+        return f"{value} is not a number in that quote; record what was said, never a converted or added number"
+    if value == 0 and kind not in ("advance", "payment", "deduction", "bonus"):
+        return "0 is only for advance / payment / deduction / bonus"
+    lo, hi = derive.PLAUSIBLE[kind]
+    if not lo <= value <= hi:
+        return (f"{value} is outside a believable range for {kind} ({lo}-{hi}); ask the worker to check it, "
+                "it was not stored")
+    return None
+
+
+def _store(session, kind, value, quote, entity, confidence, range_low=None, supersedes=None):
+    entry = {"id": f"f{len(session['ledger']) + 1}", "entity": entity, "kind": kind, "value": value,
+             "unit": UNIT[kind], "quote": str(quote)[:160], "turn": len(session["turns"]),
+             "at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "confidence": confidence,
+             "status": "active", "source": "worker_statement"}
+    if isinstance(range_low, (int, float)) and 0 < range_low < value:
+        entry["range"] = [range_low, value]
+    if supersedes:
+        entry["supersedes"] = supersedes
+    session["ledger"].append(entry)
+    return entry
+
+
+def record_fact(session, text, args):
+    kind, value, quote = args.get("kind"), args.get("value"), args.get("quote") or ""
+    entity = _norm(args.get("entity") or PRIMARY)[:40] or PRIMARY
+    err = _check_value(session, text, kind, value, quote)
+    if err:
+        return {"ok": False, "error": err}
+    if entity != PRIMARY:
+        memory(session)["entities"].setdefault(entity, {"role": "mentioned by the worker"})
+    old = _active(session, kind, entity) if kind in derive.SINGLE else None
+    if kind in derive.SUMMED and any(e["kind"] == kind and e["value"] == value and _norm(e["quote"]) == _norm(quote)
+                                     and e.get("status") != "withdrawn" for e in session["ledger"]):
+        return {"ok": True, "note": "already stored"}
+    if old and old["value"] == value:
+        return {"ok": True, "note": "already stored", "id": old["id"]}
+    if old:                                     # a later value of the same kind: the old one is kept, superseded
+        old["status"] = "superseded"
+    entry = _store(session, kind, value, quote, entity, args.get("confidence") or "high", args.get("range_low"),
+                   old["id"] if old else None)
+    out = {"ok": True, "stored": {"id": entry["id"], "kind": kind, "value": value, "unit": entry["unit"],
+                                  "entity": entity}}
+    if old:
+        out["superseded"] = {"id": old["id"], "value": old["value"]}
+    hint = amount_model.second_opinion(quote, value, kind)
+    if hint:
+        out["classifier_hint"] = hint           # the trained amount-role model reads these words differently
+    return out
+
+
+def correct_fact(session, text, args):
+    """The worker says an earlier number meant something else ("700 overtime ka tha"), or changes it."""
+    kind = args.get("kind")
+    entity = _norm(args.get("entity") or PRIMARY)[:40] or PRIMARY
+    old = _active(session, kind, entity)
+    if not old:
+        return {"ok": False, "error": f"no active {kind} to correct"}
+    new_kind = args.get("new_kind") or kind
+    new_value = args.get("new_value", old["value"])
+    quote = args.get("quote") or old["quote"]
+    err = _check_value(session, text, new_kind, new_value, quote)
+    if err:
+        return {"ok": False, "error": err}
+    old["status"], old["correction_reason"] = "superseded", str(args.get("reason") or "")[:120]
+    prev = _active(session, new_kind, entity) if new_kind in derive.SINGLE and new_kind != kind else None
+    if prev:
+        prev["status"] = "superseded"
+    entry = _store(session, new_kind, new_value, quote, entity, "high", supersedes=old["id"])
+    return {"ok": True, "superseded": {"id": old["id"], "kind": kind, "value": old["value"]},
+            "stored": {"id": entry["id"], "kind": new_kind, "value": new_value}}
+
+
+def withdraw_fact(session, args):
+    kind, value = args.get("kind"), args.get("value")
+    hit = [e for e in session["ledger"] if e["kind"] == kind and e.get("status", "active") == "active"
+           and (value is None or e["value"] == value)]
+    for e in hit:
+        e["status"], e["correction_reason"] = "withdrawn", str(args.get("reason") or "")[:120]
+    return {"ok": bool(hit), "withdrawn": [e["id"] for e in hit]}
+
+
+def note_unclassified(session, text, args):
+    words = str(args.get("words") or "")[:160]
+    if not words or not any(_norm(words) in _norm(w) for w in _worker_words(session, text)):
+        return {"ok": False, "error": "copy the worker's exact words"}
+    memory(session)["unclassified"].append({"words": words, "reason": str(args.get("reason") or "")[:120],
+                                            "turn": len(session["turns"])})
+    return {"ok": True, "kept": words, "note": "not used in any calculation; ask the worker what it is"}
+
+
+def review_settlement(session):
+    d = derive.derive_ledger(session["ledger"])
+    warn = []
+    f = d["facts"]
+    if f.get("advance") and f.get("advance") == f.get("payments"):
+        warn.append("advance and payment are the same amount: make sure they are two different transactions")
+    others = sorted({e.get("entity") for e in session["ledger"]} - {PRIMARY})
+    return {"facts": f, "overtime_and_extras": d["extras"], "conversions": [a[2] for a in d["assumptions"]],
+            "missing": d["missing"], "contradictions": d["questions"], "warnings": warn,
+            "complete": d["complete"], "other_people_mentioned": others,
+            "unclassified": [u["words"] for u in memory(session)["unclassified"]],
+            "memory": [{k: e.get(k) for k in ("id", "entity", "kind", "value", "unit", "status")}
+                       for e in session["ledger"]][-20:]}
+
+
+def compare_scenarios(session, args):
+    """What-if results the worker asked for ("agar woh 3000 ek hi the to?"). Python does the maths."""
+    base = derive.derive_ledger(session["ledger"])
+    if not base["complete"]:
+        return {"ok": False, "error": f"facts missing: {base['missing'] or base['questions']}"}
+    out = []
+    for sc in (args.get("scenarios") or [])[:3]:
+        f = dict(base["facts"])
+        x = dict(base["extras"])
+        for k, v in (sc.get("set") or {}).items():
+            if k in ("days", "rate", "advance", "payments") and isinstance(v, (int, float)) and v >= 0:
+                f[k] = round(v)
+            elif k in ("overtime_hours", "overtime_rate", "deductions", "bonus") and isinstance(v, (int, float)) and v >= 0:
+                x[k] = round(v)
+        r = calculate_wages(f["days"], f["rate"], f["advance"], f["payments"], x.get("overtime_hours", 0),
+                            x.get("overtime_rate", 0), x.get("deductions", 0), x.get("bonus", 0))
+        out.append({"label": str(sc.get("label") or "")[:60], "inputs": {**f, **x},
+                    "formula": "days × rate + overtime_hours × overtime_rate + bonus − deductions − advance − payments",
+                    "earned": r["expected"], "received": r["received"], "outstanding": r["outstanding"]})
+    for r in out:
+        session.setdefault("tool_numbers", []).extend([r["earned"], r["received"], r["outstanding"]])
+    return {"ok": True, "scenarios": out, "note": "what-if only; the real result still needs the read-back"}
+
+
+def explain_term(args):
+    term = _norm(args.get("term"))
+    hit = next((v for k, v in GLOSSARY.items() if k in term or term in k), None)
+    return {"ok": bool(hit), "text": hit or "not in the checked glossary; say you are not sure"}
+
+
+# ---------- the tool registry ----------
+
+def _fn(name, description, props=None, required=()):
+    return {"type": "function", "function": {"name": name, "description": description,
+                                             "parameters": {"type": "object", "properties": props or {},
+                                                            "required": list(required)}}}
+
+
+KIND = {"type": "string", "enum": list(derive.KINDS)}
+REGISTRY = {
+    "record_fact": (_fn("record_fact", "Store one fact the worker stated, with its exact kind. A later value of the "
+                        "same single-valued kind supersedes the earlier one (kept for audit). advance/payment/"
+                        "deduction/bonus add up.",
+                        {"kind": KIND, "value": {"type": "number", "description": "exactly as said, never converted"},
+                         "quote": {"type": "string", "description": "the worker's own words containing the number"},
+                         "entity": {"type": "string", "description": "who it is about: 'worker' (default) or e.g. "
+                                    "'brother', 'contractor_2'"},
+                         "range_low": {"type": "number"}, "confidence": {"type": "string", "enum": ["high", "low"]}},
+                        ("kind", "value", "quote")),
+                    lambda s, t, a: record_fact(s, t, a)),
+    "correct_fact": (_fn("correct_fact", "Re-file or change an earlier fact the worker corrected; the old one stays in "
+                         "memory as superseded.",
+                         {"kind": KIND, "new_kind": KIND, "new_value": {"type": "number"},
+                          "quote": {"type": "string"}, "reason": {"type": "string"}, "entity": {"type": "string"}},
+                         ("kind", "reason")),
+                     lambda s, t, a: correct_fact(s, t, a)),
+    "withdraw_fact": (_fn("withdraw_fact", "The worker took a fact back (it was not theirs, it was a mistake).",
+                          {"kind": KIND, "value": {"type": "number"}, "reason": {"type": "string"}}, ("kind", "reason")),
+                      lambda s, t, a: withdraw_fact(s, a)),
+    "note_unclassified": (_fn("note_unclassified", "Keep money or a term that fits no kind, in the worker's words, "
+                              "so you can ask about it. Never force it into a known kind.",
+                              {"words": {"type": "string"}, "reason": {"type": "string"}}, ("words",)),
+                          lambda s, t, a: note_unclassified(s, t, a)),
+    "calculate": (_fn("calculate", "Python arithmetic for ANY question needing a number ('2+2?'). Digits and + - * / "
+                      "( ) only. You never do arithmetic yourself.", {"expression": {"type": "string"}}, ("expression",)),
+                  None),
+    "review_settlement": (_fn("review_settlement", "What Python derives from memory: days, daily rate and how it was "
+                              "converted, overtime, advance, payments, what is missing, contradictions, warnings "
+                              "(e.g. a possible double count)."), lambda s, t, a: review_settlement(s)),
+    "compare_scenarios": (_fn("compare_scenarios", "Python results for up to 3 what-ifs the worker asked about, e.g. "
+                              "{'label': 'same 3000', 'set': {'payments': 0}}. Keys: days, rate, advance, payments, "
+                              "overtime_hours, overtime_rate, deductions, bonus.",
+                              {"scenarios": {"type": "array", "items": {"type": "object"}}}, ("scenarios",)),
+                          lambda s, t, a: compare_scenarios(s, a)),
+    "explain_term": (_fn("explain_term", "A checked explanation of advance, overtime, deduction, outstanding, helpline "
+                         "or proof.", {"term": {"type": "string"}}, ("term",)), lambda s, t, a: explain_term(a)),
+    "respond": (_fn("respond", "Your reply; ends the turn. ready_for_readback=true when review_settlement is complete "
+                    "and nothing is unclear: Python then reads every number back for the worker to confirm.",
+                    {"reply": {"type": "string", "description": "in the worker's language (Roman for Hinglish)"},
+                     "reply_devanagari": {"type": "string", "description": "Devanagari for Hindi; same as reply "
+                                          "for other languages"},
+                     "ready_for_readback": {"type": "boolean"},
+                     "note": {"type": "string", "description": "a non-number fact worth keeping, or empty"},
+                     "summary": {"type": "string", "description": "one short line: what you decided this turn and "
+                                 "why (stored for audit; not shown)"}},
+                    ("reply", "ready_for_readback", "summary")), None),
+}
+TOOLS = [spec for spec, _ in REGISTRY.values()]
+
+
+def _calc_tool(session, args):
+    try:
+        r = calculate(args.get("expression"))
+    except ValueError as e:
+        return {"ok": False, "error": str(e)}
+    session.setdefault("tool_numbers", []).append(r)
+    return {"ok": True, "result": r}
+
+
+def run_tool(session, text, name, args):
+    """Typed dispatch with error capture. Unknown tools and bad arguments come back as errors."""
+    if name not in REGISTRY or not isinstance(args, dict):
+        return {"ok": False, "error": "unknown tool or bad arguments"}
+    try:
+        if name == "calculate":
+            return _calc_tool(session, args)
+        if name == "respond":
+            return _check_reply(session, text, args)
+        return REGISTRY[name][1](session, text, args)
+    except Exception as e:  # noqa: BLE001 - a broken tool call is reported to the agent, never raised
+        return {"ok": False, "error": f"tool failed: {type(e).__name__}"}
+
+
+# ---------- the loop ----------
+
+def _frame(session, text):
+    turns = []
+    for t in session["turns"][-24:]:
+        if t.get("agent"):
+            turns.append(f"Agent: {t['agent']}")
+        if t.get("worker"):
+            turns.append(f"Worker: {t['worker']}")
+    return (f"STAGE: {'read-back given, waiting for yes/no' if session['state'] == c.CONFIRM else 'conversation'}"
+            f"  LANGUAGE: {session.get('language', 'hi')} (hindi script: {session.get('hi_script', 'roman')})\n"
+            f"MEMORY: {json.dumps(review_settlement(session), ensure_ascii=False)}\n"
+            f"NOTES: {json.dumps(session.get('context_notes', []), ensure_ascii=False)}\n"
+            "CONVERSATION:\n" + ("\n".join(turns) or "(none yet)") +
+            f"\nAgent (last line): {session.get('last_agent_text', '')}\nWorker (latest message): {text}")
+
+
+def _post(url, key, model, messages, timeout):
+    resp = httpx.post(url, headers={"Authorization": f"Bearer {key}"}, timeout=timeout,
+                      json={"model": model, "temperature": 0.2, "max_tokens": 600, "messages": messages,
+                            "tools": TOOLS, "tool_choice": "required"})
+    resp.raise_for_status()
+    body = resp.json()
+    return body["choices"][0]["message"], body.get("usage") or {}
+
+
+def agent_model(url, default):
+    """The agent's model: AGENT_MODEL if set, else gpt-4.1 (the strongest tool-calling model this
+    project's providers were checked for); the older one-shot policy keeps its own, cheaper model."""
+    want = os.getenv("AGENT_MODEL")
+    if want:
+        return want
+    return "openai/gpt-4.1" if "openrouter" in url else "gpt-4.1" if "openai.com" in url else default
+
+
+def _provider_chat(deadline):
+    """Providers in order (OpenAI, then OpenRouter). A provider that refuses the key (401/403) or
+    is unreachable is dropped for the rest of the turn; one retry on 429/5xx."""
+    order = [(url, key, agent_model(url, model)) for url, key, model in agent_llm.providers()]
+
+    def chat(messages):
+        while order:
+            url, key, model = order[0]
+            for attempt in (0, 1):
+                left = deadline - time.monotonic()
+                if left <= 1:
+                    raise TimeoutError("agent time limit")
+                try:
+                    return _post(url, key, model, messages, min(left, 12))
+                except httpx.HTTPStatusError as e:
+                    code = e.response.status_code
+                    if code in (429, 500, 502, 503) and not attempt:
+                        time.sleep(min(1.0, max(0.0, deadline - time.monotonic() - 2)))
+                        continue
+                    if code in (401, 403, 404) and len(order) > 1:
+                        break                       # this provider refuses: next provider
+                    raise
+                except httpx.TransportError:
+                    if len(order) > 1:
+                        break
+                    raise
+            order.pop(0)
+        raise RuntimeError("no provider")
+    return chat
+
+
+def think(session, text, chat=None, log=None):
+    """Run the bounded loop. Returns (respond_args, trace) or (None, trace).
+    `chat(messages)` -> (message, usage); tests pass a scripted one."""
+    memory(session)
+    if chat is None:
+        if not agent_llm.providers():
+            return None, []
+        chat = _provider_chat(time.monotonic() + TIMEOUT_S)
+    messages = [{"role": "system", "content": PROMPT}, {"role": "user", "content": _frame(session, text)}]
+    trace, executed = [], 0
+    usage = session.setdefault("agent_usage", {"calls": 0, "prompt_tokens": 0, "completion_tokens": 0})
+    for _ in range(MAX_STEPS):
+        try:
+            msg, used = chat(messages)
+        except Exception as e:  # noqa: BLE001 - any failure: the rules path takes the turn
+            status = getattr(getattr(e, "response", None), "status_code", None)
+            session["llm_error"] = session["agent_error"] = f"agent {type(e).__name__}{f' {status}' if status else ''}"
+            if log:
+                log.warning("agent loop failed (%s)", session["llm_error"])
+            return None, trace
+        usage["calls"] += 1
+        usage["prompt_tokens"] += int(used.get("prompt_tokens", 0) or 0)
+        usage["completion_tokens"] += int(used.get("completion_tokens", 0) or 0)
+        calls = msg.get("tool_calls") or []
+        if not calls:
+            messages += [{"role": "assistant", "content": msg.get("content") or ""},
+                         {"role": "user", "content": "Use the tools; end the turn with respond."}]
+            continue
+        messages.append({"role": "assistant", "content": msg.get("content"), "tool_calls": calls})
+        final = None
+        for call in calls:
+            name = call["function"]["name"]
+            try:
+                args = json.loads(call["function"].get("arguments") or "{}")
+            except json.JSONDecodeError:
+                args = None
+            executed += 1
+            result = run_tool(session, text, name, args) if executed <= MAX_TOOL_CALLS else \
+                {"ok": False, "error": "tool budget used up; respond now"}
+            trace.append({"tool": name, "args": args, "result": result})
+            if not result.get("ok", True) and name != "respond":
+                feedback.record("tool_rejected", tool=name, kind=(args or {}).get("kind"), error=result.get("error"),
+                                language=session.get("language"))
+            if name == "respond" and result.get("ok"):
+                final = args
+            messages.append({"role": "tool", "tool_call_id": call["id"],
+                             "content": json.dumps(result, ensure_ascii=False)})
+        if final:
+            return final, trace
+    session["llm_error"] = session["agent_error"] = "agent did not finish"
+    return None, trace
+
+
+def _allowed_numbers(session, text):
+    said = set()
+    for w in _worker_words(session, text):
+        said |= _numbers_in(w)
+    d = derive.derive_ledger(session.get("ledger"))
+    said |= {v for v in list(d["facts"].values()) + list(d["extras"].values()) if isinstance(v, int)}
+    said |= {round(n) for n in session.get("tool_numbers", []) if isinstance(n, (int, float))}
+    said |= {1800, 999}                                    # India Labourline 1800 1800 999 (glossary)
+    return said
+
+
+def _check_reply(session, text, args):
+    """A reply may only use numbers the worker said, Python derived, or a tool returned."""
+    reply = str(args.get("reply") or "").strip()
+    if not reply:
+        return {"ok": False, "error": "empty reply"}
+    allowed = _allowed_numbers(session, text)
+    shown = reply + " " + str(args.get("reply_devanagari") or "")
+    bad = sorted({int(n) for n in re.findall(r"\d+", shown.replace(",", "")) if int(n) > 31 and int(n) not in allowed})
+    if bad:
+        return {"ok": False, "error": f"{bad} were not said by the worker or returned by a tool. Never state a total "
+                                      "or invent an amount: use calculate / compare_scenarios, or let Python read back"}
+    if c.same_question(reply, session.get("last_agent_text")):
+        return {"ok": False, "error": "that repeats your last question; ask differently, or ask for something else"}
+    if args.get("ready_for_readback"):
+        d = derive.derive_ledger(session.get("ledger"))
+        if not d["complete"]:
+            return {"ok": False, "error": f"not ready: missing {d['missing']}, contradictions {d['questions']}"}
+    return {"ok": True}
+
+
+# ---------- one turn ----------
+
+def handles(session, text):
+    """Conversation turns go to the agent, and read-back turns that are not a plain yes or no
+    (new information after the read-back reopens the interpretation)."""
+    if session["state"] in COLLECT:
+        return True
+    return session["state"] == c.CONFIRM and parse_yes_no(text) is None
+
+
+def sync(session):
+    """Copy what Python derived into the session, so the read-back, the maths and (if the agent
+    fails later) the rules path all use the same numbers."""
+    d = derive.derive_ledger(session.get("ledger"))
+    if not session.get("ledger"):
+        return d                         # nothing from the agent yet: keep what the rules path stored
+    facts = {k: v for k, v in session.get("facts", {}).items() if k not in LEDGER_SLOTS[0] or not _has(session, k)}
+    facts.update(d["facts"])             # the agent's memory decides every slot it has facts for
+    extras = {k: v for k, v in (session.get("extras") or {}).items()
+              if not any(e["kind"] in LEDGER_SLOTS[1].get(k, ()) for e in session.get("ledger", []))}
+    extras.update(d["extras"])
+    session["facts"], session["extras"] = facts, extras
+    return d
+
+
+# which ledger kinds decide which session slot (a slot with no ledger fact keeps the rules' value)
+LEDGER_SLOTS = ({"days": ("regular_days", "period_months", "period_weeks", "days_per_week"),
+                 "rate": ("daily_rate", "weekly_rate", "monthly_rate"), "advance": ("advance",),
+                 "payments": ("payment",)},
+                {"overtime_hours": ("overtime_hours", "overtime_rate_per_hour", "overtime_days"),
+                 "overtime_rate": ("overtime_hours", "overtime_rate_per_hour", "overtime_days"),
+                 "deductions": ("deduction",), "bonus": ("bonus",)})
+
+
+def _has(session, slot):
+    kinds = LEDGER_SLOTS[0][slot]
+    return any(e["kind"] in kinds and e.get("entity", PRIMARY) == PRIMARY for e in session.get("ledger", []))
+
+
+def confirm_all(session):
+    """The worker said yes to the read-back: the active facts become confirmed (provenance)."""
+    for e in session.get("ledger", []):
+        if e.get("status", "active") == "active" and e.get("entity", PRIMARY) == PRIMARY:
+            e["status"] = "confirmed"
+
+
+def _assumption_line(d, lang):
+    if not d["assumptions"]:
+        return ("", "")
+    if lang == "en-mix":
+        s = " ".join(a[2] for a in d["assumptions"]) + " "
+        return (s, s)
+    return (" ".join(a[0] for a in d["assumptions"]) + " ", " ".join(a[1] for a in d["assumptions"]) + " ")
+
+
+def adopt_fallback_facts(session):
+    """Facts the rules path stored while the agent was unavailable become memory entries
+    (source "rules_path", the worker's own sentence as the quote), so the agent never asks again for
+    what the worker already said. A rate the rules path derived (not said per day) is not adopted:
+    the agent records what was actually said instead."""
+    kinds = {"days": "regular_days", "advance": "advance", "payments": "payment", "rate": "daily_rate"}
+    said = [t["worker"] for t in session["turns"] if t.get("worker")]
+    for slot, kind in kinds.items():
+        v = session.get("facts", {}).get(slot)
+        if v is None or _has(session, slot):
+            continue
+        if slot == "rate" and (session.get("derivation", {}).get("rate") or {}).get("source") not in (None, "worker said"):
+            continue
+        quote = next((w for w in reversed(said) if v in _numbers_in(w) or (v == 0 and slot in ("advance", "payments"))),
+                     None)
+        if quote is None:
+            continue
+        e = _store(session, kind, v, quote, PRIMARY, "high")
+        e["source"] = "rules_path"
+
+
+def turn(session, text, chat=None, log=None):
+    """One worker turn through the agent. Returns a reply dict like conversation.step(), or None."""
+    memory(session)
+    adopt_fallback_facts(session)
+    state = session["state"]
+    c.record_turn(session, text, state, action="agent")
+    session["turn_count"] = session.get("turn_count", 0) + 1
+    final, trace = think(session, text, chat, log)
+    session["turns"][-1]["agent_tools"] = [{"tool": t["tool"], "ok": t["result"].get("ok", True),
+                                           **({"kind": t["args"].get("kind"), "value": t["args"].get("value")}
+                                              if isinstance(t["args"], dict) and "kind" in t["args"] else {})}
+                                          for t in trace]
+    if final is None:
+        feedback.record("agent_fallback", reason=session.get("llm_error"), language=session.get("language"))
+        c._undo_turn(session)              # the rules path records this turn itself
+        return None
+    memory(session)["decisions"].append({"turn": len(session["turns"]), "summary": str(final.get("summary") or "")[:200],
+                                         "tools": [t["tool"] for t in trace]})
+    session["turns"][-1]["decision"] = str(final.get("summary") or "")[:200]
+    if final.get("note"):
+        c._note(session, str(final["note"])[:120])
+    d = sync(session)
+    lang = session.get("language", "hi")
+    reply = str(final["reply"]).strip()
+    deva = str(final.get("reply_devanagari") or reply).strip()
+    line = (reply, deva if lang == "hi" else reply)
+    extra = {"facts": dict(session["facts"]), "agent_tools": [t["tool"] for t in trace],
+             "decision": session["turns"][-1]["decision"]}
+    if final.get("ready_for_readback") and d["complete"]:
+        c._advance_to(session, c.CONFIRM)
+        intro = c._statements(line)
+        ex = _assumption_line(d, lang)
+        rb, rb_lang = c.localise(session, c.readback(session["facts"], lang, extras=session["extras"]))
+        head = (intro or ("", ""))
+        out = (head[0] + ex[0] + rb[0], head[1] + ex[1] + rb[1])
+        return c._reply(session, out, line_lang=rb_lang, action="agent_readback", **extra)
+    # still talking (or clarifying after the read-back): the next message comes back to the agent
+    session["state"] = next((st for f, st in c.ORDER if f not in session["facts"]), c.ASK_PAYMENTS)
+    return c._reply(session, line, line_lang=lang, action="agent", **extra)

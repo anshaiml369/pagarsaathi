@@ -1,0 +1,770 @@
+{
+ "data": {
+  "train": 2720,
+  "val": 640,
+  "test": 640,
+  "corpus_test": 129,
+  "transcript_test": 9,
+  "approved_in_train": 0,
+  "templates": 100,
+  "leaks": 0,
+  "classes": [
+   "advance",
+   "bonus",
+   "daily_rate",
+   "days_per_week",
+   "deduction",
+   "monthly_rate",
+   "overtime_days",
+   "overtime_hours",
+   "overtime_rate_per_hour",
+   "payment",
+   "regular_days",
+   "weekly_rate"
+  ],
+  "train_label_counts": {
+   "regular_days": 240,
+   "overtime_days": 240,
+   "overtime_hours": 240,
+   "daily_rate": 240,
+   "weekly_rate": 280,
+   "monthly_rate": 240,
+   "overtime_rate_per_hour": 240,
+   "days_per_week": 200,
+   "advance": 240,
+   "payment": 280,
+   "deduction": 160,
+   "bonus": 120
+  },
+  "corpus_label_counts": {
+   "daily_rate": 41,
+   "payment": 33,
+   "advance": 21,
+   "regular_days": 34
+  }
+ },
+ "models": {
+  "naive_bayes": {
+   "synthetic_val": {
+    "accuracy": 0.384,
+    "macro_f1": 0.387
+   },
+   "synthetic_test": {
+    "accuracy": 0.377,
+    "macro_f1": 0.32
+   },
+   "corpus_test": {
+    "accuracy": 0.605,
+    "macro_f1": 0.314
+   },
+   "transcript_test": {
+    "accuracy": 0.333,
+    "macro_f1": 0.229
+   }
+  },
+  "logistic_regression": {
+   "synthetic_val": {
+    "accuracy": 0.472,
+    "macro_f1": 0.46
+   },
+   "synthetic_test": {
+    "accuracy": 0.378,
+    "macro_f1": 0.321
+   },
+   "corpus_test": {
+    "accuracy": 0.659,
+    "macro_f1": 0.335
+   },
+   "transcript_test": {
+    "accuracy": 0.444,
+    "macro_f1": 0.405
+   }
+  },
+  "linear_svm": {
+   "synthetic_val": {
+    "accuracy": 0.514,
+    "macro_f1": 0.522
+   },
+   "synthetic_test": {
+    "accuracy": 0.369,
+    "macro_f1": 0.314
+   },
+   "corpus_test": {
+    "accuracy": 0.659,
+    "macro_f1": 0.335
+   },
+   "transcript_test": {
+    "accuracy": 0.444,
+    "macro_f1": 0.357
+   }
+  },
+  "mlp_64": {
+   "synthetic_val": {
+    "accuracy": 0.388,
+    "macro_f1": 0.34
+   },
+   "synthetic_test": {
+    "accuracy": 0.383,
+    "macro_f1": 0.331
+   },
+   "corpus_test": {
+    "accuracy": 0.527,
+    "macro_f1": 0.245
+   },
+   "transcript_test": {
+    "accuracy": 0.333,
+    "macro_f1": 0.262
+   }
+  }
+ },
+ "lr_synthetic_test_report": {
+  "advance": {
+   "precision": 0.9523809523809523,
+   "recall": 1.0,
+   "f1-score": 0.975609756097561,
+   "support": 40.0
+  },
+  "bonus": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1-score": 0.0,
+   "support": 40.0
+  },
+  "daily_rate": {
+   "precision": 0.22988505747126436,
+   "recall": 0.5,
+   "f1-score": 0.31496062992125984,
+   "support": 80.0
+  },
+  "days_per_week": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1-score": 0.0,
+   "support": 40.0
+  },
+  "deduction": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1-score": 0.0,
+   "support": 40.0
+  },
+  "monthly_rate": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1-score": 0.0,
+   "support": 40.0
+  },
+  "overtime_days": {
+   "precision": 0.1,
+   "recall": 0.125,
+   "f1-score": 0.1111111111111111,
+   "support": 40.0
+  },
+  "overtime_hours": {
+   "precision": 0.9523809523809523,
+   "recall": 0.5,
+   "f1-score": 0.6557377049180327,
+   "support": 80.0
+  },
+  "overtime_rate_per_hour": {
+   "precision": 1.0,
+   "recall": 0.4875,
+   "f1-score": 0.6554621848739496,
+   "support": 80.0
+  },
+  "payment": {
+   "precision": 0.336283185840708,
+   "recall": 0.95,
+   "f1-score": 0.49673202614379086,
+   "support": 40.0
+  },
+  "regular_days": {
+   "precision": 0.8888888888888888,
+   "recall": 0.5,
+   "f1-score": 0.64,
+   "support": 80.0
+  },
+  "weekly_rate": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1-score": 0.0,
+   "support": 40.0
+  },
+  "accuracy": 0.378125,
+  "macro avg": {
+   "precision": 0.3716515864135639,
+   "recall": 0.3385416666666667,
+   "f1-score": 0.32080111775547543,
+   "support": 640.0
+  },
+  "weighted avg": {
+   "precision": 0.470685870981492,
+   "recall": 0.378125,
+   "f1-score": 0.3822358707986841,
+   "support": 640.0
+  }
+ },
+ "lr_synthetic_test_confusion": {
+  "labels": [
+   "advance",
+   "bonus",
+   "daily_rate",
+   "days_per_week",
+   "deduction",
+   "monthly_rate",
+   "overtime_days",
+   "overtime_hours",
+   "overtime_rate_per_hour",
+   "payment",
+   "regular_days",
+   "weekly_rate"
+  ],
+  "matrix": [
+   [
+    40,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    35,
+    0,
+    5
+   ],
+   [
+    0,
+    0,
+    40,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    40
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    5,
+    0,
+    0,
+    0,
+    0,
+    35
+   ],
+   [
+    0,
+    0,
+    40,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    40,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    30,
+    0,
+    0,
+    5,
+    0,
+    0,
+    0,
+    5,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    40,
+    40,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    14,
+    0,
+    0,
+    6,
+    0,
+    2,
+    39,
+    0,
+    0,
+    19
+   ],
+   [
+    2,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    38,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    40,
+    40,
+    0
+   ],
+   [
+    0,
+    0,
+    40,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  ]
+ },
+ "lr_corpus_test_report": {
+  "advance": {
+   "precision": 1.0,
+   "recall": 0.6666666666666666,
+   "f1-score": 0.8,
+   "support": 21.0
+  },
+  "daily_rate": {
+   "precision": 0.8409090909090909,
+   "recall": 0.9024390243902439,
+   "f1-score": 0.8705882352941177,
+   "support": 41.0
+  },
+  "days_per_week": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1-score": 0.0,
+   "support": 0.0
+  },
+  "deduction": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1-score": 0.0,
+   "support": 0.0
+  },
+  "overtime_days": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1-score": 0.0,
+   "support": 0.0
+  },
+  "overtime_rate_per_hour": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1-score": 0.0,
+   "support": 0.0
+  },
+  "payment": {
+   "precision": 1.0,
+   "recall": 0.48484848484848486,
+   "f1-score": 0.6530612244897959,
+   "support": 33.0
+  },
+  "regular_days": {
+   "precision": 1.0,
+   "recall": 0.5294117647058824,
+   "f1-score": 0.6923076923076923,
+   "support": 34.0
+  },
+  "weekly_rate": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1-score": 0.0,
+   "support": 0.0
+  },
+  "accuracy": 0.6589147286821705,
+  "macro avg": {
+   "precision": 0.42676767676767674,
+   "recall": 0.28704066006791973,
+   "f1-score": 0.3351063502324007,
+   "support": 129.0
+  },
+  "weighted avg": {
+   "precision": 0.9494362226920365,
+   "recall": 0.6589147286821705,
+   "f1-score": 0.7564620123541367,
+   "support": 129.0
+  }
+ },
+ "lr_corpus_test_confusion": {
+  "labels": [
+   "advance",
+   "daily_rate",
+   "days_per_week",
+   "deduction",
+   "overtime_days",
+   "overtime_rate_per_hour",
+   "payment",
+   "regular_days",
+   "weekly_rate"
+  ],
+  "matrix": [
+   [
+    14,
+    6,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1
+   ],
+   [
+    0,
+    37,
+    0,
+    1,
+    0,
+    3,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    16,
+    0,
+    16
+   ],
+   [
+    0,
+    0,
+    14,
+    0,
+    2,
+    0,
+    0,
+    18,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  ]
+ },
+ "lr_transcript_test_report": {
+  "advance": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1-score": 0.0,
+   "support": 1.0
+  },
+  "overtime_days": {
+   "precision": 1.0,
+   "recall": 0.5,
+   "f1-score": 0.6666666666666666,
+   "support": 2.0
+  },
+  "overtime_hours": {
+   "precision": 0.3333333333333333,
+   "recall": 1.0,
+   "f1-score": 0.5,
+   "support": 1.0
+  },
+  "overtime_rate_per_hour": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1-score": 0.0,
+   "support": 2.0
+  },
+  "payment": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1-score": 1.0,
+   "support": 1.0
+  },
+  "regular_days": {
+   "precision": 0.5,
+   "recall": 1.0,
+   "f1-score": 0.6666666666666666,
+   "support": 1.0
+  },
+  "weekly_rate": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1-score": 0.0,
+   "support": 1.0
+  },
+  "accuracy": 0.4444444444444444,
+  "macro avg": {
+   "precision": 0.4047619047619047,
+   "recall": 0.5,
+   "f1-score": 0.4047619047619047,
+   "support": 9.0
+  },
+  "weighted avg": {
+   "precision": 0.42592592592592593,
+   "recall": 0.4444444444444444,
+   "f1-score": 0.38888888888888884,
+   "support": 9.0
+  }
+ },
+ "lr_transcript_test_confusion": {
+  "labels": [
+   "advance",
+   "overtime_days",
+   "overtime_hours",
+   "overtime_rate_per_hour",
+   "payment",
+   "regular_days",
+   "weekly_rate"
+  ],
+  "matrix": [
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1
+   ],
+   [
+    0,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0
+   ],
+   [
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    2,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0
+   ],
+   [
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  ]
+ },
+ "lr_transcript_predictions": [
+  {
+   "text": "इस हफ्ते मैंने चार दिन काम किया। और 2 दिन का overtime किया।",
+   "value": 4,
+   "gold": "regular_days",
+   "pred": "regular_days"
+  },
+  {
+   "text": "इस हफ्ते मैंने चार दिन काम किया। और 2 दिन का overtime किया।",
+   "value": 2,
+   "gold": "overtime_days",
+   "pred": "regular_days"
+  },
+  {
+   "text": "over time के लिए ₹500 हर घंटे",
+   "value": 500,
+   "gold": "overtime_rate_per_hour",
+   "pred": "overtime_hours"
+  },
+  {
+   "text": "Overtime में मैंने कुल 7 घंटे काम किए।",
+   "value": 7,
+   "gold": "overtime_hours",
+   "pred": "overtime_hours"
+  },
+  {
+   "text": "हाँ, मैंने बीच में कुछ 3,000 रुपये लिए थे उनसे।",
+   "value": 3000,
+   "gold": "advance",
+   "pred": "weekly_rate"
+  },
+  {
+   "text": "कहा ना, ₹3,000 मिले।",
+   "value": 3000,
+   "gold": "payment",
+   "pred": "payment"
+  },
+  {
+   "text": "₹500 प्रति घंटे के हिसाब से मैंने 2 दिन overtime किया था... ",
+   "value": 500,
+   "gold": "overtime_rate_per_hour",
+   "pred": "overtime_hours"
+  },
+  {
+   "text": "₹500 प्रति घंटे के हिसाब से मैंने 2 दिन overtime किया था... ",
+   "value": 2,
+   "gold": "overtime_days",
+   "pred": "overtime_days"
+  },
+  {
+   "text": "₹500 प्रति घंटे के हिसाब से मैंने 2 दिन overtime किया था... ",
+   "value": 5000,
+   "gold": "weekly_rate",
+   "pred": "advance"
+  }
+ ],
+ "lr_corpus_confident": {
+  "n": 55,
+  "share": 0.426,
+  "accuracy": 0.982
+ }
+}

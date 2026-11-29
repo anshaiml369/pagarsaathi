@@ -11,3 +11,5 @@ pagarsaathi.db
 pagarsaathi.db-*
 .pytest_cache/
 node_modules/
+eval/feedback/
+data/amount_roles/learned_pending.jsonl

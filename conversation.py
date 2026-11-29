@@ -1009,7 +1009,11 @@ def tagged_facts(text):
     """{field: value} for amounts clearly tied to a fact word. Two different values for the same
     fact cancel out (unclear), and Python never adds them here."""
     found = {}
+    not_mine = {o.get("value") for o in observe.extract(text)
+                if o["type"] in ("overtime_hours", "overtime_days") or o.get("per") == "hour"}
     for value, before, after in amount_groups(text):
+        if value in not_mine:
+            continue                      # Phase 67: overtime hours/days or a rate per hour
         if after and after[0] in _PERIOD_KEYS:
             continue                      # "teen saal", "do hafte": a duration, not days or money
         field = _tag(before, after)
@@ -1097,6 +1101,12 @@ def local_extract(field, question, text):
         value = parse_yes_no(text)
         return {"field": field, "value": value, "confidence": "high" if value is not None else "low"}
     groups = amount_groups(text)
+    if field in ("days", "rate", "advance", "payments"):
+        # Phase 67: hours of overtime, an hourly rate and overtime days are never days, a daily rate,
+        # an advance or a payment ("overtime 3 ghante" at the advance question is not ₹3)
+        not_mine = {o.get("value") for o in observe.extract(text)
+                    if o["type"] in ("overtime_hours", "overtime_days") or o.get("per") == "hour"}
+        groups = [g for g in groups if g[0] not in not_mine]
     amounts = [g[0] for g in groups]
     if field in ("advance", "payments") and not amounts and says_none(text):
         return {"field": field, "value": 0, "confidence": "high"}
@@ -1277,6 +1287,16 @@ def _refresh(session):
     for k in ("deductions", "bonus"):
         if k in out["canonical"]:
             x[k] = out["canonical"][k]
+    # Phase 67: overtime hours × an hourly rate, kept apart from days × the daily rate
+    # the agent's memory counts too: a rate it stored and hours the rules path read are one overtime
+    led = [e for e in session.get("ledger", []) if e.get("entity", "worker") == "worker"
+           and e.get("status", "active") in ("active", "confirmed")]
+    hours = [o for o in session["observations"] if o.get("type") == "overtime_hours"] + \
+        [e for e in led if e["kind"] == "overtime_hours"]
+    hourly = [o for o in session["observations"] if o.get("type") == "rate" and o.get("per") == "hour"
+              and isinstance(o.get("value"), (int, float))] + [e for e in led if e["kind"] == "overtime_rate_per_hour"]
+    if hours and hourly:
+        x["overtime_hours"], x["overtime_rate"] = round(hours[-1]["value"]), round(hourly[-1]["value"])
     return out
 
 
@@ -1424,6 +1444,16 @@ def derive_turn(session, text, llm_observations=None):
     # LLM labelled it a threat); the LLM's other contexts follow
     contexts = [o for o in contexts if o in rules_obs] + [o for o in contexts if o not in rules_obs]
     facts_new = [o for o in new if o["type"] in FACT_TYPES]
+    # Phase 67: overtime hours / days and an hourly rate are kept as their own observations (a later one
+    # of the same kind replaces the earlier); they never touch the days or the daily rate
+    def _ot_kind(o):
+        return "hourly" if o["type"] == "rate" and o.get("per") == "hour" else \
+            o["type"] if o["type"] in ("overtime_hours", "overtime_days") else None
+    for o in [o for o in new if _ot_kind(o)]:
+        stored[:] = [x for x in stored if _ot_kind(x) != _ot_kind(o)] + [o]
+    if any(_ot_kind(o) for o in new):
+        _refresh(session)
+    facts_new = [o for o in facts_new if not _ot_kind(o)]
     session["turns"][-1]["observations"] = new
     session["_turn_context"] = contexts
     for c in contexts:
@@ -1581,7 +1611,8 @@ def derive_turn(session, text, llm_observations=None):
     for o in facts_new:
         single = o["type"] in ("period", "frequency", "explicit_days", "rate", "trips")
         if o.get("correction") or single or said_no and o["type"] in ("advance", "payment"):
-            stored[:] = [s for s in stored if s.get("type") != o["type"]]      # the new one replaces it
+            # the new one replaces it (a regular rate never replaces the hourly overtime rate)
+            stored[:] = [s for s in stored if s.get("type") != o["type"] or s.get("per") == "hour"]
             slot = {"explicit_days": "days", "rate": "rate", "advance": "advance", "payment": "payments"}.get(o["type"])
             if slot and (o.get("correction") or said_no):
                 session["facts"].pop(slot, None)
@@ -1818,4 +1849,58 @@ def step_policy(session, text, decision):
         reply = _post(session, (text or "").strip(), _step_policy_core(session, text, decision), state, policy=True)
     if retry and session["turns"]:
         session["turns"][-1]["mirror_retry"] = retry
+    return reply
+
+
+# ---------- Phase 67: one repeat guard for every path (agent, LLM policy, rules fallback) ----------
+
+REPEAT_SORRY = ("Maaf kijiye, shayad main theek se samjha nahi. ", "माफ़ कीजिए, शायद मैं ठीक से समझा नहीं। ")
+REPEAT_EXAMPLE = ("Ek baar poori baat number ke saath boliye, jaise: 7 ghante overtime, 500 rupaye ghanta.",
+                  "एक बार पूरी बात नंबर के साथ बोलिए, जैसे: 7 घंटे ओवरटाइम, 500 रुपये घंटा।")
+
+
+def _plain(line):
+    return re.sub(r"[^\w\s]", " ", _norm(line or "")).split()
+
+
+def same_question(a, b):
+    """True when line `a` asks the same question as line `b` (whitespace, punctuation and case
+    ignored; near-identical wording counts)."""
+    la, lb = _plain(a), _plain(b)
+    if not la or not lb:
+        return False
+    if difflib.SequenceMatcher(None, " ".join(la), " ".join(lb)).ratio() > 0.9:
+        return True                                   # the whole line again
+    if set(re.findall(r"\d+", (a or "").replace(",", ""))) != set(re.findall(r"\d+", (b or "").replace(",", ""))):
+        return False                                  # new numbers (a fresh read-back) are new information
+    qa, qb = _plain(_question_of(a or "")), _plain(_question_of(b or ""))
+    if len(qa) < 4 or len(qb) < 4:
+        return False                                  # "Sahi hai?" alone is not the same question
+    return qa == qb or difflib.SequenceMatcher(None, " ".join(qa), " ".join(qb)).ratio() > 0.9
+
+
+def guard_repeat(session, reply, source):
+    """Called on every reply, whichever path wrote it. If it asks the question the agent asked just
+    before (an LLM line then a rules line, or the other way round), the second one is replaced by a
+    different way of asking, so the worker never hears the same question twice in a row.
+    A read-back with changed numbers is not a repeat (its words differ)."""
+    turns = session.get("turns") or []
+    prev = turns[-1].get("agent") if turns and turns[-1].get("worker") is not None else None
+    # the shown line may be Roman and the earlier one Devanagari (or the reverse): compare both forms
+    if not prev or not (same_question(reply.get("agent_text"), prev) or same_question(reply.get("speak_text"), prev)):
+        return reply
+    state = reply.get("state") or session.get("state")
+    st = STATES.get(state, {})
+    options = [st.get(k) for k in ("example", "simpler", "question_hi") if st.get(k)]
+    if state == ASK_EXTRAS:
+        options = [EXTRAS_SIMPLER] + options
+    options.append(_join(REPEAT_SORRY, REPEAT_EXAMPLE))
+    alt = next((o for o in options if not same_question(o[0], prev) and not same_question(o[1], prev)
+                and _norm(o[0]) != _norm(reply["agent_text"])), None)
+    line, lang = localise(session, alt)
+    reply["agent_text"], reply["speak_text"] = line
+    reply["line_lang"] = lang
+    session["last_agent_text"] = line[0]
+    turns[-1]["guarded"] = f"cross-path repeat ({source})"
+    reply["repeat_suppressed"] = True
     return reply
