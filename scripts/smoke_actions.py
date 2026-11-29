@@ -1,6 +1,6 @@
 """Browser smoke test of the three actions (Playwright, Chromium).
 
-python3 scripts/smoke_actions.py <base_url> <out.json> [--lines en-overtime|en]
+python3 scripts/smoke_actions.py <base_url> <out.json> [en-overtime|en] [--rules]
 
 Chooses English, types each worker line (as Wispr Flow would), ticks all three actions, presses
 Do it inside page.expect_popup() and records the popup URL, then opens /cases and /case/<ref> and
@@ -24,35 +24,51 @@ LINES = {
 }
 
 
-def main(base, out_path, which="en-overtime"):
+def dump(log, out_path):
+    json.dump(log, open(out_path, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+
+
+def main(base, out_path, which="en-overtime", rules=False):
     log = {"base": base, "lines": which, "turns": []}
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
         ctx = browser.new_context(permissions=["clipboard-read", "clipboard-write"])
         page = ctx.new_page()
+        if rules:
+            # the built-in rules on the live server: no LLM and no Sarvam calls (mode=scripted on /turn)
+            def to_rules(route):
+                body = json.loads(route.request.post_data or "{}")
+                route.continue_(post_data=json.dumps({**body, "mode": "scripted"}))
+            page.route("**/turn", to_rules)
+        log["path"] = "rules (mode=scripted on /turn)" if rules else "live LLM"
         page.goto(base + "/", wait_until="domcontentloaded")
-        page.click('.lang-pick[data-lang="en-mix"]')
-        page.wait_for_function("document.getElementById('agent-text').textContent.trim().length > 0")
+        with page.expect_response(lambda r: r.url.endswith("/turn"), timeout=60000) as first:
+            page.click('.lang-pick[data-lang="en-mix"]')
+        log["opening"] = first.value.json().get("agent_text")
+        time.sleep(0.6)
         pending = list(LINES[which])
-        guard = 0
-        while guard < 14:
-            guard += 1
-            if page.is_visible("#actions"):
-                break
-            if not pending:
-                # the read-back: say yes once (never resend a worker line)
-                text = "Yes."
-            else:
+        said_yes = False
+        while not page.is_visible("#actions"):
+            last_state = log["turns"][-1]["state"] if log["turns"] else None
+            if pending:
                 text = pending.pop(0)
+            elif last_state == "CONFIRM" and not said_yes:
+                text, said_yes = "Yes.", True          # the read-back: one yes, never a resent line
+            else:
+                log["stopped"] = f"lines used up at state {last_state}; nothing is resent"
+                dump(log, out_path)
+                raise SystemExit(log["stopped"])
             page.fill("#answer", text)
             with page.expect_response(lambda r: r.url.endswith("/turn"), timeout=60000) as resp:
                 page.click("#continue")
             data = resp.value.json()
+            log["session_id"] = data.get("session_id")
             time.sleep(0.6)
             log["turns"].append({"worker": text, "agent": data.get("agent_text"), "state": data.get("state"),
+                                 "text_source": data.get("text_source"), "agent_failure": data.get("agent_failure"),
+                                 "facts": data.get("facts"), "extras": data.get("extras"),
                                  "outstanding": (data.get("case_data") or {}).get("outstanding")})
-            if text == "Yes." and not pending and page.is_visible("#actions"):
-                break
+            dump(log, out_path)
         log["outstanding_on_card"] = page.inner_text("#outstanding")
         log["message_box"] = page.input_value("#act-text")
         for box in ("#act-message", "#act-complaint", "#act-save"):
@@ -84,11 +100,11 @@ def main(base, out_path, which="en-overtime"):
             log["case_page_draft"] = page.inner_text("#case-draft")
             log["case_page_outstanding"] = page.inner_text("dl.nums").split("\n")[-1]
         browser.close()
-    json.dump(log, open(out_path, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    dump(log, out_path)
     print(json.dumps({k: log.get(k) for k in ("outstanding_on_card", "popup_blocked_by_automation", "popup_url",
                                                "status_lines", "cases_refs", "case_page_hash16")},
                      ensure_ascii=False, indent=1)[:3000])
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else "en-overtime")
+    main(sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else "en-overtime", "--rules" in sys.argv)

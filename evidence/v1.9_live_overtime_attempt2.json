@@ -1,0 +1,160 @@
+{
+  "base": "https://pagarsaathi.up.railway.app",
+  "lines": "en-overtime",
+  "turns": [
+    {
+      "worker": "This week I worked four days, and 2 days of overtime.",
+      "agent": "Hello, I am PagarSaathi. Tell me, what is the problem with your pay?",
+      "state": "START",
+      "text_source": "rules",
+      "agent_failure": null,
+      "facts": {},
+      "extras": {},
+      "outstanding": null
+    },
+    {
+      "worker": "₹500 per hour for overtime.",
+      "agent": "Thanks for sharing the overtime rate. What was your regular daily wage rate for the days you worked?",
+      "state": "ASK_RATE",
+      "text_source": "llm",
+      "agent_failure": [
+        {
+          "error": "reply only in English; only PagarSaathi, WhatsApp and numbers may stay in Latin letters",
+          "tool": "respond"
+        },
+        {
+          "error": "record_fact | review_settlement | record_fact | review_settlement | review_settlement | respond",
+          "tool": "rounds"
+        }
+      ],
+      "facts": {},
+      "extras": {},
+      "outstanding": null
+    },
+    {
+      "worker": "In overtime I worked 7 hours in all.",
+      "agent": "Thank you for telling about your overtime hours. Now please tell me your regular daily wage rate for the days you worked. What was the agreed pay per day?",
+      "state": "ASK_RATE",
+      "text_source": "llm",
+      "agent_failure": [
+        {
+          "error": "reply only in English; only PagarSaathi, WhatsApp and numbers may stay in Latin letters",
+          "tool": "respond"
+        },
+        {
+          "error": "record_fact | review_settlement | record_fact | review_settlement | review_settlement | respond",
+          "tool": "rounds"
+        }
+      ],
+      "facts": {},
+      "extras": {
+        "overtime_hours": 7,
+        "overtime_rate": 500
+      },
+      "outstanding": null
+    },
+    {
+      "worker": "Yes, I took about 3,000 rupees from them in between.",
+      "agent": "Okay, you took ₹3,000 as advance. Now please tell me how many days you worked in that period?",
+      "state": "ASK_DAYS",
+      "text_source": "llm",
+      "agent_failure": [
+        {
+          "error": "quote is not in the worker's words; copy their exact words",
+          "tool": "record_fact"
+        },
+        {
+          "error": "copy the worker's exact words",
+          "tool": "note_unclassified"
+        },
+        {
+          "error": "reply only in English; only PagarSaathi, WhatsApp and numbers may stay in Latin letters",
+          "tool": "respond"
+        },
+        {
+          "error": "record_fact | review_settlement | record_fact | note_unclassified | record_fact | respond",
+          "tool": "rounds"
+        }
+      ],
+      "facts": {
+        "advance": 3000
+      },
+      "extras": {
+        "overtime_hours": 7,
+        "overtime_rate": 500
+      },
+      "outstanding": null
+    },
+    {
+      "worker": "That money was cut from my wages.",
+      "agent": "Think of one week: in the week you were not paid for, how many days did you go to work?",
+      "state": "ASK_DAYS",
+      "text_source": "llm",
+      "agent_failure": [
+        {
+          "error": "3000 is not a number in that quote; record what was said, never a converted or added number",
+          "tool": "record_fact"
+        },
+        {
+          "error": "reply only in English; only PagarSaathi, WhatsApp and numbers may stay in Latin letters",
+          "tool": "respond"
+        },
+        {
+          "error": "record_fact | review_settlement | record_fact | review_settlement | record_fact | respond",
+          "tool": "rounds"
+        }
+      ],
+      "facts": {
+        "advance": 3000
+      },
+      "extras": {
+        "overtime_hours": 7,
+        "overtime_rate": 500
+      },
+      "outstanding": null
+    },
+    {
+      "worker": "I told you, I received ₹3,000.",
+      "agent": "I understand you got ₹3,000 advance. Now please tell me just the number of days you worked in that unpaid week, like 5 or 6 days?",
+      "state": "ASK_DAYS",
+      "text_source": "llm",
+      "agent_failure": [
+        {
+          "error": "reply only in English; only PagarSaathi, WhatsApp and numbers may stay in Latin letters",
+          "tool": "respond"
+        },
+        {
+          "error": "record_fact | review_settlement | explain_term | explain_term | explain_term | respond",
+          "tool": "rounds"
+        }
+      ],
+      "facts": {
+        "advance": 3000
+      },
+      "extras": {
+        "overtime_hours": 7,
+        "overtime_rate": 500
+      },
+      "outstanding": null
+    },
+    {
+      "worker": "They give me about ₹5,000 a week.",
+      "agent": "Thanks for telling your weekly wage is ₹5,000. Now, please tell me how many days you worked in that unpaid week?",
+      "state": "ASK_DAYS",
+      "text_source": "agent",
+      "agent_failure": null,
+      "facts": {
+        "advance": 3000,
+        "payments": 3000,
+        "rate": 833
+      },
+      "extras": {
+        "overtime_hours": 7,
+        "overtime_rate": 500
+      },
+      "outstanding": null
+    }
+  ],
+  "session_id": "8fdb814330c3485284d9698a314c4d16",
+  "stopped": "lines used up at state ASK_DAYS; nothing is resent"
+}
