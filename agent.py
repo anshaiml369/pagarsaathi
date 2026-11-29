@@ -474,11 +474,13 @@ def think(session, text, chat=None, log=None):
     session.pop("_repeat_warned", None)
     session.pop("_many_warned", None)
     session.pop("_lock_warned", None)
-    for step in range(MAX_STEPS):
+    steps, step = MAX_STEPS, -1
+    while step + 1 < steps:
+        step += 1
         # last call when the steps, the tool budget or the time is nearly used up: the model must reply
         # now, and Python accepts that reply after fixing its style (live b78992d: 2 of 8 turns ended
         # with no accepted reply)
-        final_step = (step == MAX_STEPS - 1 or executed >= MAX_TOOL_CALLS
+        final_step = (step == steps - 1 or executed >= MAX_TOOL_CALLS
                       or (deadline is not None and deadline - time.monotonic() < LAST_CALL_S))
         if final_step:                     # last call: the model must reply now (no more tool rounds)
             messages.append({"role": "user", "content": "Last step: call respond now. If something is still "
@@ -520,11 +522,15 @@ def think(session, text, chat=None, log=None):
                                 language=session.get("language"))
             if name == "respond" and result.get("ok"):
                 final = args
+            if name == "respond" and result.get("lock") and steps == MAX_STEPS:
+                # the language lock re-prompt costs no step: one extra call just to rewrite the reply
+                # (live 96a50d5: after a lock rejection 4 of 7 turns ran out of steps and fell back)
+                steps += 1
             messages.append({"role": "tool", "tool_call_id": call["id"],
                              "content": json.dumps(result, ensure_ascii=False)})
         if final:
             return final, trace
-        if final_step:
+        if final_step and step + 1 >= steps:     # a lock bonus step granted on the last call still runs
             break
     session["llm_error"] = session["agent_error"] = "agent did not finish"
     return None, trace
@@ -614,8 +620,10 @@ def _check_reply(session, text, args, last=False):
             session["_lock_warned"] = True
             name = {"hi": "Hindi, in Devanagari script", "mr": "Marathi", "gu": "Gujarati",
                     "en-mix": "English"}[held]
-            return {"ok": False, "error": f"reply only in {name}; only PagarSaathi, WhatsApp and numbers may "
-                                          "stay in Latin letters"}
+            return {"ok": False, "lock": True,
+                    "error": f"reply only in {name}; only PagarSaathi, WhatsApp and numbers may stay in Latin "
+                             "letters. Your facts are recorded: call respond again now with the same content "
+                             f"in {name}, no other tool"}
     if c.same_question(reply, session.get("last_agent_text")) and not session.get("_repeat_warned") and not last:
         # one chance to reword it; a second repeat is accepted and the shared guard in app.respond
         # rewords it (live smoke test d3b936d: a strict check here failed 4 turns where the worker

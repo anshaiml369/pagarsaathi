@@ -106,3 +106,43 @@ def test_ui_strings_of_the_four_languages_are_complete_and_locked():
         assert not bad, (lang, bad)
     assert set(keys["hi"]) == set(keys["mr"]) == set(keys["gu"]) == set(keys["en"])
     assert keys["en"]["helpline"] == "India Labourline (toll-free)"
+
+
+def _agent_client(monkeypatch, model):
+    import app as A
+    monkeypatch.setenv("PAGARSAATHI_AGENT", "on")
+    monkeypatch.setattr(agent_llm, "enabled", lambda: True)
+    monkeypatch.setattr(agent_llm, "providers", lambda: [("https://scripted.invalid", "k", "m")])
+    monkeypatch.setattr(agent_llm, "decide", lambda *a, **k: None)
+    monkeypatch.setattr(agent, "_provider_chat", lambda deadline: model)
+    monkeypatch.setattr(A, "agent_audio", lambda *a: (None, None))
+    monkeypatch.setattr(A, "OFFERED_CODES", {"hi", "mr", "gu", "en-mix"})
+    return A.app.test_client()
+
+
+HINGLISH = "Aapne overtime ke alawa kitne din kaam kiya?"
+ENGLISH = "Got it: 4 days of work and 2 days of overtime. How much is your overtime rate?"
+
+
+def test_a_lock_reprompt_keeps_the_facts_and_the_turn(monkeypatch):
+    """A lock re-prompt mid-turn: the rewritten reply ends the turn on the agent path and the facts of the
+    turn stay. (A regression guard; the last-step test below is the case live 96a50d5 hit.)"""
+    from tests.agent_script import fact
+    model = ScriptedModel([[[fact("regular_days", 4, "worked four days"), fact("overtime_days", 2, "2 days of overtime"),
+                             say(HINGLISH)], [say(ENGLISH)]]])
+    cl = _agent_client(monkeypatch, model)
+    sid = cl.post("/turn", json={"language": "en-mix"}).get_json()["session_id"]
+    r = cl.post("/turn", json={"session_id": sid, "text": "This week I worked four days, and 2 days of overtime."}).get_json()
+    assert r["text_source"] == "agent" and r["agent_failure"] is None and r["agent_text"] == ENGLISH
+    assert r["facts"].get("days") == 4                                # the facts of the turn are kept
+
+
+def test_a_lock_rejection_on_the_last_step_gets_one_more_call(monkeypatch):
+    from tests.agent_script import fact
+    filler = [[fact("daily_rate", 999, "not said")] for _ in range(agent.MAX_STEPS - 1)]   # rejected tool rounds
+    model = ScriptedModel([filler + [[say(HINGLISH)], [say(ENGLISH)]]])
+    cl = _agent_client(monkeypatch, model)
+    sid = cl.post("/turn", json={"language": "en-mix"}).get_json()["session_id"]
+    r = cl.post("/turn", json={"session_id": sid, "text": "This week I worked four days."}).get_json()
+    assert model.calls == agent.MAX_STEPS + 1                         # the one bonus call, no more
+    assert r["text_source"] == "agent" and r["agent_text"] == ENGLISH
