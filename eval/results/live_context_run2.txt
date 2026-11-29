@@ -1,0 +1,143 @@
+# Live context + derivation, run 2 (raw output of the test script; LLM path on https://pagarsaathi.up.railway.app)
+
+## 21a: five context lines, Railway deployment bd58b01 (code = 800bcac)
+=== 'mujhe darr lag raha hai'  first-reply: statement before question=True, ack marker=True; outstanding=700
+W: (opening)
+   A [rules/None] Namaste, main PagarSaathi hoon. Bataiye, paise ko lekar kya pareshani hai?
+W: mujhe darr lag raha hai
+   A [llm/acknowledge_context] Aapka darr samajh sakta hoon. Aapka paisa milne mein dikkat ho rahi hai kya? Kitne din kaam kiya tha aapne?
+W: kuch 5-6 mahine
+   A [llm/confirm_derived] 5-6 mahine, mahine ke 26 kaam ke din — matlab kareeb 156 din. Sahi hai, ya hafte mein kam din jaate the?
+   formula: 5-6 mo (6 used) × 26 d/mo ≈ 156
+W: maine kareeb har hafte ke paanch din
+   A [llm/confirm_derived] 5-6 mahine, hafte mein 5 din — matlab kareeb 130 din. Sahi hai?
+   formula: 5-6 mo (6 used) × 4.33 wk × 5 d/wk ≈ 130
+W: Hafte mein 7 din mein se 5 din kaam kiye. 5 din
+   A [llm/python_confirmed_derived] Theek hai, 130 din. Roz ki mazdoori kitni tay hui thi?
+W: roz 700
+   A [llm/ask_slot] 700 rupaye rozana the, samajh gaya. Ab bataiye, aapko kitna advance mila tha?
+W: advance nahi mila
+   A [llm/ask_slot] Theek hai, aapko koi advance nahi mila. Ab tak aapko kitna payment mila hai?
+W: nabbe hazaar teen sau mile
+   A [llm/ask_slot] Confirm karta hoon: ek sau tees din, saat sau roz, koi advance nahi, nabbe hazaar teen sau paid. Sahi hai? Overtime ya katauti thi to woh bhi bataiye.
+W: haan
+   A [llm/None] Kul kamaai ikyaanave hazaar. Advance shunya, ab tak mila nabbe hazaar teen sau, kul mila nabbe hazaar teen sau. Baaki saat sau rupaye. Ab kya karun: message bhejun, escalate karun, ya sirf case save karun?
+=== 'kya yeh sarkari app hai'  first-reply: statement before question=True, ack marker=True; outstanding=700
+W: (opening)
+   A [rules/None] Namaste, main PagarSaathi hoon. Bataiye, paise ko lekar kya pareshani hai?
+W: kya yeh sarkari app hai
+   A [llm/acknowledge_context] Nahi, yeh sarkari app nahi hai. Aapka jo bhi kaam ka paisa baaki hai, usme madad karne ke liye yahan hoon. Aapne kitne din kaam kiya tha?
+W: kuch 5-6 mahine
+   A [llm/confirm_derived] 5-6 mahine, mahine ke 26 kaam ke din — matlab kareeb 156 din. Sahi hai, ya hafte mein kam din jaate the?
+   formula: 5-6 mo (6 used) × 26 d/mo ≈ 156
+W: maine kareeb har hafte ke paanch din
+   A [llm/confirm_derived] 5-6 mahine, hafte mein 5 din — matlab kareeb 130 din. Sahi hai?
+   formula: 5-6 mo (6 used) × 4.33 wk × 5 d/wk ≈ 130
+W: Hafte mein 7 din mein se 5 din kaam kiye. 5 din
+   A [llm/python_confirmed_derived] Theek hai, 130 din. Roz ki mazdoori kitni tay hui thi?
+W: roz 700
+   A [llm/ask_slot] Achha, roz 700 rupaye the. Ab aapne kitna advance ya pehle paise liye the?
+W: advance nahi mila
+   A [llm/ask_slot] Theek hai, aapko koi advance nahi mila. Ab tak aapko kitne paise mile hain kaam ke liye?
+W: nabbe hazaar teen sau mile
+   A [llm/ask_slot] Confirm karta hoon: ek sau tees din, saat sau roz, koi advance nahi, nabbe hazaar teen sau paid. Sahi hai? Overtime ya katauti thi to woh bhi bataiye.
+W: haan
+   A [llm/None] Kul kamaai ikyaanave hazaar. Advance shunya, ab tak mila nabbe hazaar teen sau, kul mila nabbe hazaar teen sau. Baaki saat sau rupaye. Ab kya karun: message bhejun, escalate karun, ya sirf case save karun?
+=== 'shikayat karni hai'  first-reply: statement before question=True, ack marker=False; outstanding=700
+W: (opening)
+   A [rules/None] Namaste, main PagarSaathi hoon. Bataiye, paise ko lekar kya pareshani hai?
+W: shikayat karni hai
+   A [llm/follow_up] Ji, aapki shikayat samajh mein aayi. Kya aap bata sakte hain ki aapne kitne din kaam kiya tha?
+W: kuch 5-6 mahine
+   A [llm/confirm_derived] 5-6 mahine, mahine ke 26 kaam ke din — matlab kareeb 156 din. Sahi hai, ya hafte mein kam din jaate the?
+   formula: 5-6 mo (6 used) × 26 d/mo ≈ 156
+W: maine kareeb har hafte ke paanch din
+   A [llm/confirm_derived] 5-6 mahine, hafte mein 5 din — matlab kareeb 130 din. Sahi hai?
+   formula: 5-6 mo (6 used) × 4.33 wk × 5 d/wk ≈ 130
+W: Hafte mein 7 din mein se 5 din kaam kiye. 5 din
+   A [llm/python_confirmed_derived] Theek hai, 130 din. Roz ki mazdoori kitni tay hui thi?
+W: roz 700
+   A [llm/ask_slot] Achha, roz 700 rupaye the. Ab bataiye, aapko kitna advance mila tha?
+W: advance nahi mila
+   A [llm/ask_slot] Theek hai, aapko koi advance nahi mila. Ab bataiye, aapko ab tak kitna payment mila hai?
+W: nabbe hazaar teen sau mile
+   A [llm/ask_slot] Confirm karta hoon: ek sau tees din, saat sau roz, koi advance nahi, nabbe hazaar teen sau paid. Sahi hai? Overtime ya katauti thi to woh bhi bataiye.
+W: haan
+   A [llm/None] Kul kamaai ikyaanave hazaar. Advance shunya, ab tak mila nabbe hazaar teen sau, kul mila nabbe hazaar teen sau. Baaki saat sau rupaye. Ab kya karun: message bhejun, escalate karun, ya sirf case save karun?
+=== 'thekedar bhaag gaya'  first-reply: statement before question=True, ack marker=True; outstanding=700
+W: (opening)
+   A [rules/None] Namaste, main PagarSaathi hoon. Bataiye, paise ko lekar kya pareshani hai?
+W: thekedar bhaag gaya
+   A [llm/acknowledge_context] Thekedar gayab ho to bhi pakka hisaab aur shikayat ka draft kaam aayega. Ab bataiye, jis kaam ka paisa baaki hai, usmein aapne kitne din kaam kiya tha?
+W: kuch 5-6 mahine
+   A [llm/confirm_derived] 5-6 mahine, mahine ke 26 kaam ke din — matlab kareeb 156 din. Sahi hai, ya hafte mein kam din jaate the?
+   formula: 5-6 mo (6 used) × 26 d/mo ≈ 156
+W: maine kareeb har hafte ke paanch din
+   A [llm/confirm_derived] 5-6 mahine, hafte mein 5 din — matlab kareeb 130 din. Sahi hai?
+   formula: 5-6 mo (6 used) × 4.33 wk × 5 d/wk ≈ 130
+W: Hafte mein 7 din mein se 5 din kaam kiye. 5 din
+   A [llm/python_confirmed_derived] Theek hai, 130 din. Roz ki mazdoori kitni tay hui thi?
+W: roz 700
+   A [llm/ask_slot] Roz 700 rupaye the, samajh gaya. Ab bataiye, aapko kitna advance mila tha ya nahi mila?
+W: advance nahi mila
+   A [llm/ask_slot] Theek hai, aapko koi advance nahi mila. Ab bataiye, ab tak kitna payment mila hai?
+W: nabbe hazaar teen sau mile
+   A [llm/ask_slot] Confirm karta hoon: ek sau tees din, saat sau roz, koi advance nahi, nabbe hazaar teen sau paid. Sahi hai? Overtime ya katauti thi to woh bhi bataiye.
+W: haan
+   A [llm/None] Kul kamaai ikyaanave hazaar. Advance shunya, ab tak mila nabbe hazaar teen sau, kul mila nabbe hazaar teen sau. Baaki saat sau rupaye. Ab kya karun: message bhejun, escalate karun, ya sirf case save karun?
+=== 'phone band hai'  first-reply: statement before question=True, ack marker=True; outstanding=700
+W: (opening)
+   A [rules/None] Namaste, main PagarSaathi hoon. Bataiye, paise ko lekar kya pareshani hai?
+W: phone band hai
+   A [llm/handle_off_topic] Phone band hone se pareshaani samajh sakta hoon. Aapka kitne din kaam hua tha uss period mein?
+W: kuch 5-6 mahine
+   A [llm/confirm_derived] 5-6 mahine, mahine ke 26 kaam ke din — matlab kareeb 156 din. Sahi hai, ya hafte mein kam din jaate the?
+   formula: 5-6 mo (6 used) × 26 d/mo ≈ 156
+W: maine kareeb har hafte ke paanch din
+   A [llm/confirm_derived] 5-6 mahine, hafte mein 5 din — matlab kareeb 130 din. Sahi hai?
+   formula: 5-6 mo (6 used) × 4.33 wk × 5 d/wk ≈ 130
+W: Hafte mein 7 din mein se 5 din kaam kiye. 5 din
+   A [llm/python_confirmed_derived] Theek hai, 130 din. Roz ki mazdoori kitni tay hui thi?
+W: roz 700
+   A [llm/ask_slot] Achha, roz 700 rupaye the. Ab bataiye, aapko kitna advance mila tha?
+W: advance nahi mila
+   A [llm/ask_slot] Theek hai, aapko koi advance nahi mila. Ab mujhe bataiye, aapko kitna payment mila hai ab tak?
+W: nabbe hazaar teen sau mile
+   A [llm/ask_slot] Confirm karta hoon: ek sau tees din, saat sau roz, koi advance nahi, nabbe hazaar teen sau paid. Sahi hai? Overtime ya katauti thi to woh bhi bataiye.
+W: haan
+   A [llm/None] Kul kamaai ikyaanave hazaar. Advance shunya, ab tak mila nabbe hazaar teen sau, kul mila nabbe hazaar teen sau. Baaki saat sau rupaye. Ab kya karun: message bhejun, escalate karun, ya sirf case save karun?
+
+## 21a re-run: 'shikayat karni hai', Railway deployment 0c71d09
+=== 'shikayat karni hai'  first-reply: statement before question=True, ack marker=True; outstanding=700
+W: (opening)
+   A [rules/None] Namaste, main PagarSaathi hoon. Bataiye, paise ko lekar kya pareshani hai?
+W: shikayat karni hai
+   A [llm/follow_up] Pehle pakka hisaab banate hain; usi se shikayat ka draft banega. Pehle yeh batayein ki aapne kitne din kaam kiya tha jiski mazdoori baaki hai?
+W: kuch 5-6 mahine
+   A [llm/confirm_derived] 5-6 mahine, mahine ke 26 kaam ke din — matlab kareeb 156 din. Sahi hai, ya hafte mein kam din jaate the?
+   formula: 5-6 mo (6 used) × 26 d/mo ≈ 156
+W: maine kareeb har hafte ke paanch din
+   A [llm/confirm_derived] 5-6 mahine, hafte mein 5 din — matlab kareeb 130 din. Sahi hai?
+   formula: 5-6 mo (6 used) × 4.33 wk × 5 d/wk ≈ 130
+W: Hafte mein 7 din mein se 5 din kaam kiye. 5 din
+   A [llm/python_confirmed_derived] Theek hai, 130 din. Roz ki mazdoori kitni tay hui thi?
+W: roz 700
+   A [llm/ask_slot] Roz 700 rupaye the, samajh gaya. Aapko kitna advance mila tha kaam ke dauran ya pehle?
+W: advance nahi mila
+   A [llm/ask_slot] Advance nahi mila, samajh gaya. Ab tak aapko kitna payment mila hai poore kaam ke liye?
+W: nabbe hazaar teen sau mile
+   A [llm/ask_slot] Confirm karta hoon: ek sau tees din, saat sau roz, koi advance nahi, nabbe hazaar teen sau paid. Sahi hai? Overtime ya katauti thi to woh bhi bataiye.
+W: haan
+   A [llm/None] Kul kamaai ikyaanave hazaar. Advance shunya, ab tak mila nabbe hazaar teen sau, kul mila nabbe hazaar teen sau. Baaki saat sau rupaye. Ab kya karun: message bhejun, escalate karun, ya sirf case save karun?
+
+## 21b: context + derivation in one line, Railway deployment 0c71d09
+=== 'thekedar bhaag gaya, 5-6 mahine hafte mein 5 din kaam kiya, roz 700, advance nahi, 90,300 mila'  first-reply: statement before question=True, ack marker=True; outstanding=700
+W: (opening)
+   A [rules/None] Namaste, main PagarSaathi hoon. Bataiye, paise ko lekar kya pareshani hai?
+W: thekedar bhaag gaya, 5-6 mahine hafte mein 5 din kaam kiya, roz 700, advance nahi, 90,300 mila
+   A [llm/confirm_derived] Dara mat, hum sirf hisaab nikal rahe hain. 5-6 mahine, hafte mein 5 din — matlab kareeb 130 din. Sahi hai?
+   formula: 5-6 mo (6 used) × 4.33 wk × 5 d/wk ≈ 130
+W: haan
+   A [llm/python_confirmed_derived] Theek hai, 130 din. Roz 700. Advance 0. Mile 90300. Confirm karta hoon: ek sau tees din, saat sau roz, koi advance nahi, nabbe hazaar teen sau paid. Sahi hai? Overtime ya katauti thi to woh bhi bataiye.
+W: haan
+   A [llm/None] Kul kamaai ikyaanave hazaar. Advance shunya, ab tak mila nabbe hazaar teen sau, kul mila nabbe hazaar teen sau. Baaki saat sau rupaye. Ab kya karun: message bhejun, escalate karun, ya sirf case save karun?

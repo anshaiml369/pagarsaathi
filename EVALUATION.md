@@ -73,6 +73,52 @@ What these runs do and don't show:
 - **Seven passing runs since 522ddd6 show the path works, not how often it fails.** The LLM is not deterministic.
 - **There is no LLM-path number for the whole corpus.** The local key is rejected, so `v3-before-llm` and `v4-llm` have not been measured.
 
+### Live context + derivation, run 2
+
+Played over HTTP against https://pagarsaathi.up.railway.app (LLM path on every turn after the opening). Raw output of all runs: `eval/results/live_context_run2.txt`.
+
+**Gate.** Every context line must get an acknowledgement before the question, and the combined line must reach ₹700 after the derived day count is confirmed. **Result: passed.** 5/5 context lines were acknowledged and all five reached ₹700. The combined line reached ₹700 after "130 din" was confirmed.
+
+**21a: one context line, then A1's lines.** Railway deployment **bd58b01** (code at 800bcac). The worker said the context line, then "kuch 5-6 mahine", "maine kareeb har hafte ke paanch din", "Hafte mein 7 din mein se 5 din kaam kiye. 5 din", "roz 700", "advance nahi mila", "nabbe hazaar teen sau mile", and "haan" at the read-back.
+
+| Context line | Agent's first reply (live) | Acknowledged before question | Python's line | Outstanding |
+|---|---|---|---|---|
+| mujhe darr lag raha hai | Aapka darr samajh sakta hoon. Aapka paisa milne mein dikkat ho rahi hai kya? Kitne din kaam kiya tha aapne? | yes | yes | ₹700 |
+| kya yeh sarkari app hai | Nahi, yeh sarkari app nahi hai. Aapka jo bhi kaam ka paisa baaki hai, usme madad karne ke liye yahan hoon. Aapne kitne din kaam kiya tha? | yes | yes | ₹700 |
+| shikayat karni hai | Ji, aapki shikayat samajh mein aayi. Kya aap bata sakte hain ki aapne kitne din kaam kiya tha? | yes | **no** | ₹700 |
+| thekedar bhaag gaya | Thekedar gayab ho to bhi pakka hisaab aur shikayat ka draft kaam aayega. Ab bataiye, jis kaam ka paisa baaki hai, usmein aapne kitne din kaam kiya tha? | yes | yes | ₹700 |
+| phone band hai | Phone band hone se pareshaani samajh sakta hoon. Aapka kitne din kaam hua tha uss period mein? | yes | yes | ₹700 |
+
+"Python's line" means the reply contains a phrase from `conversation.ACK_MARKERS`. For "shikayat karni hai" the LLM tagged the context with a category Python has no line for, so Python added nothing. The LLM's own acknowledgement was there, so the gate still counts it. Commit 0c71d09 fixed this: Python's rules-path contexts are now kept alongside the LLM's. The re-run on deployment **0c71d09**:
+
+| Worker | Agent (live, LLM path) |
+|---|---|
+| shikayat karni hai | Pehle pakka hisaab banate hain; usi se shikayat ka draft banega. Pehle yeh batayein ki aapne kitne din kaam kiya tha jiski mazdoori baaki hai? |
+| kuch 5-6 mahine | 5-6 mahine, mahine ke 26 kaam ke din — matlab kareeb 156 din. Sahi hai, ya hafte mein kam din jaate the? |
+| maine kareeb har hafte ke paanch din | 5-6 mahine, hafte mein 5 din — matlab kareeb 130 din. Sahi hai? |
+| Hafte mein 7 din mein se 5 din kaam kiye. 5 din | Theek hai, 130 din. Roz ki mazdoori kitni tay hui thi? |
+| … | (rate, advance, payments, read-back as in A1) |
+| haan | … Baaki saat sau rupaye. … |
+
+**21b: context and every number in one line.** Railway deployment **0c71d09**. The worker said "haan" to each proposal.
+
+| Worker | Agent (live, LLM path) |
+|---|---|
+| (opening) | Namaste, main PagarSaathi hoon. Bataiye, paise ko lekar kya pareshani hai? |
+| thekedar bhaag gaya, 5-6 mahine hafte mein 5 din kaam kiya, roz 700, advance nahi, 90,300 mila | Dara mat, hum sirf hisaab nikal rahe hain. 5-6 mahine, hafte mein 5 din — matlab kareeb 130 din. Sahi hai? `5-6 mo (6 used) × 4.33 wk × 5 d/wk ≈ 130` |
+| haan | Theek hai, 130 din. Roz 700. Advance 0. Mile 90300. Confirm karta hoon: ek sau tees din, saat sau roz, koi advance nahi, nabbe hazaar teen sau paid. Sahi hai? Overtime ya katauti thi to woh bhi bataiye. |
+| haan | Kul kamaai ikyaanave hazaar. Advance shunya, ab tak mila nabbe hazaar teen sau, kul mila nabbe hazaar teen sau. Baaki saat sau rupaye. Ab kya karun: message bhejun, escalate karun, ya sirf case save karun? |
+
+**Bugs these runs found, fixed before the passing runs:**
+- **4e7b2f3.** On an earlier deployment, the combined line lost the rate, advance and payments, and read "90,300" as 300. The comma inside a number split the clause, and the "nahi" in "advance nahi" was taken as a correction. Both are fixed, and confirming the derived days now also stores the other numbers from the same line.
+- **0c71d09.** The "shikayat" case above.
+
+**What these runs don't show, and what is still wrong:**
+- **One run per line.** The LLM is not deterministic, so these show the path works, not how often it fails.
+- **21b got the wrong acknowledgement.** "thekedar bhaag gaya" got the threat line ("Dara mat…") instead of the line for a contractor who has run away. It is an acknowledgement, but not the right one.
+- **Known bug, not fixed: a frequency after a confirmed period is ignored.** In one attempt the script said "haan" to the 156-day proposal before the worker gave "hafte mein 5 din". The 156 was stored, the later frequency was silently dropped, and the run ended at ₹18,900 instead of ₹700. A real worker can say "haan" too early in the same way.
+- **Known bug, not fixed: a resent message counts as a confirmation.** In another attempt, the script's timeout retry sent "kuch 5-6 mahine" a second time, and the agent took it as "haan" to the 156 days. Same wrong result, ₹18,900. The passing runs above had no retries.
+
 ### Corpus: 115 cases
 
 | Metric | v3-before | v4 |
