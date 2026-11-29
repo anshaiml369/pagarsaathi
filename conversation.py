@@ -1224,6 +1224,7 @@ def _confirm_pending(session, prefix=None, also=None):
         if o.get("type") in kinds:
             o["confirmed"] = True
     session["facts"][p["slot"]] = p["value"]
+    session.setdefault("derived_facts", {})[p["slot"]] = p["value"]   # may be re-derived from later detail
     session["turns"][-1]["derived_confirmed"] = dict(p)
     _refresh(session)            # "…130 din, roz 700, advance nahi, 90,300 mila": keep the rest of the bundle
     also = dict(also or {})
@@ -1476,6 +1477,27 @@ def derive_turn(session, text, llm_observations=None):
         session["pending_derived"] = None
     out = _refresh(session)
     corrected = {o["type"] for o in facts_new if o.get("correction")}
+    # "haan" to "…156 din" (26 a month assumed), then "hafte mein 5 din": the new detail changes a number
+    # the worker only agreed to as an estimate, so it is proposed again instead of silently dropped
+    redo = None
+    inputs = {"days": ("period", "frequency"), "rate": ("rate", "trips")}
+    for slot, kinds in inputs.items():
+        entry, had = out["derivation"].get(slot), session.get("derived_facts", {}).get(slot)
+        if entry and had is not None and session["facts"].get(slot) == had and entry["value"] != had \
+                and any(o["type"] in kinds for o in facts_new):
+            session["facts"].pop(slot)
+            session["derived_facts"].pop(slot)
+            for o in stored:
+                if o.get("type") in kinds:
+                    o["confirmed"] = False
+            out = _refresh(session)
+            redo = (slot, had)
+            break
+    if redo:
+        entry = out["derivation"].get(redo[0])
+        unit = ("din", "दिन") if redo[0] == "days" else ("rupaye roz", "रुपये रोज़")
+        return _present(session, redo[0], {**entry, "confirmed": False},
+                        _with(prefix, (f"Pehle {redo[1]} {unit[0]} likhe the. ", f"पहले {redo[1]} {unit[1]} लिखे थे। ")))
 
     # 1. a derived number waiting for the worker's yes (days first, then rate). New detail that lands
     #    on the number already proposed ("ek hafta" -> 6, then "hafte mein 6 din") is a yes.

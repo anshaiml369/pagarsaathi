@@ -245,3 +245,28 @@ def test_llm_context_with_unknown_category_still_gets_pythons_line():    # Phase
         [{"type": "context", "category": "complaint", "text": "shikayat"}], "follow_up"))
     assert r["agent_text"] == ("Pehle pakka hisaab banate hain; usi se shikayat ka draft banega. "
                                "Kya aap bata sakte hain ki aapne kitne din kaam kiya tha?")
+
+
+def test_frequency_after_an_early_yes_is_proposed_again():               # live 21a, early "haan" to 156
+    s, out = _play(["meri pagar badhao.", "kuch 5-6 mahine", "haan", "maine kareeb har hafte ke paanch din",
+                    "haan", "roz 700", "advance nahi mila", "nabbe hazaar teen sau mile", "haan"])
+    assert out[3]["agent_text"].startswith("Pehle 156 din likhe the.") and "130 din" in out[3]["agent_text"]
+    assert s["facts"]["days"] == 130 and s["case"]["outstanding"] == 700
+
+
+def test_frequency_after_an_early_yes_on_the_policy_path():
+    s = started()
+    c.step_policy(s, A1[0], decided("Samajh gaya. Kitne din kaam kiya?"))
+    c.step_policy(s, A1[1], decided("Theek hai.", [{"type": "period", "value": "5-6", "unit": "month",
+                                                   "range": [5, 6]}], action="confirm_derived"))
+    c.step_policy(s, "haan", decided("Theek hai.", [], "ask_slot"))
+    assert s["facts"]["days"] == 156
+    r = c.step_policy(s, A1[2], decided("Achha.", [{"type": "frequency", "days_per_week": 5}], "confirm_derived"))
+    assert "130 din" in r["agent_text"] and "days" not in s["facts"]
+    c.step_policy(s, "haan", decided("Theek hai.", [], "ask_slot"))
+    assert s["facts"]["days"] == 130 and s["state"] == c.ASK_RATE
+
+
+def test_explicit_day_count_after_a_confirmed_estimate_is_not_reproposed():
+    s, out = _play(["meri pagar badhao.", "kuch 5-6 mahine", "haan", "roz 700"])
+    assert s["facts"]["days"] == 156 and s["facts"]["rate"] == 700
