@@ -1282,6 +1282,14 @@ def _value_corrections(session, text):
     return []
 
 
+def _yes_no_again(session, pend, prefix=None):
+    return _reply(session, _with(prefix, (f"Haan ya nahi boliye: kareeb {pend['value']} "
+                                          f"{'din' if pend['slot'] == 'days' else 'rupaye roz'}, sahi hai?",
+                                          f"हाँ या नहीं बोलिए: क़रीब {pend['value']} "
+                                          f"{'दिन' if pend['slot'] == 'days' else 'रुपये रोज़'}, सही है?")),
+                  action="confirm_derived", qtype="yes_no:" + pend["slot"], reasked=True)
+
+
 def derive_turn(session, text, llm_observations=None):
     """The DERIVE node. Returns a reply when derivation has something to say this turn (a number to
     confirm, one clarification, a contradiction), else None and the core handles the turn as before."""
@@ -1310,6 +1318,9 @@ def derive_turn(session, text, llm_observations=None):
     new = [o for o in new if not (o["type"] == "deduction" and o.get("value") in earlier
                                   and not set(tokens(text)) & {"katauti", "jurmana", "khana", "khane", "tools"})]
     contexts = [o for o in new if o["type"] == "context"]
+    # Python's reading of the worker's own words leads ("thekedar bhaag gaya" is absconded, even if the
+    # LLM labelled it a threat); the LLM's other contexts follow
+    contexts = [o for o in contexts if o in rules_obs] + [o for o in contexts if o not in rules_obs]
     facts_new = [o for o in new if o["type"] in FACT_TYPES]
     session["turns"][-1]["observations"] = new
     session["_turn_context"] = contexts
@@ -1367,6 +1378,12 @@ def derive_turn(session, text, llm_observations=None):
             return _reply(session, _ask_next(session, prefix=_with(prefix, said)), action="python_derived",
                           facts=dict(session["facts"]), parsed={"field": slot, "value": e["value"]})
 
+    # the same line again while a number waits for a yes (a network retry, a double tap): not a "haan"
+    prev = session["turns"][-2].get("worker") if len(session["turns"]) > 1 else None
+    if pend and prev and _norm(prev) == _norm(text) and parse_yes_no(text) is None:
+        session["turns"][-1]["resent"] = True
+        return _yes_no_again(session, pend, prefix)
+
     # pending "…kareeb 130 din. Sahi hai?"
     if pend and not facts_new:
         yes = parse_yes_no(text)
@@ -1384,11 +1401,7 @@ def derive_turn(session, text, llm_observations=None):
                 if pend["slot"] == "days" else ("Theek hai. Ek din ke kitne rupaye bante the?", "ठीक है। एक दिन के कितने रुपये बनते थे?")
             return _reply(session, _with(prefix, q), action="clarify", qtype=f"ask_number:{pend['slot']}")
         if not contexts and not parse_amounts(text):
-            return _reply(session, _with(prefix, (f"Haan ya nahi boliye: kareeb {pend['value']} "
-                                                  f"{'din' if pend['slot'] == 'days' else 'rupaye roz'}, sahi hai?",
-                                                  f"हाँ या नहीं बोलिए: क़रीब {pend['value']} "
-                                                  f"{'दिन' if pend['slot'] == 'days' else 'रुपये रोज़'}, सही है?")),
-                          action="confirm_derived", qtype="yes_no:" + pend["slot"], reasked=True)
+            return _yes_no_again(session, pend, prefix)
         if contexts and not parse_amounts(text):
             entry = session["derivation"].get(pend["slot"])
             if entry:

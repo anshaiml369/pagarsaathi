@@ -270,3 +270,35 @@ def test_frequency_after_an_early_yes_on_the_policy_path():
 def test_explicit_day_count_after_a_confirmed_estimate_is_not_reproposed():
     s, out = _play(["meri pagar badhao.", "kuch 5-6 mahine", "haan", "roz 700"])
     assert s["facts"]["days"] == 156 and s["facts"]["rate"] == 700
+
+
+def test_a_resent_line_does_not_confirm_a_proposal():                    # live 21a, timeout retry
+    s, out = _play(["meri pagar badhao.", "kuch 5-6 mahine", "kuch 5-6 mahine"])
+    assert out[2]["agent_text"].startswith("Haan ya nahi boliye: kareeb 156 din") and "days" not in s["facts"]
+    for t in ["maine kareeb har hafte ke paanch din", "haan", "roz 700", "advance nahi mila",
+              "nabbe hazaar teen sau mile", "haan"]:
+        c.step(s, t, c.local_extract)
+    assert s["case"]["outstanding"] == 700
+
+
+def test_a_resent_line_on_the_policy_path():
+    s = started()
+    c.step_policy(s, A1[0], decided("Samajh gaya. Kitne din kaam kiya?"))
+    period = [{"type": "period", "value": "5-6", "unit": "month", "range": [5, 6]}]
+    c.step_policy(s, A1[1], decided("Theek hai.", period, action="confirm_derived"))
+    r = c.step_policy(s, A1[1], decided("Theek hai, 156 din.", period, action="confirm_derived"))
+    assert "Haan ya nahi" in r["agent_text"] and "days" not in s["facts"]
+
+
+def test_two_haan_in_a_row_still_confirm_two_proposals():
+    s, out = _play(["meri pagar badhao.", "mahine ke 15000", "haan", "kuch 5-6 mahine", "haan"])
+    assert "rate" in s["facts"] and s["facts"]["days"] == 156
+
+
+def test_absconded_line_beats_an_llm_threat_label():                     # live 21b
+    s = started()
+    r = c.step_policy(s, "thekedar bhaag gaya, 5-6 mahine hafte mein 5 din kaam kiya, roz 700, advance nahi, 90,300 mila",
+                      decided("Dara mat, hum madad karenge. Kitne din?",
+                              [{"type": "context", "category": "threat", "text": "bhaag gaya"}], "confirm_derived"))
+    assert r["agent_text"].startswith("Thekedar gayab ho to bhi") and "Dara mat" not in r["agent_text"]
+    assert "130 din" in r["agent_text"]
