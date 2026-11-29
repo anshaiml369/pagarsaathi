@@ -1,0 +1,36 @@
+# Live, deployment 3da99d7, LLM path, no retries. An earlier attempt timed out on the final 'haan' (network); this is the full re-run.
+=== resent line
+W: (opening)
+   A [rules] Namaste, main PagarSaathi hoon. Bataiye, paise ko lekar kya pareshani hai?
+W: meri pagar badhao.  (6.5s)
+   A [llm/acknowledge_context] Pagar badhwane se pehle, jo baaki hai uska hisaab pakka karte hain. Abhi ke liye, bataiye ki kitne din kaam kiya hai jiski payment baaki hai?
+W: kuch 5-6 mahine  (2.5s)
+   A [llm/confirm_derived] 5-6 mahine, mahine ke 26 kaam ke din — matlab kareeb 156 din. Sahi hai, ya hafte mein kam din jaate the?
+   formula: 5-6 mo (6 used) × 26 d/mo ≈ 156
+W: kuch 5-6 mahine  (3.0s)
+   A [llm/confirm_derived] Haan ya nahi boliye: kareeb 156 din, sahi hai?
+W: maine kareeb har hafte ke paanch din  (2.5s)
+   A [llm/confirm_derived] 5-6 mahine, hafte mein 5 din — matlab kareeb 130 din. Sahi hai?
+   formula: 5-6 mo (6 used) × 4.33 wk × 5 d/wk ≈ 130
+W: haan  (2.5s)
+   A [llm/python_confirmed_derived] Theek hai, 130 din. Roz ki mazdoori kitni tay hui thi?
+W: roz 700  (4.9s)
+   A [llm/ask_slot] Achha, roz 700 rupaye. Ab bataiye, aapko advance mila tha ya nahi?
+W: advance nahi mila  (5.4s)
+   A [llm/ask_slot] Theek hai, advance nahi mila. Ab batayein, aapko ab tak kitne paise mile hain is kaam ke liye?
+W: nabbe hazaar teen sau mile  (2.6s)
+   A [llm/ask_slot] Confirm karta hoon: ek sau tees din, saat sau roz, koi advance nahi, nabbe hazaar teen sau paid. Sahi hai? Overtime ya katauti thi to woh bhi bataiye.
+W: haan  (2.5s)
+   A [llm/None] Kul kamaai ikyaanave hazaar. Advance shunya, ab tak mila nabbe hazaar teen sau, kul mila nabbe hazaar teen sau. Baaki saat sau rupaye. Ab kya karun: message bhejun, escalate karun, ya sirf case save karun?
+outstanding = 700
+=== combined 21b
+W: (opening)
+   A [rules] Namaste, main PagarSaathi hoon. Bataiye, paise ko lekar kya pareshani hai?
+W: thekedar bhaag gaya, 5-6 mahine hafte mein 5 din kaam kiya, roz 700, advance nahi, 90,300 mila  (9.4s)
+   A [llm/confirm_derived] Thekedar gayab ho to bhi pakka hisaab aur shikayat ka draft kaam aayega. 5-6 mahine, hafte mein 5 din — matlab kareeb 130 din. Sahi hai?
+   formula: 5-6 mo (6 used) × 4.33 wk × 5 d/wk ≈ 130
+W: haan  (7.4s)
+   A [llm/python_confirmed_derived] Theek hai, 130 din. Roz 700. Advance 0. Mile 90300. Confirm karta hoon: ek sau tees din, saat sau roz, koi advance nahi, nabbe hazaar teen sau paid. Sahi hai? Overtime ya katauti thi to woh bhi bataiye.
+W: haan  (2.2s)
+   A [llm/None] Kul kamaai ikyaanave hazaar. Advance shunya, ab tak mila nabbe hazaar teen sau, kul mila nabbe hazaar teen sau. Baaki saat sau rupaye. Ab kya karun: message bhejun, escalate karun, ya sirf case save karun?
+outstanding = 700

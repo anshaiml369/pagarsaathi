@@ -115,10 +115,10 @@ Played over HTTP against https://pagarsaathi.up.railway.app (LLM path on every t
 
 **What these runs don't show, and what is still wrong:**
 - **One run per line.** The LLM is not deterministic, so these show the path works, not how often it fails.
-- **21b got the wrong acknowledgement.** "thekedar bhaag gaya" got the threat line ("Dara mat…") instead of the line for a contractor who has run away. It is an acknowledgement, but not the right one.
+- **21b got the wrong acknowledgement.** "thekedar bhaag gaya" got the threat line ("Dara mat…") instead of the line for a contractor who has run away. It is an acknowledgement, but not the right one. Fixed in 3da99d7: Python's reading of the worker's words now picks the line. Live on 3da99d7 the same line opens with "Thekedar gayab ho to bhi…" and ends at ₹700 (`eval/results/live_resend_and_ack.txt`).
 - **Fixed after this run (c5da304): a frequency after a confirmed period was ignored.** In one attempt the script said "haan" to the 156-day proposal before the worker gave "hafte mein 5 din". The 156 was stored, the later frequency was silently dropped, and the run ended at ₹18,900 instead of ₹700. A real worker can say "haan" too early in the same way.
   Now a number the worker confirmed as an estimate is proposed again when later detail changes it: "Pehle 156 din likhe the. 5-6 mahine, hafte mein 5 din — matlab kareeb 130 din. Sahi hai?". Live on deployment 961c73a (LLM path, no retries), the same early "haan" now ends at **₹700**: `eval/results/live_early_haan.txt`.
-- **Known bug, not fixed: a resent message counts as a confirmation.** In another attempt, the script's timeout retry sent "kuch 5-6 mahine" a second time, and the agent took it as "haan" to the 156 days. Same wrong result, ₹18,900. The passing runs above had no retries.
+- **Fixed in 3da99d7: a resent message counted as a confirmation.** In another attempt, the script's timeout retry sent "kuch 5-6 mahine" a second time, and the agent took it as "haan" to the 156 days. Same wrong result, ₹18,900. The passing runs above had no retries. Now an identical line while a number waits gets "Haan ya nahi boliye: kareeb 156 din, sahi hai?"; live on 3da99d7 the run then reaches 130 days and ₹700 (same file).
 
 ### Corpus: 115 cases
 

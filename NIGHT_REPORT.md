@@ -22,7 +22,10 @@
 
 ## Open failures
 
-- **A resent message counts as "haan".** A network retry that resends the worker's line can confirm a proposed number. Next action: ignore a worker line identical to the previous one while a `pending_derived` waits.
-- **The combined line gets the threat acknowledgement.** On the LLM path, "thekedar bhaag gaya" inside a long line got "Dara mat…" instead of the absconded line. Next action: rank `absconded` above `threat` in `_ack_for` ordering.
+None from this night. Both bugs found here were fixed in 3da99d7 and checked live (`eval/results/live_resend_and_ack.txt`):
+- a resent line no longer confirms a proposal, and gets "Haan ya nahi boliye: kareeb 156 din, sahi hai?";
+- "thekedar bhaag gaya" in the combined line now gets the absconded line, and the run ends at ₹700.
+
+Tests: 166 pass. The `v1.1-submission` tag still points at e59cf08, before these fixes. Move it only if you want them in the tag.
 
 **What is left before submission:** record the 90-second video using DEMO_SCRIPT.md, and add its YouTube link to the README.
