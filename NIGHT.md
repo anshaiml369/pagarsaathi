@@ -1,5 +1,7 @@
 # NIGHT.md: overnight run, 2026-11-29/30
 
+Note: files in this repo name tags, not commit hashes. The `v2.1-submission` tag points at the code submission; main may be one documentation commit ahead, and the code is identical.
+
 - **N1 PASS:** live = main HEAD (a commit between `v1.7-submission` and `v1.9-submission` at start); chooser `data-lang` count 4, `<body class="choosing">`. evidence/night/n1_live.txt
 - **N2 PASS:** RECORD.md (48 lines, ≤60) and UPLOAD.md (12 lines). evidence/night/n2_files.txt
 - **N3 PASS:** README truth pass. Language line regenerated (it still said replies follow the worker's latest message; now: language held all session). Helpline line set. Known-limits popup line present. Demo slide now the compound case (₹5,498), three actions, saved reference ID. PDF 11 pages, 0.14 MB, text-selectable. evidence/night/n3_demo_slide.txt, n3_pdf.txt

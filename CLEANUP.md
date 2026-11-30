@@ -1,5 +1,7 @@
 # CLEANUP.md: repository hygiene pass, 2026-11-30
 
+Note: files in this repo name tags, not commit hashes. The `v2.1-submission` tag points at the code submission; main may be one documentation commit ahead, and the code is identical.
+
 - **Removed (20 tracked files):** 10 uncited screenshots; 5 uncited eval results (live_agent_*, marathi_rules_e2e, v3-run4.json); scripts/live_agent.py (it made only those results); frameworks.md (pitch notes); 3 reports, merged first and then deleted. Untracked caches were also removed.
 - **Reports merged and deleted:** NIGHT_REPORT.md → TESTING_REPORT.md appendix · LIVE_CORPUS_REPORT.md → EVALUATION.md Appendix A · DESIGN.md → ARCHITECTURE.md "Visual design spec" (links rewritten). The v1.9 verification results → TESTING_REPORT §11.
 - **Untracked VERIFICATION_REPORT_v1.5–v1.9.md:** never in git, so moved (not deleted) to /Volumes/AnshSSD/WISPR_HACK_reports_archive/.
