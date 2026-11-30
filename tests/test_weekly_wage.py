@@ -95,3 +95,20 @@ def test_a1_still_700():
 def test_compound_overtime_case_still_5498(cl):
     r, _ = finish(cl, COMPOUND)
     assert r["case_data"]["outstanding"] == 5498 and r["case_data"]["expected"] == 8498
+
+
+def test_agent_that_stores_only_advance_and_payment_keeps_the_weekly_read_back():
+    """Live run af7e188: the agent stored no weekly_rate and the rules path answered; the plan was dropped
+    because the ledger was not empty, so the read-back said "1 days, 5000 rupees a day"."""
+    model = ScriptedModel([[[fact("advance", 0, "no advance"), fact("payment", 0, "nothing received", separate=True)],
+                            [say("Thank you.", ready=True)]]])
+    s = c.new_session()
+    s["language"] = "en-mix"
+    c.opening(s)
+    assert agent.turn(s, FULL, chat=model) is None                  # not ready: the rules path takes the turn
+    r = c.step(s, FULL, c.local_extract)
+    assert s["wage_plan"]["unit"] == "week"
+    assert r["agent_text"].endswith("Your weekly wage was ₹5,000. No advance. Outstanding ₹5,000. Is that correct?")
+    assert "a day" not in r["agent_text"]
+    r = c.step(s, "Yes.", c.local_extract)
+    assert s["case"]["outstanding"] == 5000 and s["case"]["breakdown"][0]["label"] == "Weekly wage"

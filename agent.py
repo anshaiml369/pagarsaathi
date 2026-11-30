@@ -704,7 +704,10 @@ def sync(session):
         return d                         # nothing from the agent yet: keep what the rules path stored
     facts = {k: v for k, v in session.get("facts", {}).items() if k not in LEDGER_SLOTS[0] or not _has(session, k)}
     facts.update(d["facts"])             # the agent's memory decides every slot it has facts for
-    session["wage_plan"] = d.get("wage_plan")    # FIX A: a monthly wage stays monthly
+    if c._ledger_has_wage(session):             # FIX A: a monthly (or full-week) wage stays as said
+        session["wage_plan"] = d.get("wage_plan")
+    elif not d.get("wage_plan"):                  # no wage in the agent's memory: the rules' plan stands
+        session["wage_plan"] = derive.derive(session.get("observations") or [])["canonical"].get("wage_plan")
     extras = {k: v for k, v in (session.get("extras") or {}).items()
               if not any(e["kind"] in LEDGER_SLOTS[1].get(k, ()) for e in session.get("ledger", []))}
     extras.update(d["extras"])

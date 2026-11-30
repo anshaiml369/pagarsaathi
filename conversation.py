@@ -1415,10 +1415,21 @@ def _derived_slots(session):
     return {s: e for s, e in session["derivation"].items() if s in ("days", "rate")}
 
 
+WAGE_KINDS = ("regular_days", "daily_rate", "weekly_rate", "monthly_rate", "period_months", "period_weeks",
+              "days_per_week")
+
+
+def _ledger_has_wage(session):
+    """True when the agent's memory holds a wage or day fact; only then does its plan replace the rules' one
+    (an agent that stored just the advance and payment leaves the wage to what the worker's words gave)."""
+    return any(e.get("kind") in WAGE_KINDS and e.get("status", "active") in ("active", "confirmed")
+               for e in session.get("ledger") or [])
+
+
 def _refresh(session):
     out = derive.derive(session["observations"])
     session["canonical"], session["derivation"], session["ambiguity"] = out["canonical"], out["derivation"], out["ambiguity"]
-    if not session.get("ledger"):          # the agent's memory decides the plan when it has one (agent.sync)
+    if not _ledger_has_wage(session):      # the agent's memory decides the plan when it holds the wage (agent.sync)
         session["wage_plan"] = out["canonical"].get("wage_plan")
     x = session.setdefault("extras", {})
     for k in ("deductions", "bonus"):
