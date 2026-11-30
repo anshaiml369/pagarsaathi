@@ -14,4 +14,6 @@
 - **Not run:** test_corpus.json, test_corpus_holdout.json, evaluate.py. No video recorded.
 - **Known:** the agent's English replies can still say "hisaab" (one Hinglish word per line is allowed by the lock).
 
+- **Final SHA (after the 2026-11-30 repo cleanup, see CLEANUP.md):** the submission is the commit tagged `v2.0-submission` (`git rev-parse --short v2.0-submission`); /health reports that same commit. The 44bd4a4 / v1.9-submission lines above are the overnight state, kept as recorded.
+
 What is left for the owner: open RECORD.md, record one take, follow UPLOAD.md.
