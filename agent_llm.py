@@ -28,15 +28,27 @@ def _key(name):
     return None if value in PLACEHOLDER_KEYS else value
 
 
+OPENAI_DEFAULT = "gpt-4.1"
+OPENROUTER_DEFAULT = "google/gemini-3.1-pro-preview"
+# an env var still holding an older default is treated as unset, so the upgraded default applies;
+# any other value is an explicit override and is kept
+OLD_DEFAULTS = {"gpt-4.1-mini", "gpt-4o-mini", "openai/gpt-4.1-mini", "openai/gpt-4o-mini"}
+
+
+def _model(var, default):
+    value = (os.getenv(var) or "").strip()
+    return default if not value or value in OLD_DEFAULTS else value
+
+
 def providers():
     """(url, key, model) for each configured provider, in order of preference."""
     out = []
     if _key("OPENAI_API_KEY"):
         out.append(("https://api.openai.com/v1/chat/completions", _key("OPENAI_API_KEY"),
-                    os.getenv("OPENAI_MODEL", "gpt-4.1-mini")))
+                    _model("OPENAI_MODEL", OPENAI_DEFAULT)))
     if _key("OPENROUTER_API_KEY"):
         out.append(("https://openrouter.ai/api/v1/chat/completions", _key("OPENROUTER_API_KEY"),
-                    os.getenv("OPENROUTER_MODEL", "openai/gpt-4.1-mini")))
+                    _model("OPENROUTER_MODEL", OPENROUTER_DEFAULT)))
     return out
 
 
