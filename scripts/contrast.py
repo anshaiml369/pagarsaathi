@@ -1,4 +1,4 @@
-"""WCAG contrast of every text/background pair the page uses (DESIGN.md tokens).
+"""WCAG contrast of every text/background pair the page uses (ARCHITECTURE.md, "Visual design spec" tokens).
 
     python3 scripts/contrast.py      # prints a table; exits 1 if any text pair fails AA
 

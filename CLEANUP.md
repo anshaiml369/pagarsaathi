@@ -1,0 +1,27 @@
+# CLEANUP.md: repository hygiene pass, 2026-11-30
+
+- **Removed (20 tracked files):** 10 uncited screenshots (M_entrance ×4, lang_gu/hi/mr, phase23 ×2, phase34); 5 uncited eval results (live_agent_a1/compound/open, marathi_rules_e2e, v3-run4.json); 1 script (scripts/live_agent.py, made only those outputs); 1 notes file (frameworks.md, masterclass pitch notes); 3 reports merged then deleted (below). Also removed: untracked caches (.pytest_cache, __pycache__, scripts/__pycache__).
+- **Reports merged:**
+  - NIGHT_REPORT.md → TESTING_REPORT.md appendix.
+  - LIVE_CORPUS_REPORT.md → EVALUATION.md Appendix A; the language_status.json pointer is updated.
+  - DESIGN.md → ARCHITECTURE.md "Visual design spec", with links in README, style.css and contrast.py rewritten.
+  - The v1.9 verification report's live results → TESTING_REPORT.md section 11.
+  - Survivors: TESTING_REPORT.md, EVALUATION.md, ARCHITECTURE.md.
+- **Untracked VERIFICATION_REPORT_v1.5–v1.9.md:** never in git, so moved (not deleted) to /Volumes/AnshSSD/WISPR_HACK_reports_archive/.
+- **Evidence preserved:** 111 KEEP_EVIDENCE files (eval/results, screenshots, evidence/, data/amount_roles, legacy/, models eval, cited docs). All 43 evidence paths cited by 16 docs exist (brace and `<version>` patterns expanded). Screenshots and eval results were not moved into evidence/: a move would need citation rewrites in about 10 docs.
+- **.gitignore:** caches, `.env` / `.env.*` / `!.env.example`, `*.db` / `*.sqlite` / `*.db-*`, node_modules, .DS_Store, `*.log`, .claude/, runtime folders, eval/results/run2/, screenshots/tmp*.
+- **.dockerignore:** the same entries, plus .git/, tests/, scripts/, data/, pytest.ini, requirements-dev.txt and `*.md`. Only templates/complaint.md is kept, because drafts.py reads it at runtime.
+- **Secret sweep:**
+  - The `git grep` pattern sweep of the tree is empty.
+  - `git log -p --all` for `sk-` keys is empty.
+  - The binary sweep flags only .py files that `file` calls "script text executable"; no binaries were removed.
+- **Clean clone:** `docker compose up` → HTTP 200 on :5050, `data-lang` ×4, `<body class="choosing">`. Keyless A1 reached ₹700, and all three actions were ok (draft rendered from the template inside the image).
+- **Targeted tests:** tests/test_actions.py, test_language_hold.py, test_a1_regression.py → 19 passed.
+- **Live SHA:** before 44bd4a4; after = the commit tagged v2.0-submission (checked on /health after deploy).
+- **What was NOT removed and why:**
+  - TEST_SET.md, TEST_CORPUS.md, LIMITATIONS.md, PIPELINE.md, DESIGN_PAPER.md are cited by README, EVALUATION or TESTING_REPORT.
+  - legacy/ is used by evaluate.py.
+  - The live_smoke_*.txt files are cited by commit SHA in agent.py and the tests.
+  - railway.json is deploy config.
+  - CLAUDE.md is the owner's agent instructions.
+  - The local *.db files are the owner's data, and are gitignored.

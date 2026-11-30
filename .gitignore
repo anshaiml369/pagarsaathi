@@ -1,15 +1,25 @@
-.env
+# Python
 __pycache__/
 *.pyc
+.pytest_cache/
+# secrets: only the example is tracked
+.env
+.env.*
+!.env.example
+# local databases (cases, evidence store)
+*.db
+*.sqlite
+*.db-*
+# tooling and OS
+node_modules/
 .DS_Store
+*.log
+.claude/
+# generated at runtime or by local runs
 static/audio/
 static/tts/
 photos/
-evidence.db
-evidence.db-*
-pagarsaathi.db
-pagarsaathi.db-*
-.pytest_cache/
-node_modules/
 eval/feedback/
+eval/results/run2/
+screenshots/tmp*
 data/amount_roles/learned_pending.jsonl

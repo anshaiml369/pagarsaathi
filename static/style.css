@@ -1,4 +1,4 @@
-/* PagarSaathi: one stylesheet, tokens from DESIGN.md. Mobile first, one breakpoint at 768 px. */
+/* PagarSaathi: one stylesheet, tokens from ARCHITECTURE.md ("Visual design spec"). Mobile first, one breakpoint at 768 px. */
 :root {
   --canvas: #ffffeb;
   --ink: #1a1a1a;

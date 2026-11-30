@@ -1,0 +1,17 @@
+# NIGHT.md: overnight run, 2026-11-29/30
+
+- **N1 PASS:** live = main HEAD (766fb11 at start); chooser `data-lang` count 4, `<body class="choosing">`. evidence/night/n1_live.txt
+- **N2 PASS:** RECORD.md (48 lines, ≤60) and UPLOAD.md (12 lines). evidence/night/n2_files.txt
+- **N3 PASS:** README truth pass. Language line regenerated (it still said replies follow the worker's latest message; now: language held all session). Helpline line set. Known-limits popup line present. Demo slide now the compound case (₹5,498), three actions, saved reference ID. PDF 11 pages, 0.14 MB, text-selectable. evidence/night/n3_demo_slide.txt, n3_pdf.txt
+- **N3 old-number grep:** one hit, README.md:184, the permitted "police helpline, not a labour line" sentence.
+- **N4 tests PASS:** 112 passed. The listed tests/test_rephrase_fallback.py does not exist (the literal command ran 0 tests); tests/test_rephrase_guard.py was run in its place. evidence/night/n4_tests.txt
+- **N4 live smoke FAIL, then fixed:** attempt 1 (766fb11) ended at ₹2,498: one "₹3,000 advance" was stored as advance AND payment. Fixed in agent.py (3291798), not derive.py or wage_math.py. The on-camera words changed to "I took ₹3,000 advance. I got nothing else." evidence/night/n4_live_compound_attempt1_766fb11.json
+- **N4 live smoke PASS (attempt 2, 3291798):** ₹5,498, PS-2026-0005, all three actions, popup opened (not blocked), case-page hash d670c86aea05ecee = message hash. evidence/night/n4_live_compound.json
+- **Unsaved draft (live, rules path):** hash bbf62a6dc99ecc27 plus the "Unsaved draft" line; A1 still ₹700. evidence/night/n4_unsaved_draft_live.txt
+- **Backup (local):** /?mode=scripted, click हिन्दी → ₹700 and the checklist in 40 s. evidence/night/n4_backup_scripted_local.txt
+- **N5 PASS:** commit 44bd4a4 "overnight: record script, helpline correction, readme truth pass", tag v1.9-submission → 44bd4a4, pushed. Not `git add -A`: .claude/ and VERIFICATION_REPORT_*.md stay uncommitted (standing rule).
+- **/health:** {"commit":"44bd4a4","key_set":true,"languages":["hi","en-mix","mr","gu"],"llm":true,"llm_provider":"openai","missing":[],"mode":"live","status":"ok","stt":false,"voice":true}
+- **Not run:** test_corpus.json, test_corpus_holdout.json, evaluate.py. No video recorded.
+- **Known:** the agent's English replies can still say "hisaab" (one Hinglish word per line is allowed by the lock).
+
+What is left for the owner: open RECORD.md, record one take, follow UPLOAD.md.

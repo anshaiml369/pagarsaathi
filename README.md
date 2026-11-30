@@ -256,7 +256,7 @@ There are 114 tests. They need no network or keys (the LLM is faked). They cover
 - **Sarvam Saaras v3**: used offline only, to check that every recorded clip and every language's voice says the right words. The app has no speech-to-text; Wispr Flow does that on the device.
 - **Railway**: hosting
 - **SQLite**: finished cases, in the `wage_cases` table, with the sealed JSON and its sha256
-- **The page**: one hand-written `static/style.css` (CSS custom properties, no framework), EB Garamond + Figtree from Google Fonts, and [Motion](https://motion.dev) from jsDelivr for the transitions. Design tokens, contrast table and accessibility checklist: [`DESIGN.md`](DESIGN.md). UI test matrix and its screenshots: `scripts/ui_matrix.py`, `scripts/contrast.py`, [`screenshots/`](screenshots/)
+- **The page**: one hand-written `static/style.css` (CSS custom properties, no framework), EB Garamond + Figtree from Google Fonts, and [Motion](https://motion.dev) from jsDelivr for the transitions. Design tokens, contrast table and accessibility checklist: [`ARCHITECTURE.md`, "Visual design spec"](ARCHITECTURE.md#visual-design-spec-merged-from-designmd). UI test matrix and its screenshots: `scripts/ui_matrix.py`, `scripts/contrast.py`, [`screenshots/`](screenshots/)
 - **Docker**
 - Built with **Wispr Flow + Claude Code**
 
@@ -312,6 +312,6 @@ The **Hugging Face Inference API** is a documented alternative LLM provider: any
 | `TESTING_REPORT.md` | Every test run, with commands to reproduce, raw outputs and live transcripts |
 | `JUDGE_QA.md` | Ten likely judge questions, answered |
 | `DESIGN_PAPER.md` | The product, the demo path and the three engineering decisions, in two pages |
-| `DESIGN.md` | Visual design spec: tokens, components, touch targets |
+| `ARCHITECTURE.md` ("Visual design spec") | Visual design spec: tokens, components, touch targets |
 
 The earlier Proofline project is kept on the `proofline-archive` branch.

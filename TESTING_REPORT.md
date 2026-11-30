@@ -4,6 +4,10 @@ Testing report generated: 2026-11-29, code under test: 7a60649
 
 # PagarSaathi: testing report
 
+> **Superseded reports were merged into this file on 2026-11-30. Earlier per-phase reports are in git history at tag `v1.9-submission`.**
+> Merged here: `NIGHT_REPORT.md` (Appendix: night report, phases 27–32) and the live results of the v1.9 verification report (section 11).
+> Merged elsewhere: `LIVE_CORPUS_REPORT.md` → EVALUATION.md Appendix A; `DESIGN.md` → ARCHITECTURE.md "Visual design spec".
+
 This report is for independent checking. It covers every test run on PagarSaathi and gives the commands to reproduce each one. Raw outputs are pasted as the tools printed them.
 
 - **Repository:** github.com/anshaiml369/proofline, branch `main`
@@ -480,3 +484,65 @@ Only the tests that touch the changed files were run for this change (no corpus 
 - **Fix C, hash in the draft.** The case is sealed (canonical JSON + sha256) when the worker confirms the numbers, and again after an edit. Every `/actions` call uses that seal, so the message, the draft and the saved row carry the same hash. Without save the draft ends with the "Unsaved draft" line. The draft is rendered from `templates/complaint.md`. Tests: `tests/test_complaint_draft.py` (i) without save: hash + unsaved line; (ii) all three: draft hash = saved hash; (iii) the draft matches the template line by line in all four languages; `tests/test_actions.py`.
 - **A1 regression:** `tests/test_a1_regression.py` (130 days, ₹700).
 - **Live evidence:** `evidence/v1.9_live_smoke.json` (English overtime conversation, all three actions, /cases, /case/<ref>, the complaint draft, the popup URL).
+
+## 11. Live results after v1.9 (merged from the v1.9 verification report)
+
+Played on https://pagarsaathi.up.railway.app with `scripts/smoke_actions.py` (Playwright, headless Chromium). Failures are listed with the passes.
+
+| Run | Deployment | Result | Evidence |
+|---|---|---|---|
+| English overtime (4 days, ₹5,000/week, 7 h × ₹500, ₹3,000 advance + ₹3,000 received) | 96a50d5 | FAIL ×2: stuck at ASK_DAYS; language-lock re-prompts used up the agent's steps | `evidence/v1.9_live_overtime_attempt2.json` |
+| same | c761f7d (lock re-prompt gets one bonus step) | ₹832, PS-2026-0003, all turns on the agent path | `evidence/v1.9_live_overtime_c761f7d.json` |
+| On-camera compound (6 days, ₹5,000/week, 7 h × ₹500, ₹3,000 advance only) | 766fb11 | FAIL: ₹2,498 (one ₹3,000 stored as advance and payment) | `evidence/night/n4_live_compound_attempt1_766fb11.json` |
+| same, words "I took ₹3,000 advance. I got nothing else." | 3291798 (advance/payment guard in agent.py) | ₹5,498, PS-2026-0005, all three actions, WhatsApp popup opened, case hash d670c86aea05ecee on message and case page | `evidence/night/n4_live_compound.json` |
+| A1 English, rules path, no save | 3291798 | ₹700; draft carries `Case hash: bbf62a6dc99ecc27` and the "Unsaved draft" line | `evidence/night/n4_unsaved_draft_live.txt` |
+
+- The worker's words also changed between the two compound runs, so the ₹5,498 run does not isolate the guard; `tests/test_advance_only.py` does.
+- The WhatsApp popup opened under Playwright `expect_popup()` on every run above that reached the checklist (`popup_blocked_by_automation=false`); only headless Chromium was tested.
+
+## Appendix: night report, phases 27–32 (merged from NIGHT_REPORT.md)
+
+Merged unchanged; it describes the build at `17b2da2` and is historical.
+
+### Night report (Phases 27–32)
+
+Live: https://pagarsaathi.up.railway.app · code under test: 17b2da2 · tag `v1.2-submission` (`v1.1-submission` kept)
+
+| Phase | Result | Evidence |
+|---|---|---|
+| 27 No mic that looks broken | **PASS** | `screenshots/phase27_live_input_390.jpg`; README "How voice works" |
+| 28 LLM path on the 115-case corpus | **PASS**: measured, 83.5% | EVALUATION.md "LLM path on the 115-case corpus"; `eval/results/corpus_v4-live_summary.txt` |
+| 29 Irritation proxy reframed (docs only) | **PASS** | commit 761cee9: PITCH_DECK.md + TESTING_REPORT.md only |
+| 30 Scripted mode, report header, README link | **PASS**, with one caveat | `screenshots/phase30_scripted_local_700.jpg`; TESTING_REPORT.md lines 1–3; README "Tests" |
+| 31 Live click sweep, artifacts | **PASS**: 3 dead controls found and fixed | below |
+| 32 Commit, tag, report | **PASS** | this file |
+
+- **27: no mic is shown.** `stt` is false by design: the app has no mic code, and Wispr Flow types into the box. The answer box is captioned "Wispr Flow se bolein (Mac: Fn do baar · iPhone: keyboard mein mic)". Nothing on the page is a mic or a record button. The brief's README wording ("if SARVAM_API_KEY is absent, the mic is disabled") was not used, because it is false: Sarvam is voice output only.
+- **28: 96/115 passed on the LLM path**, over the live app, run once. Of the 101 cases that completed, 100 had the right amount. The 19 failures:
+  - 10 client timeouts, at 10 s;
+  - 1 session reset by our own redeploy;
+  - 4 acknowledgement-wording checks, all with the right amount;
+  - **4 real bugs: F5 (wrong amount after a rate correction said out of turn), D2, G12 and G14 ("alag udhaar", "nahi" and "nil" at the advance question).**
+
+  An OpenRouter attempt run locally used 0 LLM turns (402 Payment Required) and was discarded.
+- **30a caveat: Wi-Fi was not switched off.** Turning it off would also cut this session. Instead I checked locally:
+  - the scripted run reaches ₹700;
+  - every request during the run went to localhost;
+  - every server turn was `text=rules`, taking 0.00 s;
+  - fonts and Motion still load from CDNs, but the page works without them.
+
+  Live `?mode=scripted` also reached ₹700.
+- **31: dead controls found and fixed.**
+  1. "Copy karein" did nothing when the clipboard was blocked. Now the text is selected and the button tells you how to copy it.
+  2. After the result, Bolo was greyed out but still said "Dabaiye". Now it is hidden once the case is done.
+  3. In `?mode=scripted`, Delete and any typed answer were ignored after the script ended. Now they work.
+
+  All three were checked on live. No 404s or missing images. Samadhan link: 200.
+- **31b: all eight artifacts are present and linked from the README:** README, TESTING_REPORT, EVALUATION, DESIGN, DEMO_SCRIPT, PITCH_DECK, WISPR_FLOW_SETUP, JUDGE_QA.
+- **31c: cold load.** `/`, CSS, JS and Motion took 1.73 s in total, fetched one after another.
+- **Health:** `{"key_set":true,"llm":true,"llm_provider":"openai","missing":[],"mode":"live","status":"ok","stt":false,"voice":true}`
+- **Tests:** 166 passed.
+
+**Fixed after this report (7a60649):** the four LLM-path bugs F5, D2, G12 and G14. Re-run live, 4/4 pass (`eval/results/live_fix_four.txt`); 171 tests pass. The 115-case LLM-path number (83.5%) was not re-measured. `v1.2-submission` still points at d2e64bb, before this fix.
+
+**Still unresolved:** record the video and add its YouTube link to the README.

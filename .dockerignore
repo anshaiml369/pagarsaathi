@@ -1,19 +1,31 @@
+# same as .gitignore
+__pycache__/
+*.pyc
+.pytest_cache/
 .env
 .env.*
 !.env.example
 *.db
+*.sqlite
 *.db-*
-photos/
+node_modules/
+.DS_Store
+*.log
+.claude/
 static/audio/
 static/tts/
-__pycache__/
-*.pyc
+photos/
+eval/feedback/
+eval/results/run2/
+screenshots/tmp*
+data/amount_roles/learned_pending.jsonl
+# not needed in the image
 .git/
-.DS_Store
 tests/
 pytest.ini
 requirements-dev.txt
 scripts/
-.pytest_cache/
 data/
-eval/feedback/
+# documentation: none is read at runtime, except the complaint template drafts.py renders
+*.md
+!templates/complaint.md

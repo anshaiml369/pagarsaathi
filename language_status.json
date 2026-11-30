@@ -15,7 +15,7 @@
         "pass": true,
         "outstanding": 700,
         "script_lines": "7 of 7 Hindi/Hinglish",
-        "evidence": "EVALUATION.md, live A1 run (LLM path) to ₹700; LIVE_CORPUS_REPORT.md"
+        "evidence": "EVALUATION.md, live A1 run (LLM path) to ₹700; EVALUATION.md Appendix A"
       }
     },
     "en-IN": {
