@@ -166,9 +166,46 @@ def current_seal(session, source):
     return session["seal"]
 
 
+_RATE_UNIT = {"daily_rate": "day", "weekly_rate": "week", "monthly_rate": "month"}
+
+
+def wage_basis(session):
+    """How the worker stated the wage, for the saved row: {wage_unit, wage_amount, dispute_scope,
+    dispute_month}. Read from what was already derived (the monthly plan, the agent's ledger or the
+    rules' observations); nothing is recomputed here."""
+    case = session.get("case") or {}
+    plan = session.get("wage_plan")
+    if plan and plan.get("unit") == "month":
+        return {"wage_unit": "month", "wage_amount": plan["monthly"], "dispute_scope": "month",
+                "dispute_month": plan.get("month")}
+    unit, amount, month = "day", case.get("rate"), None
+    live = [e for e in session.get("ledger") or [] if e.get("status") in ("active", "confirmed")]
+    rate = next((e for e in reversed(live) if e.get("kind") in _RATE_UNIT), None)
+    if rate:
+        unit, amount = _RATE_UNIT[rate["kind"]], rate["value"]
+    else:
+        obs = next((o for o in reversed(session.get("observations") or [])
+                    if o.get("type") == "rate" and o.get("per", "day") in ("day", "week", "month")), None)
+        if obs and not obs.get("range"):
+            unit, amount = obs.get("per", "day"), obs["value"]
+    named = next((e["value"] for e in reversed(live) if e.get("kind") == "dispute_month"), None) or next(
+        (o["month"] for o in reversed(session.get("observations") or []) if o.get("type") == "month_name"), None)
+    month = named
+    try:
+        amount = round(float(amount))
+    except (TypeError, ValueError):
+        unit, amount = "day", case.get("rate")
+    days = case.get("days") or 0
+    # a weekly wage over one week is a week dispute; anything else (a part of a month, several weeks
+    # counted in days) is counted in days, and the page then shows the daily figure it used
+    scope = "week" if unit == "week" and 0 < days <= 7 else "day"
+    return {"wage_unit": unit, "wage_amount": amount, "dispute_scope": scope, "dispute_month": month}
+
+
 def save_sealed(session, source):
     """Save the case. The first save seals it: canonical JSON + sha256, never overwritten."""
     case_json = case_hash = None
+    session["case"].update(wage_basis(session))
     if session.pop("edited", False) and session.get("case_hash"):
         # the worker edited the numbers on the result card: seal the edited case again; its
         # transcript logs each edit with the hash it replaces
@@ -682,7 +719,9 @@ def case_page(reference_id):
     case = audit.case_from_row(row)
     msg = row.get("payment_request") or drafts.whatsapp_message(case, lang, row.get("case_hash"))
     draft = row.get("escalation_draft") or drafts.complaint(case, lang, row.get("case_hash"), saved=True)
+    basis_line, calc_line = drafts.case_lines(case, lang)
     return render_template("case.html", row=row, record=record, transcript=record.get("transcript", []),
+                           basis_line=basis_line, calc_line=calc_line,
                            whatsapp=whatsapp_link(msg), message=msg, draft=draft, labourline=audit.LABOURLINE,
                            w=drafts.page_words(lang), helpline=drafts.HELPLINE.get(lang, drafts.HELPLINE["hi"]),
                            lang=lang)

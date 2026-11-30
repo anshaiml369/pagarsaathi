@@ -28,6 +28,9 @@ EXTRA_COLUMNS = {
     "commitment_date": "TEXT", "escalation_draft": "TEXT", "language": "TEXT",
     # the action checklist: who saved it (browser owner token), a readable id, and what was done
     "owner": "TEXT", "reference_id": "TEXT", "actions_taken": "TEXT",
+    # how the wage was stated: day | week | month, the amount as said, the dispute period (day | week | month)
+    # and the named month (1-12), so /case/<ref> shows "Monthly wage ₹10,000", never "Days 1, Rate ₹10,000"
+    "wage_unit": "TEXT DEFAULT 'day'", "wage_amount": "INTEGER", "dispute_scope": "TEXT", "dispute_month": "INTEGER",
 }
 # The language each conversation was held in, written when the worker chooses it.
 SESSIONS_SCHEMA = """
@@ -56,7 +59,7 @@ def init_db():
         conn.execute(SESSIONS_SCHEMA)
         have = {r["name"] for r in conn.execute("PRAGMA table_info(wage_cases)")}
         for name, kind in EXTRA_COLUMNS.items():
-            if name not in have:
+            if name not in have:                      # the guard: a column that already exists is skipped
                 conn.execute(f"ALTER TABLE wage_cases ADD COLUMN {name} {kind}")
 
 
@@ -67,16 +70,20 @@ def save_case(session_id, case, case_json=None, case_hash=None, language=None):
         conn.execute(
             """INSERT INTO wage_cases (session_id, days, rate, advance, payments, expected, received,
                                        outstanding, payment_request, created_at, case_json, case_hash,
-                                       language, escalation_draft)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                                       language, escalation_draft, wage_unit, wage_amount, dispute_scope,
+                                       dispute_month)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                ON CONFLICT(session_id) DO UPDATE SET
                    payment_request = excluded.payment_request,
+                   wage_unit = excluded.wage_unit, wage_amount = excluded.wage_amount,
+                   dispute_scope = excluded.dispute_scope, dispute_month = excluded.dispute_month,
                    escalation_draft = COALESCE(excluded.escalation_draft, escalation_draft),
                    case_json = COALESCE(case_json, excluded.case_json),
                    case_hash = COALESCE(case_hash, excluded.case_hash)""",
             (session_id, case["days"], case["rate"], case["advance"], case["payments"], case["expected"],
              case["received"], case["outstanding"], case.get("payment_request"), now_iso(), case_json,
-             case_hash, language, case.get("escalation_draft")),
+             case_hash, language, case.get("escalation_draft"), case.get("wage_unit") or "day",
+             case.get("wage_amount", case["rate"]), case.get("dispute_scope") or "day", case.get("dispute_month")),
         )
         return conn.execute("SELECT id FROM wage_cases WHERE session_id = ?", (session_id,)).fetchone()["id"]
 
@@ -138,6 +145,10 @@ def _row(row):
     out = dict(row)
     out["followup_log"] = json.loads(out.get("followup_log") or "[]")
     out["actions_taken"] = json.loads(out.get("actions_taken") or "[]")
+    out["wage_unit"] = out.get("wage_unit") or "day"          # rows saved before the column: a daily wage
+    out["dispute_scope"] = out.get("dispute_scope") or "day"
+    if out.get("wage_amount") is None:
+        out["wage_amount"] = out.get("rate")
     return out
 
 
@@ -148,9 +159,12 @@ def revise_case(session_id, case, case_json, case_hash):
         conn.execute(
             """UPDATE wage_cases SET days = ?, rate = ?, advance = ?, payments = ?, expected = ?, received = ?,
                    outstanding = ?, payment_request = NULL, escalation_draft = NULL, sent_at = NULL,
-                   case_json = ?, case_hash = ? WHERE session_id = ?""",
+                   case_json = ?, case_hash = ?, wage_unit = ?, wage_amount = ?, dispute_scope = ?, dispute_month = ?
+               WHERE session_id = ?""",
             (case["days"], case["rate"], case["advance"], case["payments"], case["expected"], case["received"],
-             case["outstanding"], case_json, case_hash, session_id))
+             case["outstanding"], case_json, case_hash, case.get("wage_unit") or "day",
+             case.get("wage_amount", case["rate"]), case.get("dispute_scope") or "day", case.get("dispute_month"),
+             session_id))
 
 
 def mark_sent(session_id, at=None):

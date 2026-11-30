@@ -11,9 +11,9 @@
   <p class="meta">{{ w.saved }} {{ row.created_at[:10] }} · {{ w.case_hash }} <span id="case-hash">{{ (row.case_hash or '-')[:16] }}</span></p>
   <section class="case-row">
     <h2>{{ w.calc }}</h2>
+    <p class="basis" id="case-basis">{{ basis_line }}</p>
+    {% if calc_line %}<p class="calc" id="case-calc">{{ calc_line }}</p>{% endif %}
     <dl class="nums">
-      <dt>{{ w.days }}</dt><dd>{{ row.days }}</dd>
-      <dt>{{ w.rate }}</dt><dd>₹{{ "{:,}".format(row.rate) }}</dd>
       <dt>{{ w.advance }}</dt><dd>₹{{ "{:,}".format(row.advance) }}</dd>
       <dt>{{ w.paid }}</dt><dd>₹{{ "{:,}".format(row.payments) }}</dd>
       <dt>{{ w.earned }}</dt><dd>₹{{ "{:,}".format(row.expected) }}</dd>

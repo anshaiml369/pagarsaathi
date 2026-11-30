@@ -11,6 +11,15 @@ TEMPLATE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "templa
 LANGS = ("en-mix", "hi", "mr", "gu")
 
 
+def _monthly(case):
+    """(months, monthly wage) for a whole-month monthly case (a live session case or a saved row), else None.
+    A monthly wage over a stated partial month (dispute_scope "day") is a daily case."""
+    if case.get("wage_unit") != "month" or (case.get("dispute_scope") or "month") != "month":
+        return None
+    return (case.get("months") or case["days"],
+            case.get("monthly_wage") or case.get("wage_amount") or case["rate"])
+
+
 def _lang(lang):
     return "en-mix" if lang in ("en", "en-mix") else (lang if lang in LANGS else "hi")
 
@@ -40,7 +49,7 @@ def complaint(case, lang, case_hash, saved, employer=None, period=None):
     """The 7-line draft (plus the unsaved line when the case is not saved)."""
     t = load_template()[_lang(lang)]
     days = case.get("days", 0)
-    if case.get("wage_unit") == "month":           # a monthly case: the days worked, not the month count
+    if _monthly(case):                             # a monthly case: the days worked, not the month count
         days = case.get("work_days") or "—"
     fields = {"days": days, "outstanding": _n(case.get("outstanding")), "earned": _n(case.get("expected")),
               "received": _n(case.get("received")), "hash16": (case_hash or "")[:16], "hash12": (case_hash or "")[:12]}
@@ -85,9 +94,9 @@ MESSAGE = {
 def whatsapp_message(case, lang, case_hash=None):
     w = MESSAGE[_lang(lang)]
     f = format_inr
-    if case.get("wage_unit") == "month":          # FIX C: the monthly wage, never days × a daily rate
-        work = (w["month"].format(m=f(case["monthly_wage"])) if case["months"] == 1 else
-                w["months"].format(m=f(case["monthly_wage"]), n=case["months"], t=f(case["months"] * case["monthly_wage"])))
+    if _monthly(case):                            # FIX C: the monthly wage, never days × a daily rate
+        n, mw = _monthly(case)
+        work = (w["month"].format(m=f(mw)) if n == 1 else w["months"].format(m=f(mw), n=n, t=f(n * mw)))
     else:
         work = w["work"].format(d=case["days"], r=f(case["rate"]), w=f(case["days"] * case["rate"]))
     lines = [w["greet"], w["head"], work]
@@ -175,3 +184,69 @@ PAGE = {
 
 def page_words(lang):
     return PAGE[_lang(lang)]
+
+
+# /case/<ref>: the wage as the worker stated it (day, week or month), then the sum in the same terms.
+# A monthly wage for a whole month never shows a day count or a per-day figure.
+CASE_LINES = {
+    "en-mix": {"day": "Days: {d} · Rate: {r}/day", "week": "Weeks: {n} · Rate: {r}/week",
+               "week_days": "Days: {d} · Rate: {r}/week ({p}/day)", "month": "Month: {m} · Monthly wage: {r}",
+               "months": "Months: {n} · Monthly wage: {r}", "month_days": "Days: {d} · Monthly wage: {r} ({p}/day)",
+               "monthly": "Monthly wage", "weekly": "Weekly wage", "days": "days", "adv": "Advance",
+               "rec": "Received", "out": "Outstanding", "ot": "Overtime", "h": "h", "ded": "Deductions",
+               "earned": "Earned"},
+    "hi": {"day": "दिन: {d} · रेट: {r}/दिन", "week": "हफ़्ते: {n} · रेट: {r}/हफ़्ता",
+           "week_days": "दिन: {d} · रेट: {r}/हफ़्ता ({p}/दिन)", "month": "महीना: {m} · महीने की मज़दूरी: {r}",
+           "months": "महीने: {n} · महीने की मज़दूरी: {r}", "month_days": "दिन: {d} · महीने की मज़दूरी: {r} ({p}/दिन)",
+           "monthly": "महीने की मज़दूरी", "weekly": "हफ़्ते की मज़दूरी", "days": "दिन", "adv": "एडवांस",
+           "rec": "मिला", "out": "बाकी", "ot": "ओवरटाइम", "h": "घंटे", "ded": "कटौती", "earned": "कुल कमाई"},
+    "mr": {"day": "दिवस: {d} · दर: {r}/दिवस", "week": "आठवडे: {n} · दर: {r}/आठवडा",
+           "week_days": "दिवस: {d} · दर: {r}/आठवडा ({p}/दिवस)", "month": "महिना: {m} · महिन्याचा पगार: {r}",
+           "months": "महिने: {n} · महिन्याचा पगार: {r}", "month_days": "दिवस: {d} · महिन्याचा पगार: {r} ({p}/दिवस)",
+           "monthly": "महिन्याचा पगार", "weekly": "आठवड्याचा पगार", "days": "दिवस", "adv": "ॲडव्हान्स",
+           "rec": "मिळाले", "out": "बाकी", "ot": "ओव्हरटाइम", "h": "तास", "ded": "कपात", "earned": "एकूण कमाई"},
+    "gu": {"day": "દિવસ: {d} · દર: {r}/દિવસ", "week": "અઠવાડિયા: {n} · દર: {r}/અઠવાડિયું",
+           "week_days": "દિવસ: {d} · દર: {r}/અઠવાડિયું ({p}/દિવસ)", "month": "મહિનો: {m} · મહિનાનો પગાર: {r}",
+           "months": "મહિના: {n} · મહિનાનો પગાર: {r}", "month_days": "દિવસ: {d} · મહિનાનો પગાર: {r} ({p}/દિવસ)",
+           "monthly": "મહિનાનો પગાર", "weekly": "અઠવાડિયાનો પગાર", "days": "દિવસ", "adv": "એડવાન્સ",
+           "rec": "મળ્યા", "out": "બાકી", "ot": "ઓવરટાઇમ", "h": "કલાક", "ded": "કપાત", "earned": "કુલ કમાણી"},
+}
+
+
+def case_lines(case, lang):
+    """(basis line, calculation line or None) for a saved case. Every figure is a stored one; nothing is
+    recomputed except the plain products already in the sum (days × rate, hours × rate)."""
+    import i18n
+    L = CASE_LINES[_lang(lang)]
+    unit, scope = case.get("wage_unit") or "day", case.get("dispute_scope") or "day"
+    days, rate = case.get("days") or 0, case.get("rate") or 0
+    amount = case.get("wage_amount") if case.get("wage_amount") is not None else rate
+    tail = [f"− {L['adv']} {format_inr(case.get('advance') or 0)}", f"− {L['rec']} {format_inr(case.get('payments') or 0)}",
+            f"= {L['out']} {format_inr(case.get('outstanding') or 0)}"]
+    extras = []
+    if case.get("overtime_hours"):
+        extras.append(f"+ {L['ot']} {case['overtime_hours']:g} {L['h']} × {format_inr(case.get('overtime_rate') or 0)}"
+                      if isinstance(case["overtime_hours"], (int, float)) else f"+ {L['ot']}")
+    if case.get("deductions"):
+        extras.append(f"− {L['ded']} {format_inr(case['deductions'])}")
+    if extras:
+        extras.append(f"= {L['earned']} {format_inr(case.get('expected') or 0)}")
+    if unit == "month" and scope == "month":
+        names = i18n.MONTHS.get(_lang(lang), i18n.MONTHS["en-mix"])
+        m = case.get("dispute_month")
+        basis = L["month"].format(m=names[m - 1], r=format_inr(amount)) if m and days == 1 \
+            else L["months"].format(n=days, r=format_inr(amount))
+        head = f"{L['monthly']} {format_inr(amount)}" + (f" × {days} = {format_inr(days * rate)}" if days != 1 else "")
+        return basis, " ".join([head, *extras, *tail])
+    if unit == "week" and scope == "week":
+        basis = L["week"].format(n=1, r=format_inr(amount))
+        base = days * rate
+        head = f"{L['weekly']} {format_inr(amount)}"
+        if base != amount:     # the weekly wage is split over the days worked (stated with the number)
+            head += f" ({days} {L['days']} × {format_inr(rate)} = {format_inr(base)})"
+        return basis, " ".join([head, *extras, *tail])
+    if unit == "week":
+        return L["week_days"].format(d=days, r=format_inr(amount), p=format_inr(rate)), None
+    if unit == "month":        # a stated partial month or a shorter period: the daily figure used
+        return L["month_days"].format(d=days, r=format_inr(amount), p=format_inr(rate)), None
+    return L["day"].format(d=days, r=format_inr(rate)), None
