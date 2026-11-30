@@ -1,10 +1,13 @@
 # PagarSaathi
 
-**Bolo, hisaab pao.** A daily-wage worker tells PagarSaathi what happened, by voice through Wispr Flow. A Hinglish agent collects four numbers, reads them back, and Python works out exactly how much is still owed. The case is sealed with a sha256 hash. The worker then chooses: send a payment request on WhatsApp, draft a complaint for the labour office, or just save the case. A day after sending, the agent asks what the contractor said.
+**Bolo, hisaab pao.** PagarSaathi works out how much a daily-wage worker is still owed, and helps them ask for it.
+
+- **Who it is for:** daily-wage workers (construction, loading, domestic and farm work) whose rate was agreed by word of mouth and never written down.
+- **Voice:** the worker speaks through Wispr Flow dictation in Hindi, Marathi, Gujarati or English; the agent answers by voice in the same language.
+- **The rule:** the LLM only tags what the worker said; Python does every sum, so the amount owed is never a guess.
+- **Then:** the case is sealed with a sha256 hash, and the worker picks any of three actions: a WhatsApp payment request, a complaint draft for the labour office, or saving the case.
 
 What PagarSaathi does not claim is in [`LIMITATIONS.md`](LIMITATIONS.md).
-
-Built for the *India Runs on Voice* hackathon (Scaler × Wispr Flow).
 
 > **Live link (optional bonus):** https://pagarsaathi.up.railway.app — deployed from `main`. If it is ever unreachable, `docker compose up` reproduces the same app locally.
 >
@@ -316,4 +319,6 @@ The **Hugging Face Inference API** is a documented alternative LLM provider: any
 | `DESIGN_PAPER.md` | The product, the demo path and the three engineering decisions, in two pages |
 | `ARCHITECTURE.md` ("Visual design spec") | Visual design spec: tokens, components, touch targets |
 
-The earlier Proofline project is kept on the `proofline-archive` branch.
+The repo history contains an earlier unrelated prototype. The submission is the code on `main`; see ARCHITECTURE.md for the current design.
+
+Built for the Scaler × Wispr Flow 'India Runs on Voice' hackathon, Round 2. Product and code by anshaiml369, with review from two teammates.

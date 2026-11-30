@@ -1,4 +1,4 @@
-Repository: github.com/anshaiml369/proofline (branch main, tag v1.2-submission)
+Repository: github.com/anshaiml369/pagarsaathi (branch main, tag v1.2-submission)
 Live app: https://pagarsaathi.up.railway.app
 Testing report generated: 2026-11-29, code under test: 7a60649
 
@@ -10,7 +10,7 @@ Testing report generated: 2026-11-29, code under test: 7a60649
 
 This report is for independent checking. It covers every test run on PagarSaathi and gives the commands to reproduce each one. Raw outputs are pasted as the tools printed them.
 
-- **Repository:** github.com/anshaiml369/proofline, branch `main`
+- **Repository:** github.com/anshaiml369/pagarsaathi, branch `main`
 - **Code under test:** commit `3a513a7`, tag `v1.1-submission`
 - **Live app:** https://pagarsaathi.up.railway.app, deployed from `main` by Railway
 - **Report generated:** 2026-11-29
@@ -34,7 +34,7 @@ It says the assumption out loud and asks the worker to confirm. The LLM never do
 ## 1. How to reproduce
 
 ```bash
-git clone https://github.com/anshaiml369/proofline && cd proofline
+git clone https://github.com/anshaiml369/pagarsaathi && cd pagarsaathi
 pip3 install -r requirements.txt -r requirements-dev.txt
 python3 -m pytest                                   # unit tests
 python3 evaluate.py --corpus test_corpus.json       # 115-case corpus, rules path

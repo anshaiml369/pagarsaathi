@@ -468,7 +468,7 @@ Merged unchanged on 2026-11-30; the original file is in git history at tag `v1.9
 
 This file covers one evaluation run: all 115 scripted corpus cases, played against the deployed app over HTTP, where every turn goes through the LLM dialogue policy. The run took 8,962 seconds (about 2.5 hours). Everything below comes from the run's own output files; nothing is retyped from memory.
 
-- **Repository:** github.com/anshaiml369/proofline. The run used the harness in `evaluate.py`; the copy quoted here is from commit `aebbcb2`, tag `v1.2-submission`.
+- **Repository:** github.com/anshaiml369/pagarsaathi. The run used the harness in `evaluate.py`; the copy quoted here is from commit `aebbcb2`, tag `v1.2-submission`.
 - **Live app under test:** https://pagarsaathi.up.railway.app. The backend (`conversation.py`, `agent_llm.py`, `prompts/policy.txt`, `app.py`) was the same throughout the run: unchanged from commit `3da99d7` through `17b2da2` (`git log 3da99d7..17b2da2` on those files is empty). The deployment changed mid-run from `761cee9` to `17b2da2`, which only changed `static/app.js` and `evaluate.py`.
 - **LLM:** OpenAI `gpt-4.1-mini`, the live app's provider per `/health`: `"llm_provider":"openai"`.
 - **Date:** 2026-11-29.
