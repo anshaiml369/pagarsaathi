@@ -324,7 +324,11 @@
       // the line's own language voice; Marathi (Devanagari) can fall back to a Hindi voice
       const own = window.speechSynthesis && (voiceFor(bcp.slice(0, 2)) || (['hi-IN', 'mr-IN'].includes(bcp) && hindiVoice()));
       if (own) { await utter(clean(reply.speak_text), own, own.lang || bcp); return 'browser'; }
-      if (window.speechSynthesis && voices.length) { await utter(clean(reply.agent_text), null, 'en-IN'); return 'browser'; }
+      // No voice for this language: an English voice may read only a Latin-script line. Hindi, Marathi or
+      // Gujarati read by an English voice comes out as noise, so the line stays on screen, silent.
+      const latin = !/[^\u0000-ɏ -⁯₹]/.test(reply.speak_text || reply.agent_text);
+      if (window.speechSynthesis && voices.length && latin) { await utter(clean(reply.speak_text || reply.agent_text), null, 'en-IN'); return 'browser'; }
+      dlog('no voice for', bcp, '- line shown, not spoken');
       await sleep(Math.min(3500, 600 + reply.agent_text.length * 30));       // no voice at all: reading time
       return 'none';
     } finally {
