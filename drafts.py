@@ -40,6 +40,8 @@ def complaint(case, lang, case_hash, saved, employer=None, period=None):
     """The 7-line draft (plus the unsaved line when the case is not saved)."""
     t = load_template()[_lang(lang)]
     days = case.get("days", 0)
+    if case.get("wage_unit") == "month":           # a monthly case: the days worked, not the month count
+        days = case.get("work_days") or "—"
     fields = {"days": days, "outstanding": _n(case.get("outstanding")), "earned": _n(case.get("expected")),
               "received": _n(case.get("received")), "hash16": (case_hash or "")[:16], "hash12": (case_hash or "")[:12]}
     fields["statement"] = t["statement"].format(**fields)
@@ -53,22 +55,26 @@ def complaint(case, lang, case_hash, saved, employer=None, period=None):
 
 MESSAGE = {
     "en-mix": {"greet": "Hello,", "head": "My wage account:", "work": "• Work: {d} days × {r} = {w}",
+               "month": "• Monthly wage: {m}", "months": "• Monthly wage: {m} × {n} months = {t}",
                "ot": "• Overtime: {h} hours × {r} = {o}", "bonus": "• Bonus: {x}", "ded": "• Deductions: {x}",
                "earned": "• Total earned: {x}", "adv": "• Advance received: {x}", "paid": "• Paid so far: {x}",
                "recv": "• Total received: {x}", "out": "Outstanding: {x}",
                "ask": "Please pay the outstanding {x} soon. Thank you.", "by": "(Worked out with PagarSaathi)",
                "id": "Case ID (sha256): {x}"},
     "hi": {"greet": "नमस्ते ठेकेदार जी,", "head": "मेरी मज़दूरी का हिसाब:", "work": "• काम: {d} दिन × {r} = {w}",
+           "month": "• महीने की मज़दूरी: {m}", "months": "• महीने की मज़दूरी: {m} × {n} महीने = {t}",
            "ot": "• ओवरटाइम: {h} घंटे × {r} = {o}", "bonus": "• बोनस: {x}", "ded": "• कटौती: {x}",
            "earned": "• कुल कमाई: {x}", "adv": "• एडवांस मिला: {x}", "paid": "• अब तक मिला: {x}",
            "recv": "• कुल मिला: {x}", "out": "बाकी: {x}", "ask": "कृपया बाकी {x} जल्दी दे दीजिए। धन्यवाद।",
            "by": "(PagarSaathi से हिसाब)", "id": "केस आईडी: {x}"},
     "mr": {"greet": "नमस्कार ठेकेदार साहेब,", "head": "माझ्या मजुरीचा हिशोब:", "work": "• काम: {d} दिवस × {r} = {w}",
+           "month": "• महिन्याची मजुरी: {m}", "months": "• महिन्याची मजुरी: {m} × {n} महिने = {t}",
            "ot": "• ओव्हरटाइम: {h} तास × {r} = {o}", "bonus": "• बोनस: {x}", "ded": "• कपात: {x}",
            "earned": "• एकूण कमाई: {x}", "adv": "• ॲडव्हान्स मिळाला: {x}", "paid": "• आतापर्यंत मिळाले: {x}",
            "recv": "• एकूण मिळाले: {x}", "out": "बाकी: {x}", "ask": "कृपया बाकी {x} लवकर द्या. धन्यवाद.",
            "by": "(PagarSaathi ने केलेला हिशोब)", "id": "केस आयडी: {x}"},
     "gu": {"greet": "નમસ્તે ઠેકેદાર સાહેબ,", "head": "મારી મજૂરીનો હિસાબ:", "work": "• કામ: {d} દિવસ × {r} = {w}",
+           "month": "• મહિનાની મજૂરી: {m}", "months": "• મહિનાની મજૂરી: {m} × {n} મહિના = {t}",
            "ot": "• ઓવરટાઇમ: {h} કલાક × {r} = {o}", "bonus": "• બોનસ: {x}", "ded": "• કપાત: {x}",
            "earned": "• કુલ કમાણી: {x}", "adv": "• એડવાન્સ મળ્યો: {x}", "paid": "• અત્યાર સુધી મળ્યા: {x}",
            "recv": "• કુલ મળ્યા: {x}", "out": "બાકી: {x}", "ask": "કૃપા કરી બાકી {x} જલદી આપો. આભાર.",
@@ -79,8 +85,12 @@ MESSAGE = {
 def whatsapp_message(case, lang, case_hash=None):
     w = MESSAGE[_lang(lang)]
     f = format_inr
-    lines = [w["greet"], w["head"],
-             w["work"].format(d=case["days"], r=f(case["rate"]), w=f(case["days"] * case["rate"]))]
+    if case.get("wage_unit") == "month":          # FIX C: the monthly wage, never days × a daily rate
+        work = (w["month"].format(m=f(case["monthly_wage"])) if case["months"] == 1 else
+                w["months"].format(m=f(case["monthly_wage"]), n=case["months"], t=f(case["months"] * case["monthly_wage"])))
+    else:
+        work = w["work"].format(d=case["days"], r=f(case["rate"]), w=f(case["days"] * case["rate"]))
+    lines = [w["greet"], w["head"], work]
     if case.get("overtime"):
         lines.append(w["ot"].format(h=case["overtime_hours"], r=f(case["overtime_rate"]), o=f(case["overtime"])))
     if case.get("bonus"):

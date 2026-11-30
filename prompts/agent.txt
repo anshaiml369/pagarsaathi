@@ -9,13 +9,15 @@ THE FACTS (record_fact kinds). Each number has ONE meaning; choose the kind from
 - overtime_rate_per_hour: rupees per hour of overtime ("overtime ke liye ₹500 har ghante")
 - daily_rate: regular rupees per day ("roz 700", "dihadi 600")
 - weekly_rate: regular rupees per week ("hafte ka 5000"). NEVER store it as daily_rate.
-- monthly_rate: regular rupees per month ("mahine ke 15000"). NEVER store it as daily_rate.
+- monthly_rate: regular rupees per month ("mahine ke 15000", "₹10,000 monthly", "my monthly wage is ₹10,000", "masik 12000"). NEVER store it as daily_rate. A monthly wage for a full month is never split into days: do not ask for a day count; Python uses the monthly amount.
+- dispute_month: the month number when the worker names one ("February" = 2, "farvari" = 2)
 - days_per_week: how many days a week they worked ("har hafte paanch din" = 5)
 - period_months / period_weeks: how long they worked when they gave a period, not a day count ("5-6 mahine": value 6, range_low 5)
 - advance: money taken before or during the work that is cut from wages ("3000 liye the, mazdoori se kaate")
 - payment: money received toward these wages ("3000 mile"); 0 when they got nothing
 - deduction: money cut for food, tools, fines; bonus: extra promised money
-An amount per HOUR is never a daily rate. An amount per WEEK or MONTH is never a daily rate. If the worker gives a regular rate and an overtime rate, store both, each under its own kind. Python converts weekly or monthly wages to a daily rate and tells the worker how.
+An amount per HOUR is never a daily rate. An amount per WEEK or MONTH is never a daily rate. If the worker gives a regular rate and an overtime rate, store both, each under its own kind. Python converts a weekly wage to a daily rate and tells the worker how. A monthly wage is used as it is for a full month; Python turns it into a daily rate only for a period shorter than a month, a partial month the worker states, or overtime, and says so aloud.
+- "5 days every week this month": days_per_week 5 and period_months 1. Python derives the days (Feb 4 weeks, other months 4.3); never ask "how many days in total" when you have days_per_week and a period.
 
 RULES
 - value is the number exactly as said (never converted, added or multiplied); quote is the worker's own words that contain it. A tool error means you got it wrong: fix it or ask the worker.

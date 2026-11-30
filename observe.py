@@ -13,7 +13,7 @@ from hinglish_numbers import _number_groups, parse_yes_no, says_none, tokens
 
 N = lambda *ws: {unicodedata.normalize("NFC", w) for w in ws}  # noqa: E731
 
-MONTH = N("mahina", "mahine", "mahino", "mahinon", "month", "months", "महीना", "महीने", "महीनों", "महिना", "महिने", "મહિનો", "મહિના")
+MONTH = N("mahina", "mahine", "mahino", "mahinon", "month", "months", "monthly", "mahinewar", "masik", "मासिक", "महीना", "महीने", "महीनों", "महिना", "महिने", "મહિનો", "મહિના")
 WEEK = N("hafta", "hafte", "hafton", "week", "weeks", "हफ़्ता", "हफ्ता", "हफ़्ते", "हफ्ते", "आठवडा", "आठवडे", "आठवड्यात",
          "आठवड्याला", "અઠવાડિયું", "અઠવાડિયા", "અઠવાડિયે")
 DAY = N("din", "dino", "dinon", "day", "days", "दिन", "दिनों", "divas", "दिवस", "દિવસ")
@@ -36,6 +36,11 @@ OVERTIME = N("overtime", "ot", "ओवरटाइम", "ओव्हरटा�
 OFF = N("chhutti", "chutti", "off", "छुट्टी", "holiday")
 WEEKDAYS = {"sunday": "Sunday", "itwar": "Sunday", "itvaar": "Sunday", "raviwar": "Sunday", "रविवार": "Sunday",
             "इतवार": "Sunday", "monday": "Monday", "somvar": "Monday", "सोमवार": "Monday"}
+MONTH_NAMES = {**{n: i for i, n in enumerate(("january", "february", "march", "april", "may", "june", "july",
+                                               "august", "september", "october", "november", "december"), 1)},
+               "feb": 2, "farvari": 2, "pharvari": 2, "फ़रवरी": 2, "फरवरी": 2, "फेब्रुवारी": 2, "ફેબ્રુઆરી": 2,
+               "जनवरी": 1, "मार्च": 3, "अप्रैल": 4, "जून": 6, "जुलाई": 7, "अगस्त": 8, "सितंबर": 9,
+               "अक्टूबर": 10, "नवंबर": 11, "दिसंबर": 12}
 CORRECTION = N("nahi", "nahin", "galat", "sorry", "arre", "arey", "actually", "matlab", "asal", "balki", "गलत",
                "नहीं", "बल्कि", "maaf", "correction")
 WORK = N("kaam", "work", "worked", "kiya", "kiye", "काम", "gaya", "gaye", "jata", "jaata")
@@ -177,6 +182,15 @@ def extract(text, frame=None):
     if re.search(r"pichhle mahine se|pichle mahine se|पिछले महीने से|last month se", t):
         obs.append({"type": "period", "value": "1-2", "unit": "month", "range": [1, 2]})
 
+    # the month the dispute is about ("February", "फ़रवरी") and "this month": one month (FIX B)
+    for name, num in MONTH_NAMES.items():
+        if re.search(r"(?<!\w)" + re.escape(name) + r"(?!\w)", t):
+            obs.append({"type": "month_name", "month": num})
+            break
+    if re.search(r"\b(this|current)\s+month\b|\bis\s+mahine\b|\biss\s+mahine\b|इस\s+महीने|ह्या\s+महिन्यात|या\s+महिन्यात|આ\s+મહિને", t) \
+            and not any(o["type"] == "period" for o in obs):
+        obs.append({"type": "period", "value": 1, "unit": "month", "range": None})
+
     # numbers, clause by clause
     days_said, days_clause = [], []
     for clause in _clauses(t):
@@ -207,7 +221,8 @@ def extract(text, frame=None):
             if (nxt & MONTH or nxt & WEEK) and hi <= 36:
                 obs.append({"type": "period", "value": val, "unit": "month" if nxt & MONTH else "week", "range": rng})
                 continue
-            if (prv & MONTH or nxt & MONTH or "month" in cw) and lo >= 500 and not (cw & PAID or cw & ADVANCE):
+            if (prv & MONTH or nxt & MONTH or "month" in cw or cw & N("monthly", "masik", "मासिक")) and lo >= 500 \
+                    and not (cw & PAID or cw & ADVANCE):
                 obs.append({"type": "rate", "value": val, "per": "month", "range": rng})
                 continue
             if ((prv & WEEK or nxt & WEEK) and lo >= 200 or cw & WEEK and lo >= 1000 and cw & N("का", "के", "ka", "ke")
@@ -293,8 +308,16 @@ def extract(text, frame=None):
             o["correction"] = True
     if frame.get("asking") in ("advance", "payments") and says_none(text) and not obs:
         obs.append({"type": "advance" if frame["asking"] == "advance" else "payment", "value": 0, "ambiguous": False})
+    # "₹2,000 advance, nothing else": the advance, and nothing received besides it
+    if any(o["type"] == "advance" and (o.get("value") or 0) > 0 for o in obs) \
+            and not any(o["type"] == "payment" for o in obs) and NOTHING_ELSE.search(text.lower()):
+        obs.append({"type": "payment", "value": 0, "ambiguous": False})
     obs += _context(text)
     return obs
+
+
+NOTHING_ELSE = re.compile(r"nothing else|got nothing|received nothing|nothing more|kuch aur nahi|aur kuch nahi"
+                          r"|baaki kuch nahi|और कुछ नहीं|कुछ और नहीं|बाकी कुछ नहीं|आणखी काही नाही|બીજું કંઈ નહીં")
 
 
 def is_yes(text):

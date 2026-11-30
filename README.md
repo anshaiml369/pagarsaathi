@@ -287,6 +287,7 @@ The **Hugging Face Inference API** is a documented alternative LLM provider: any
 - **WhatsApp popup verification is by human click in production; the automated test records popup_blocked_by_automation when the browser blocks it.**
 - **WhatsApp does not return to the conversation after send; it returns to the chat list.** PagarSaathi confirms the send with a one-tap prompt when the worker returns to the tab, and copies the message to the clipboard so it can be pasted if the deep link is blocked.
 - **Numbers are formatted in the session language** (`i18n.format_money`) and read by that language's voice. Mixed-language number strings are a bug.
+- **Monthly wage for a full month is not converted to a daily rate.** The calculation uses the monthly amount unless the dispute period is shorter than a month or the worker states a partial month.
 - **It calculates; it does not enforce.** The message is sent by the worker, if they choose to.
 - **Simple cases only:** one daily rate. Overtime and deductions are optional extras at the read-back; half days and a bonus are not handled.
 - **No accounts.** Conversations in progress live in server memory (one gunicorn worker); finished cases go to SQLite. The follow-up depends on the same browser keeping the case id.

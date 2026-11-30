@@ -494,3 +494,112 @@ def said_local(lang, slot, value, also):
     w = _W[lang]
     text = w["said"][slot].format(v=value) + "".join(w["also"][k].format(v=v) for k, v in also.items())
     return _made(text)
+
+
+# ---------- FIX A/C: the monthly-wage read-back and card (no per-day figure; amounts as ₹10,000) ----------
+MONTHS = {
+    "en-mix": ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
+               "November", "December"),
+    "hi": ("जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"),
+    "mr": ("जानेवारी", "फेब्रुवारी", "मार्च", "एप्रिल", "मे", "जून", "जुलै", "ऑगस्ट", "सप्टेंबर", "ऑक्टोबर", "नोव्हेंबर",
+           "डिसेंबर"),
+    "gu": ("જાન્યુઆરી", "ફેબ્રુઆરી", "માર્ચ", "એપ્રિલ", "મે", "જૂન", "જુલાઈ", "ઑગસ્ટ", "સપ્ટેમ્બર", "ઑક્ટોબર", "નવેમ્બર",
+           "ડિસેમ્બર"),
+}
+_MONTHLY = {
+    "en-mix": {"wage": "Your monthly wage was {m}.", "wage_n": "Your monthly wage was {m}, for {n} months: {e}.",
+               "adv": "{a} received as advance.", "no_adv": "No advance.", "paid": "{p} received.",
+               "ot": "Overtime {h} hours at {r} an hour.", "ded": "{d} deducted.", "bonus": "Bonus {b}.",
+               "out": "Outstanding {o}.", "q": "Is that correct?",
+               "days": "{d} days a week, {mn} has {w} weeks: about {t} days.",
+               "days_n": "{d} days a week, about {w} weeks a month: about {t} days.",
+               "card": ("Monthly wage", "Advance", "Received", "Outstanding")},
+    "hi": {"wage": "आपकी महीने की मज़दूरी {m} थी।", "wage_n": "आपकी महीने की मज़दूरी {m} थी, {n} महीने के {e}।",
+           "adv": "{a} एडवांस मिला।", "no_adv": "एडवांस नहीं मिला।", "paid": "{p} मिले।",
+           "ot": "ओवरटाइम {h} घंटे, {r} घंटा।", "ded": "{d} कटौती।", "bonus": "बोनस {b}।",
+           "out": "बाकी {o}।", "q": "सही है?",
+           "days": "हफ़्ते में {d} दिन, {mn} में {w} हफ़्ते — क़रीब {t} दिन।",
+           "days_n": "हफ़्ते में {d} दिन, महीने में क़रीब {w} हफ़्ते — क़रीब {t} दिन।",
+           "card": ("महीने की मज़दूरी", "एडवांस", "मिला", "बाकी")},
+    "hi-roman": {"wage": "Aapki mahine ki mazdoori {m} thi.", "wage_n": "Aapki mahine ki mazdoori {m} thi, {n} mahine ke {e}.",
+                 "adv": "{a} advance mila.", "no_adv": "Advance nahi mila.", "paid": "{p} mile.",
+                 "ot": "Overtime {h} ghante, {r} ghanta.", "ded": "{d} katauti.", "bonus": "Bonus {b}.",
+                 "out": "Baaki {o}.", "q": "Sahi hai?",
+                 "days": "Hafte mein {d} din, {mn} mein {w} hafte — kareeb {t} din.",
+                 "days_n": "Hafte mein {d} din, mahine mein kareeb {w} hafte — kareeb {t} din."},
+    "mr": {"wage": "तुमची महिन्याची मजुरी {m} होती.", "wage_n": "तुमची महिन्याची मजुरी {m} होती, {n} महिन्यांचे {e}.",
+           "adv": "{a} ॲडव्हान्स मिळाला.", "no_adv": "ॲडव्हान्स मिळाला नाही.", "paid": "{p} मिळाले.",
+           "ot": "ओव्हरटाइम {h} तास, {r} तास.", "ded": "{d} कपात.", "bonus": "बोनस {b}.",
+           "out": "बाकी {o}.", "q": "बरोबर आहे का?",
+           "days": "आठवड्यात {d} दिवस, {mn} महिन्यात {w} आठवडे — साधारण {t} दिवस.",
+           "days_n": "आठवड्यात {d} दिवस, महिन्यात साधारण {w} आठवडे — साधारण {t} दिवस.",
+           "card": ("महिन्याची मजुरी", "ॲडव्हान्स", "मिळाले", "बाकी")},
+    "gu": {"wage": "તમારી મહિનાની મજૂરી {m} હતી.", "wage_n": "તમારી મહિનાની મજૂરી {m} હતી, {n} મહિનાના {e}.",
+           "adv": "{a} એડવાન્સ મળ્યો.", "no_adv": "એડવાન્સ મળ્યો નથી.", "paid": "{p} મળ્યા.",
+           "ot": "ઓવરટાઇમ {h} કલાક, {r} કલાક.", "ded": "{d} કપાત.", "bonus": "બોનસ {b}.",
+           "out": "બાકી {o}.", "q": "બરાબર છે?",
+           "days": "અઠવાડિયે {d} દિવસ, {mn} મહિનામાં {w} અઠવાડિયા — આશરે {t} દિવસ.",
+           "days_n": "અઠવાડિયે {d} દિવસ, મહિનામાં આશરે {w} અઠવાડિયા — આશરે {t} દિવસ.",
+           "card": ("મહિનાની મજૂરી", "એડવાન્સ", "મળ્યા", "બાકી")},
+}
+
+
+def format_rupees(amount):
+    """₹10,000 (Indian grouping): the monthly read-back and card name the amount the worker said."""
+    from wage_math import format_inr
+    return format_inr(amount)
+
+
+def _monthly_text(w, plan, f, extras, lang):
+    from wage_math import calculate_wages
+    x = extras or {}
+    c = calculate_wages(plan["months"], plan["monthly"], f.get("advance", 0), f.get("payments", 0),
+                        x.get("overtime_hours", 0), x.get("overtime_rate", 0), x.get("deductions", 0), x.get("bonus", 0))
+    r = format_rupees
+    parts = []
+    if plan.get("work_days"):
+        g = lambda v: f"{v:g}"                                              # noqa: E731
+        if plan.get("month"):
+            names = MONTHS.get("en-mix" if lang == "hi-roman" else lang, MONTHS["en-mix"])
+            parts.append(w["days"].format(d=g(plan["days_per_week"]), mn=names[plan["month"] - 1], w=g(plan["weeks"]),
+                                          t=plan["work_days"]))
+        else:
+            parts.append(w["days_n"].format(d=g(plan["days_per_week"]), w=g(plan["weeks"]), t=plan["work_days"]))
+    if plan["months"] == 1:
+        parts.append(w["wage"].format(m=r(plan["monthly"])))
+    else:
+        parts.append(w["wage_n"].format(m=r(plan["monthly"]), n=plan["months"], e=r(plan["months"] * plan["monthly"])))
+    if x.get("overtime_hours") and x.get("overtime_rate"):
+        parts.append(w["ot"].format(h=x["overtime_hours"], r=r(x["overtime_rate"])))
+    if x.get("bonus"):
+        parts.append(w["bonus"].format(b=r(x["bonus"])))
+    if x.get("deductions"):
+        parts.append(w["ded"].format(d=r(x["deductions"])))
+    parts.append(w["adv"].format(a=r(f["advance"])) if f.get("advance") else w["no_adv"])
+    if f.get("payments"):
+        parts.append(w["paid"].format(p=r(f["payments"])))
+    parts.append(w["out"].format(o=r(c["outstanding"])))
+    parts.append(w["q"])
+    return " ".join(parts)
+
+
+def monthly_readback(plan, f, lang="hi", extras=None):
+    """ "Your monthly wage was ₹10,000. ₹2,000 received as advance. Outstanding ₹8,000. Is that correct?"
+    No per-day figure: the monthly wage is the month's earning (derive.monthly_plan)."""
+    if lang in ("en-mix", "mr", "gu"):
+        text = _monthly_text(_MONTHLY[lang], plan, f, extras, lang)
+        return _made(text) if lang == "en-mix" else (text, text)
+    return (_monthly_text(_MONTHLY["hi-roman"], plan, f, extras, "hi-roman"),
+            _monthly_text(_MONTHLY["hi"], plan, f, extras, "hi"))
+
+
+def monthly_breakdown(case, plan, lang="hi"):
+    """The card for a monthly case: Monthly wage, Advance, Received, Outstanding (C3)."""
+    lab = _MONTHLY.get(lang, _MONTHLY["hi"])["card"]
+    r = format_rupees
+    wage = {"label": lab[0], "math": "" if plan["months"] == 1 else f"{plan['months']} × {r(plan['monthly'])}",
+            "amount": r(plan["months"] * plan["monthly"]), "icon": "rupee"}
+    return [wage,
+            {"label": lab[1], "math": "minus", "amount": "− " + r(case["advance"]), "icon": "wallet"},
+            {"label": lab[2], "math": "minus", "amount": "− " + r(case["payments"]), "icon": "wallet"},
+            {"label": lab[3], "math": "", "amount": r(case["outstanding"]), "total": True, "icon": "check"}]

@@ -16,6 +16,7 @@ from datetime import datetime, timezone
 
 import audit
 import derive
+import logging
 import observe
 from i18n import (format_money, confirm_line_local, localise, readback_en, readback_gu, readback_mr, result_en, result_gu,
                   result_mr, said_local)
@@ -168,7 +169,10 @@ def opening(session):
     return _reply(session, GREETING)
 
 
-def readback(f, lang="hi", offer_extras=False, extras=None):
+def readback(f, lang="hi", offer_extras=False, extras=None, plan=None):
+    if plan and plan.get("unit") == "month":            # FIX C: monthly wage, read back as a month, no per-day
+        import i18n
+        return i18n.monthly_readback(plan, f, lang, extras)
     if lang == "mr":
         return readback_mr(f, offer_extras, extras)
     if lang == "gu":
@@ -255,7 +259,8 @@ def _ask(session, state, prefix=None):
     _advance_to(session, state)
     if state == CONFIRM:
         line = readback(session["facts"], session.get("language", "hi"),
-                        offer_extras=not session.get("extras_offered"), extras=session.get("extras"))
+                        offer_extras=not session.get("extras_offered"), extras=session.get("extras"),
+                        plan=session.get("wage_plan"))
         session["extras_offered"] = True
     else:
         line = STATES[state]["question_hi"]
@@ -759,7 +764,8 @@ def _step_policy_core(session, text, decision):
         if stored:                               # a correction: read everything back again
             _advance_to(session, CONFIRM)
             return _reply(session, readback(session["facts"], session.get("language", "hi"),
-                                            extras=session.get("extras")), corrected=stored, **extra)
+                                            extras=session.get("extras"), plan=session.get("wage_plan")),
+                          corrected=stored, **extra)
         rules_yes = parse_yes_no(text)
         if (decision["intent"] == "yes" and rules_yes is not False) or (rules_yes is True and decision["intent"] == "other"):
             return _step_core(_undo_turn(session), text, lambda *a: {"value": True, "confidence": "high"})
@@ -810,9 +816,22 @@ def calculate(session):
     """CALCULATE → READ_RESULT inside one turn: Python does the maths, the agent reads every line."""
     _advance_to(session, CALCULATE)
     f, x = session["facts"], session.get("extras", {})
+    plan = session.get("wage_plan")
+    if plan and plan.get("unit") == "month" and (f["days"], f["rate"]) != (plan["months"], plan["monthly"]):
+        # FIX A3: a monthly wage for a full month must never be split into days; refuse to compute
+        log.warning("monthly_wage_was_converted: facts days=%s rate=%s, plan %s", f["days"], f["rate"], plan)
+        session.setdefault("guards", []).append("monthly_wage_was_converted")
+        _advance_to(session, CONFIRM)
+        return _reply(session, readback(f, session.get("language", "hi"), extras=x, plan=plan),
+                      guarded="monthly_wage_was_converted")
     session["case"] = calculate_wages(f["days"], f["rate"], f["advance"], f["payments"],
                                       x.get("overtime_hours", 0), x.get("overtime_rate", 0), x.get("deductions", 0),
                                       x.get("bonus", 0))
+    if plan and plan.get("unit") == "month":
+        import i18n
+        session["case"].update(wage_unit="month", months=plan["months"], monthly_wage=plan["monthly"],
+                               work_days=plan.get("work_days"))
+        session["case"]["breakdown"] = i18n.monthly_breakdown(session["case"], plan, session.get("language", "hi"))
     _advance_to(session, READ_RESULT)
     line = result_line(session["case"], session.get("language", "hi"))
     owed = session["case"]["outstanding"] > 0
@@ -863,6 +882,7 @@ _CHOICE_WORDS = {
 }
 
 
+log = logging.getLogger("conversation")
 ACTIONS = ("save", "message", "complaint")          # the order /actions runs them in
 _ACTION_WORDS = {
     "save": _CHOICE_WORDS["save"] | {"सेव", "सेव्ह", "સેવ", "store", "keep"},
@@ -1244,8 +1264,9 @@ def local_extract(field, question, text):
 
 COLLECT = (START, ASK_DAYS, ASK_RATE, ASK_ADVANCE, ASK_PAYMENTS)
 SLOT_OF = {ASK_DAYS: "days", ASK_RATE: "rate", ASK_ADVANCE: "advance", ASK_PAYMENTS: "payments"}
-FACT_TYPES = ("period", "frequency", "explicit_days", "rate", "trips", "advance", "payment", "deduction", "bonus")
-DERIVE_TYPES = ("period", "frequency", "trips", "deduction", "bonus")
+FACT_TYPES = ("period", "frequency", "explicit_days", "rate", "trips", "advance", "payment", "deduction", "bonus",
+              "month_name")
+DERIVE_TYPES = ("period", "frequency", "trips", "deduction", "bonus", "month_name")
 
 # One line, before the next question, whenever the worker said something outside the numbers.
 ACKS = {
@@ -1393,6 +1414,8 @@ def _derived_slots(session):
 def _refresh(session):
     out = derive.derive(session["observations"])
     session["canonical"], session["derivation"], session["ambiguity"] = out["canonical"], out["derivation"], out["ambiguity"]
+    if not session.get("ledger"):          # the agent's memory decides the plan when it has one (agent.sync)
+        session["wage_plan"] = out["canonical"].get("wage_plan")
     x = session.setdefault("extras", {})
     for k in ("deductions", "bonus"):
         if k in out["canonical"]:
@@ -1676,6 +1699,18 @@ def derive_turn(session, text, llm_observations=None):
                 or (rules_path and _OBS_SLOT.get(o["type"]) in ("days", "rate") and not o.get("correction")
                     and session["facts"].get(_OBS_SLOT[o["type"]]) not in (None, o.get("value"))
                     and not (parse_yes_no(text) is False or set(tokens(text)) & _CORRECTION))]
+    adv = next((o for o in facts_new if o["type"] == "advance" and (o.get("value") or 0) > 0
+                and not o.get("ambiguous")), None)
+    none_else = next((o for o in facts_new if o["type"] == "payment" and o.get("value") == 0), None)
+    if adv and none_else and not relevant and not pend and asking in ("advance", "payments"):
+        # "₹2,000 advance, nothing else": both answers in one line; the payments question is not asked
+        session["facts"]["advance"], session["facts"]["payments"] = round(derive._num(adv["value"])), 0
+        stored.extend([{**adv, "confirmed": True}, {**none_else, "confirmed": True}])
+        _refresh(session)
+        said = (f"Theek hai, advance {session['facts']['advance']}. Mile 0. ",
+                f"ठीक है, {session['facts']['advance']} एडवांस। मिले 0। ")
+        return _reply(session, _ask_next(session, prefix=_with(prefix, said)), action="python_derived",
+                      facts=dict(session["facts"]), qtype=f"ask_number:{SLOT_OF.get(session['state'], '')}")
     if not relevant and not pend and not pc and asking and rules_path:
         # "700 roz milta tha" when the days were asked: keep the rate, ask the days again
         slots_said = {_OBS_SLOT.get(o["type"]) for o in facts_new} - {None}
@@ -1719,7 +1754,7 @@ def derive_turn(session, text, llm_observations=None):
 
     # store: a correction replaces the earlier observation of its type; a repeat is not counted twice
     for o in facts_new:
-        single = o["type"] in ("period", "frequency", "explicit_days", "rate", "trips")
+        single = o["type"] in ("period", "frequency", "explicit_days", "rate", "trips", "month_name")
         if o.get("correction") or single or said_no and o["type"] in ("advance", "payment"):
             # the new one replaces it (a regular rate never replaces the hourly overtime rate)
             stored[:] = [s for s in stored if s.get("type") != o["type"] or s.get("per") == "hour"]
@@ -1732,6 +1767,20 @@ def derive_turn(session, text, llm_observations=None):
     if any(o["type"] == "explicit_days" for o in facts_new) and pend and pend["slot"] == "days":
         session["pending_derived"] = None
     out = _refresh(session)
+    plan = out["canonical"].get("wage_plan")
+    if plan and (session["facts"].get("days"), session["facts"].get("rate")) != (plan["months"], plan["monthly"]):
+        # FIX A/B: a monthly wage for whole months is the earning; the days are context, never asked or
+        # confirmed on their own (they are said in the read-back), so a pending day count is dropped
+        if pend and pend["slot"] in ("days", "rate"):
+            session["pending_derived"] = None
+        session.get("derived_facts", {}).pop("days", None)
+        session["facts"]["days"], session["facts"]["rate"] = plan["months"], plan["monthly"]
+        for o in facts_new:                       # an advance or payment said in the same breath
+            slot = {"advance": "advance", "payment": "payments"}.get(o["type"])
+            if slot and slot not in session["facts"] and out["canonical"].get(slot) is not None:
+                session["facts"][slot] = out["canonical"][slot]
+        return _reply(session, _ask_next(session, prefix=prefix), action="python_derived",
+                      facts=dict(session["facts"]), qtype=f"ask_number:{SLOT_OF.get(session['state'], '')}")
     corrected = {o["type"] for o in facts_new if o.get("correction")}
     # "haan" to "…156 din" (26 a month assumed), then "hafte mein 5 din": the new detail changes a number
     # the worker only agreed to as an estimate, so it is proposed again instead of silently dropped
@@ -1979,10 +2028,10 @@ def same_question(a, b):
     la, lb = _plain(a), _plain(b)
     if not la or not lb:
         return False
+    if set(re.findall(r"\d+", (a or "").replace(",", ""))) != set(re.findall(r"\d+", (b or "").replace(",", ""))):
+        return False                                  # new numbers ("about 20 days" after "about 22") are new information
     if difflib.SequenceMatcher(None, " ".join(la), " ".join(lb)).ratio() > 0.9:
         return True                                   # the whole line again
-    if set(re.findall(r"\d+", (a or "").replace(",", ""))) != set(re.findall(r"\d+", (b or "").replace(",", ""))):
-        return False                                  # new numbers (a fresh read-back) are new information
     qa, qb = _plain(_question_of(a or "")), _plain(_question_of(b or ""))
     if len(qa) < 4 or len(qb) < 4:
         return False                                  # "Sahi hai?" alone is not the same question

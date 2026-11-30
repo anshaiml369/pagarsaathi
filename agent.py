@@ -36,6 +36,7 @@ import derive
 import feedback
 import i18n
 import lock
+import observe
 from hinglish_numbers import parse_amounts, parse_yes_no, says_nothing, tokens
 from wage_math import calculate_wages
 
@@ -50,7 +51,8 @@ PRIMARY = "worker"                                        # the person this conv
 
 UNIT = {"regular_days": "days", "overtime_days": "days", "overtime_hours": "hours", "daily_rate": "INR/day",
         "weekly_rate": "INR/week", "monthly_rate": "INR/month", "overtime_rate_per_hour": "INR/hour",
-        "days_per_week": "days/week", "period_months": "months", "period_weeks": "weeks", "advance": "INR",
+        "days_per_week": "days/week", "period_months": "months", "period_weeks": "weeks", "dispute_month": "month",
+        "advance": "INR",
         "payment": "INR", "deduction": "INR", "bonus": "INR"}
 
 # Semantic memory: short, checked explanations the agent may quote. Nothing legal is invented here.
@@ -226,6 +228,12 @@ def record_fact(session, text, args):
         return {"ok": True, "note": "already stored", "id": old["id"]}
     if old:                                     # a later value of the same kind: the old one is kept, superseded
         old["status"] = "superseded"
+    if kind == "regular_days" and entity == PRIMARY:
+        # FIX B: "5 days every week" is how often, not how many days in all (live bug: a monthly wage was
+        # split into ₹385 a day × 5 days = ₹1,925). Stored as days a week; Python derives the total.
+        freq = [o["days_per_week"] for o in observe.extract(quote) if o.get("type") == "frequency"]
+        if freq and freq[0] == value:
+            return record_fact(session, text, {**args, "kind": "days_per_week"})
     entry = _store(session, kind, value, quote, entity, args.get("confidence") or "high", args.get("range_low"),
                    old["id"] if old else None)
     out = {"ok": True, "stored": {"id": entry["id"], "kind": kind, "value": value, "unit": entry["unit"],
@@ -643,6 +651,17 @@ def _check_reply(session, text, args, last=False):
                     "error": f"reply only in {name}; only PagarSaathi, WhatsApp and numbers may stay in Latin "
                              "letters. Your facts are recorded: call respond again now with the same content "
                              f"in {name}, no other tool"}
+    d_now = derive.derive_ledger(session.get("ledger"))
+    if _asks_total_days(reply) and not args.get("ready_for_readback") and (
+            d_now.get("wage_plan") or (_active(session, "days_per_week") and
+                                       (_active(session, "period_months") or _active(session, "period_weeks")))):
+        # FIX B3: days come from days a week × the period (or are not needed for a monthly wage): never asked
+        session.setdefault("guards", []).append("total_days_question_replaced")
+        if d_now["complete"]:
+            args["ready_for_readback"] = True          # Python reads back; the derived days are said there
+        else:
+            return {"ok": False, "error": "do not ask for the total number of days: Python derives them from days a "
+                                          f"week and the period. Ask only for what is missing: {d_now['missing']}"}
     if c.same_question(reply, session.get("last_agent_text")) and not session.get("_repeat_warned") and not last:
         # one chance to reword it; a second repeat is accepted and the shared guard in app.respond
         # rewords it (live smoke test d3b936d: a strict check here failed 4 turns where the worker
@@ -685,6 +704,7 @@ def sync(session):
         return d                         # nothing from the agent yet: keep what the rules path stored
     facts = {k: v for k, v in session.get("facts", {}).items() if k not in LEDGER_SLOTS[0] or not _has(session, k)}
     facts.update(d["facts"])             # the agent's memory decides every slot it has facts for
+    session["wage_plan"] = d.get("wage_plan")    # FIX A: a monthly wage stays monthly
     extras = {k: v for k, v in (session.get("extras") or {}).items()
               if not any(e["kind"] in LEDGER_SLOTS[1].get(k, ()) for e in session.get("ledger", []))}
     extras.update(d["extras"])
@@ -743,11 +763,31 @@ def adopt_fallback_facts(session):
         e["source"] = "rules_path"
 
 
+def _python_period_facts(session, text):
+    """FIX B: the month the dispute is about ("February") and "this month" are read by Python and kept in
+    memory, so days a week × the weeks in that month is derived, never asked for again."""
+    for o in observe.extract(text):
+        if o.get("type") == "month_name" and (_active(session, "dispute_month") or {}).get("value") != o["month"]:
+            old = _active(session, "dispute_month")
+            if old:
+                old["status"] = "superseded"
+            _store(session, "dispute_month", o["month"], text, PRIMARY, "high")["source"] = "python"
+        if o.get("type") == "period" and o.get("value") == 1 and o.get("unit") == "month" and \
+                not _active(session, "period_months") and not _active(session, "period_weeks"):
+            _store(session, "period_months", 1, text, PRIMARY, "high")["source"] = "python"
+
+
+def _asks_total_days(line):
+    low = (line or "").lower()
+    return bool(re.search(r"how many days|kitne din|कितने दिन|किती दिवस|કેટલા દિવસ|total days|days in total", low))
+
+
 def turn(session, text, chat=None, log=None):
     """One worker turn through the agent. Returns a reply dict like conversation.step(), or None."""
     memory(session)
     session.pop("agent_failure", None)
     adopt_fallback_facts(session)
+    _python_period_facts(session, text)
     state = session["state"]
     c.record_turn(session, text, state, action="agent")
     session["turn_count"] = session.get("turn_count", 0) + 1
@@ -783,8 +823,9 @@ def turn(session, text, chat=None, log=None):
     if final.get("ready_for_readback") and d["complete"]:
         c._advance_to(session, c.CONFIRM)
         intro = c._statements(line)
-        ex = _assumption_line(d, lang)
-        rb, rb_lang = c.localise(session, c.readback(session["facts"], lang, extras=session["extras"]))
+        ex = _assumption_line(d, lang) if not d.get("wage_plan") else ("", "")
+        rb, rb_lang = c.localise(session, c.readback(session["facts"], lang, extras=session["extras"],
+                                                     plan=session.get("wage_plan")))
         head = (intro or ("", ""))
         out = (head[0] + ex[0] + rb[0], head[1] + ex[1] + rb[1])
         return c._reply(session, out, line_lang=rb_lang, action="agent_readback", **extra)
