@@ -828,7 +828,7 @@ def turn(session, text, chat=None, log=None):
         intro = c._statements(line)
         ex = _assumption_line(d, lang) if not d.get("wage_plan") else ("", "")
         rb, rb_lang = c.localise(session, c.readback(session["facts"], lang, extras=session["extras"],
-                                                     plan=session.get("wage_plan")))
+                                                     plan=c.current_plan(session)))
         head = (intro or ("", ""))
         out = (head[0] + ex[0] + rb[0], head[1] + ex[1] + rb[1])
         return c._reply(session, out, line_lang=rb_lang, action="agent_readback", **extra)

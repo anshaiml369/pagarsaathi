@@ -112,3 +112,19 @@ def test_agent_that_stores_only_advance_and_payment_keeps_the_weekly_read_back()
     assert "a day" not in r["agent_text"]
     r = c.step(s, "Yes.", c.local_extract)
     assert s["case"]["outstanding"] == 5000 and s["case"]["breakdown"][0]["label"] == "Weekly wage"
+
+
+def test_unfinished_agent_turn_with_a_weekly_ledger_keeps_the_weekly_read_back():
+    """Live run c8978fd: the agent recorded the weekly wage but not the payment and did not finish; the rules
+    answered and adopted the plan into the facts, but the session held no plan, so the read-back was daily."""
+    s = c.new_session()
+    s["language"] = "en-mix"
+    c.opening(s)
+    s.setdefault("ledger", [])
+    agent._store(s, "weekly_rate", 5000, "weekly wage ₹5,000", agent.PRIMARY, "high")
+    agent._store(s, "advance", 0, "no advance", agent.PRIMARY, "high")
+    s["wage_plan"] = None                                           # what the unfinished agent turn left
+    r = c.step(s, FULL, c.local_extract)
+    assert r["agent_text"].endswith("Your weekly wage was ₹5,000. No advance. Outstanding ₹5,000. Is that correct?")
+    c.step(s, "Yes.", c.local_extract)
+    assert s["case"]["outstanding"] == 5000 and s["case"]["breakdown"][0]["label"] == "Weekly wage"

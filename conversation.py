@@ -260,7 +260,7 @@ def _ask(session, state, prefix=None):
     if state == CONFIRM:
         line = readback(session["facts"], session.get("language", "hi"),
                         offer_extras=not session.get("extras_offered"), extras=session.get("extras"),
-                        plan=session.get("wage_plan"))
+                        plan=current_plan(session))
         session["extras_offered"] = True
     else:
         line = STATES[state]["question_hi"]
@@ -764,7 +764,7 @@ def _step_policy_core(session, text, decision):
         if stored:                               # a correction: read everything back again
             _advance_to(session, CONFIRM)
             return _reply(session, readback(session["facts"], session.get("language", "hi"),
-                                            extras=session.get("extras"), plan=session.get("wage_plan")),
+                                            extras=session.get("extras"), plan=current_plan(session)),
                           corrected=stored, **extra)
         rules_yes = parse_yes_no(text)
         if (decision["intent"] == "yes" and rules_yes is not False) or (rules_yes is True and decision["intent"] == "other"):
@@ -816,7 +816,7 @@ def calculate(session):
     """CALCULATE → READ_RESULT inside one turn: Python does the maths, the agent reads every line."""
     _advance_to(session, CALCULATE)
     f, x = session["facts"], session.get("extras", {})
-    plan = session.get("wage_plan")
+    plan = current_plan(session) or session.get("wage_plan")
     if plan and (f["days"], f["rate"]) != (plan["count"], plan["amount"]):
         # FIX A3: a monthly (or full-week weekly) wage must never be split into days; refuse to compute
         guard = f"{plan['unit']}ly_wage_was_converted"
@@ -1417,6 +1417,22 @@ def _derived_slots(session):
 
 WAGE_KINDS = ("regular_days", "daily_rate", "weekly_rate", "monthly_rate", "period_months", "period_weeks",
               "days_per_week")
+
+
+def current_plan(session):
+    """The wage plan that matches the stored facts (days = count, rate = amount): the session's, the agent
+    memory's, or the one from the worker's own words. A turn the agent did not finish is answered by the
+    rules, which may adopt a plan the session never stored; the read-back still says it the worker's way."""
+    f = session.get("facts") or {}
+    cands = [session.get("wage_plan")]
+    if session.get("ledger"):
+        cands.append(derive.derive_ledger(session["ledger"]).get("wage_plan"))
+    cands.append(derive.derive(session.get("observations") or [])["canonical"].get("wage_plan"))
+    for p in cands:
+        if p and (f.get("days"), f.get("rate")) == (p["count"], p["amount"]):
+            session["wage_plan"] = p
+            return p
+    return None
 
 
 def _ledger_has_wage(session):
