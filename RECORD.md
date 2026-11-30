@@ -16,12 +16,18 @@ The backup runs the built-in Hindi demo by itself and ends at ₹700 (the A1 reg
    3000 rupees advance, nothing received so far, 7 hours overtime at 500 rupees an hour. Is that correct?"
    Say: **"Yes."** (If it says "a separate ₹3000 paid", do not say yes: stop and use the backup URL.)
 8. **Screen:** the result card, **Owed ₹5,498** (earned ₹8,498, received ₹3,000) and three checkboxes.
-9. Tick all three: **Send a WhatsApp message**, **Make a complaint draft**, **Save the case**. Click **Do it**.
-10. **Screen:** WhatsApp opens in a new tab with the message (ends "Case ID (sha256): …"). Switch back.
-    Status lines: "Case saved: PS-2026-…", "WhatsApp opened", "Complaint draft ready — … India Labourline 1800 1800 999".
-11. Click **See my cases** → /cases lists the PS- reference. Click it → /case/PS-2026-…: numbers, transcript,
+9. Say: **"Do three of them."** **Screen:** "Ticked: message, complaint, save. Press Do it." and all three boxes
+   ticked. No "which ones?" question. (If a box is not ticked, tick it by hand; do not say it again.)
+10. Click **Do it**. **Screen:** a toast "Message copied — you can paste it in WhatsApp if needed.", and WhatsApp
+    opens in a new tab with the message (ends "Case ID (sha256): …"). Pick a chat and send it there.
+    WhatsApp then goes back to its chat list, not the chat: that is WhatsApp's behaviour. Switch back to PagarSaathi.
+11. **Screen:** the bar "Did you send the message on WhatsApp?" with **Yes, sent** / **No, copy it again**.
+    Tap **Yes, sent**. **Screen:** "Marked as sent at [time]. Case ID: PS-2026-…".
+    Status lines: "Case saved: PS-2026-…", "WhatsApp opened", "Complaint draft ready — … India Labourline 1800 1800 999",
+    "Thank you. All three actions are done."
+12. Click **See my cases** → /cases lists the PS- reference. Click it → /case/PS-2026-…: numbers, transcript,
     the complaint draft; its "Case hash" equals the hash in the WhatsApp message.
-12. Say the closing line (below). Stop recording.
+13. Say the closing line (below). Stop recording.
 
 If any screen does not show what the step says: stop and switch to the backup URL.
 
@@ -37,8 +43,9 @@ Do not restart the live take. Say: "This is the same app on the built-in rules, 
    Without the LLM, the built-in rules path still reaches the answer: that is the guarantee.
 3. **Helpline:** India Labourline 1800 1800 999 (tap to call). Nineteen-sixteen is a police line, not a labour line.
 4. **Persistence:** saved cases live in SQLite on a Railway volume at /data; they survived a redeploy.
-5. **What changed overnight:** WhatsApp popup verified (opens on the same click; copy box if blocked),
-   helpline corrected to India Labourline, and the case hash is in the message and draft even before saving.
+5. **What changed in v2.1:** the message is copied before WhatsApp opens, and a one-tap "did you send it?" bar
+   on return records the send (WhatsApp itself goes back to its chat list). Numbers are spoken in the session
+   language by that language's voice. "Do three of them" ticks the boxes; there is no menu question.
 
 ## Closing line (on camera)
 "The LLM tags what the worker said. Python does the arithmetic. The rules path is the guarantee."
