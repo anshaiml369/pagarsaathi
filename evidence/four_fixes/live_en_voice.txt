@@ -1,0 +1,1 @@
+{'agent_text': 'Hello, I am PagarSaathi. Tell me, what is the problem with your pay?', 'voice_lang': 'en-mix', 'audio_source': 'sarvam', 'agent_audio_url': '/static/tts/7914f50240a1aa34282c.mp3', 'voice': {'note': None, 'plan': 'sarvam'}}

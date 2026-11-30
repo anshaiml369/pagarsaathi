@@ -1,0 +1,130 @@
+{
+  "base": "https://pagarsaathi.up.railway.app",
+  "lines": "en",
+  "turns": [
+    {
+      "worker": "I worked 5-6 months, 5 days a week.",
+      "agent": "5-6 months, 5 days a week — that is about 130 days. Is that correct?",
+      "state": "ASK_DAYS",
+      "speak_text": "5-6 months, 5 days a week — that is about 130 days. Is that correct?",
+      "voice_lang": "en-mix",
+      "text_source": "rules",
+      "agent_failure": null,
+      "facts": {},
+      "extras": {},
+      "outstanding": null
+    },
+    {
+      "worker": "700 per day.",
+      "agent": "All right, 130 days. 700 a day. Did you get any advance before?",
+      "state": "ASK_ADVANCE",
+      "speak_text": "All right, 130 days. 700 a day. Did you get any advance before?",
+      "voice_lang": "en-mix",
+      "text_source": "rules",
+      "agent_failure": null,
+      "facts": {
+        "days": 130,
+        "rate": 700
+      },
+      "extras": {},
+      "outstanding": null
+    },
+    {
+      "worker": "No advance.",
+      "agent": "How much have you received so far?",
+      "state": "ASK_PAYMENTS",
+      "speak_text": "How much have you received so far?",
+      "voice_lang": "en-mix",
+      "text_source": "rules",
+      "agent_failure": null,
+      "facts": {
+        "advance": 0,
+        "days": 130,
+        "rate": 700
+      },
+      "extras": {},
+      "outstanding": null
+    },
+    {
+      "worker": "90,300 received.",
+      "agent": "Let me confirm: 130 days, 700 rupees a day, no advance, 90300 rupees received. Is that correct? If there was overtime or a deduction, say that too.",
+      "state": "CONFIRM",
+      "speak_text": "Let me confirm: 130 days, 700 rupees a day, no advance, 90300 rupees received. Is that correct? If there was overtime or a deduction, say that too.",
+      "voice_lang": "en-mix",
+      "text_source": "rules",
+      "agent_failure": null,
+      "facts": {
+        "advance": 0,
+        "days": 130,
+        "payments": 90300,
+        "rate": 700
+      },
+      "extras": {},
+      "outstanding": null
+    },
+    {
+      "worker": "Yes.",
+      "agent": "Total earned 91000 rupees. Advance 0 rupees, received so far 90300 rupees, total received 90300 rupees. Outstanding 700 rupees. Below are three things I can do: a WhatsApp message, a complaint draft, saving the case. Tick any of them, more than one is fine, then press Do it.",
+      "state": "ASK_SEND",
+      "speak_text": "Total earned 91000 rupees. Advance 0 rupees, received so far 90300 rupees, total received 90300 rupees. Outstanding 700 rupees. Below are three things I can do: a WhatsApp message, a complaint draft, saving the case. Tick any of them, more than one is fine, then press Do it.",
+      "voice_lang": "en-mix",
+      "text_source": "rules",
+      "agent_failure": null,
+      "facts": {
+        "advance": 0,
+        "days": 130,
+        "payments": 90300,
+        "rate": 700
+      },
+      "extras": {},
+      "outstanding": 700
+    }
+  ],
+  "path": "rules (mode=scripted on /turn)",
+  "opening": "Hello, I am PagarSaathi. Tell me, what is the problem with your pay?",
+  "session_id": "3e496c01b8104e8f93428b7551c85012",
+  "outstanding_on_card": "₹700",
+  "message_box": "Hello,\nMy wage account:\n• Work: 130 days × ₹700 = ₹91,000\n• Advance received: ₹0\n• Paid so far: ₹90,300\n• Total received: ₹90,300\nOutstanding: ₹700\n\nPlease pay the outstanding ₹700 soon. Thank you.\n(Worked out with PagarSaathi)\nCase ID (sha256): 2ccd3c990e1c",
+  "say_actions": {
+    "worker": "Do three of them",
+    "agent": "Ticked: message, complaint, save. Press Do it.",
+    "speak_text": "Ticked: message, complaint, save. Press Do it.",
+    "voice_lang": "en-mix",
+    "actions_checked": [
+      "save",
+      "message",
+      "complaint"
+    ],
+    "ticked_on_page": [
+      "message",
+      "complaint",
+      "save"
+    ]
+  },
+  "popup_blocked_by_automation": false,
+  "popup_url": "https://api.whatsapp.com/send/?text=Hello%2C%0AMy+wage+account%3A%0A%E2%80%A2+Work%3A+130+days+%C3%97+%E2%82%B9700+%3D+%E2%82%B991%2C000%0A%E2%80%A2+Advance+received%3A+%E2%82%B90%0A%E2%80%A2+Paid+so+far%3A+%E2%82%B990%2C300%0A%E2%80%A2+Total+received%3A+%E2%82%B990%2C300%0AOutstanding%3A+%E2%82%B9700%0A%0APlease+pay+the+outstanding+%E2%82%B9700+soon.+Thank+you.%0A%28Worked+out+with+PagarSaathi%29%0ACase+ID+%28sha256%29%3A+2ccd3c990e1c&type=custom_url&app_absent=0",
+  "popup_url_opened": "https://api.whatsapp.com/send/?text=Hello%2C%0AMy+wage+account%3A%0A%E2%80%A2+Work%3A+130+days+%C3%97+%E2%82%B9700+%3D+%E2%82%B991%2C000%0A%E2%80%A2+Advance+received%3A+%E2%82%B90%0A%E2%80%A2+Paid+so+far%3A+%E2%82%B990%2C300%0A%E2%80%A2+Total+received%3A+%E2%82%B990%2C300%0AOutstanding%3A+%E2%82%B9700%0A%0APlease+pay+the+outstanding+%E2%82%B9700+soon.+Thank+you.%0A%28Worked+out+with+PagarSaathi%29%0ACase+ID+%28sha256%29%3A+2ccd3c990e1c&type=custom_url&app_absent=0",
+  "page_popup_record": {
+    "url": "https://wa.me/?text=Hello%2C%0AMy%20wage%20account%3A%0A%E2%80%A2%20Work%3A%20130%20days%20%C3%97%20%E2%82%B9700%20%3D%20%E2%82%B991%2C000%0A%E2%80%A2%20Advance%20received%3A%20%E2%82%B90%0A%E2%80%A2%20Paid%20so%20far%3A%20%E2%82%B990%2C300%0A%E2%80%A2%20Total%20received%3A%20%E2%82%B990%2C300%0AOutstanding%3A%20%E2%82%B9700%0A%0APlease%20pay%20the%20outstanding%20%E2%82%B9700%20soon.%20Thank%20you.%0A(Worked%20out%20with%20PagarSaathi)%0ACase%20ID%20(sha256)%3A%202ccd3c990e1c",
+    "opened": true
+  },
+  "status_lines": [
+    "Case saved: PS-2026-0007 · See my cases",
+    "WhatsApp opened",
+    "Complaint draft ready — copy it or call India Labourline 1800 1800 999",
+    "Thank you. All three actions are done."
+  ],
+  "draft_on_page": "Complaint — wage dispute (draft)\nWorker statement: I worked 130 days and ₹700 of my wages is still unpaid.\nEmployer / contractor: not stated\nPeriod: 130 working days, this period\nAmount outstanding: ₹700 (earned ₹91,000, received ₹90,300)\nCase hash: 2ccd3c990e1caeaa\nPrepared with PagarSaathi. Labour helpline: India Labourline 1800 1800 999.",
+  "clipboard_has_message": true,
+  "toast": "Message copied — you can paste it in WhatsApp if needed.",
+  "sent_bar": "Did you send the message on WhatsApp?\nYes, sent\nNo, copy it again",
+  "mark_sent_status": 200,
+  "sent_marked": "Marked as sent at 01:52 PM. Case ID: PS-2026-0007.",
+  "cases_refs": [
+    "PS-2026-0007"
+  ],
+  "case_ref": "PS-2026-0007",
+  "case_page_hash16": "2ccd3c990e1caeaa",
+  "case_page_draft": "Complaint — wage dispute (draft)\nWorker statement: I worked 130 days and ₹700 of my wages is still unpaid.\nEmployer / contractor: not stated\nPeriod: 130 working days, this period\nAmount outstanding: ₹700 (earned ₹91,000, received ₹90,300)\nCase hash: 2ccd3c990e1caeaa\nPrepared with PagarSaathi. Labour helpline: India Labourline 1800 1800 999.",
+  "case_page_outstanding": "₹700"
+}
