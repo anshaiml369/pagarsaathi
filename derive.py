@@ -45,7 +45,29 @@ def monthly_plan(monthly, months=None, days_per_week=None, month=None):
     weeks = weeks_in_month(month)
     work_days = round(days_per_week * weeks * months) if days_per_week else None
     return {"unit": "month", "monthly": round(monthly), "months": months, "month": month,
-            "days_per_week": days_per_week, "weeks": weeks, "work_days": work_days}
+            "days_per_week": days_per_week, "weeks": weeks, "work_days": work_days,
+            "count": months, "amount": round(monthly)}
+
+
+def weekly_plan(weekly, weeks=None, days_per_week=None):
+    """The weekly-wage case for whole weeks with no day count said: expected = weeks × weekly wage
+    (no week -> day -> week conversion, which loses rupees: ₹5,000/6 × 6 = ₹4,998). Days a week are
+    context only."""
+    weeks = 1 if weeks is None else weeks
+    return {"unit": "week", "weekly": round(weekly), "count": weeks, "amount": round(weekly),
+            "days_per_week": days_per_week, "work_days": round(days_per_week * weeks) if days_per_week else None,
+            "formula": f"weekly wage ₹{round(weekly):,} for the week" if weeks == 1
+            else f"weekly wage ₹{round(weekly):,} × {weeks} weeks", "conversion": "none"}
+
+
+def _whole_weeks(period):
+    """1 for no period; the week count when it is a whole number of weeks; None otherwise."""
+    if not period:
+        return 1
+    if period.get("unit") != "week" or period.get("range") or isinstance(period["value"], str):
+        return None
+    v = _num(period["value"])
+    return int(v) if v and float(v).is_integer() else None
 
 
 def _whole_months(period):
@@ -223,6 +245,19 @@ def derive(observations):
                               "source": "monthly wage", "confirmed": True, "assumption": None}
         derivation["rate"] = {"value": plan["monthly"], "formula": f"{plan['monthly']}/mo (worker said)",
                               "source": "worker said", "confirmed": True, "assumption": None}
+    # a weekly wage for whole weeks with no day count said: the earning is the weekly wage itself.
+    # "4 days this week" (a day count) keeps the daily path, with its assumption said aloud.
+    weeks = _whole_weeks(_last(observations, "period"))
+    if rate_o and rate_o.get("per") == "week" and not rate_o.get("range") and weeks and \
+            not _last(observations, "explicit_days"):
+        freq = _last(observations, "frequency")
+        plan = weekly_plan(_num(rate_o["value"]), weeks, _num(freq["days_per_week"]) if freq else None)
+        ambiguity = [a for a in ambiguity if a["slot"] not in ("days", "rate")]
+        canonical.update(days=weeks, rate=plan["weekly"], wage_plan=plan)
+        derivation["days"] = {"value": weeks, "formula": f"{weeks} wk (weekly wage, not split into days)",
+                              "source": "weekly wage", "confirmed": True, "assumption": None}
+        derivation["rate"] = {"value": plan["weekly"], "formula": plan["formula"],
+                              "source": "worker said", "confirmed": True, "assumption": None}
     advance, has_adv = _sum(observations, "advance", skip_ambiguous=True)
     for o in observations:
         if o.get("type") == "advance" and o.get("ambiguous"):
@@ -341,6 +376,12 @@ def derive_ledger(ledger):
         plan = monthly_plan(val["monthly_rate"], months, val["days_per_week"],
                             int(val["dispute_month"]) if val["dispute_month"] else None)
         facts["days"], facts["rate"] = months, plan["monthly"]
+    weeks = 1 if val["period_weeks"] is None else (int(val["period_weeks"])
+                                                    if float(val["period_weeks"]).is_integer() else None)
+    if not plan and val["weekly_rate"] is not None and val["daily_rate"] is None and val["monthly_rate"] is None \
+            and val["regular_days"] is None and val["period_months"] is None and weeks:
+        plan = weekly_plan(val["weekly_rate"], weeks, val["days_per_week"])
+        facts["days"], facts["rate"] = weeks, plan["weekly"]
     # days: a stated count of regular days wins; else period × days a week (the A1 rule).
     # Overtime days are never added to regular days.
     if plan:

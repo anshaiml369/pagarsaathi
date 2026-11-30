@@ -308,6 +308,9 @@ def extract(text, frame=None):
             o["correction"] = True
     if frame.get("asking") in ("advance", "payments") and says_none(text) and not obs:
         obs.append({"type": "advance" if frame["asking"] == "advance" else "payment", "value": 0, "ambiguous": False})
+    # "..., nothing received": no payment, said in a line with other facts
+    if not any(o["type"] == "payment" for o in obs) and NOTHING_RECEIVED.search(text.lower()):
+        obs.append({"type": "payment", "value": 0, "ambiguous": False})
     # "₹2,000 advance, nothing else": the advance, and nothing received besides it
     if any(o["type"] == "advance" and (o.get("value") or 0) > 0 for o in obs) \
             and not any(o["type"] == "payment" for o in obs) and NOTHING_ELSE.search(text.lower()):
@@ -316,6 +319,8 @@ def extract(text, frame=None):
     return obs
 
 
+NOTHING_RECEIVED = re.compile(r"nothing (?:was |has been )?received|received nothing|(?:got|been paid) nothing so far"
+                              r"|abhi tak kuch nahi mila|अभी तक कुछ नहीं मिला|काहीच मिळाले नाही|કંઈ મળ્યું નથી")
 NOTHING_ELSE = re.compile(r"nothing else|got nothing|received nothing|nothing more|kuch aur nahi|aur kuch nahi"
                           r"|baaki kuch nahi|और कुछ नहीं|कुछ और नहीं|बाकी कुछ नहीं|आणखी काही नाही|બીજું કંઈ નહીં")
 

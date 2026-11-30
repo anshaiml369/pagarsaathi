@@ -175,8 +175,8 @@ def wage_basis(session):
     rules' observations); nothing is recomputed here."""
     case = session.get("case") or {}
     plan = session.get("wage_plan")
-    if plan and plan.get("unit") == "month":
-        return {"wage_unit": "month", "wage_amount": plan["monthly"], "dispute_scope": "month",
+    if plan:                     # a monthly wage for whole months, or a weekly wage for whole weeks
+        return {"wage_unit": plan["unit"], "wage_amount": plan["amount"], "dispute_scope": plan["unit"],
                 "dispute_month": plan.get("month")}
     unit, amount, month = "day", case.get("rate"), None
     live = [e for e in session.get("ledger") or [] if e.get("status") in ("active", "confirmed")]

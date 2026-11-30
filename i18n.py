@@ -544,6 +544,30 @@ _MONTHLY = {
 }
 
 
+# a weekly wage for whole weeks: the same read-back and card, with the weekly words
+_WEEKLY = {
+    "en-mix": {"wage": "Your weekly wage was {m}.", "wage_n": "Your weekly wage was {m}, for {n} weeks: {e}.",
+               "card0": "Weekly wage"},
+    "hi": {"wage": "आपकी हफ़्ते की मज़दूरी {m} थी।", "wage_n": "आपकी हफ़्ते की मज़दूरी {m} थी, {n} हफ़्तों के {e}।",
+           "card0": "हफ़्ते की मज़दूरी"},
+    "hi-roman": {"wage": "Aapki hafte ki mazdoori {m} thi.", "wage_n": "Aapki hafte ki mazdoori {m} thi, {n} hafton ke {e}.",
+                 "card0": "Hafte ki mazdoori"},
+    "mr": {"wage": "तुमची आठवड्याची मजुरी {m} होती.", "wage_n": "तुमची आठवड्याची मजुरी {m} होती, {n} आठवड्यांचे {e}.",
+           "card0": "आठवड्याची मजुरी"},
+    "gu": {"wage": "તમારી અઠવાડિયાની મજૂરી {m} હતી.", "wage_n": "તમારી અઠવાડિયાની મજૂરી {m} હતી, {n} અઠવાડિયાના {e}.",
+           "card0": "અઠવાડિયાની મજૂરી"},
+}
+
+
+def _words(lang, plan):
+    w = _MONTHLY.get(lang, _MONTHLY["hi"])
+    if plan.get("unit") == "week":
+        wk = _WEEKLY.get(lang, _WEEKLY["hi"])
+        w = {**w, "wage": wk["wage"], "wage_n": wk["wage_n"],
+             "card": (wk["card0"], *w.get("card", _MONTHLY["hi"]["card"])[1:])}
+    return w
+
+
 def format_rupees(amount):
     """₹10,000 (Indian grouping): the monthly read-back and card name the amount the worker said."""
     from wage_math import format_inr
@@ -553,11 +577,11 @@ def format_rupees(amount):
 def _monthly_text(w, plan, f, extras, lang):
     from wage_math import calculate_wages
     x = extras or {}
-    c = calculate_wages(plan["months"], plan["monthly"], f.get("advance", 0), f.get("payments", 0),
+    c = calculate_wages(plan["count"], plan["amount"], f.get("advance", 0), f.get("payments", 0),
                         x.get("overtime_hours", 0), x.get("overtime_rate", 0), x.get("deductions", 0), x.get("bonus", 0))
     r = format_rupees
     parts = []
-    if plan.get("work_days"):
+    if plan.get("work_days") and plan["unit"] == "month":
         g = lambda v: f"{v:g}"                                              # noqa: E731
         if plan.get("month"):
             names = MONTHS.get("en-mix" if lang == "hi-roman" else lang, MONTHS["en-mix"])
@@ -565,10 +589,10 @@ def _monthly_text(w, plan, f, extras, lang):
                                           t=plan["work_days"]))
         else:
             parts.append(w["days_n"].format(d=g(plan["days_per_week"]), w=g(plan["weeks"]), t=plan["work_days"]))
-    if plan["months"] == 1:
-        parts.append(w["wage"].format(m=r(plan["monthly"])))
+    if plan["count"] == 1:
+        parts.append(w["wage"].format(m=r(plan["amount"])))
     else:
-        parts.append(w["wage_n"].format(m=r(plan["monthly"]), n=plan["months"], e=r(plan["months"] * plan["monthly"])))
+        parts.append(w["wage_n"].format(m=r(plan["amount"]), n=plan["count"], e=r(plan["count"] * plan["amount"])))
     if x.get("overtime_hours") and x.get("overtime_rate"):
         parts.append(w["ot"].format(h=x["overtime_hours"], r=r(x["overtime_rate"])))
     if x.get("bonus"):
@@ -587,18 +611,18 @@ def monthly_readback(plan, f, lang="hi", extras=None):
     """ "Your monthly wage was ₹10,000. ₹2,000 received as advance. Outstanding ₹8,000. Is that correct?"
     No per-day figure: the monthly wage is the month's earning (derive.monthly_plan)."""
     if lang in ("en-mix", "mr", "gu"):
-        text = _monthly_text(_MONTHLY[lang], plan, f, extras, lang)
+        text = _monthly_text(_words(lang, plan), plan, f, extras, lang)
         return _made(text) if lang == "en-mix" else (text, text)
-    return (_monthly_text(_MONTHLY["hi-roman"], plan, f, extras, "hi-roman"),
-            _monthly_text(_MONTHLY["hi"], plan, f, extras, "hi"))
+    return (_monthly_text(_words("hi-roman", plan), plan, f, extras, "hi-roman"),
+            _monthly_text(_words("hi", plan), plan, f, extras, "hi"))
 
 
 def monthly_breakdown(case, plan, lang="hi"):
     """The card for a monthly case: Monthly wage, Advance, Received, Outstanding (C3)."""
-    lab = _MONTHLY.get(lang, _MONTHLY["hi"])["card"]
+    lab = _words(lang if lang in _MONTHLY and "card" in _MONTHLY[lang] else "hi", plan)["card"]
     r = format_rupees
-    wage = {"label": lab[0], "math": "" if plan["months"] == 1 else f"{plan['months']} × {r(plan['monthly'])}",
-            "amount": r(plan["months"] * plan["monthly"]), "icon": "rupee"}
+    wage = {"label": lab[0], "math": "" if plan["count"] == 1 else f"{plan['count']} × {r(plan['amount'])}",
+            "amount": r(plan["count"] * plan["amount"]), "icon": "rupee"}
     return [wage,
             {"label": lab[1], "math": "minus", "amount": "− " + r(case["advance"]), "icon": "wallet"},
             {"label": lab[2], "math": "minus", "amount": "− " + r(case["payments"]), "icon": "wallet"},

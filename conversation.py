@@ -170,7 +170,7 @@ def opening(session):
 
 
 def readback(f, lang="hi", offer_extras=False, extras=None, plan=None):
-    if plan and plan.get("unit") == "month":            # FIX C: monthly wage, read back as a month, no per-day
+    if plan:          # FIX C: a monthly (or full-week weekly) wage, read back as it was said, no per-day
         import i18n
         return i18n.monthly_readback(plan, f, lang, extras)
     if lang == "mr":
@@ -817,20 +817,24 @@ def calculate(session):
     _advance_to(session, CALCULATE)
     f, x = session["facts"], session.get("extras", {})
     plan = session.get("wage_plan")
-    if plan and plan.get("unit") == "month" and (f["days"], f["rate"]) != (plan["months"], plan["monthly"]):
-        # FIX A3: a monthly wage for a full month must never be split into days; refuse to compute
-        log.warning("monthly_wage_was_converted: facts days=%s rate=%s, plan %s", f["days"], f["rate"], plan)
-        session.setdefault("guards", []).append("monthly_wage_was_converted")
+    if plan and (f["days"], f["rate"]) != (plan["count"], plan["amount"]):
+        # FIX A3: a monthly (or full-week weekly) wage must never be split into days; refuse to compute
+        guard = f"{plan['unit']}ly_wage_was_converted"
+        log.warning("%s: facts days=%s rate=%s, plan %s", guard, f["days"], f["rate"], plan)
+        session.setdefault("guards", []).append(guard)
         _advance_to(session, CONFIRM)
-        return _reply(session, readback(f, session.get("language", "hi"), extras=x, plan=plan),
-                      guarded="monthly_wage_was_converted")
+        return _reply(session, readback(f, session.get("language", "hi"), extras=x, plan=plan), guarded=guard)
     session["case"] = calculate_wages(f["days"], f["rate"], f["advance"], f["payments"],
                                       x.get("overtime_hours", 0), x.get("overtime_rate", 0), x.get("deductions", 0),
                                       x.get("bonus", 0))
-    if plan and plan.get("unit") == "month":
+    if plan:
         import i18n
-        session["case"].update(wage_unit="month", months=plan["months"], monthly_wage=plan["monthly"],
+        session["case"].update(wage_unit=plan["unit"], dispute_scope=plan["unit"], wage_amount=plan["amount"],
                                work_days=plan.get("work_days"))
+        if plan["unit"] == "month":
+            session["case"].update(months=plan["months"], monthly_wage=plan["monthly"])
+        else:
+            session["case"].update(weeks=plan["count"], weekly_wage=plan["weekly"])
         session["case"]["breakdown"] = i18n.monthly_breakdown(session["case"], plan, session.get("language", "hi"))
     _advance_to(session, READ_RESULT)
     line = result_line(session["case"], session.get("language", "hi"))
@@ -1768,13 +1772,13 @@ def derive_turn(session, text, llm_observations=None):
         session["pending_derived"] = None
     out = _refresh(session)
     plan = out["canonical"].get("wage_plan")
-    if plan and (session["facts"].get("days"), session["facts"].get("rate")) != (plan["months"], plan["monthly"]):
+    if plan and (session["facts"].get("days"), session["facts"].get("rate")) != (plan["count"], plan["amount"]):
         # FIX A/B: a monthly wage for whole months is the earning; the days are context, never asked or
         # confirmed on their own (they are said in the read-back), so a pending day count is dropped
         if pend and pend["slot"] in ("days", "rate"):
             session["pending_derived"] = None
         session.get("derived_facts", {}).pop("days", None)
-        session["facts"]["days"], session["facts"]["rate"] = plan["months"], plan["monthly"]
+        session["facts"]["days"], session["facts"]["rate"] = plan["count"], plan["amount"]
         for o in facts_new:                       # an advance or payment said in the same breath
             slot = {"advance": "advance", "payment": "payments"}.get(o["type"])
             if slot and slot not in session["facts"] and out["canonical"].get(slot) is not None:

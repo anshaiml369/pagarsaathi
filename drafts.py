@@ -14,10 +14,13 @@ LANGS = ("en-mix", "hi", "mr", "gu")
 def _monthly(case):
     """(months, monthly wage) for a whole-month monthly case (a live session case or a saved row), else None.
     A monthly wage over a stated partial month (dispute_scope "day") is a daily case."""
-    if case.get("wage_unit") != "month" or (case.get("dispute_scope") or "month") != "month":
+    unit = case.get("wage_unit")
+    if unit not in ("month", "week") or (case.get("dispute_scope") or unit) != unit:
         return None
-    return (case.get("months") or case["days"],
-            case.get("monthly_wage") or case.get("wage_amount") or case["rate"])
+    if unit == "week" and case["rate"] != (case.get("wage_amount") or case["rate"]):
+        return None              # a weekly wage split over the days stated ("4 days this week"): a daily case
+    return (case.get("months") or case.get("weeks") or case["days"],
+            case.get("monthly_wage") or case.get("weekly_wage") or case.get("wage_amount") or case["rate"])
 
 
 def _lang(lang):
@@ -65,6 +68,7 @@ def complaint(case, lang, case_hash, saved, employer=None, period=None):
 MESSAGE = {
     "en-mix": {"greet": "Hello,", "head": "My wage account:", "work": "• Work: {d} days × {r} = {w}",
                "month": "• Monthly wage: {m}", "months": "• Monthly wage: {m} × {n} months = {t}",
+               "week": "• Weekly wage: {m}", "weeks": "• Weekly wage: {m} × {n} weeks = {t}",
                "ot": "• Overtime: {h} hours × {r} = {o}", "bonus": "• Bonus: {x}", "ded": "• Deductions: {x}",
                "earned": "• Total earned: {x}", "adv": "• Advance received: {x}", "paid": "• Paid so far: {x}",
                "recv": "• Total received: {x}", "out": "Outstanding: {x}",
@@ -72,18 +76,21 @@ MESSAGE = {
                "id": "Case ID (sha256): {x}"},
     "hi": {"greet": "नमस्ते ठेकेदार जी,", "head": "मेरी मज़दूरी का हिसाब:", "work": "• काम: {d} दिन × {r} = {w}",
            "month": "• महीने की मज़दूरी: {m}", "months": "• महीने की मज़दूरी: {m} × {n} महीने = {t}",
+           "week": "• हफ़्ते की मज़दूरी: {m}", "weeks": "• हफ़्ते की मज़दूरी: {m} × {n} हफ़्ते = {t}",
            "ot": "• ओवरटाइम: {h} घंटे × {r} = {o}", "bonus": "• बोनस: {x}", "ded": "• कटौती: {x}",
            "earned": "• कुल कमाई: {x}", "adv": "• एडवांस मिला: {x}", "paid": "• अब तक मिला: {x}",
            "recv": "• कुल मिला: {x}", "out": "बाकी: {x}", "ask": "कृपया बाकी {x} जल्दी दे दीजिए। धन्यवाद।",
            "by": "(PagarSaathi से हिसाब)", "id": "केस आईडी: {x}"},
     "mr": {"greet": "नमस्कार ठेकेदार साहेब,", "head": "माझ्या मजुरीचा हिशोब:", "work": "• काम: {d} दिवस × {r} = {w}",
            "month": "• महिन्याची मजुरी: {m}", "months": "• महिन्याची मजुरी: {m} × {n} महिने = {t}",
+           "week": "• आठवड्याची मजुरी: {m}", "weeks": "• आठवड्याची मजुरी: {m} × {n} आठवडे = {t}",
            "ot": "• ओव्हरटाइम: {h} तास × {r} = {o}", "bonus": "• बोनस: {x}", "ded": "• कपात: {x}",
            "earned": "• एकूण कमाई: {x}", "adv": "• ॲडव्हान्स मिळाला: {x}", "paid": "• आतापर्यंत मिळाले: {x}",
            "recv": "• एकूण मिळाले: {x}", "out": "बाकी: {x}", "ask": "कृपया बाकी {x} लवकर द्या. धन्यवाद.",
            "by": "(PagarSaathi ने केलेला हिशोब)", "id": "केस आयडी: {x}"},
     "gu": {"greet": "નમસ્તે ઠેકેદાર સાહેબ,", "head": "મારી મજૂરીનો હિસાબ:", "work": "• કામ: {d} દિવસ × {r} = {w}",
            "month": "• મહિનાની મજૂરી: {m}", "months": "• મહિનાની મજૂરી: {m} × {n} મહિના = {t}",
+           "week": "• અઠવાડિયાની મજૂરી: {m}", "weeks": "• અઠવાડિયાની મજૂરી: {m} × {n} અઠવાડિયા = {t}",
            "ot": "• ઓવરટાઇમ: {h} કલાક × {r} = {o}", "bonus": "• બોનસ: {x}", "ded": "• કપાત: {x}",
            "earned": "• કુલ કમાણી: {x}", "adv": "• એડવાન્સ મળ્યો: {x}", "paid": "• અત્યાર સુધી મળ્યા: {x}",
            "recv": "• કુલ મળ્યા: {x}", "out": "બાકી: {x}", "ask": "કૃપા કરી બાકી {x} જલદી આપો. આભાર.",
@@ -96,7 +103,8 @@ def whatsapp_message(case, lang, case_hash=None):
     f = format_inr
     if _monthly(case):                            # FIX C: the monthly wage, never days × a daily rate
         n, mw = _monthly(case)
-        work = (w["month"].format(m=f(mw)) if n == 1 else w["months"].format(m=f(mw), n=n, t=f(n * mw)))
+        k = "week" if case.get("wage_unit") == "week" else "month"
+        work = (w[k].format(m=f(mw)) if n == 1 else w[k + "s"].format(m=f(mw), n=n, t=f(n * mw)))
     else:
         work = w["work"].format(d=case["days"], r=f(case["rate"]), w=f(case["days"] * case["rate"]))
     lines = [w["greet"], w["head"], work]
@@ -239,10 +247,12 @@ def case_lines(case, lang):
         head = f"{L['monthly']} {format_inr(amount)}" + (f" × {days} = {format_inr(days * rate)}" if days != 1 else "")
         return basis, " ".join([head, *extras, *tail])
     if unit == "week" and scope == "week":
-        basis = L["week"].format(n=1, r=format_inr(amount))
+        basis = L["week"].format(n=days if rate == amount else 1, r=format_inr(amount))
         base = days * rate
         head = f"{L['weekly']} {format_inr(amount)}"
-        if base != amount:     # the weekly wage is split over the days worked (stated with the number)
+        if rate == amount and days != 1:    # whole weeks at the weekly wage
+            head += f" × {days} = {format_inr(base)}"
+        elif rate != amount:   # the weekly wage is split over the days worked (stated with the number)
             head += f" ({days} {L['days']} × {format_inr(rate)} = {format_inr(base)})"
         return basis, " ".join([head, *extras, *tail])
     if unit == "week":
