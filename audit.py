@@ -35,6 +35,9 @@ def case_record(session, policy_source):
         "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "policy_source": policy_source,
         "node_path": list(session.get("node_path", [])),
+        # an emergency advance request: what was asked for and why (wage cases: no key, record unchanged)
+        **({"request": {k: case.get(k) for k in ("intent", "requested_amount", "emergency_reason", "manager_name")}}
+           if case.get("intent") == "emergency_advance" else {}),
     }
 
 

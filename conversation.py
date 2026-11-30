@@ -169,7 +169,31 @@ def opening(session):
     return _reply(session, GREETING)
 
 
+OT_WEEK_NOTE = {
+    "en-mix": "{p} hours of overtime a week × {w} weeks = about {t} hours. ",
+    "hi-roman": "Hafte mein {p} ghante overtime × {w} hafte = kareeb {t} ghante. ",
+    "hi": "हफ़्ते में {p} घंटे ओवरटाइम × {w} हफ़्ते = क़रीब {t} घंटे। ",
+    "mr": "आठवड्यात {p} तास ओव्हरटाइम × {w} आठवडे = साधारण {t} तास. ",
+    "gu": "અઠવાડિયે {p} કલાક ઓવરટાઇમ × {w} અઠવાડિયા = આશરે {t} કલાક. ",
+}
+
+
 def readback(f, lang="hi", offer_extras=False, extras=None, plan=None):
+    x = extras or {}
+    if x.get("ot_per_week") and x.get("ot_weeks"):      # 3b: the weekly overtime assumption, said aloud
+        v = {"p": x["ot_per_week"], "w": f"{x['ot_weeks']:g}", "t": x["overtime_hours"]}
+        rest = _readback(f, lang, offer_extras, extras, plan)
+        if lang == "hi":
+            return OT_WEEK_NOTE["hi-roman"].format(**v) + rest[0], OT_WEEK_NOTE["hi"].format(**v) + rest[1]
+        note = OT_WEEK_NOTE.get(lang, OT_WEEK_NOTE["en-mix"]).format(**v)
+        if lang == "en-mix":
+            import i18n
+            return i18n._made(note + rest[0])
+        return note + rest[0], note + rest[1]
+    return _readback(f, lang, offer_extras, extras, plan)
+
+
+def _readback(f, lang="hi", offer_extras=False, extras=None, plan=None):
     if plan:          # FIX C: a monthly (or full-week weekly) wage, read back as it was said, no per-day
         import i18n
         return i18n.monthly_readback(plan, f, lang, extras)
@@ -1027,6 +1051,9 @@ def extras_step(session, text, first=False):
     found = parse_extras(text)
     x = session.setdefault("extras", {})
     x.update({k: v for k, v in found.items() if 0 <= v <= 100_000})
+    if "overtime_hours" in found and observe.is_weekly(text):
+        x["ot_per_week"] = found["overtime_hours"]      # "3 ghante har hafte": per week, times the weeks
+        weekly_overtime(session)
     if not found and (says_none(text) or parse_yes_no(text) is False):
         session["extras"] = {}
         return _reply(session, _ask(session, CONFIRM), extras={})
@@ -1461,7 +1488,71 @@ def _refresh(session):
               and isinstance(o.get("value"), (int, float))] + [e for e in led if e["kind"] == "overtime_rate_per_hour"]
     if hours and hourly:
         x["overtime_hours"], x["overtime_rate"] = round(hours[-1]["value"]), round(hourly[-1]["value"])
+        h = hours[-1]
+        if h.get("per") == "week" or observe.is_weekly(h.get("quote")):
+            x["ot_per_week"] = round(h["value"])
+        else:
+            x.pop("ot_per_week", None)
+            x.pop("ot_weeks", None)
+        weekly_overtime(session)
     return out
+
+
+def _month_scope(session):
+    """(months, month number) when the dispute is a month (a monthly plan or a period in months), else None."""
+    plan = current_plan(session) if session.get("facts") else session.get("wage_plan")
+    named = next((o["month"] for o in reversed(session.get("observations") or []) if o.get("type") == "month_name"),
+                 None) or next((e["value"] for e in reversed(session.get("ledger") or [])
+                                if e.get("kind") == "dispute_month" and e.get("status", "active") != "superseded"), None)
+    if plan and plan.get("unit") == "month":
+        return plan["count"], plan.get("month") or named
+    period = next((o for o in reversed(session.get("observations") or []) if o.get("type") == "period"), None)
+    if period and period.get("unit") == "month" and isinstance(period.get("value"), (int, float)):
+        return int(period["value"]), named
+    if any(e.get("kind") == "period_months" for e in session.get("ledger") or []):
+        return 1, named
+    return None
+
+
+def weekly_overtime(session):
+    """3b: overtime said per week ("3 ghante har hafte") in a month dispute is per week × weeks in that month
+    (Feb 4.0, others 4.3): 3 a week in February is 12 hours, not 3. Said aloud in the read-back."""
+    x = session.get("extras") or {}
+    pw = x.get("ot_per_week")
+    if pw is None:
+        return
+    scope = _month_scope(session)
+    if not scope:
+        x["overtime_hours"] = pw
+        x.pop("ot_weeks", None)
+        return
+    x["overtime_hours"], x["ot_weeks"] = derive.monthly_overtime_hours(pw, scope[1], scope[0])
+
+
+OVERWRITE_GUARDED = (("extras", "overtime_hours"), ("extras", "overtime_rate"), ("facts", "rate"))
+_CORRECTION_WORDS = re.compile(r"\b(?:nahi|nahin|nai|no|not|wrong|galat|incorrect)\b|नहीं|गलत|ग़लत|नाही|चुकीचं|चुकीचे|"
+                               r"નહીં|નથી|ખોટું", re.I)
+
+
+def guard_overwrite(session, before, text):
+    """3b: a rules turn (often a fallback after the LLM) never wipes a known overtime or wage number back to
+    nothing or a default 1, unless the worker said it was wrong. Returns the restored keys."""
+    if _CORRECTION_WORDS.search(text or ""):
+        return []
+    restored = []
+    for (where, key), old in zip(OVERWRITE_GUARDED, before):
+        box = session.setdefault(where, {})
+        if old not in (None, 0, 1) and box.get(key) in (None, 1):
+            box[key] = old
+            restored.append(key)
+    if restored:
+        session.setdefault("guards", []).append("fallback_overwrite_blocked")
+        log.warning("fallback_overwrite_blocked: %s restored", restored)
+    return restored
+
+
+def overwrite_snapshot(session):
+    return [session.get(where, {}).get(key) for where, key in OVERWRITE_GUARDED]
 
 
 def _sync_observations(session):
@@ -2022,8 +2113,64 @@ def _pre(session, text, llm_observations, policy):
     return _post(session, text, reply, state), state
 
 
+def emergency_step(session, text):
+    """The emergency-advance intent: the worker asks for money now (a medical or family emergency), not
+    for unpaid wages. Only the amount and the reason are asked; no days, no daily rate, no payments.
+    Returns a reply, or None when the turn is not part of an emergency request."""
+    import emergency
+    state, text = session["state"], (text or "").strip()
+    em = session.get("emergency")
+    if em is None:
+        found = emergency.detect(text)
+        if not found or session["facts"] or state not in (START, ASK_DAYS, ASK_RATE):
+            return None
+        em = session["emergency"] = {"amount": None, "reason": None, "manager": None}
+        session["intent"] = emergency.INTENT
+    else:
+        found = None
+    if session.get("case") or state not in (START, ASK_DAYS, ASK_RATE, ASK_ADVANCE, ASK_PAYMENTS, CONFIRM):
+        return None                                   # the three actions: the usual ASK_SEND handling
+    lang = session.get("language", "hi")
+    record_turn(session, text, state, action="emergency")
+    if state == CONFIRM:
+        yes = parse_yes_no(text)
+        if yes is True:
+            session["case"] = emergency.summary(em)
+            session["case"]["breakdown"] = emergency.breakdown(session["case"], lang)
+            _advance_to(session, ASK_SEND)
+            ready = emergency.line(lang, "ready", em)
+            choices = localise(session, CHOICES)[0]         # the action menu in the session language
+            return _post(session, text, _reply(session, _join((ready[0] + " ", ready[1] + " "), choices),
+                                               confirmed=True), state)
+        if yes is False and emergency.amount_in(text) is None:
+            em["amount"] = None
+            _advance_to(session, ASK_DAYS)
+            return _post(session, text, _reply(session, emergency.line(lang, "again", em)), state)
+    found = found or {"amount": emergency.amount_in(text), "reason": emergency.reason_in(text),
+                      "manager": emergency.manager_in(text)}
+    for k in ("amount", "reason", "manager"):
+        if found.get(k):
+            em[k] = found[k]
+    if not em["reason"] and em["amount"] and state in (ASK_DAYS, ASK_RATE) and session.get("_em_asked") == "reason" \
+            and not found.get("amount"):
+        em["reason"] = "urgent"                       # an answer to "what for?" that names no known reason
+    if not em["amount"]:
+        session["_em_asked"] = "amount"
+        _advance_to(session, ASK_DAYS)
+        return _post(session, text, _reply(session, emergency.line(lang, "ask_amount", em)), state)
+    if not em["reason"]:
+        session["_em_asked"] = "reason"
+        _advance_to(session, ASK_DAYS)
+        return _post(session, text, _reply(session, emergency.line(lang, "ask_reason", em)), state)
+    _advance_to(session, CONFIRM)
+    return _post(session, text, _reply(session, emergency.line(lang, "confirm", em)), state)
+
+
 def step(session, text, extract):
     """One worker turn on the rules path. `extract(field, question, text)` -> {"field", "value", "confidence"}."""
+    em = emergency_step(session, text)
+    if em is not None:
+        return em
     reply, state = _pre(session, text, None, policy=False)
     if reply is not None:
         return reply

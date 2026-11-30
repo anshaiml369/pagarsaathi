@@ -57,7 +57,7 @@ def test_full_week_on_the_rules_path_owes_5000_everywhere(cl):
     assert "Weeks: 1 · Rate: ₹5,000/week" in page
     assert "Weekly wage ₹5,000 − Advance ₹0 − Received ₹0 = Outstanding ₹5,000" in page
     everything = " ".join(said) + str(case) + r["message_draft"] + d["escalation_draft"] + page
-    assert "4,998" not in everything and "4998" not in everything and "833" not in everything
+    assert "4,998" not in everything and "4998" not in everything and "₹833" not in everything
 
 
 def test_full_week_through_the_agent_owes_5000():

@@ -64,7 +64,7 @@ def test_day_case_page_shows_the_daily_rate(cl):
 def test_compound_overtime_case_page_shows_5498_and_the_breakdown(cl):
     row, page = saved_page(cl, COMPOUND)
     assert row["outstanding"] == 5498 and row["wage_unit"] == "week"
-    assert ("Weekly wage ₹5,000 (6 days × ₹833 = ₹4,998) + Overtime 7 h × ₹500 = Earned ₹8,498 "
+    assert ("Weekly wage ₹5,000 (6 days × ₹833 = ₹4,998) + Overtime: 7 hrs × ₹500 = ₹3,500 = Earned ₹8,498 "
             "− Advance ₹3,000 − Received ₹0 = Outstanding ₹5,498") in page
 
 

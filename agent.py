@@ -711,7 +711,14 @@ def sync(session):
     extras = {k: v for k, v in (session.get("extras") or {}).items()
               if not any(e["kind"] in LEDGER_SLOTS[1].get(k, ()) for e in session.get("ledger", []))}
     extras.update(d["extras"])
+    ot = next((e for e in reversed(session.get("ledger") or []) if e.get("kind") == "overtime_hours"
+               and e.get("status", "active") in ("active", "confirmed")), None)
+    if ot and "overtime_hours" in d["extras"] and observe.is_weekly(ot.get("quote")):
+        extras["ot_per_week"] = round(ot["value"])   # 3b: "3 ghante har hafte" in a month is × weeks
+    elif ot:
+        extras.pop("ot_per_week", None)
     session["facts"], session["extras"] = facts, extras
+    c.weekly_overtime(session)
     return d
 
 

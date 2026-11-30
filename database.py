@@ -31,6 +31,8 @@ EXTRA_COLUMNS = {
     # how the wage was stated: day | week | month, the amount as said, the dispute period (day | week | month)
     # and the named month (1-12), so /case/<ref> shows "Monthly wage ₹10,000", never "Days 1, Rate ₹10,000"
     "wage_unit": "TEXT DEFAULT 'day'", "wage_amount": "INTEGER", "dispute_scope": "TEXT", "dispute_month": "INTEGER",
+    # an emergency advance request (intent "emergency_advance"); wage cases leave these empty
+    "intent": "TEXT", "requested_amount": "INTEGER", "emergency_reason": "TEXT", "manager_name": "TEXT",
 }
 # The language each conversation was held in, written when the worker chooses it.
 SESSIONS_SCHEMA = """
@@ -71,8 +73,8 @@ def save_case(session_id, case, case_json=None, case_hash=None, language=None):
             """INSERT INTO wage_cases (session_id, days, rate, advance, payments, expected, received,
                                        outstanding, payment_request, created_at, case_json, case_hash,
                                        language, escalation_draft, wage_unit, wage_amount, dispute_scope,
-                                       dispute_month)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                                       dispute_month, intent, requested_amount, emergency_reason, manager_name)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                ON CONFLICT(session_id) DO UPDATE SET
                    payment_request = excluded.payment_request,
                    wage_unit = excluded.wage_unit, wage_amount = excluded.wage_amount,
@@ -83,7 +85,9 @@ def save_case(session_id, case, case_json=None, case_hash=None, language=None):
             (session_id, case["days"], case["rate"], case["advance"], case["payments"], case["expected"],
              case["received"], case["outstanding"], case.get("payment_request"), now_iso(), case_json,
              case_hash, language, case.get("escalation_draft"), case.get("wage_unit") or "day",
-             case.get("wage_amount", case["rate"]), case.get("dispute_scope") or "day", case.get("dispute_month")),
+             case.get("wage_amount", case["rate"]), case.get("dispute_scope") or "day", case.get("dispute_month"),
+             case.get("intent") or "wage_dispute", case.get("requested_amount"), case.get("emergency_reason"),
+             case.get("manager_name")),
         )
         return conn.execute("SELECT id FROM wage_cases WHERE session_id = ?", (session_id,)).fetchone()["id"]
 

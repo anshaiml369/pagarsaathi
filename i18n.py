@@ -617,13 +617,33 @@ def monthly_readback(plan, f, lang="hi", extras=None):
             _monthly_text(_words("hi", plan), plan, f, extras, "hi"))
 
 
+_CARD_EXTRAS = {
+    "en-mix": {"ot": "Overtime", "hrs": "hrs", "bonus": "Bonus", "ded": "Deductions", "earned": "Total earned"},
+    "hi": {"ot": "ओवरटाइम", "hrs": "घंटे", "bonus": "बोनस", "ded": "कटौती", "earned": "कुल कमाई"},
+    "mr": {"ot": "ओव्हरटाइम", "hrs": "तास", "bonus": "बोनस", "ded": "कपात", "earned": "एकूण कमाई"},
+    "gu": {"ot": "ઓવરટાઇમ", "hrs": "કલાક", "bonus": "બોનસ", "ded": "કપાત", "earned": "કુલ કમાણી"},
+}
+
+
 def monthly_breakdown(case, plan, lang="hi"):
     """The card for a monthly case: Monthly wage, Advance, Received, Outstanding (C3)."""
     lab = _words(lang if lang in _MONTHLY and "card" in _MONTHLY[lang] else "hi", plan)["card"]
     r = format_rupees
     wage = {"label": lab[0], "math": "" if plan["count"] == 1 else f"{plan['count']} × {r(plan['amount'])}",
             "amount": r(plan["count"] * plan["amount"]), "icon": "rupee"}
-    return [wage,
+    # 3c: overtime (and deductions, bonus) as their own lines, so every number on the card sums to Outstanding
+    ex = _CARD_EXTRAS.get(lang, _CARD_EXTRAS["hi"])
+    more = []
+    if case.get("overtime"):
+        more.append({"label": ex["ot"], "math": f"{case['overtime_hours']} {ex['hrs']} × {r(case['overtime_rate'])}",
+                     "amount": "+ " + r(case["overtime"]), "icon": "clock"})
+    if case.get("bonus"):
+        more.append({"label": ex["bonus"], "math": "", "amount": "+ " + r(case["bonus"]), "icon": "rupee"})
+    if case.get("deductions"):
+        more.append({"label": ex["ded"], "math": "minus", "amount": "− " + r(case["deductions"]), "icon": "minus"})
+    if more:
+        more.append({"label": ex["earned"], "math": "", "amount": r(case["expected"]), "icon": "rupee"})
+    return [wage, *more,
             {"label": lab[1], "math": "minus", "amount": "− " + r(case["advance"]), "icon": "wallet"},
             {"label": lab[2], "math": "minus", "amount": "− " + r(case["payments"]), "icon": "wallet"},
             {"label": lab[3], "math": "", "amount": r(case["outstanding"]), "total": True, "icon": "check"}]

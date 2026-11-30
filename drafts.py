@@ -50,6 +50,9 @@ def _n(x):
 
 def complaint(case, lang, case_hash, saved, employer=None, period=None):
     """The 7-line draft (plus the unsaved line when the case is not saved)."""
+    if case.get("intent") == "emergency_advance":   # the formal record of an advance request
+        import emergency
+        return emergency.record_draft(case, lang, case_hash)
     t = load_template()[_lang(lang)]
     days = case.get("days", 0)
     if _monthly(case):                             # a monthly case: the days worked, not the month count
@@ -99,6 +102,9 @@ MESSAGE = {
 
 
 def whatsapp_message(case, lang, case_hash=None):
+    if case.get("intent") == "emergency_advance":   # a request for money now, not a wage account
+        import emergency
+        return emergency.whatsapp(case, lang, case_hash)
     w = MESSAGE[_lang(lang)]
     f = format_inr
     if _monthly(case):                            # FIX C: the monthly wage, never days × a daily rate
@@ -201,7 +207,7 @@ CASE_LINES = {
                "week_days": "Days: {d} · Rate: {r}/week ({p}/day)", "month": "Month: {m} · Monthly wage: {r}",
                "months": "Months: {n} · Monthly wage: {r}", "month_days": "Days: {d} · Monthly wage: {r} ({p}/day)",
                "monthly": "Monthly wage", "weekly": "Weekly wage", "days": "days", "adv": "Advance",
-               "rec": "Received", "out": "Outstanding", "ot": "Overtime", "h": "h", "ded": "Deductions",
+               "rec": "Received", "out": "Outstanding", "ot": "Overtime", "h": "hrs", "ded": "Deductions",
                "earned": "Earned"},
     "hi": {"day": "दिन: {d} · रेट: {r}/दिन", "week": "हफ़्ते: {n} · रेट: {r}/हफ़्ता",
            "week_days": "दिन: {d} · रेट: {r}/हफ़्ता ({p}/दिन)", "month": "महीना: {m} · महीने की मज़दूरी: {r}",
@@ -225,6 +231,9 @@ def case_lines(case, lang):
     """(basis line, calculation line or None) for a saved case. Every figure is a stored one; nothing is
     recomputed except the plain products already in the sum (days × rate, hours × rate)."""
     import i18n
+    if case.get("intent") == "emergency_advance":
+        import emergency
+        return emergency.page_lines(case, lang)
     L = CASE_LINES[_lang(lang)]
     unit, scope = case.get("wage_unit") or "day", case.get("dispute_scope") or "day"
     days, rate = case.get("days") or 0, case.get("rate") or 0
@@ -232,9 +241,9 @@ def case_lines(case, lang):
     tail = [f"− {L['adv']} {format_inr(case.get('advance') or 0)}", f"− {L['rec']} {format_inr(case.get('payments') or 0)}",
             f"= {L['out']} {format_inr(case.get('outstanding') or 0)}"]
     extras = []
-    if case.get("overtime_hours"):
-        extras.append(f"+ {L['ot']} {case['overtime_hours']:g} {L['h']} × {format_inr(case.get('overtime_rate') or 0)}"
-                      if isinstance(case["overtime_hours"], (int, float)) else f"+ {L['ot']}")
+    if case.get("overtime_hours") and case.get("overtime_rate"):
+        h, r = case["overtime_hours"], case["overtime_rate"]
+        extras.append(f"+ {L['ot']}: {h:g} {L['h']} × {format_inr(r)} = {format_inr(round(h * r))}")
     if case.get("deductions"):
         extras.append(f"− {L['ded']} {format_inr(case['deductions'])}")
     if extras:
@@ -259,4 +268,7 @@ def case_lines(case, lang):
         return L["week_days"].format(d=days, r=format_inr(amount), p=format_inr(rate)), None
     if unit == "month":        # a stated partial month or a shorter period: the daily figure used
         return L["month_days"].format(d=days, r=format_inr(amount), p=format_inr(rate)), None
-    return L["day"].format(d=days, r=format_inr(rate)), None
+    basis = L["day"].format(d=days, r=format_inr(rate))
+    if extras:                 # overtime or deductions: the sum, line by line, down to Outstanding
+        return basis, " ".join([f"{days} × {format_inr(rate)} = {format_inr(days * rate)}", *extras, *tail])
+    return basis, None

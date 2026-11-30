@@ -454,6 +454,9 @@ def turn():
 
     reply, source, started = None, "rules", time.time()
     python_only = session["state"] in (conversation.FOLLOWUP, conversation.ASK_EXTRAS)
+    import emergency
+    if session.get("intent") == emergency.INTENT or (not session["facts"] and emergency.detect(text)):
+        python_only = True     # an emergency advance: amount and reason only, answered by Python
     session.pop("llm_error", None)
     if not scripted and agent_enabled() and not python_only and agent.handles(session, text):
         reply = agent.turn(session, text, log=app.logger)      # the tool-using agent (agent.py)
@@ -465,7 +468,9 @@ def turn():
         if decision:
             reply, source = conversation.step_policy(session, text, decision), "llm"
     if reply is None:   # no key, scripted demo, or the LLM failed: built-in rules
+        before = conversation.overwrite_snapshot(session)
         reply = conversation.step(session, text, conversation.local_extract)
+        conversation.guard_overwrite(session, before, text)
     guarded = session["turns"][-1].get("guarded", "-") if session["turns"] else "-"
     app.logger.info("turn %s state=%s text=%s action=%s guarded=%s in %.2fs", session["id"][:8], reply["state"],
                     source, reply.get("action", "-"), guarded, time.time() - started)

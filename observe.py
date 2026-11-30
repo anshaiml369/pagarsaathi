@@ -212,7 +212,8 @@ def extract(text, frame=None):
                     obs.append({"type": "rate", "value": val, "per": "hour", "range": rng,
                                 "overtime": bool(cw & OVERTIME or words & OVERTIME)})
                 else:
-                    obs.append({"type": "overtime_hours", "value": lo})
+                    obs.append({"type": "overtime_hours", "value": lo,
+                                **({"per": "week"} if is_weekly(clause) or is_weekly(t) else {})})
                 continue
             if nxt & DAY and (set(after[1:3]) & OVERTIME or (after[1:2] and after[1] in N("ka", "का") and
                                                              set(after[2:3]) & OVERTIME)):
@@ -317,6 +318,15 @@ def extract(text, frame=None):
         obs.append({"type": "payment", "value": 0, "ambiguous": False})
     obs += _context(text)
     return obs
+
+
+WEEKLY = re.compile(r"\b(?:har|every|per|each|a)\s+(?:hafte|hafta|week)\b|\bweekly\b|\bhafte\s+(?:mein|me|ke)\b"
+                    r"|हर\s+हफ़्ते|हर\s+हफ्ते|हफ़्ते\s+में|हफ्ते\s+में|दर\s+आठवड्याला|आठवड्याला|દર\s+અઠવાડિયે|અઠવાડિયે")
+
+
+def is_weekly(text):
+    """ "3 ghante har hafte", "3 hours every week": an amount said per week."""
+    return bool(WEEKLY.search((text or "").lower()))
 
 
 NOTHING_RECEIVED = re.compile(r"nothing (?:was |has been )?received|received nothing|(?:got|been paid) nothing so far"

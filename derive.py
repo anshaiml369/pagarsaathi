@@ -49,6 +49,13 @@ def monthly_plan(monthly, months=None, days_per_week=None, month=None):
             "count": months, "amount": round(monthly)}
 
 
+def monthly_overtime_hours(per_week, month=None, months=1):
+    """Overtime said per week, for a dispute that is a month: per week × weeks in the month (February 4.0,
+    others 4.3) × months. Returns (total hours, weeks used); the read-back says the assumption."""
+    weeks = weeks_in_month(month)
+    return round(per_week * weeks * (months or 1)), weeks
+
+
 def weekly_plan(weekly, weeks=None, days_per_week=None):
     """The weekly-wage case for whole weeks with no day count said: expected = weeks × weekly wage
     (no week -> day -> week conversion, which loses rupees: ₹5,000/6 × 6 = ₹4,998). Days a week are
