@@ -300,6 +300,9 @@ def respond(session, reply, scripted, heard=None, text_source="rules"):
         "reasked": reply.get("reasked", False),
         "needs_assistance": reply.get("needs_assistance", False),
         "facts": dict(session["facts"]),
+        # a monthly or full-week wage: the page labels the days and rate chips as months / monthly wage
+        "wage_plan": {k: v for k, v in (conversation.current_plan(session) or {}).items()
+                      if k in ("unit", "count", "amount", "month")} or None,
         "extras": dict(session.get("extras") or {}),
         "context_notes": list(session.get("context_notes", [])),
         "policy_source": policy_source,

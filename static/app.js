@@ -41,6 +41,7 @@
       escalate: 'शिकायत: मसौदा', share: 'यूनियन / कानूनी मदद', delete: 'केस डिलीट', safety: 'यह ऐप पैसे नहीं भेजती। सिर्फ़ हिसाब और मैसेज बनाती है।', thinking: 'सोच रहा हूँ…', draft: 'शिकायत का मसौदा (कॉपी करके समाधान पोर्टल पर दीजिए)',
       copy: 'कॉपी करें', copied: 'कॉपी हो गया', msg: 'ठेकेदार को मैसेज', send: 'WhatsApp पर भेजें', again: 'नया हिसाब', log: 'बातचीत',
       notes: 'आपने बताया', f_days: 'दिन', f_rate: 'रोज़', f_advance: 'एडवांस', f_payments: 'मिला', sent: 'भेजा गया',
+      f_months: 'महीने', f_monthly: 'मासिक', f_weeks: 'हफ़्ते', f_weekly: 'साप्ताहिक',
       reminder: 'ठेकेदार का वादा', followup: 'पिछला केस', beta: '' },
     mr: {
       err_heard: 'ऐकू आलं नाही, पुन्हा बोला.', err_empty: 'आधी Wispr Flow ने बोला किंवा लिहा, मग पुढे दाबा.',
@@ -59,6 +60,7 @@
       escalate: 'तक्रार: मसुदा', share: 'युनियन / कायदेशीर मदत', delete: 'केस डिलीट', safety: 'हे ॲप पैसे पाठवत नाही. फक्त हिशोब आणि मेसेज बनवते.', thinking: 'विचार करतोय…', draft: 'तक्रारीचा मसुदा (कॉपी करून समाधानवर द्या)',
       copy: 'कॉपी करा', copied: 'कॉपी झाले', msg: 'ठेकेदाराला मेसेज', send: 'व्हॉट्सॲपवर पाठवा', again: 'नवीन हिशोब', log: 'संवाद',
       notes: 'तुम्ही सांगितले', f_days: 'दिवस', f_rate: 'रोज', f_advance: 'ॲडव्हान्स', f_payments: 'मिळाले', sent: 'पाठवले',
+      f_months: 'महिने', f_monthly: 'मासिक', f_weeks: 'आठवडे', f_weekly: 'साप्ताहिक',
       reminder: 'ठेकेदाराचे वचन', followup: 'मागची केस', beta: '' },
     gu: {
       err_heard: 'સંભળાયું નહીં, ફરી બોલો.', err_empty: 'પહેલાં Wispr Flow થી બોલો કે લખો, પછી આગળ દબાવો.',
@@ -77,6 +79,7 @@
       escalate: 'ફરિયાદ: મુસદ્દો', share: 'યુનિયન / કાનૂની મદદ', delete: 'કેસ ડિલીટ', safety: 'આ એપ પૈસા મોકલતી નથી. ફક્ત હિસાબ અને મેસેજ બનાવે છે.', thinking: 'વિચારું છું…', draft: 'ફરિયાદનો મુસદ્દો (કૉપી કરીને સમાધાન પર આપો)',
       copy: 'કૉપી કરો', copied: 'કૉપી થયું', msg: 'ઠેકેદારને મેસેજ', send: 'વોટ્સએપ પર મોકલો', again: 'નવો હિસાબ', log: 'વાતચીત',
       notes: 'તમે કહ્યું', f_days: 'દિવસ', f_rate: 'રોજ', f_advance: 'એડવાન્સ', f_payments: 'મળ્યા', sent: 'મોકલ્યો',
+      f_months: 'મહિના', f_monthly: 'માસિક', f_weeks: 'અઠવાડિયા', f_weekly: 'સાપ્તાહિક',
       reminder: 'ઠેકેદારનું વચન', followup: 'ગયો કેસ', beta: '' },
     en: {
       err_heard: 'I could not hear that, please say it again.', err_empty: 'First speak or type with Wispr Flow, then press Continue.',
@@ -95,6 +98,7 @@
       escalate: 'Escalate: complaint draft', share: 'Union / legal aid', delete: 'Delete case', safety: 'This app does not send money. It only works out the sum and writes the message.', thinking: 'thinking…', draft: 'Complaint draft (copy it to SAMADHAN)',
       copy: 'Copy', copied: 'Copied', msg: 'Message to contractor', send: 'Send on WhatsApp', again: 'New calculation', log: 'Conversation',
       notes: 'You told us', f_days: 'Days', f_rate: 'Daily', f_advance: 'Advance', f_payments: 'Paid', sent: 'Sent',
+      f_months: 'Months', f_monthly: 'Monthly', f_weeks: 'Weeks', f_weekly: 'Weekly',
       reminder: "Contractor's promise", followup: 'Earlier case', beta: '', },
     bn: { tagline: 'মজুরির হিসাব, কণ্ঠে', start: 'শুরু করুন', continue: 'এগিয়ে যান', hisaab: 'হিসাব', baaki: 'বাকি',
       f_days: 'দিন', f_rate: 'রোজ', f_advance: 'অগ্রিম', f_payments: 'পেয়েছি', again: 'নতুন হিসাব', log: 'কথোপকথন',
@@ -409,6 +413,19 @@
     box.querySelector('b').textContent = (parsed.field === 'days' ? parsed.value : inr(parsed.value)) + (parsed.assumed ? '?' : '');
   }
 
+  // A monthly or full-week wage: the days and rate chips (and the edit fields) say months / monthly wage
+  // or weeks / weekly wage, never "Days 1 · Daily ₹10,000".
+  function setWageUnit(plan) {
+    const unit = plan && plan.unit;
+    const keys = unit === 'month' ? ['f_months', 'f_monthly'] : unit === 'week' ? ['f_weeks', 'f_weekly'] : ['f_days', 'f_rate'];
+    [['days', keys[0]], ['rate', keys[1]]].forEach(([field, key]) => {
+      document.querySelectorAll(`.fact[data-field="${field}"] span, .edit-field input[data-field="${field}"]`).forEach((n) => {
+        const label = n.tagName === 'INPUT' ? n.closest('label').querySelector('span') : n;
+        if (label && t(key)) { label.dataset.i18n = key; label.textContent = t(key); }
+      });
+    });
+  }
+
   function showFacts(facts) {      // the LLM can hear several facts in one sentence
     if (!facts) return;
     clearFacts();
@@ -562,6 +579,7 @@
     sessionId = data.session_id;
     if (saidText !== undefined) badge(bubble(saidText, 'worker', factTag(data.parsed)), INPUT_LABEL[data.input_source] || 'Typed');
     if (data.state === 'ASK_DAYS' && saidText !== undefined && last && last.state === 'CONFIRM') clearFacts();
+    setWageUnit(data.wage_plan);
     if (data.facts) showFacts(data.facts); else showFact(data.parsed);
     if (data.parsed && data.parsed.assumed) showFact(data.parsed);
     showNotes(data.context_notes);
