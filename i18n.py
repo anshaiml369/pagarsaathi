@@ -135,7 +135,7 @@ def _EN_LINES(c):
         c.STATES[c.ASK_PAYMENTS]["simpler"]: "Leaving out the advance, how many rupees have you received so far? If nothing, say no.",
         c.STATES[c.ASK_PAYMENTS]["example"]: "How many rupees have come into your hand for this work? If nothing, say nothing.",
         c.STATES[c.CONFIRM]["simpler"]: "Is all of this correct? Say yes or no.",
-        c.STATES[c.ASK_SEND]["simpler"]: "Which ones should I do? For example: all three, message and save, or only save.",
+        c.STATES[c.ASK_SEND]["simpler"]: "Which ones — message, complaint, save, or all three?",
         c.RESTART: "All right, let us start again. How many days did you work?",
         c.PREVIEW: "Here is the message. Check it, then press the Send on WhatsApp button.",
         c.NO_SEND: "All right, I will not send the message. Your account is on the screen.",
@@ -261,8 +261,48 @@ def localise(session, line, lang=None):
     return line, "hi"                     # Hindi, and the Hindi fallback for beta languages
 
 
+# ---------- money in the session language (BUG 3): every amount a worker sees or hears goes through here ----------
+# Digits (the lock allows them in every language) plus the currency word in the session language; the
+# session-language voice reads the digits, so screen and voice are always in the same language.
+_RUPEE = {"hi": "रुपये", "mr": "रुपये", "gu": "રૂપિયા", "en-mix": "rupees", "en": "rupees"}
+
+
+def format_money(amount, language="hi"):
+    """5000, "en-mix" -> "5000 rupees"; "mr" -> "5000 रुपये"; "gu" -> "5000 રૂપિયા". Beta languages: Hindi."""
+    return f"{int(amount)} {_RUPEE.get(language, _RUPEE['hi'])}"
+
+
+# BUG 2: the lines after the three actions, and the action errors, in every chosen language
+CLOSING = {
+    "all": {"hi": "धन्यवाद. तीनों काम हो गए.", "en-mix": "Thank you. All three actions are done.",
+            "mr": "धन्यवाद. तीनही कामं झाली.", "gu": "આભાર. ત્રણેય કામ થઈ ગયાં."},
+    "some": {"hi": "धन्यवाद. चुने हुए काम हो गए.", "en-mix": "Thank you. The chosen actions are done.",
+             "mr": "धन्यवाद. निवडलेली कामं झाली.", "gu": "આભાર. પસંદ કરેલાં કામ થઈ ગયાં."},
+}
+ACTION_ERRORS = {
+    "no_case": {"hi": "पहले हिसाब पूरा कीजिए।", "en-mix": "Finish the calculation first.",
+                "mr": "आधी हिशोब पूर्ण करा.", "gu": "પહેલાં હિસાબ પૂરો કરો."},
+    "not_found": {"hi": "यह केस नहीं मिला।", "en-mix": "This case was not found.",
+                  "mr": "ही केस सापडली नाही.", "gu": "આ કેસ મળ્યો નથી."},
+    "pick_one": {"hi": "कम से कम एक काम चुनिए।", "en-mix": "Pick at least one.",
+                 "mr": "किमान एक काम निवडा.", "gu": "ઓછામાં ઓછું એક કામ પસંદ કરો."},
+}
+
+
+def closing_line(done, asked, lang="hi"):
+    """The last line after /actions: only when every asked action worked."""
+    if not done or set(done) != set(asked):
+        return None
+    table = CLOSING["all" if len(done) == 3 else "some"]
+    return table.get(lang, table["hi"])
+
+
+def action_error(key, lang="hi"):
+    return ACTION_ERRORS[key].get(lang, ACTION_ERRORS[key]["hi"])
+
+
 def _inr(n):
-    return f"{n} रुपये"
+    return format_money(n, "mr")
 
 
 def readback_mr(f, offer_extras=False, extras=None):
@@ -270,7 +310,7 @@ def readback_mr(f, offer_extras=False, extras=None):
     paid = f"{_inr(f['payments'])} मिळाले" if f["payments"] else "आतापर्यंत काही मिळाले नाही"
     ex = ""
     if extras and extras.get("overtime_hours"):
-        ex += f", {extras['overtime_hours']} तास ओव्हरटाइम {extras['overtime_rate']} रुपये तास"
+        ex += f", {extras['overtime_hours']} तास ओव्हरटाइम {_inr(extras['overtime_rate'])} तास"
     if extras and extras.get("deductions"):
         ex += f", {_inr(extras['deductions'])} कपात"
     text = f"कन्फर्म करतो: {f['days']} दिवस, रोज {_inr(f['rate'])}, {adv}, {paid}{ex}. बरोबर आहे का?"
@@ -295,7 +335,7 @@ def result_mr(case):
 
 
 def _inr_gu(n):
-    return f"{n} રૂપિયા"
+    return format_money(n, "gu")
 
 
 def readback_gu(f, offer_extras=False, extras=None):
@@ -303,7 +343,7 @@ def readback_gu(f, offer_extras=False, extras=None):
     paid = f"{_inr_gu(f['payments'])} મળ્યા" if f["payments"] else "અત્યાર સુધી કંઈ મળ્યું નથી"
     ex = ""
     if extras and extras.get("overtime_hours"):
-        ex += f", {extras['overtime_hours']} કલાક ઓવરટાઇમ {extras['overtime_rate']} રૂપિયા કલાક"
+        ex += f", {extras['overtime_hours']} કલાક ઓવરટાઇમ {_inr_gu(extras['overtime_rate'])} કલાક"
     if extras and extras.get("deductions"):
         ex += f", {_inr_gu(extras['deductions'])} કપાત"
     text = f"કન્ફર્મ કરું છું: {f['days']} દિવસ, રોજ {_inr_gu(f['rate'])}, {adv}, {paid}{ex}. બરાબર છે?"
@@ -328,7 +368,7 @@ def result_gu(case):
 
 
 def _inr_en(n):
-    return f"{n} rupees"
+    return format_money(n, "en-mix")
 
 
 def readback_en(f, offer_extras=False, extras=None):
@@ -336,7 +376,7 @@ def readback_en(f, offer_extras=False, extras=None):
     paid = f"{_inr_en(f['payments'])} received" if f["payments"] else "nothing received so far"
     ex = ""
     if extras and extras.get("overtime_hours"):
-        ex += f", {extras['overtime_hours']} hours overtime at {extras['overtime_rate']} rupees an hour"
+        ex += f", {extras['overtime_hours']} hours overtime at {_inr_en(extras['overtime_rate'])} an hour"
     if extras and extras.get("deductions"):
         ex += f", {_inr_en(extras['deductions'])} deducted"
     text = f"Let me confirm: {f['days']} days, {_inr_en(f['rate'])} a day, {adv}, {paid}{ex}. Is that correct?"

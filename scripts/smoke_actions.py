@@ -71,12 +71,27 @@ def main(base, out_path, which="en-overtime", rules=False):
             log["session_id"] = data.get("session_id")
             time.sleep(0.6)
             log["turns"].append({"worker": text, "agent": data.get("agent_text"), "state": data.get("state"),
+                                 "speak_text": data.get("speak_text"), "voice_lang": data.get("voice_lang"),
                                  "text_source": data.get("text_source"), "agent_failure": data.get("agent_failure"),
                                  "facts": data.get("facts"), "extras": data.get("extras"),
                                  "outstanding": (data.get("case_data") or {}).get("outstanding")})
             dump(log, out_path)
+        time.sleep(2.0)                                # the card counts up to the amount
         log["outstanding_on_card"] = page.inner_text("#outstanding")
         log["message_box"] = page.input_value("#act-text")
+        if "--say-actions" in sys.argv:
+            # BUG 4: the worker says which actions, once; the boxes are ticked from that, never a menu
+            page.fill("#answer", "Do three of them")
+            with page.expect_response(lambda r: r.url.endswith("/turn"), timeout=60000) as resp:
+                page.click("#continue")
+            data = resp.value.json()
+            time.sleep(0.6)
+            log["say_actions"] = {"worker": "Do three of them", "agent": data.get("agent_text"),
+                                  "speak_text": data.get("speak_text"), "voice_lang": data.get("voice_lang"),
+                                  "actions_checked": data.get("actions_checked"),
+                                  "ticked_on_page": [b for b in ("message", "complaint", "save")
+                                                     if page.is_checked(f"#act-{b}")]}
+            dump(log, out_path)
         for box in ("#act-message", "#act-complaint", "#act-save"):
             page.check(box)
         log["popup_blocked_by_automation"] = False
@@ -95,6 +110,19 @@ def main(base, out_path, which="en-overtime", rules=False):
         time.sleep(1.0)
         log["status_lines"] = page.eval_on_selector_all("#act-status li", "els => els.map(e => e.textContent)")
         log["draft_on_page"] = page.inner_text("#draft") if page.is_visible("#draft") else None
+        # BUG 1: clipboard, then the worker comes back to the tab: the bar, then "Yes, sent"
+        log["clipboard_has_message"] = page.evaluate("() => navigator.clipboard.readText()") == log["message_box"].strip()
+        log["toast"] = page.inner_text("#toast-text")
+        page.evaluate("""() => { Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true });
+                                 document.dispatchEvent(new Event('visibilitychange')); }""")
+        page.wait_for_selector("#sent-bar", timeout=5000)
+        log["sent_bar"] = page.inner_text("#sent-bar")
+        with page.expect_response(lambda r: r.url.endswith("/mark-sent"), timeout=30000) as m:
+            page.click("#sent-yes")
+        log["mark_sent_status"] = m.value.status
+        page.wait_for_selector("#sent-marked", timeout=10000)
+        log["sent_marked"] = page.inner_text("#sent-marked")
+        page.screenshot(path=out_path.replace(".json", ".png"), full_page=True)
         page.goto(base + "/cases", wait_until="domcontentloaded")
         refs = page.eval_on_selector_all("article.case-row", "els => els.map(e => e.dataset.ref)")
         log["cases_refs"] = refs
@@ -107,8 +135,9 @@ def main(base, out_path, which="en-overtime", rules=False):
             log["case_page_outstanding"] = page.inner_text("dl.nums").split("\n")[-1]
         browser.close()
     dump(log, out_path)
-    print(json.dumps({k: log.get(k) for k in ("outstanding_on_card", "popup_blocked_by_automation", "popup_url",
-                                               "status_lines", "cases_refs", "case_page_hash16")},
+    print(json.dumps({k: log.get(k) for k in ("outstanding_on_card", "say_actions", "popup_blocked_by_automation",
+                                               "status_lines", "clipboard_has_message", "sent_bar", "sent_marked",
+                                               "cases_refs", "case_page_hash16")},
                      ensure_ascii=False, indent=1)[:3000])
 
 

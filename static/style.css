@@ -364,3 +364,9 @@ body:not(.choosing) #chooser { display: none; }
 .act-status { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 6px; }
 .act-status li { padding: 8px 12px; border-radius: var(--r-btn); background: var(--teal-tint); font-weight: 600; }
 .act-status li.fail { background: #fde8e8; color: #8a1c1c; }
+
+/* BUG 1: the one-tap "did you send it?" bar shown when the worker comes back from WhatsApp */
+.sent-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; padding: 12px;
+  border: var(--line); border-radius: 12px; }
+.sent-bar > span { flex: 1 1 100%; font-weight: 600; }
+.sent-bar .btn { flex: 1 1 auto; }

@@ -83,3 +83,33 @@ def test_english_a1_reaches_700_on_the_rules_path(cl):
     assert r["case_data"]["outstanding"] == 700 and r["case_data"]["days"] == 130, agent
     assert all(latin_ok(a) for a in agent), agent
     assert r["language"] == "en-mix"
+
+
+# ---------- BUG 2: a full English session, to the closing line, is Latin only ----------
+
+def test_full_english_session_to_the_closing_line_is_latin_only(cl):
+    r = cl.post("/turn", json={"language": "en-mix"}).get_json()
+    lines, sid = [r["agent_text"]], r["session_id"]
+    for text in ENGLISH_A1 + ["Do three of them"]:
+        r = cl.post("/turn", json={"session_id": sid, "text": text}).get_json()
+        lines.append(r["agent_text"])
+    d = cl.post("/actions", json={"session_id": sid, "actions": r["actions_checked"]}).get_json()
+    lines += [x["status"] for x in d["results"]] + [d["closing"]]
+    assert d["closing"] == "Thank you. All three actions are done."
+    bad = [x for x in lines if has(x, DEV) or has(x, GU)]
+    assert not bad, bad
+    assert all(language.hinglish_words(x) < 2 for x in lines), lines
+
+
+@pytest.mark.parametrize("lang,want", [("hi", "धन्यवाद. तीनों काम हो गए."), ("mr", "धन्यवाद. तीनही कामं झाली."),
+                                       ("gu", "આભાર. ત્રણેય કામ થઈ ગયાં."), ("en-mix", "Thank you. All three actions are done.")])
+def test_closing_line_in_each_language(lang, want):
+    assert i18n.closing_line(["save", "message", "complaint"], ["save", "message", "complaint"], lang) == want
+
+
+def test_a_hinglish_policy_line_never_reaches_an_english_worker():
+    import conversation as c
+    s = {"language": "en-mix", "language_locked": True}
+    assert language.hinglish_words("Agar aapko aage bhi madad chahiye to batayega.") >= 2
+    line, lang = c._mix(s, ("Agar aapko aage bhi madad chahiye to batayega. ",) * 2, c.STATES[c.ASK_SEND]["simpler"])
+    assert "madad" not in line[0] and line[0] == "Which ones — message, complaint, save, or all three?"

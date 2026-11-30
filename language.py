@@ -102,7 +102,11 @@ def mirror(text, current, current_script="roman"):
 
 
 _HINGLISH = _MARKERS["hi"] - {"the"} | _N("theek", "aapko", "aapne", "kitne", "kitna", "mila", "nahi", "hai", "koi",
-                                         "ab", "tak", "bataiye", "rupaye", "paisa", "kaam", "kiya", "aap")
+                                         "ab", "tak", "bataiye", "rupaye", "paisa", "kaam", "kiya", "aap",
+                                         # BUG 2: the live English session ended "Agar aapko aage bhi madad chahiye"
+                                         "agar", "madad", "chahiye", "chahie", "batayega", "bataiyega", "batayenge",
+                                         "aage", "zaroorat", "jaroorat", "dijiye", "kijiye", "sakte", "dhanyavaad",
+                                         "shukriya", "bhej", "diya", "gaya", "hoga", "karenge")
 
 
 def hinglish_words(text):

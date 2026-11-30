@@ -114,25 +114,37 @@
     act_save: 'केस सेव करना है', do_it: 'कर दीजिए', act_hint: 'एक से ज़्यादा चुन सकते हैं।',
     act_none: 'कम से कम एक काम चुनिए।', wa_opened: 'WhatsApp खुल गया', wa_blocked: 'WhatsApp नहीं खुला: ब्राउज़र ने नया टैब रोका। मैसेज कॉपी करके भेजिए।',
     see_cases: 'मेरे केस देखिए', helpline: 'इंडिया लेबरलाइन (टोल-फ़्री)', samadhan: 'समाधान पोर्टल', built: 'Wispr Flow से बना', demo: 'डेमो',
-    wa_copy: 'यह मैसेज कॉपी करके WhatsApp पर भेजिए:' });
+    wa_copy: 'यह मैसेज कॉपी करके WhatsApp पर भेजिए:',
+    wa_copied: 'मैसेज कॉपी हो गया — ज़रूरत हो तो WhatsApp में पेस्ट कर सकते हैं।',
+    sent_q: 'क्या आपने WhatsApp पर मैसेज भेज दिया?', sent_yes: 'हाँ, भेज दिया', sent_no: 'नहीं, कॉपी करो',
+    sent_marked: 'भेजा गया: {time}. केस नंबर: {ref}.' });
   Object.assign(UI.mr, { lang_link: 'भाषा', my_cases: 'माझ्या केस', act_title: 'आता काय करायचं?',
     act_message: 'व्हॉट्सॲप मेसेज पाठवायचा आहे', act_complaint: 'तक्रारीचा मसुदा बनवायचा आहे (कामगार आयुक्त / लेबरलाइन)',
     act_save: 'केस सेव्ह करायची आहे', do_it: 'करून द्या', act_hint: 'एकापेक्षा जास्त निवडू शकता.',
     act_none: 'किमान एक काम निवडा.', wa_opened: 'व्हॉट्सॲप उघडलं', wa_blocked: 'व्हॉट्सॲप उघडलं नाही: ब्राउझरने नवीन टॅब थांबवला. मेसेज कॉपी करून पाठवा.',
     see_cases: 'माझ्या केस बघा', helpline: 'इंडिया लेबरलाइन (टोल-फ्री)', samadhan: 'समाधान पोर्टल', built: 'Wispr Flow ने बनवले', demo: 'डेमो',
-    wa_copy: 'हा मेसेज कॉपी करून WhatsApp वर पाठवा:' });
+    wa_copy: 'हा मेसेज कॉपी करून WhatsApp वर पाठवा:',
+    wa_copied: 'मेसेज कॉपी झाला — गरज असेल तर WhatsApp मध्ये पेस्ट करू शकता.',
+    sent_q: 'तुम्ही WhatsApp वर मेसेज पाठवला का?', sent_yes: 'हो, पाठवला', sent_no: 'नाही, पुन्हा कॉपी करा',
+    sent_marked: 'पाठवला: {time}. केस नंबर: {ref}.' });
   Object.assign(UI.gu, { lang_link: 'ભાષા', my_cases: 'મારા કેસ', act_title: 'હવે શું કરવું છે?',
     act_message: 'વોટ્સએપ મેસેજ મોકલવો છે', act_complaint: 'ફરિયાદનો મુસદ્દો બનાવવો છે (શ્રમ કમિશનર / લેબરલાઇન)',
     act_save: 'કેસ સેવ કરવો છે', do_it: 'કરી આપો', act_hint: 'એકથી વધુ પસંદ કરી શકો.',
     act_none: 'ઓછામાં ઓછું એક કામ પસંદ કરો.', wa_opened: 'વોટ્સએપ ખૂલ્યું', wa_blocked: 'વોટ્સએપ ન ખૂલ્યું: બ્રાઉઝરે નવું ટેબ રોક્યું. મેસેજ કૉપી કરીને મોકલો.',
     see_cases: 'મારા કેસ જુઓ', helpline: 'ઇન્ડિયા લેબરલાઇન (ટોલ-ફ્રી)', samadhan: 'સમાધાન પોર્ટલ', built: 'Wispr Flow થી બનેલું', demo: 'ડેમો',
-    wa_copy: 'આ મેસેજ કૉપી કરીને WhatsApp પર મોકલો:' });
+    wa_copy: 'આ મેસેજ કૉપી કરીને WhatsApp પર મોકલો:',
+    wa_copied: 'મેસેજ કૉપી થઈ ગયો — જરૂર હોય તો WhatsApp માં પેસ્ટ કરી શકો.',
+    sent_q: 'તમે WhatsApp પર મેસેજ મોકલ્યો?', sent_yes: 'હા, મોકલ્યો', sent_no: 'ના, ફરી કૉપી કરો',
+    sent_marked: 'મોકલ્યો: {time}. કેસ નંબર: {ref}.' });
   Object.assign(UI.en, { lang_link: 'Language', my_cases: 'My cases', act_title: 'What do you want done?',
     act_message: 'Send a WhatsApp message', act_complaint: 'Make a complaint draft (labour commissioner / India Labourline)',
     act_save: 'Save the case', do_it: 'Do it', act_hint: 'You can pick more than one.',
     act_none: 'Pick at least one.', wa_opened: 'WhatsApp opened', wa_blocked: 'WhatsApp did not open: the browser blocked the new tab. Copy the message and send it.',
     see_cases: 'See my cases', helpline: 'India Labourline (toll-free)', samadhan: 'SAMADHAN portal', built: 'Built with Wispr Flow', demo: 'Demo',
-    wa_copy: 'Copy this message and send it on WhatsApp:' });
+    wa_copy: 'Copy this message and send it on WhatsApp:',
+    wa_copied: 'Message copied — you can paste it in WhatsApp if needed.',
+    sent_q: 'Did you send the message on WhatsApp?', sent_yes: 'Yes, sent', sent_no: 'No, copy it again',
+    sent_marked: 'Marked as sent at {time}. Case ID: {ref}.' });
   UI['en-mix'] = UI.en;
   const BETA = new Set(['bho', 'bn', 'ta', 'te']);
   const BETA_NOTE = 'Beta: the agent replies in your language, but the read-back and the result are in Hindi.';
@@ -838,6 +850,57 @@
     if (link) { const a = document.createElement('a'); a.href = link.href; a.textContent = ' · ' + link.text; li.append(a); }
     $('act-status').append(li);
   }
+  // ---------- BUG 1: WhatsApp goes back to its chat list after Send, not to the chat. So the message is
+  // copied first, and when the worker comes back to this tab a one-tap bar asks whether it was sent.
+  let waTapAt = 0;
+  let waMessage = '';
+  function copyText(text) {
+    const legacy = () => {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.append(ta); ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch { ok = false; }
+      ta.remove();
+      return ok;
+    };
+    window.__waCopied = text;                                  // read by the automated test
+    return (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => true, legacy);
+  }
+  function showSentBar() {
+    let bar = $('sent-bar');
+    if (bar) return;
+    bar = document.createElement('div');
+    bar.id = 'sent-bar'; bar.className = 'sent-bar'; bar.setAttribute('role', 'status');
+    const q = document.createElement('span'); q.textContent = t('sent_q');
+    const yes = document.createElement('button'); yes.type = 'button'; yes.id = 'sent-yes'; yes.className = 'btn btn-primary'; yes.textContent = t('sent_yes');
+    const no = document.createElement('button'); no.type = 'button'; no.id = 'sent-no'; no.className = 'btn btn-ghost'; no.textContent = t('sent_no');
+    bar.append(q, yes, no);
+    $('act-status').after(bar);
+    yes.addEventListener('click', async () => {
+      yes.disabled = true;
+      let m;
+      try { m = await postJSON('/mark-sent', { session_id: sessionId }); } catch { m = { error: t('err_server') }; }
+      if (m.error || !m.sent_at) { yes.disabled = false; showError(m.error || t('err_server')); return; }
+      const at = new Date(m.sent_at);
+      const time = isNaN(at) ? m.sent_at : at.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      bar.replaceChildren(Object.assign(document.createElement('span'), {
+        id: 'sent-marked', textContent: t('sent_marked').replace('{time}', time).replace('{ref}', m.case_ref || '') }));
+      waTapAt = 0;
+      if (last) renderAudit({ ...last, sent_at: m.sent_at });
+    });
+    no.addEventListener('click', () => {
+      copyText(waMessage).then(() => showToast(t('wa_copied')));
+      $('wa-fallback-text').textContent = waMessage;
+      show($('wa-fallback'), true);
+      bar.remove();
+      waTapAt = Date.now();                                    // back again later: ask again
+    });
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && waTapAt && Date.now() - waTapAt < 5 * 60 * 1000) showSentBar();
+  });
+
   $('do-it').addEventListener('click', async () => {
     const picked = Object.entries(acts).filter(([, c]) => c.checked).map(([a]) => a);
     const err = $('act-error');
@@ -853,6 +916,10 @@
     const pending = postJSON('/actions', { session_id: sessionId, actions: picked, message: $('act-text').value });
     let opened = null;
     if (waUrl) {
+      waMessage = message;
+      waTapAt = Date.now();
+      copyText(message).then((ok) => { if (ok) showToast(t('wa_copied')); });
+      const old = $('sent-bar'); if (old) old.remove();
       opened = window.open(waUrl, '_blank');
       window.__waPopup = { url: waUrl, opened: !!opened };      // read by the automated smoke test
       if (!opened) {
@@ -868,11 +935,9 @@
     if (d.error) { err.textContent = d.error; show(err, true); return; }
     for (const r of d.results) {
       if (r.action === 'message' && r.ok) {
-        if (opened) {
-          statusLine(t('wa_opened'), true);
-          // only now, with the tab really open, is the saved case marked as sent
-          postJSON('/mark-sent', { session_id: sessionId }).then((m) => { if (m.sent_at) renderAudit({ ...last, ...d, sent_at: m.sent_at }); }).catch(() => {});
-        } else statusLine(t('wa_blocked'), false);
+        // not marked as sent here: only the worker's "Yes, sent" on the return bar marks it (BUG 1)
+        if (opened) statusLine(t('wa_opened'), true);
+        else statusLine(t('wa_blocked'), false);
       } else if (r.action === 'save' && r.ok) {
         statusLine(r.status, true, { href: '/cases', text: t('see_cases') });
       } else {
@@ -880,6 +945,7 @@
       }
     }
     if (d.escalation_draft) showDraft(d.escalation_draft);
+    if (d.closing) { statusLine(d.closing, true); setQuestion(d.closing); }   // BUG 2: in the session language
     renderAudit({ ...last, ...d });
     if (d.case_hash_short) {
       try { localStorage.setItem('ps_last_case', JSON.stringify({ session_id: sessionId, at: Date.now() })); } catch { /* storage blocked */ }

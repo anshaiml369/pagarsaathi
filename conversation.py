@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 import audit
 import derive
 import observe
-from i18n import (confirm_line_local, localise, readback_en, readback_gu, readback_mr, result_en, result_gu,
+from i18n import (format_money, confirm_line_local, localise, readback_en, readback_gu, readback_mr, result_en, result_gu,
                   result_mr, said_local)
 
 from hinglish_numbers import amount_groups, parse_amounts, parse_yes_no, says_none, says_nothing, to_words, tokens
@@ -175,22 +175,22 @@ def readback(f, lang="hi", offer_extras=False, extras=None):
         return readback_gu(f, offer_extras, extras)
     if lang == "en-mix":
         return readback_en(f, offer_extras, extras)
-    adv = (f"{to_words(f['advance'])} advance", f"{f['advance']} रुपये एडवांस") if f["advance"] else \
+    adv = (f"{to_words(f['advance'])} advance", f"{format_money(f['advance'])} एडवांस") if f["advance"] else \
           ("koi advance nahi", "कोई एडवांस नहीं")
-    paid = (f"{to_words(f['payments'])} paid", f"{f['payments']} रुपये मिले") if f["payments"] else \
+    paid = (f"{to_words(f['payments'])} paid", f"{format_money(f['payments'])} मिले") if f["payments"] else \
            ("abhi tak kuch nahi mila", "अब तक कुछ नहीं मिला")
     ex_s, ex_h = "", ""
     if extras and extras.get("overtime_hours"):
         ex_s += f", {to_words(extras['overtime_hours'])} ghante overtime {to_words(extras['overtime_rate'])} ke rate se"
-        ex_h += f", {extras['overtime_hours']} घंटे ओवरटाइम {extras['overtime_rate']} रुपये घंटा"
+        ex_h += f", {extras['overtime_hours']} घंटे ओवरटाइम {format_money(extras['overtime_rate'])} घंटा"
     if extras and extras.get("deductions"):
         ex_s += f", {to_words(extras['deductions'])} katauti"
-        ex_h += f", {extras['deductions']} रुपये कटौती"
+        ex_h += f", {format_money(extras['deductions'])} कटौती"
     if extras and extras.get("bonus"):
         ex_s += f", {to_words(extras['bonus'])} bonus"
-        ex_h += f", {extras['bonus']} रुपये बोनस"
+        ex_h += f", {format_money(extras['bonus'])} बोनस"
     line = (f"Confirm karta hoon: {to_words(f['days'])} din, {to_words(f['rate'])} roz, {adv[0]}, {paid[0]}{ex_s}. Sahi hai?",
-            f"कन्फ़र्म करता हूँ: {f['days']} दिन, {f['rate']} रुपये रोज़, {adv[1]}, {paid[1]}{ex_h}। सही है?")
+            f"कन्फ़र्म करता हूँ: {f['days']} दिन, {format_money(f['rate'])} रोज़, {adv[1]}, {paid[1]}{ex_h}। सही है?")
     if offer_extras:
         line = _join(line, (" Overtime ya katauti thi to woh bhi bataiye.", " ओवरटाइम या कटौती थी तो वह भी बताइए।"))
     return line
@@ -205,11 +205,11 @@ def result_line(case, lang="hi"):
     if lang == "en-mix":
         return result_en(case)
     shown = [f"Kul kamaai {to_words(case['expected'])}."]
-    spoken = [f"कुल कमाई {case['expected']} रुपये।"]
+    spoken = [f"कुल कमाई {format_money(case['expected'])}।"]
     if case["received"]:
         shown.append(f"Advance {to_words(case['advance'])}, ab tak mila {to_words(case['payments'])}, "
                      f"kul mila {to_words(case['received'])}.")
-        spoken.append(f"एडवांस {case['advance']} रुपये, अब तक मिला {case['payments']} रुपये, कुल मिला {case['received']} रुपये।")
+        spoken.append(f"एडवांस {format_money(case['advance'])}, अब तक मिला {format_money(case['payments'])}, कुल मिला {format_money(case['received'])}।")
     else:
         shown.append("Abhi tak kuch nahi mila.")
         spoken.append("अभी तक कुछ नहीं मिला।")
@@ -218,7 +218,7 @@ def result_line(case, lang="hi"):
         spoken.append("हिसाब के हिसाब से कोई पैसा बाकी नहीं है। केस सेव हो गया।")
     else:
         shown.append(f"Baaki {to_words(case['outstanding'])} rupaye. {CHOICES[0]}")
-        spoken.append(f"बाकी {case['outstanding']} रुपये। {CHOICES[1]}")
+        spoken.append(f"बाकी {format_money(case['outstanding'])}। {CHOICES[1]}")
     return (" ".join(shown), " ".join(spoken))
 
 
@@ -347,6 +347,10 @@ def _step_core(session, text, extract):
 
     if state == ASK_SEND:
         picked = parse_actions(text)
+        if not picked and wants_none(text):
+            session["actions_checked"] = []
+            lang = session.get("language", "hi")
+            return _reply(session, none_line(lang), line_lang=lang, actions_checked=[])
         if not picked:
             session["failures"] += 1
             return _reply(session, STATES[ASK_SEND]["simpler"], reasked=True)
@@ -549,6 +553,8 @@ def _mix(session, llm, py):
     if lang in BETA_FIXED_HINDI:          # beta: never one reply in two voices; the fixed line wins
         return py, None
     if lang in ("mr", "gu", "en-mix"):
+        if not _llm_ok(session, llm):     # BUG 2: a mixed LLM line is dropped; Python's fixed line stays
+            return localise(session, py)[0], lang
         return _join(llm, localise(session, py)[0]), lang
     return _join(llm, py), None
 
@@ -763,17 +769,27 @@ def _step_policy_core(session, text, decision):
         return _policy_reask(session, line, STATES[CONFIRM]["simpler"], extra)
 
     if state == ASK_SEND:
-        if parse_actions(text):            # Python reads which actions were asked for, never the LLM
+        if parse_actions(text) or wants_none(text):   # Python reads which actions were asked for, never the LLM
             return _step_core(_undo_turn(session), text, lambda *a: None)
-        return _policy_reask(session, line, STATES[ASK_SEND]["simpler"], extra)
+        session["failures"] += 1           # unclear: ask once, Python's line ("Which ones — ...?"), not a menu
+        return _reply(session, STATES[ASK_SEND]["simpler"], reasked=True, **extra)
 
     if state == SHOW_PREVIEW:
         return _reply(session, PREVIEW)
     return _reply(session, DONE_LINE)
 
 
+def _llm_ok(session, line):
+    """The policy's line keeps the chosen language (lock.violates: script share, and Hinglish in English)."""
+    import lock
+    lang = session.get("language", "hi")
+    if not line or not session.get("language_locked") or lang not in lock.TEMPLATE or lang == "hi":
+        return True
+    return not lock.violates(line[0], lang)
+
+
 def _policy_reask(session, line, reask, extra):
-    if line and _ends_with_question(line):
+    if line and _ends_with_question(line) and _llm_ok(session, line):
         return _reply(session, line, line_lang=_llm_lang(session), reasked=True, **extra)
     joined, lang = _mix(session, _space(line), reask)
     return _reply(session, joined, line_lang=lang, reasked=True, **extra)
@@ -854,8 +870,31 @@ _ACTION_WORDS = {
     "complaint": _CHOICE_WORDS["escalate"] | {"draft", "ड्राफ़्ट", "ड्राफ्ट", "ફરિયાદ", "complain", "fariyad"},
 }
 _ALL_WORDS = {"teeno", "teenon", "tino", "tinon", "teeno", "sab", "sabhi", "saare", "sare", "all", "everything",
+              "three", "teen", "तीन", "ત્રણ",
               "तीनों", "तीनो", "सब", "सभी", "सारे", "तिन्ही", "सगळे", "सगळं", "ત્રણેય", "બધું", "બધા"}
 _NOT_WORDS = {"nahi", "nahin", "mat", "no", "not", "don't", "dont", "नहीं", "नही", "मत", "नको", "नाही", "ના", "નહીં"}
+
+
+_NONE_WORDS = {"none", "nothing", "neither"}
+_NONE_PHRASES = ("kuch nahi", "kuch nahin", "कुछ नहीं", "काही नको", "काहीच नको", "काही नाही", "કંઈ નહીં", "કશું નહીં")
+
+
+def wants_none(text):
+    """ "none" / "nothing" / "kuch nahi": the worker wants no action (tick nothing, do not ask again)."""
+    low = unicodedata.normalize("NFC", (text or "").lower())
+    return bool(set(tokens(text)) & _NONE_WORDS) or any(p in low for p in _NONE_PHRASES)
+
+
+NONE_LINE = {"hi": ("Theek hai, kuch nahi chuna. Chahein to khud tick kar sakte hain.",
+                    "ठीक है, कुछ नहीं चुना। चाहें तो ख़ुद टिक कर सकते हैं।"),
+             "en-mix": "All right, nothing ticked. You can tick a box yourself.",
+             "mr": "ठीक आहे, काहीही निवडलं नाही. हवं तर स्वतः टिक करा.",
+             "gu": "ઠીક છે, કંઈ પસંદ કર્યું નથી. જોઈએ તો જાતે ટિક કરો."}
+
+
+def none_line(lang="hi"):
+    t = NONE_LINE.get(lang, NONE_LINE["hi"])
+    return t if isinstance(t, tuple) else (t, t)
 
 
 def parse_actions(text):
@@ -874,7 +913,7 @@ def parse_actions(text):
 
 ACTION_NAMES = {"hi": {"save": ("case save", "केस सेव"), "message": ("WhatsApp message", "व्हाट्सऐप मैसेज"),
                        "complaint": ("shikayat ka draft", "शिकायत का ड्राफ़्ट")},
-                "en-mix": {"save": "save the case", "message": "WhatsApp message", "complaint": "complaint draft"},
+                "en-mix": {"save": "save", "message": "message", "complaint": "complaint"},
                 "mr": {"save": "केस सेव्ह", "message": "व्हॉट्सॲप मेसेज", "complaint": "तक्रारीचा मसुदा"},
                 "gu": {"save": "કેસ સેવ", "message": "વોટ્સએપ મેસેજ", "complaint": "ફરિયાદનો મુસદ્દો"}}
 
@@ -883,7 +922,7 @@ def actions_line(picked, lang="hi"):
     """ "Theek hai, chuna: case save, WhatsApp message. Ab Kar dijiye dabaiye." in the session language."""
     names = ACTION_NAMES.get(lang, ACTION_NAMES["hi"])
     if lang == "en-mix":
-        t = f"All right, ticked: {', '.join(names[a] for a in picked)}. Now press Do it."
+        t = f"Ticked: {', '.join(names[a] for a in ('message', 'complaint', 'save') if a in picked)}. Press Do it."
         return (t, t)
     if lang == "mr":
         t = f"ठीक आहे, निवडलं: {', '.join(names[a] for a in picked)}. आता करून द्या दाबा."

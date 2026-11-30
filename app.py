@@ -28,6 +28,7 @@ import conversation
 import database
 import drafts
 import language
+import i18n
 import lock
 import languages
 import sarvam_tts
@@ -210,6 +211,11 @@ def respond(session, reply, scripted, heard=None, text_source="rules"):
     if reply.get("followup") and session.get("followup_of"):
         database.add_followup(session["followup_of"], reply["followup"], reply.get("commitment_date"))
     lang = reply.get("line_lang") or "hi"
+    held = session.get("language", "hi")
+    if session.get("language_locked") and held in ("en-mix", "mr", "gu"):
+        # BUG 3: a chosen language is shown AND spoken in that language, by that language's voice
+        lang = held
+        reply["speak_text"] = reply["agent_text"]
     if lang == "hi" and session.get("language") == "hi" and session.get("hi_script") == "deva":
         reply["agent_text"] = reply["speak_text"]            # Hindi is held in Devanagari: show the Devanagari line
         session["last_agent_text"] = reply["agent_text"]
@@ -509,10 +515,16 @@ def mark_sent_route():
     session = get_session(data.get("session_id"))
     if session is not None and session["state"] == conversation.SHOW_PREVIEW:
         return mark_sent_reply(session, data.get("mode", "") == "scripted")
-    # the checklist opened WhatsApp, or a saved case from an earlier visit: store the time on the saved row
+    # BUG 1: the worker tapped "Yes, sent" on the return bar (WhatsApp itself goes back to its chat
+    # list, so this tap is the proof). Saved case: stored on the row; unsaved: kept on the session.
     at = database.mark_sent(str(data.get("session_id") or ""))
+    lang = (session or {}).get("language") or data.get("language") or "hi"
+    if session is not None and session.get("case"):
+        at = session["sent_at"] = at or database.now_iso()
+        ref = session.get("reference_id") or (session.get("case_hash") or session.get("case_hash_used") or "")[:12]
+        return jsonify({"session_id": session["id"], "sent_at": at, "case_ref": ref})
     return (jsonify({"session_id": data.get("session_id"), "sent_at": at}) if at
-            else (jsonify({"error": "Yeh case nahi mila."}), 404))
+            else (jsonify({"error": i18n.action_error("not_found", lang)}), 404))
 
 
 @app.route("/edit", methods=["POST"])
@@ -597,14 +609,14 @@ def actions_route():
     one sealed when the worker confirmed the numbers, so message, draft and saved row always agree."""
     data = _json()
     session = get_session(data.get("session_id"))
+    lang = (session or {}).get("language") or data.get("language") or "hi"
     if session is None or not session.get("case"):
-        return jsonify({"error": "Pehle hisaab poora kijiye."}), 404
+        return jsonify({"error": i18n.action_error("no_case", lang)}), 404
     if session.get("owner") and session["owner"] != g.owner:
-        return jsonify({"error": "Yeh case nahi mila."}), 404
+        return jsonify({"error": i18n.action_error("not_found", lang)}), 404
     asked = [a for a in conversation.ACTIONS if a in (data.get("actions") or [])]
     if not asked:
-        return jsonify({"error": "Kam se kam ek kaam chuniye."}), 400
-    lang = session.get("language", "hi")
+        return jsonify({"error": i18n.action_error("pick_one", lang)}), 400
     words = drafts.STATUS.get(lang, drafts.STATUS["hi"])
     source = "llm" if session.get("ledger") else "fallback"
     case_hash = session.get("case_hash") or current_seal(session, source)[1]
@@ -640,6 +652,9 @@ def actions_route():
         database.record_actions(session["id"], done, out.get("message"), out.get("escalation_draft"))
     session["actions_done"] = done
     row = database.get_case(session["id"])
+    out["closing"] = i18n.closing_line(done, asked, lang)       # BUG 2: in the session language, never Hinglish
+    out["case_ref"] = session.get("reference_id") or (out["case_hash_used"] or "")[:12]
+    session["case_hash_used"] = out["case_hash_used"]          # the unsaved case's ID for "Yes, sent"
     return jsonify({"session_id": session["id"], "results": results, **out,
                     "reference_id": session.get("reference_id"), "cases_url": "/cases", **_case_view(row)})
 

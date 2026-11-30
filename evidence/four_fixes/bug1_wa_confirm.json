@@ -1,0 +1,32 @@
+{
+  "en-mix": {
+    "reached_actions": true,
+    "outstanding": "₹608",
+    "clipboard_has_message": true,
+    "toast": "Message copied — you can paste it in WhatsApp if needed.",
+    "bar": "Did you send the message on WhatsApp?\nYes, sent\nNo, copy it again",
+    "mark_sent_status": 200,
+    "marked": "Marked as sent at 01:51 PM. Case ID: 1bcab797e2a5."
+  },
+  "hi": {
+    "reached_actions": true,
+    "outstanding": "₹605",
+    "clipboard_has_message": true,
+    "toast": "मैसेज कॉपी हो गया — ज़रूरत हो तो WhatsApp में पेस्ट कर सकते हैं।",
+    "bar": "क्या आपने WhatsApp पर मैसेज भेज दिया?\nहाँ, भेज दिया\nनहीं, कॉपी करो"
+  },
+  "mr": {
+    "reached_actions": true,
+    "outstanding": "₹608",
+    "clipboard_has_message": true,
+    "toast": "मेसेज कॉपी झाला — गरज असेल तर WhatsApp मध्ये पेस्ट करू शकता.",
+    "bar": "तुम्ही WhatsApp वर मेसेज पाठवला का?\nहो, पाठवला\nनाही, पुन्हा कॉपी करा"
+  },
+  "gu": {
+    "reached_actions": true,
+    "outstanding": "₹609",
+    "clipboard_has_message": true,
+    "toast": "મેસેજ કૉપી થઈ ગયો — જરૂર હોય તો WhatsApp માં પેસ્ટ કરી શકો.",
+    "bar": "તમે WhatsApp પર મેસેજ મોકલ્યો?\nહા, મોકલ્યો\nના, ફરી કૉપી કરો"
+  }
+}

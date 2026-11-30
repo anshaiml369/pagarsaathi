@@ -34,6 +34,7 @@ import amount_model
 import conversation as c
 import derive
 import feedback
+import i18n
 import lock
 from hinglish_numbers import parse_amounts, parse_yes_no, says_nothing, tokens
 from wage_math import calculate_wages
@@ -217,7 +218,7 @@ def record_fact(session, text, args):
                 and e.get("entity", PRIMARY) == entity and e.get("status", "active") in ("active", "confirmed")
                 and (mentions <= 1 or q in _norm(e["quote"]) or _norm(e["quote"]) in q)]
         if twin:
-            return {"ok": True, "note": f"₹{value} from this sentence is already stored as the {other} "
+            return {"ok": True, "note": f"{i18n.format_money(value, 'en-mix')} from this sentence is already stored as the {other} "
                                         f"({twin[0]['id']}); not counted again as {kind}. Only if the worker said "
                                         f"a separate {kind} of the same amount, record it with separate=true. If nothing else was "
                                         f"received, record {kind} 0 with the worker's words"}

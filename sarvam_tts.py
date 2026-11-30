@@ -39,10 +39,10 @@ def spoken(text):
 
 
 # One verified speaker per language: each was checked by sending its audio of a test line
-# (including "700 rupaye") back through Saaras speech-to-text. Bhojpuri and code-mixed English
-# use the Hindi voice (no Bhojpuri voice; the Hindi one misheard Bhojpuri words in that check).
+# (including "700 rupaye") back through Saaras speech-to-text. Bhojpuri uses the Hindi voice (no
+# Bhojpuri voice). English uses the English voice, so an English session's amounts are never read in Hindi.
 VOICES = {
-    "hi": ("hi-IN", TTS_SPEAKER), "bho": ("hi-IN", TTS_SPEAKER), "en-mix": ("hi-IN", TTS_SPEAKER),
+    "hi": ("hi-IN", TTS_SPEAKER), "bho": ("hi-IN", TTS_SPEAKER), "en-mix": ("en-IN", "simran_en_conversation"),   # BUG 3: English is read by the English voice
     "mr": ("mr-IN", "nilesh_mr_conversation"),
     "bn": ("bn-IN", "arnab_bn_conversation"),
     "ta": ("ta-IN", "gokul_ta_narration"),

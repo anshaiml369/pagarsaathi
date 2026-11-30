@@ -98,3 +98,42 @@ def test_voice_ticks_boxes_python_decides(cl):
         r = cl.post("/turn", json={"session_id": sid, "text": text}).get_json()
         assert r["actions_checked"] == want and r["state"] == "ASK_SEND"
     assert database.get_case(sid) is None                          # words tick boxes; only Do it acts
+
+
+# ---------- BUG 4: the actions are ticked from the spoken intent, never offered as a menu ----------
+
+@pytest.mark.parametrize("said,want", [("Do three of them", ["save", "message", "complaint"]),
+                                       ("all three", ["save", "message", "complaint"]),
+                                       ("all of them", ["save", "message", "complaint"]),
+                                       ("everything", ["save", "message", "complaint"]),
+                                       ("save and message", ["save", "message"]),
+                                       ("message and complaint", ["message", "complaint"]),
+                                       ("Message and save", ["save", "message"]),
+                                       ("just save", ["save"]), ("Only save", ["save"])])
+def test_english_action_intents(said, want):
+    import conversation
+    assert conversation.parse_actions(said) == want
+
+
+def english_result(cl):
+    sid = cl.post("/turn", json={"language": "en-mix"}).get_json()["session_id"]
+    for text in ["I worked 5-6 months, 5 days a week.", "700 per day.", "No advance.", "90,300 received.", "Yes."]:
+        r = cl.post("/turn", json={"session_id": sid, "text": text}).get_json()
+    assert r["state"] == "ASK_SEND"
+    return sid
+
+
+@pytest.mark.parametrize("said,ticked,line", [
+    ("Do three of them", ["save", "message", "complaint"], "Ticked: message, complaint, save. Press Do it."),
+    ("Message and save", ["save", "message"], "Ticked: message, save. Press Do it."),
+    ("Only save", ["save"], "Ticked: save. Press Do it."),
+    ("None", [], "All right, nothing ticked. You can tick a box yourself."),
+    ("Hmm, what do you think?", None, "Which ones — message, complaint, save, or all three?")])
+def test_spoken_choice_ticks_boxes_without_a_menu(cl, monkeypatch, said, ticked, line):
+    monkeypatch.setattr(app_module, "OFFERED_CODES", {"hi", "mr", "gu", "en-mix"})
+    monkeypatch.setattr(app_module, "E2E_CODES", {"hi", "mr", "gu", "en-mix"})
+    sid = english_result(cl)
+    r = cl.post("/turn", json={"session_id": sid, "text": said}).get_json()
+    assert r["agent_text"] == line and r["actions_checked"] == ticked
+    if ticked is not None:
+        assert "Which" not in r["agent_text"] and "?" not in r["agent_text"]
