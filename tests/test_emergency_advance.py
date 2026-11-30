@@ -49,11 +49,11 @@ def test_emergency_advance_skips_days_and_rate_and_runs_all_three_actions(cl, la
     assert not any(agent._asks_total_days(s) or "per day" in s or "रोज़" in s for s in said)   # no days, no rate
     assert all(not lock.violates(s, lang) for s in said)                                    # the language lock
     case = r["case_data"]
-    assert case["intent"] == "emergency_advance" and case["requested_amount"] == 5000 and case["outstanding"] == 5000
+    assert case["intent"] == "advance_request" and case["requested_amount"] == 5000 and case["outstanding"] == 5000
     d = actions(cl, sid)
     assert all(x["ok"] for x in d["results"])
     row = database.get_case(sid)
-    assert row["intent"] == "emergency_advance" and row["requested_amount"] == 5000
+    assert row["intent"] == "advance_request" and row["requested_amount"] == 5000
     assert "₹5,000" in d["message"] and reason in d["message"] and row["case_hash"][:12] in d["message"]
     assert "1800 1800 999" in d["escalation_draft"] and row["case_hash"][:16] in d["escalation_draft"]
     assert d["reference_id"] in cl.get("/cases").get_data(as_text=True)

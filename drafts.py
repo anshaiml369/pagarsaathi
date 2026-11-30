@@ -50,7 +50,7 @@ def _n(x):
 
 def complaint(case, lang, case_hash, saved, employer=None, period=None):
     """The 7-line draft (plus the unsaved line when the case is not saved)."""
-    if case.get("intent") == "emergency_advance":   # the formal record of an advance request
+    if case.get("intent") == "advance_request":   # the formal record of an advance request
         import emergency
         return emergency.record_draft(case, lang, case_hash)
     t = load_template()[_lang(lang)]
@@ -102,7 +102,7 @@ MESSAGE = {
 
 
 def whatsapp_message(case, lang, case_hash=None):
-    if case.get("intent") == "emergency_advance":   # a request for money now, not a wage account
+    if case.get("intent") == "advance_request":   # a request for money now, not a wage account
         import emergency
         return emergency.whatsapp(case, lang, case_hash)
     w = MESSAGE[_lang(lang)]
@@ -231,7 +231,7 @@ def case_lines(case, lang):
     """(basis line, calculation line or None) for a saved case. Every figure is a stored one; nothing is
     recomputed except the plain products already in the sum (days × rate, hours × rate)."""
     import i18n
-    if case.get("intent") == "emergency_advance":
+    if case.get("intent") == "advance_request":
         import emergency
         return emergency.page_lines(case, lang)
     L = CASE_LINES[_lang(lang)]

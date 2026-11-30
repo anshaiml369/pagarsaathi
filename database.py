@@ -31,7 +31,7 @@ EXTRA_COLUMNS = {
     # how the wage was stated: day | week | month, the amount as said, the dispute period (day | week | month)
     # and the named month (1-12), so /case/<ref> shows "Monthly wage ₹10,000", never "Days 1, Rate ₹10,000"
     "wage_unit": "TEXT DEFAULT 'day'", "wage_amount": "INTEGER", "dispute_scope": "TEXT", "dispute_month": "INTEGER",
-    # an emergency advance request (intent "emergency_advance"); wage cases leave these empty
+    # an emergency advance request (intent "advance_request"); wage cases leave these empty
     "intent": "TEXT", "requested_amount": "INTEGER", "emergency_reason": "TEXT", "manager_name": "TEXT",
 }
 # The language each conversation was held in, written when the worker chooses it.

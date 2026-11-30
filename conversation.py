@@ -131,6 +131,7 @@ def new_session():
             # the frame the dialogue policy reads, beyond the four numbers
             "context_notes": [], "unresolved": [], "turn_count": 0, "misses": {},
             "language": "hi", "node_path": [START], "pending_conflict": None, "extras": {},
+            "intent": "wage_dispute",     # or "advance_request" (emergency.py) or "general_query" (worker_help.py)
             "extras_offered": False,
             # Phase 16: what the worker said (observations), what Python derived from it, what is unclear
             "observations": [], "canonical": {}, "derivation": {}, "ambiguity": [], "pending_derived": None,
@@ -839,6 +840,7 @@ def _undo_turn(session):
 def calculate(session):
     """CALCULATE → READ_RESULT inside one turn: Python does the maths, the agent reads every line."""
     _advance_to(session, CALCULATE)
+    session["intent"] = "wage_dispute"             # a calculation is always a wage account
     f, x = session["facts"], session.get("extras", {})
     plan = current_plan(session) or session.get("wage_plan")
     if plan and (f["days"], f["rate"]) != (plan["count"], plan["amount"]):
@@ -1529,7 +1531,8 @@ def weekly_overtime(session):
     x["overtime_hours"], x["ot_weeks"] = derive.monthly_overtime_hours(pw, scope[1], scope[0])
 
 
-OVERWRITE_GUARDED = (("extras", "overtime_hours"), ("extras", "overtime_rate"), ("facts", "rate"))
+OVERWRITE_GUARDED = (("extras", "overtime_hours"), ("extras", "overtime_rate"), ("facts", "rate"),
+                     ("emergency", "amount"))
 _CORRECTION_WORDS = re.compile(r"\b(?:nahi|nahin|nai|no|not|wrong|galat|incorrect)\b|नहीं|गलत|ग़लत|नाही|चुकीचं|चुकीचे|"
                                r"નહીં|નથી|ખોટું", re.I)
 
@@ -1541,7 +1544,9 @@ def guard_overwrite(session, before, text):
         return []
     restored = []
     for (where, key), old in zip(OVERWRITE_GUARDED, before):
-        box = session.setdefault(where, {})
+        box = session.get(where)
+        if box is None:
+            continue
         if old not in (None, 0, 1) and box.get(key) in (None, 1):
             box[key] = old
             restored.append(key)
@@ -1552,7 +1557,7 @@ def guard_overwrite(session, before, text):
 
 
 def overwrite_snapshot(session):
-    return [session.get(where, {}).get(key) for where, key in OVERWRITE_GUARDED]
+    return [(session.get(where) or {}).get(key) for where, key in OVERWRITE_GUARDED]
 
 
 def _sync_observations(session):
@@ -2166,11 +2171,33 @@ def emergency_step(session, text):
     return _post(session, text, _reply(session, emergency.line(lang, "confirm", em)), state)
 
 
+def general_step(session, text):
+    """A general employment question ("can my employer cut my pay for coming late?"): one short answer in the
+    session language and the offer to calculate or draft a message. The current step is not changed, so the
+    worker can carry on with the sum at any time; nothing is asked twice."""
+    import worker_help
+    state = session["state"]
+    if state not in (START, ASK_DAYS, ASK_RATE, ASK_ADVANCE, ASK_PAYMENTS) or session.get("intent") == "advance_request":
+        return None
+    key = worker_help.topic(text)
+    if key is None or any(o["type"] in FACT_TYPES for o in observe.extract(text)):
+        return None
+    if not session["facts"]:
+        session["intent"] = worker_help.INTENT
+    text = (text or "").strip()
+    record_turn(session, text, state, action="general_query")
+    return _post(session, text, _reply(session, worker_help.answer(session.get("language", "hi"), key),
+                                       action="general_query"), state)
+
+
 def step(session, text, extract):
     """One worker turn on the rules path. `extract(field, question, text)` -> {"field", "value", "confidence"}."""
     em = emergency_step(session, text)
     if em is not None:
         return em
+    gq = general_step(session, text)
+    if gq is not None:
+        return gq
     reply, state = _pre(session, text, None, policy=False)
     if reply is not None:
         return reply

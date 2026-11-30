@@ -11,10 +11,12 @@ from datetime import date
 from hinglish_numbers import parse_amounts
 from wage_math import format_inr
 
-INTENT = "emergency_advance"
+INTENT = "advance_request"           # next month's salary in advance, a medical emergency, an urgent loan
 LABOURLINE = "1800 1800 999"
 
 _REASONS = (
+    ("next_month", r"next month|agle mahine|agale mahine|aane wale mahine|अगले महीने|आने वाले महीने|"
+                   r"पुढच्या महिन्या|पुढील महिन्या|આવતા મહિને|આવતા મહિનાન|આગામી મહિન"),
     ("medical", r"medical|hospital|doctor|ilaa?j|aspata?al|operation|surgery|bee?mar|dawa|dawai|treatment|"
                 r"अस्पताल|इलाज|बीमार|दवा|दवाई|मेडिकल|ऑपरेशन|रुग्णालय|दवाखान|उपचार|आजारी|"
                 r"હોસ્પિટલ|દવાખાન|સારવાર|બીમાર|મેડિકલ|ઓપરેશન"),
@@ -23,7 +25,7 @@ _REASONS = (
     ("urgent", r"emergency|urgent|turant|zaroor|jaroor|इमरजेंसी|तुरंत|ज़रूरी|जरूरी|आणीबाणी|तातडी|"
                r"ઇમરજન્સી|તાત્કાલિક|જરૂરી"),
 )
-_ASK = re.compile(r"advance|loan|udh?aar|need|chahiye|chaahiye|request|borrow|de do|dedo|"
+_ASK = re.compile(r"advance|loan|udh?aar|need|want|chahiye|chaahiye|request|borrow|de do|dedo|"
                   r"एडवांस|उधार|लोन|चाहिए|ॲडव्हान्स|उसने|हवे|हवा|पाहिजे|एडव्हान्स|એડવાન્સ|ઉધાર|લોન|જોઈએ", re.I)
 # an advance already taken is part of a wage dispute ("ilaaj ke liye advance liya tha"), not a new request
 _PAST = re.compile(r"liya tha|liye the|li thi|took|had taken|लिया था|लिए थे|ली थी|घेतले|घेतला|લીધા|લીધું", re.I)
@@ -57,14 +59,14 @@ def manager_in(text):
 
 
 REASON = {
-    "en-mix": {"medical": "a medical emergency", "family": "a family emergency", "urgent": "an urgent expense"},
-    "hi-roman": {"medical": "medical emergency", "family": "parivaar ki emergency", "urgent": "zaroori kharche"},
-    "hi": {"medical": "मेडिकल इमरजेंसी", "family": "परिवार की इमरजेंसी", "urgent": "ज़रूरी खर्चे"},
-    "mr": {"medical": "वैद्यकीय आणीबाणी", "family": "कौटुंबिक आणीबाणी", "urgent": "तातडीचा खर्च"},
-    "gu": {"medical": "તબીબી કટોકટી", "family": "પારિવારિક કટોકટી", "urgent": "તાત્કાલિક ખર્ચ"},
+    "en-mix": {"next_month": "next month's salary", "medical": "a medical emergency", "family": "a family emergency", "urgent": "an urgent expense"},
+    "hi-roman": {"next_month": "agle mahine ki tankhwah", "medical": "medical emergency", "family": "parivaar ki emergency", "urgent": "zaroori kharche"},
+    "hi": {"next_month": "अगले महीने की तनख़्वाह", "medical": "मेडिकल इमरजेंसी", "family": "परिवार की इमरजेंसी", "urgent": "ज़रूरी खर्चे"},
+    "mr": {"next_month": "पुढच्या महिन्याचा पगार", "medical": "वैद्यकीय आणीबाणी", "family": "कौटुंबिक आणीबाणी", "urgent": "तातडीचा खर्च"},
+    "gu": {"next_month": "આવતા મહિનાનો પગાર", "medical": "તબીબી કટોકટી", "family": "પારિવારિક કટોકટી", "urgent": "તાત્કાલિક ખર્ચ"},
 }
 # the reason as a card or page value (no article)
-REASON_SHORT = {**REASON, "en-mix": {"medical": "medical emergency", "family": "family emergency",
+REASON_SHORT = {**REASON, "en-mix": {"next_month": "next month salary advance", "medical": "medical emergency", "family": "family emergency",
                                       "urgent": "urgent expense"}}
 
 LINES = {
@@ -125,14 +127,19 @@ def line(lang, key, em):
 def summary(em):
     """The case object. `outstanding` = the requested amount so the card and /cases show it as is."""
     a = int(em["amount"])
-    return {"intent": INTENT, "requested_amount": a, "emergency_reason": em.get("reason") or "urgent",
+    why = em.get("reason") or "urgent"
+    return {"intent": INTENT, "requested_amount": a, "request_reason": why, "emergency_reason": why,
             "manager_name": em.get("manager"), "days": 0, "rate": 0, "advance": 0, "payments": 0,
             "overtime_hours": 0, "overtime_rate": 0, "overtime": 0, "deductions": 0, "bonus": 0,
             "expected": a, "received": 0, "outstanding": a}
 
 
-CARD = {"en-mix": ("Requested advance", "Reason", "Requested"), "hi": ("माँगा गया एडवांस", "कारण", "माँग"),
+CARD = {"en-mix": ("Requested Advance", "Reason", "Requested"), "hi": ("माँगा गया एडवांस", "कारण", "माँग"),
         "mr": ("मागितलेला ॲडव्हान्स", "कारण", "मागणी"), "gu": ("માગેલો એડવાન્સ", "કારણ", "માગણી")}
+
+
+def _why(case):
+    return case.get("request_reason") or case.get("emergency_reason") or "urgent"
 
 
 def _code(lang):
@@ -142,7 +149,7 @@ def _code(lang):
 def breakdown(case, lang):
     lab, code = CARD[_code(lang)], _code(lang)
     return [{"label": lab[0], "math": "", "amount": format_inr(case["requested_amount"]), "icon": "rupee"},
-            {"label": lab[1], "math": "", "amount": REASON_SHORT[code][case["emergency_reason"]], "icon": "wallet"},
+            {"label": lab[1], "math": "", "amount": REASON_SHORT[code][_why(case)], "icon": "wallet"},
             {"label": lab[2], "math": "", "amount": format_inr(case["requested_amount"]), "total": True,
              "icon": "check"}]
 
@@ -153,7 +160,7 @@ def page_lines(case, lang):
     lab = {"en-mix": ("Requested Advance", "Reason"), "hi": ("माँगा गया एडवांस", "कारण"),
            "mr": ("मागितलेला ॲडव्हान्स", "कारण"), "gu": ("માગેલો એડવાન્સ", "કારણ")}[code]
     return (f"{lab[0]}: {format_inr(case.get('requested_amount') or case.get('outstanding') or 0)}",
-            f"{lab[1]}: {REASON_SHORT[code].get(case.get('emergency_reason') or 'urgent')}")
+            f"{lab[1]}: {REASON_SHORT[code][_why(case)]}")
 
 
 MESSAGE = {
@@ -173,7 +180,7 @@ def whatsapp(case, lang, case_hash=None):
     m = MESSAGE[code]
     n = f" {case['manager_name']}" if case.get("manager_name") else ""
     out = [m[0].format(n=n), m[1].format(a=format_inr(case["requested_amount"]),
-                                         r=REASON[code][case["emergency_reason"]]), m[2]]
+                                         r=REASON[code][_why(case)]), m[2]]
     if case_hash:
         out.append(m[3].format(h=case_hash[:12]))
     return "\n".join(out)
@@ -204,5 +211,5 @@ def record_draft(case, lang, case_hash=None):
     r = RECORD[code]
     who = r[7] + (f" {case['manager_name']}" if case.get("manager_name") else "")
     return "\n".join([r[0], r[1].format(a=format_inr(case["requested_amount"])),
-                      r[2].format(r=REASON_SHORT[code][case["emergency_reason"]]), r[3].format(who=who),
+                      r[2].format(r=REASON_SHORT[code][_why(case)]), r[3].format(who=who),
                       r[4].format(d=date.today().isoformat()), r[5].format(h=(case_hash or "—")[:16]), r[6]])

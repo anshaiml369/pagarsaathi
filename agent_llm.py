@@ -29,10 +29,14 @@ def _key(name):
 
 
 OPENAI_DEFAULT = "gpt-4.1"
-OPENROUTER_DEFAULT = "google/gemini-3.1-pro-preview"
+OPENROUTER_DEFAULT = "anthropic/claude-sonnet-5.5"
+OPENROUTER_FALLBACK = "google/gemini-4-hydrogen"    # tried after the default when OPENROUTER_MODEL is unset
+ANTHROPIC_DEFAULT = "claude-sonnet-5-5"
+ANTHROPIC_URL = "anthropic"                         # the direct Anthropic provider (official SDK, not HTTP)
 # an env var still holding an older default is treated as unset, so the upgraded default applies;
 # any other value is an explicit override and is kept
-OLD_DEFAULTS = {"gpt-4.1-mini", "gpt-4o-mini", "openai/gpt-4.1-mini", "openai/gpt-4o-mini"}
+OLD_DEFAULTS = {"gpt-4.1-mini", "gpt-4o-mini", "openai/gpt-4.1-mini", "openai/gpt-4o-mini",
+                "google/gemini-3.1-pro-preview"}
 
 
 def _model(var, default):
@@ -47,9 +51,21 @@ def providers():
         out.append(("https://api.openai.com/v1/chat/completions", _key("OPENAI_API_KEY"),
                     _model("OPENAI_MODEL", OPENAI_DEFAULT)))
     if _key("OPENROUTER_API_KEY"):
-        out.append(("https://openrouter.ai/api/v1/chat/completions", _key("OPENROUTER_API_KEY"),
-                    _model("OPENROUTER_MODEL", OPENROUTER_DEFAULT)))
+        url, model = "https://openrouter.ai/api/v1/chat/completions", _model("OPENROUTER_MODEL", OPENROUTER_DEFAULT)
+        out.append((url, _key("OPENROUTER_API_KEY"), model))
+        if model == OPENROUTER_DEFAULT:
+            out.append((url, _key("OPENROUTER_API_KEY"), OPENROUTER_FALLBACK))
+    if _key("ANTHROPIC_API_KEY") and _anthropic_sdk():
+        out.append((ANTHROPIC_URL, _key("ANTHROPIC_API_KEY"), _model("ANTHROPIC_MODEL", ANTHROPIC_DEFAULT)))
     return out
+
+
+def _anthropic_sdk():
+    try:
+        import anthropic  # noqa: F401
+        return True
+    except ImportError:
+        return False
 
 
 def enabled():
@@ -173,11 +189,31 @@ _POOL = concurrent.futures.ThreadPoolExecutor(max_workers=4)
 
 
 def _call(url, key, model, messages):
-    resp = httpx.post(url, headers={"Authorization": f"Bearer {key}"}, timeout=TIMEOUT_S,
-                      json={"model": model, "temperature": 0.4, "max_tokens": 400,
-                            "response_format": {"type": "json_object"}, "messages": messages})
+    if url == ANTHROPIC_URL:
+        return _call_anthropic(key, model, messages)
+    body = {"model": model, "max_tokens": 400, "response_format": {"type": "json_object"}, "messages": messages}
+    if model.startswith(("gpt-", "openai/")):
+        body["temperature"] = 0.4
+    else:
+        # Claude Sonnet 5.5 / Gemini think before answering and reject a non-default temperature:
+        # room for the thinking, kept short
+        body.update(max_tokens=2000, reasoning={"effort": "low"})
+    resp = httpx.post(url, headers={"Authorization": f"Bearer {key}"}, timeout=TIMEOUT_S, json=body)
     resp.raise_for_status()
     return normalise(json.loads(resp.json()["choices"][0]["message"]["content"]))
+
+
+def _call_anthropic(key, model, messages):
+    """The direct Anthropic provider through the official SDK (only when ANTHROPIC_API_KEY is set and the
+    `anthropic` package is installed). The policy prompt asks for one JSON object; it is parsed as before."""
+    import anthropic
+    client = anthropic.Anthropic(api_key=key, timeout=TIMEOUT_S, max_retries=0)
+    system = "\n\n".join(m["content"] for m in messages if m["role"] == "system")
+    chat = [{"role": m["role"], "content": m["content"]} for m in messages if m["role"] in ("user", "assistant")]
+    resp = client.messages.create(model=model, max_tokens=2000, system=system, messages=chat)
+    text = next((b.text for b in resp.content if b.type == "text"), "")
+    start, end = text.find("{"), text.rfind("}")
+    return normalise(json.loads(text[start:end + 1]))
 
 
 def decide(session, text, log=None, nudge=None):
