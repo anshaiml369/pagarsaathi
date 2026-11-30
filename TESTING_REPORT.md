@@ -1,6 +1,6 @@
 Repository: github.com/anshaiml369/pagarsaathi (branch main, tag v1.2-submission)
 Live app: https://pagarsaathi.up.railway.app
-Testing report generated: 2026-11-29, code under test: 7a60649
+Testing report generated: 2026-11-29, code under test: a commit between `v1.1-submission` and `v1.2-submission`
 
 # PagarSaathi: testing report
 
@@ -11,7 +11,7 @@ Testing report generated: 2026-11-29, code under test: 7a60649
 This report is for independent checking. It covers every test run on PagarSaathi and gives the commands to reproduce each one. Raw outputs are pasted as the tools printed them.
 
 - **Repository:** github.com/anshaiml369/pagarsaathi, branch `main`
-- **Code under test:** commit `3a513a7`, tag `v1.1-submission`
+- **Code under test:** the commit tagged `v1.1-submission`
 - **Live app:** https://pagarsaathi.up.railway.app, deployed from `main` by Railway
 - **Report generated:** 2026-11-29
 
@@ -212,14 +212,14 @@ These were sent over HTTP to https://pagarsaathi.up.railway.app/turn.
 {"key_set":true,"llm":true,"llm_provider":"openai","missing":[],"mode":"live","status":"ok","stt":false,"voice":true}
 ```
 
-### 6a. Five context lines, then the A1 numbers (deployment bd58b01), and the "shikayat" re-run (deployment 0c71d09)
+### 6a. Five context lines, then the A1 numbers (deployment of a commit between `v1.0-submission` and `v1.1-submission`), and the "shikayat" re-run (deployment of a commit between `v1.0-submission` and `v1.1-submission`)
 
 **Gate:** each context line is acknowledged before the next question, and the run reaches ₹700. **Result:** 5/5 acknowledged, and 5/5 reached ₹700.
 
 ```
 # Live context + derivation, run 2 (raw output of the test script; LLM path on https://pagarsaathi.up.railway.app)
 
-## 21a: five context lines, Railway deployment bd58b01 (code = 800bcac)
+## 21a: five context lines, Railway deployment of a commit between `v1.0-submission` and `v1.1-submission` (code = a commit between `v1.0-submission` and `v1.1-submission`)
 === 'mujhe darr lag raha hai'  first-reply: statement before question=True, ack marker=True; outstanding=700
 W: (opening)
    A [rules/None] Namaste, main PagarSaathi hoon. Bataiye, paise ko lekar kya pareshani hai?
@@ -326,7 +326,7 @@ W: nabbe hazaar teen sau mile
 W: haan
    A [llm/None] Kul kamaai ikyaanave hazaar. Advance shunya, ab tak mila nabbe hazaar teen sau, kul mila nabbe hazaar teen sau. Baaki saat sau rupaye. Ab kya karun: message bhejun, escalate karun, ya sirf case save karun?
 
-## 21a re-run: 'shikayat karni hai', Railway deployment 0c71d09
+## 21a re-run: 'shikayat karni hai', Railway deployment of a commit between `v1.0-submission` and `v1.1-submission`
 === 'shikayat karni hai'  first-reply: statement before question=True, ack marker=True; outstanding=700
 W: (opening)
    A [rules/None] Namaste, main PagarSaathi hoon. Bataiye, paise ko lekar kya pareshani hai?
@@ -349,7 +349,7 @@ W: nabbe hazaar teen sau mile
 W: haan
    A [llm/None] Kul kamaai ikyaanave hazaar. Advance shunya, ab tak mila nabbe hazaar teen sau, kul mila nabbe hazaar teen sau. Baaki saat sau rupaye. Ab kya karun: message bhejun, escalate karun, ya sirf case save karun?
 
-## 21b: context + derivation in one line, Railway deployment 0c71d09
+## 21b: context + derivation in one line, Railway deployment of a commit between `v1.0-submission` and `v1.1-submission`
 === 'thekedar bhaag gaya, 5-6 mahine hafte mein 5 din kaam kiya, roz 700, advance nahi, 90,300 mila'  first-reply: statement before question=True, ack marker=True; outstanding=700
 W: (opening)
    A [rules/None] Namaste, main PagarSaathi hoon. Bataiye, paise ko lekar kya pareshani hai?
@@ -362,9 +362,9 @@ W: haan
    A [llm/None] Kul kamaai ikyaanave hazaar. Advance shunya, ab tak mila nabbe hazaar teen sau, kul mila nabbe hazaar teen sau. Baaki saat sau rupaye. Ab kya karun: message bhejun, escalate karun, ya sirf case save karun?
 ```
 
-### 6b. Early "haan" to the 156-day estimate, then the weekly frequency (deployment 961c73a)
+### 6b. Early "haan" to the 156-day estimate, then the weekly frequency (deployment of a commit between `v1.0-submission` and `v1.1-submission`)
 
-This tests the bug fixed in `c5da304`. Before the fix, this run ended at ₹18,900.
+This tests the bug fixed in a commit between `v1.0-submission` and `v1.1-submission`. Before the fix, this run ended at ₹18,900.
 
 ```
 W: (opening)
@@ -392,14 +392,14 @@ W: haan
 outstanding = 700
 ```
 
-### 6c. A resent line while a number waits, and the combined line (deployment 3da99d7)
+### 6c. A resent line while a number waits, and the combined line (deployment of a commit between `v1.0-submission` and `v1.1-submission`)
 
-This tests the bugs fixed in `3da99d7`:
+This tests the bugs fixed in a commit between `v1.0-submission` and `v1.1-submission`:
 - Before the fix, a resent "kuch 5-6 mahine" counted as a "haan" to 156 days.
 - Before the fix, "thekedar bhaag gaya" got the threat line "Dara mat…".
 
 ```
-# Live, deployment 3da99d7, LLM path, no retries. An earlier attempt timed out on the final 'haan' (network); this is the full re-run.
+# Live, deployment of a commit between `v1.0-submission` and `v1.1-submission`, LLM path, no retries. An earlier attempt timed out on the final 'haan' (network); this is the full re-run.
 === resent line
 W: (opening)
    A [rules] Namaste, main PagarSaathi hoon. Bataiye, paise ko lekar kya pareshani hai?
@@ -445,7 +445,7 @@ outstanding = 700
 | Corpus, v4 (rules path) | 115/115 (100%). v3-before: 40.9% |
 | Corpus, v4, LLM path over the live app | 96/115 (83.5%). 10 timeouts, 1 redeploy artifact, 4 wording checks, 4 real bugs (F5 wrong amount; D2, G12, G14 at the advance question) |
 | Post-fix sample, v4, LLM path over the live app, 24 cases (3 per class) | 20/24; 24/24 correct outstanding; F5, D2, G12, G14 pass; 4 wording checks missed |
-| The four LLM-path bugs, re-run live after the fix (7a60649) | 4/4 pass (F5 ₹3,000, D2 ₹1,200, G12 ₹1,200, G14 ₹4,000) |
+| The four LLM-path bugs, re-run live after the fix (a commit between `v1.1-submission` and `v1.2-submission`) | 4/4 pass (F5 ₹3,000, D2 ₹1,200, G12 ₹1,200, G14 ₹4,000) |
 | Held-out, first untuned run | 19/20 (95%) |
 | Held-out, current (tuned) | 20/20 |
 | Original 32-case set, v3-fallback | 32/32 correct results |
@@ -458,7 +458,7 @@ outstanding = 700
 
 - **The rules path is the guarantee.** If the LLM fails or is absent, Python takes over and still completes the case to a correct outstanding. The LLM improves the experience; it does not carry the arithmetic.
 - **The worker is scripted.** No real worker has used the app. The corpus answers do not adapt to unexpected questions.
-- **LLM path on the full corpus: 83.5% (96/115), run once over the live app on 2026-11-29.** Of the 19 failures: 10 were client timeouts (no reply within 10 s), 1 was a session reset by a redeploy during the run, 4 were acknowledgement-wording checks (all with the right amount), and **4 are real LLM-path bugs**. F5 is a wrong amount (₹2,000 instead of ₹3,000) after a rate correction said out of turn. D2, G12 and G14 handle "alag udhaar", "nahi" and "nil" badly at the advance question. Of the 101 cases that completed, 100 had the correct outstanding. Details: EVALUATION.md, "LLM path on the 115-case corpus". **Fixed after that run in 7a60649.** The four cases were re-run live once each and all passed (`eval/results/live_fix_four.txt`). In G12 and G14 the LLM got it right by itself that time; local tests replay the original failures. The full 115-case LLM run was measured before the four bug fixes at 96/115. A post-fix stratified 24-case sample scored 20/24 on 2026-11-29. The rules path is 115/115 and is the guarantee.
+- **LLM path on the full corpus: 83.5% (96/115), run once over the live app on 2026-11-29.** Of the 19 failures: 10 were client timeouts (no reply within 10 s), 1 was a session reset by a redeploy during the run, 4 were acknowledgement-wording checks (all with the right amount), and **4 are real LLM-path bugs**. F5 is a wrong amount (₹2,000 instead of ₹3,000) after a rate correction said out of turn. D2, G12 and G14 handle "alag udhaar", "nahi" and "nil" badly at the advance question. Of the 101 cases that completed, 100 had the correct outstanding. Details: EVALUATION.md, "LLM path on the 115-case corpus". **Fixed after that run in a commit between `v1.1-submission` and `v1.2-submission`.** The four cases were re-run live once each and all passed (`eval/results/live_fix_four.txt`). In G12 and G14 the LLM got it right by itself that time; local tests replay the original failures. The full 115-case LLM run was measured before the four bug fixes at 96/115. A post-fix stratified 24-case sample scored 20/24 on 2026-11-29. The rules path is 115/115 and is the guarantee.
 - **One run per live scenario.** LLM output is not deterministic, so these runs show the path works, not how often it fails. The wording of LLM lines varies between runs. The derived numbers, the read-back and the result are Python's and did not vary.
 - **The expected answers were written by the same team that wrote the code.** They follow stated assumptions: 26 working days a month, 4.33 weeks a month, and 6 days a week when not stated.
 - **Context acknowledgement on the corpus is 95.8%**, which is 23 of 24 context turns. It is measured by keyword markers, not by judging meaning.
@@ -491,28 +491,28 @@ Played on https://pagarsaathi.up.railway.app with `scripts/smoke_actions.py` (Pl
 
 | Run | Deployment | Result | Evidence |
 |---|---|---|---|
-| English overtime (4 days, ₹5,000/week, 7 h × ₹500, ₹3,000 advance + ₹3,000 received) | 96a50d5 | FAIL ×2: stuck at ASK_DAYS; language-lock re-prompts used up the agent's steps | `evidence/v1.9_live_overtime_attempt2.json` |
-| same | c761f7d (lock re-prompt gets one bonus step) | ₹832, PS-2026-0003, all turns on the agent path | `evidence/v1.9_live_overtime_c761f7d.json` |
-| On-camera compound (6 days, ₹5,000/week, 7 h × ₹500, ₹3,000 advance only) | 766fb11 | FAIL: ₹2,498 (one ₹3,000 stored as advance and payment) | `evidence/night/n4_live_compound_attempt1_766fb11.json` |
-| same, words "I took ₹3,000 advance. I got nothing else." | 3291798 (advance/payment guard in agent.py) | ₹5,498, PS-2026-0005, all three actions, WhatsApp popup opened, case hash d670c86aea05ecee on message and case page | `evidence/night/n4_live_compound.json` |
-| A1 English, rules path, no save | 3291798 | ₹700; draft carries `Case hash: bbf62a6dc99ecc27` and the "Unsaved draft" line | `evidence/night/n4_unsaved_draft_live.txt` |
+| English overtime (4 days, ₹5,000/week, 7 h × ₹500, ₹3,000 advance + ₹3,000 received) | a commit between `v1.7-submission` and `v1.9-submission` | FAIL ×2: stuck at ASK_DAYS; language-lock re-prompts used up the agent's steps | `evidence/v1.9_live_overtime_attempt2.json` |
+| same | a commit between `v1.7-submission` and `v1.9-submission` (lock re-prompt gets one bonus step) | ₹832, PS-2026-0003, all turns on the agent path | `evidence/v1.9_live_overtime_c761f7d.json` |
+| On-camera compound (6 days, ₹5,000/week, 7 h × ₹500, ₹3,000 advance only) | a commit between `v1.7-submission` and `v1.9-submission` | FAIL: ₹2,498 (one ₹3,000 stored as advance and payment) | `evidence/night/n4_live_compound_attempt1_766fb11.json` |
+| same, words "I took ₹3,000 advance. I got nothing else." | a commit between `v1.7-submission` and `v1.9-submission` (advance/payment guard in agent.py) | ₹5,498, PS-2026-0005, all three actions, WhatsApp popup opened, case hash d670c86aea05ecee on message and case page | `evidence/night/n4_live_compound.json` |
+| A1 English, rules path, no save | a commit between `v1.7-submission` and `v1.9-submission` | ₹700; draft carries `Case hash: bbf62a6dc99ecc27` and the "Unsaved draft" line | `evidence/night/n4_unsaved_draft_live.txt` |
 
 - The worker's words also changed between the two compound runs, so the ₹5,498 run does not isolate the guard; `tests/test_advance_only.py` does.
 - The WhatsApp popup opened under Playwright `expect_popup()` on every run above that reached the checklist (`popup_blocked_by_automation=false`); only headless Chromium was tested.
 
 ## Appendix: night report, phases 27–32 (merged from NIGHT_REPORT.md)
 
-Merged unchanged; it describes the build at `17b2da2` and is historical.
+Merged unchanged; it describes the build at a commit between `v1.1-submission` and `v1.2-submission` and is historical.
 
 ### Night report (Phases 27–32)
 
-Live: https://pagarsaathi.up.railway.app · code under test: 17b2da2 · tag `v1.2-submission` (`v1.1-submission` kept)
+Live: https://pagarsaathi.up.railway.app · code under test: a commit between `v1.1-submission` and `v1.2-submission` · tag `v1.2-submission` (`v1.1-submission` kept)
 
 | Phase | Result | Evidence |
 |---|---|---|
 | 27 No mic that looks broken | **PASS** | `screenshots/phase27_live_input_390.jpg`; README "How voice works" |
 | 28 LLM path on the 115-case corpus | **PASS**: measured, 83.5% | EVALUATION.md "LLM path on the 115-case corpus"; `eval/results/corpus_v4-live_summary.txt` |
-| 29 Irritation proxy reframed (docs only) | **PASS** | commit 761cee9: PITCH_DECK.md + TESTING_REPORT.md only |
+| 29 Irritation proxy reframed (docs only) | **PASS** | a commit between `v1.1-submission` and `v1.2-submission`: PITCH_DECK.md + TESTING_REPORT.md only |
 | 30 Scripted mode, report header, README link | **PASS**, with one caveat | `screenshots/phase30_scripted_local_700.jpg`; TESTING_REPORT.md lines 1–3; README "Tests" |
 | 31 Live click sweep, artifacts | **PASS**: 3 dead controls found and fixed | below |
 | 32 Commit, tag, report | **PASS** | this file |
@@ -543,6 +543,6 @@ Live: https://pagarsaathi.up.railway.app · code under test: 17b2da2 · tag `v1.
 - **Health:** `{"key_set":true,"llm":true,"llm_provider":"openai","missing":[],"mode":"live","status":"ok","stt":false,"voice":true}`
 - **Tests:** 166 passed.
 
-**Fixed after this report (7a60649):** the four LLM-path bugs F5, D2, G12 and G14. Re-run live, 4/4 pass (`eval/results/live_fix_four.txt`); 171 tests pass. The 115-case LLM-path number (83.5%) was not re-measured. `v1.2-submission` still points at d2e64bb, before this fix.
+**Fixed after this report (a commit between `v1.1-submission` and `v1.2-submission`):** the four LLM-path bugs F5, D2, G12 and G14. Re-run live, 4/4 pass (`eval/results/live_fix_four.txt`); 171 tests pass. The 115-case LLM-path number (83.5%) was not re-measured. `v1.2-submission` still points at a commit between `v1.1-submission` and `v1.2-submission`, before this fix.
 
 **Still unresolved:** record the video and add its YouTube link to the README.

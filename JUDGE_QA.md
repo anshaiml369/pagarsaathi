@@ -25,7 +25,7 @@ That's exactly where the conversation ends: the Send button opens WhatsApp with 
 **6. How do you handle "5-6 months"?**
 - The LLM (or the rules) tags it as an observation: a period of 5–6 months, using the upper end.
 - Python proposes "5-6 mahine, mahine ke 26 kaam ke din — matlab kareeb 156 din. Sahi hai, ya hafte mein kam din jaate the?"
-- If the worker adds "hafte mein 5 din", Python re-derives 6 × 4.33 × 5 ≈ 130 and asks again. This also works if the worker had already said "haan" to 156; that was fixed tonight in c5da304.
+- If the worker adds "hafte mein 5 din", Python re-derives 6 × 4.33 × 5 ≈ 130 and asks again. This also works if the worker had already said "haan" to 156; that was fixed tonight in a commit between `v1.0-submission` and `v1.1-submission`.
 - Nothing is stored until the worker confirms. All of this passes in the scripted corpus and in live runs **[SOURCED: EVALUATION.md]**.
 
 **7. Is this Wispr Flow or Sarvam?**

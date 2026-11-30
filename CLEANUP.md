@@ -9,5 +9,6 @@
 - **Secret sweep:** the tree `git grep` pattern sweep is empty; the `git log -p --all` sweep for `sk-` is empty. No binaries found: the only flagged files are .py text scripts.
 - **Clean clone:** `docker compose up` gives HTTP 200 on :5050 with `data-lang` ×4. Keyless A1 reached ₹700, and all three actions were ok.
 - **Targeted tests:** test_actions.py, test_language_hold.py and test_a1_regression.py: 19 passed.
-- **Live SHA:** 44bd4a4 before. After: the commit tagged `v2.0-submission` (`git rev-parse --short v2.0-submission`); /health reported that same commit after deploy.
+- **Live SHA:** the commit tagged `v1.9-submission` before. After: the commit tagged `v2.0-submission` (`git rev-parse --short v2.0-submission`); /health reported that same commit after deploy.
 - **What was NOT removed and why:** TEST_SET, TEST_CORPUS, LIMITATIONS, PIPELINE and DESIGN_PAPER (.md) are cited; legacy/ is used by evaluate.py; live_smoke_*.txt are cited by commit SHA; railway.json is deploy config; CLAUDE.md is the owner's agent notes; local *.db files are gitignored.
+- **Rule:** Files in this repo name tags, not commit hashes; a hash inside a file trails the commit that writes it.

@@ -42,11 +42,11 @@ For daily-wage workers paid by word of mouth, and for the union or legal-aid vol
 
 The worker chooses English on the first screen and says four short lines, the way people talk, with Wispr Flow:
 
-> "This week I worked 6 days." · "They pay me ₹5,000 a week." · "I also did 7 hours of overtime at ₹500 per hour." · "I took ₹3,000 advance. I got nothing else." **[SOURCED: live run on deployment 3291798, evidence/night/n4_live_compound.json]**
+> "This week I worked 6 days." · "They pay me ₹5,000 a week." · "I also did 7 hours of overtime at ₹500 per hour." · "I took ₹3,000 advance. I got nothing else." **[SOURCED: live run on deployment of a commit between `v1.7-submission` and `v1.9-submission`, evidence/night/n4_live_compound.json]**
 
-The agent turns ₹5,000 a week into ₹833 a day (6 working days, said back to the worker), reads every number back, and Python ends at **₹5,498 owed** (6 × ₹833 + 7 × ₹500 − ₹3,000) **[SOURCED: live run on deployment 3291798, evidence/night/n4_live_compound.json]**.
+The agent turns ₹5,000 a week into ₹833 a day (6 working days, said back to the worker), reads every number back, and Python ends at **₹5,498 owed** (6 × ₹833 + 7 × ₹500 − ₹3,000) **[SOURCED: live run on deployment of a commit between `v1.7-submission` and `v1.9-submission`, evidence/night/n4_live_compound.json]**.
 
-Then three independent actions, ticked together, one Do it: a WhatsApp message, a complaint draft, and saving the case. The saved case gets a reference ID, listed on /cases with its own page, and the message, the draft and the saved case carry the same sha256 hash **[SOURCED: reference PS-2026-0005, live run on deployment 3291798]**.
+Then three independent actions, ticked together, one Do it: a WhatsApp message, a complaint draft, and saving the case. The saved case gets a reference ID, listed on /cases with its own page, and the message, the draft and the saved case carry the same sha256 hash **[SOURCED: reference PS-2026-0005, live run on deployment of a commit between `v1.7-submission` and `v1.9-submission`]**.
 
 ---
 

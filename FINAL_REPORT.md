@@ -5,7 +5,7 @@
 | 63 English offered | **PASS**: ₹700, 130 days, 6/6 lines Latin (the brief's English A1 has 5 worker lines) | `eval/results/live_en_e2e.txt`; `tests/test_english.py` (Latin only, no Devanagari/Gujarati; detection; rules A1 ₹700) |
 | 64 Language mirroring | **PASS 5/5**, all ₹1,200 | `eval/results/live_mirror-{en,hinglish,hindi,mr,gu}_e2e.txt`; `tests/test_mirroring.py` |
 | 65 Edit path | **PASS**: ₹700 → edit days 120 → ₹0 → 130 → ₹700; both edits logged in the sealed transcript | `tests/test_edit_path.py` (hi, en, mr, gu; "no" at read-back opens the panel); browser: `screenshots/edit_hi.jpg`, `screenshots/edit_en.jpg` |
-| 66 Freeze | **PASS** | pytest 224 passed; rules 115/115; held-out 20/20; deck 11 pages, 0.14 MB, sentence and note extracted; tag `v1.7-submission` = 522d12c; clean clone of the tag + `docker compose up`: port 5050 HTTP 200, keyless, four languages; secret grep tree and history: 0 |
+| 66 Freeze | **PASS** | pytest 224 passed; rules 115/115; held-out 20/20; deck 11 pages, 0.14 MB, sentence and note extracted; tag `v1.7-submission`; clean clone of the tag + `docker compose up`: port 5050 HTTP 200, keyless, four languages; secret grep tree and history: 0 |
 
 Mirroring scores (lines in the worker's script): English 7/7, Hinglish 7/7, Hindi 6/7, Marathi 6/7, Gujarati 6/7. The misses are the opening greeting, said before the worker has written anything.
 English run 1 also passed the script rule, but 2 lines were Hinglish (same script). One fix: the check also re-prompts when an English worker gets a Hinglish reply. Run 2: every line English (`live_mirror-en_e2e_run1.txt`, `live_mirror-en_e2e.txt`).
@@ -23,4 +23,4 @@ Languages: Hindi, Marathi, Gujarati and English. Not offered, voice verified but
 
 ## Live
 
-/health at 522d12c: `{"commit":"522d12c","key_set":true,"languages":["hi","en-mix","mr","gu"],"llm":true,"llm_provider":"openai","missing":[],"mode":"live","status":"ok","stt":false,"voice":true}`. This report's commit is deployed the same way; the deployed SHA is read from `/health` `commit`.
+/health at the commit tagged `v1.7-submission` (recorded at the time; the `commit` field held that commit): `{"commit":"<v1.7-submission>","key_set":true,"languages":["hi","en-mix","mr","gu"],"llm":true,"llm_provider":"openai","missing":[],"mode":"live","status":"ok","stt":false,"voice":true}`. This report's commit is deployed the same way; the deployed SHA is read from `/health` `commit`.

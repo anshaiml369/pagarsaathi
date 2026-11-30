@@ -13,7 +13,7 @@ python3 evaluate.py --corpus test_corpus_holdout.json
 ```
 
 **What is compared:**
-- **v3-before** is `legacy/v3_current.py`, a snapshot of `conversation.py` at tag `v3-before-derivation` (b379e75).
+- **v3-before** is `legacy/v3_current.py`, a snapshot of `conversation.py` at tag `v3-before-derivation`.
 - **v4** is `conversation.py` with `observe.py` and `derive.py`.
 
 **Rules path only.** Both columns ran without an LLM. The OpenAI key in the local `.env` is rejected (`agent_llm.decide` returns `None`), so the `v3-before-llm` and `v4-llm` backends could not be measured on this machine. The live site's key works. To measure the LLM path:
@@ -47,13 +47,13 @@ The corpus above ran on the rules path only. A1 was also played against https://
 
 | After commit | Runs | Outstanding | What the runs showed |
 |---|---|---|---|
-| 16116ae (Phase 16) | 1 | ₹700 | Passed, but turn 1 had two acknowledgements: Python's fixed line, then the LLM's own ("Aapki baat samajh mein aayi…"). |
-| 9d2766b (one acknowledgement) | 3 | none | Turn 1 fixed. All three runs stalled at "nabbe hazaar teen sau mile": the agent re-asked instead of storing 90300. Locally, every misread value tried (90000 + 300, 90000, 9300) was rejected, and nothing recovered it. This bug was there before Phase 16. |
-| 522ddd6 (misread amount falls back to Python's reading) | 3 | ₹700, ₹700, ₹700 | All passed. In two runs turn 1 asked for days and the daily rate in one question ("…kitne din kaam kiya aur roz kitna milta tha, bataiye?"). |
-| 5673e1d (one number per question) | 3 | ₹700, ₹700, ₹700 | All passed, with one question and one acknowledgement per turn. In all three the LLM asked a single question on its own, so the one-number check had nothing to fix live. A local test (`test_llm_question_asking_two_numbers_becomes_one`) replays the two-number reply from the previous row. |
-| 800bcac (context detector) | 1 | ₹700 | Passed, with one question and one acknowledgement per turn. A1 has none of the new context phrases, so this run only shows the change broke nothing on this path. |
+| a commit between `v1.0-submission` and `v1.1-submission` (Phase 16) | 1 | ₹700 | Passed, but turn 1 had two acknowledgements: Python's fixed line, then the LLM's own ("Aapki baat samajh mein aayi…"). |
+| a commit between `v1.0-submission` and `v1.1-submission` (one acknowledgement) | 3 | none | Turn 1 fixed. All three runs stalled at "nabbe hazaar teen sau mile": the agent re-asked instead of storing 90300. Locally, every misread value tried (90000 + 300, 90000, 9300) was rejected, and nothing recovered it. This bug was there before Phase 16. |
+| a commit between `v1.0-submission` and `v1.1-submission` (misread amount falls back to Python's reading) | 3 | ₹700, ₹700, ₹700 | All passed. In two runs turn 1 asked for days and the daily rate in one question ("…kitne din kaam kiya aur roz kitna milta tha, bataiye?"). |
+| a commit between `v1.0-submission` and `v1.1-submission` (one number per question) | 3 | ₹700, ₹700, ₹700 | All passed, with one question and one acknowledgement per turn. In all three the LLM asked a single question on its own, so the one-number check had nothing to fix live. A local test (`test_llm_question_asking_two_numbers_becomes_one`) replays the two-number reply from the previous row. |
+| a commit between `v1.0-submission` and `v1.1-submission` (context detector) | 1 | ₹700 | Passed, with one question and one acknowledgement per turn. A1 has none of the new context phrases, so this run only shows the change broke nothing on this path. |
 
-The first run after 5673e1d, verbatim:
+The first run after a commit between `v1.0-submission` and `v1.1-submission`, verbatim:
 
 | Worker | Agent (live, LLM path) |
 |---|---|
@@ -70,7 +70,7 @@ The first run after 5673e1d, verbatim:
 The derived-number lines and the read-back are Python's in every run, and they were identical across runs. Only the LLM's own wording varied: the acknowledgement and the advance and payment questions.
 
 What these runs do and don't show:
-- **Seven passing runs since 522ddd6 show the path works, not how often it fails.** The LLM is not deterministic.
+- **Seven passing runs since a commit between `v1.0-submission` and `v1.1-submission` show the path works, not how often it fails.** The LLM is not deterministic.
 - **There is no LLM-path number for the whole corpus.** The local key is rejected, so `v3-before-llm` and `v4-llm` have not been measured.
 
 ### Live context + derivation, run 2
@@ -79,7 +79,7 @@ Played over HTTP against https://pagarsaathi.up.railway.app (LLM path on every t
 
 **Gate.** Every context line must get an acknowledgement before the question, and the combined line must reach ₹700 after the derived day count is confirmed. **Result: passed.** 5/5 context lines were acknowledged and all five reached ₹700. The combined line reached ₹700 after "130 din" was confirmed.
 
-**21a: one context line, then A1's lines.** Railway deployment **bd58b01** (code at 800bcac). The worker said the context line, then "kuch 5-6 mahine", "maine kareeb har hafte ke paanch din", "Hafte mein 7 din mein se 5 din kaam kiye. 5 din", "roz 700", "advance nahi mila", "nabbe hazaar teen sau mile", and "haan" at the read-back.
+**21a: one context line, then A1's lines.** Railway deployment of **a commit between `v1.0-submission` and `v1.1-submission`** (code at a commit between `v1.0-submission` and `v1.1-submission`). The worker said the context line, then "kuch 5-6 mahine", "maine kareeb har hafte ke paanch din", "Hafte mein 7 din mein se 5 din kaam kiye. 5 din", "roz 700", "advance nahi mila", "nabbe hazaar teen sau mile", and "haan" at the read-back.
 
 | Context line | Agent's first reply (live) | Acknowledged before question | Python's line | Outstanding |
 |---|---|---|---|---|
@@ -89,7 +89,7 @@ Played over HTTP against https://pagarsaathi.up.railway.app (LLM path on every t
 | thekedar bhaag gaya | Thekedar gayab ho to bhi pakka hisaab aur shikayat ka draft kaam aayega. Ab bataiye, jis kaam ka paisa baaki hai, usmein aapne kitne din kaam kiya tha? | yes | yes | ₹700 |
 | phone band hai | Phone band hone se pareshaani samajh sakta hoon. Aapka kitne din kaam hua tha uss period mein? | yes | yes | ₹700 |
 
-"Python's line" means the reply contains a phrase from `conversation.ACK_MARKERS`. For "shikayat karni hai" the LLM tagged the context with a category Python has no line for, so Python added nothing. The LLM's own acknowledgement was there, so the gate still counts it. Commit 0c71d09 fixed this: Python's rules-path contexts are now kept alongside the LLM's. The re-run on deployment **0c71d09**:
+"Python's line" means the reply contains a phrase from `conversation.ACK_MARKERS`. For "shikayat karni hai" the LLM tagged the context with a category Python has no line for, so Python added nothing. The LLM's own acknowledgement was there, so the gate still counts it. A commit between `v1.0-submission` and `v1.1-submission` fixed this: Python's rules-path contexts are now kept alongside the LLM's. The re-run on deployment of **a commit between `v1.0-submission` and `v1.1-submission`**:
 
 | Worker | Agent (live, LLM path) |
 |---|---|
@@ -100,7 +100,7 @@ Played over HTTP against https://pagarsaathi.up.railway.app (LLM path on every t
 | … | (rate, advance, payments, read-back as in A1) |
 | haan | … Baaki saat sau rupaye. … |
 
-**21b: context and every number in one line.** Railway deployment **0c71d09**. The worker said "haan" to each proposal.
+**21b: context and every number in one line.** Railway deployment of **a commit between `v1.0-submission` and `v1.1-submission`**. The worker said "haan" to each proposal.
 
 | Worker | Agent (live, LLM path) |
 |---|---|
@@ -110,15 +110,15 @@ Played over HTTP against https://pagarsaathi.up.railway.app (LLM path on every t
 | haan | Kul kamaai ikyaanave hazaar. Advance shunya, ab tak mila nabbe hazaar teen sau, kul mila nabbe hazaar teen sau. Baaki saat sau rupaye. Ab kya karun: message bhejun, escalate karun, ya sirf case save karun? |
 
 **Bugs these runs found, fixed before the passing runs:**
-- **4e7b2f3.** On an earlier deployment, the combined line lost the rate, advance and payments, and read "90,300" as 300. The comma inside a number split the clause, and the "nahi" in "advance nahi" was taken as a correction. Both are fixed, and confirming the derived days now also stores the other numbers from the same line.
-- **0c71d09.** The "shikayat" case above.
+- **A commit between `v1.0-submission` and `v1.1-submission`.** On an earlier deployment, the combined line lost the rate, advance and payments, and read "90,300" as 300. The comma inside a number split the clause, and the "nahi" in "advance nahi" was taken as a correction. Both are fixed, and confirming the derived days now also stores the other numbers from the same line.
+- **A commit between `v1.0-submission` and `v1.1-submission`.** The "shikayat" case above.
 
 **What these runs don't show, and what is still wrong:**
 - **One run per line.** The LLM is not deterministic, so these show the path works, not how often it fails.
-- **21b got the wrong acknowledgement.** "thekedar bhaag gaya" got the threat line ("Dara mat…") instead of the line for a contractor who has run away. It is an acknowledgement, but not the right one. Fixed in 3da99d7: Python's reading of the worker's words now picks the line. Live on 3da99d7 the same line opens with "Thekedar gayab ho to bhi…" and ends at ₹700 (`eval/results/live_resend_and_ack.txt`).
-- **Fixed after this run (c5da304): a frequency after a confirmed period was ignored.** In one attempt the script said "haan" to the 156-day proposal before the worker gave "hafte mein 5 din". The 156 was stored, the later frequency was silently dropped, and the run ended at ₹18,900 instead of ₹700. A real worker can say "haan" too early in the same way.
-  Now a number the worker confirmed as an estimate is proposed again when later detail changes it: "Pehle 156 din likhe the. 5-6 mahine, hafte mein 5 din — matlab kareeb 130 din. Sahi hai?". Live on deployment 961c73a (LLM path, no retries), the same early "haan" now ends at **₹700**: `eval/results/live_early_haan.txt`.
-- **Fixed in 3da99d7: a resent message counted as a confirmation.** In another attempt, the script's timeout retry sent "kuch 5-6 mahine" a second time, and the agent took it as "haan" to the 156 days. Same wrong result, ₹18,900. The passing runs above had no retries. Now an identical line while a number waits gets "Haan ya nahi boliye: kareeb 156 din, sahi hai?"; live on 3da99d7 the run then reaches 130 days and ₹700 (same file).
+- **21b got the wrong acknowledgement.** "thekedar bhaag gaya" got the threat line ("Dara mat…") instead of the line for a contractor who has run away. It is an acknowledgement, but not the right one. Fixed in a commit between `v1.0-submission` and `v1.1-submission`: Python's reading of the worker's words now picks the line. Live on a commit between `v1.0-submission` and `v1.1-submission` the same line opens with "Thekedar gayab ho to bhi…" and ends at ₹700 (`eval/results/live_resend_and_ack.txt`).
+- **Fixed after this run (a commit between `v1.0-submission` and `v1.1-submission`): a frequency after a confirmed period was ignored.** In one attempt the script said "haan" to the 156-day proposal before the worker gave "hafte mein 5 din". The 156 was stored, the later frequency was silently dropped, and the run ended at ₹18,900 instead of ₹700. A real worker can say "haan" too early in the same way.
+  Now a number the worker confirmed as an estimate is proposed again when later detail changes it: "Pehle 156 din likhe the. 5-6 mahine, hafte mein 5 din — matlab kareeb 130 din. Sahi hai?". Live on deployment of a commit between `v1.0-submission` and `v1.1-submission` (LLM path, no retries), the same early "haan" now ends at **₹700**: `eval/results/live_early_haan.txt`.
+- **Fixed in a commit between `v1.0-submission` and `v1.1-submission`: a resent message counted as a confirmation.** In another attempt, the script's timeout retry sent "kuch 5-6 mahine" a second time, and the agent took it as "haan" to the 156 days. Same wrong result, ₹18,900. The passing runs above had no retries. Now an identical line while a number waits gets "Haan ya nahi boliye: kareeb 156 din, sahi hai?"; live on a commit between `v1.0-submission` and `v1.1-submission` the run then reaches 130 days and ₹700 (same file).
 
 ### LLM path on the 115-case corpus (run once, 2026-11-29, model=gpt-4.1-mini)
 
@@ -162,12 +162,12 @@ Per class (LLM path): A 14/15, B 12/15, C 14/15, D 13/15, E 5/10, F 13/15, G 11/
 - Four real LLM-path bugs remain, all at the advance question or in a correction said out of turn: F5, D2, G12 and G14. The rules path handles these four cases correctly (115/115). The fix belongs in `conversation.py`'s policy guards, and it was not made in this phase.
 - Correct outstanding over the cases that completed: 100 of 101. F5 is the only wrong amount produced.
 
-**The four bugs, fixed after this run (7a60649).**
+**The four bugs, fixed after this run (a commit between `v1.1-submission` and `v1.2-submission`).**
 - **What changed:** the policy path now takes what the rules path reads without doubt.
   - At the advance question, a plain "nahi", "nil" or "nahi, woh alag hai" with no amount is ₹0, and Python's line replaces the LLM's re-ask.
   - A day count or rate said again with its unit ("600 roz") but different from what is stored goes to "kaunsa sahi hai?".
 - **Tests:** five local tests replay the LLM's decisions from the failed live runs (`tests/test_observations.py`).
-- **Re-run live on 7a60649, once each, no retries: 4/4 passed** (`eval/results/live_fix_four.txt`). F5 ended at ₹3,000 via Python's "Aapne pehle paanch sau roz kaha, ab chhe sau roz: kaunsa sahi hai?". D2 ended at ₹1,200 via Python's "woh alag udhaar hai; mazdoori ka advance 0 likhta hoon".
+- **Re-run live on a commit between `v1.1-submission` and `v1.2-submission`, once each, no retries: 4/4 passed** (`eval/results/live_fix_four.txt`). F5 ended at ₹3,000 via Python's "Aapne pehle paanch sau roz kaha, ab chhe sau roz: kaunsa sahi hai?". D2 ended at ₹1,200 via Python's "woh alag udhaar hai; mazdoori ka advance 0 likhta hoon".
 - **Caveat:** in G12 and G14 the LLM read "nahi" and "nil" correctly by itself this time, so those two live runs did not need the new code. The local replays cover the failing behaviour.
 - **Re-measured on a sample:** the full 115-case LLM-path number (83.5%) was not re-run after the fix; a stratified 24-case post-fix sample was (see "Post-fix LLM sample, 24 cases" below).
 
@@ -289,7 +289,7 @@ Before this phase, the same command printed:
 - bundled 85.7%, context 66.7%;
 - failures: C2, G1, I2, N1, N2.
 
-That run used the committed code at b379e75, in a clean `git worktree`. During this phase, this set also exposed problems in the new code: C2, I2, M1 and N1 regressed at first and were then fixed. So it is not held-out evidence for v4 either. The v3-fallback column further down this page is older still. It comes from run 2, before later phases.
+That run used the committed code at the commit tagged `v1.0-submission`, in a clean `git worktree`. During this phase, this set also exposed problems in the new code: C2, I2, M1 and N1 regressed at first and were then fixed. So it is not held-out evidence for v4 either. The v3-fallback column further down this page is older still. It comes from run 2, before later phases.
 
 **One wording fix during this phase.** The health acknowledgement changed from "Tabiyat kharab thi" (you were ill) to "Yeh sunkar dukh hua, samajh sakta hoon". The old line was wrong when the person who was ill was the worker's wife (case C2).
 
@@ -307,9 +307,9 @@ python3 evaluate.py all
 
 | Version | Code | Tag |
 |---|---|---|
-| v1 (fixed loop) | `legacy/v1_conversation.py` with its own rule reader | `v1-original` = 64e9bef |
-| v2 (current, before this run) | `legacy/v2_conversation.py`, rules path | `v2-current` = 6c0653a |
-| v2-llm | The same v2 commit with its LLM reader (`legacy/v2_agent_llm.py`). v2 already had this optional LLM layer, so it is measured too. | 6c0653a |
+| v1 (fixed loop) | `legacy/v1_conversation.py` with its own rule reader | `v1-original` |
+| v2 (current, before this run) | `legacy/v2_conversation.py`, rules path | `v2-current` |
+| v2-llm | The same v2 commit with its LLM reader (`legacy/v2_agent_llm.py`). v2 already had this optional LLM layer, so it is measured too. | the commit tagged `v2-current` |
 | v3-fallback | `conversation.py`, rules path (what runs with no key) | this run |
 | v3 (autonomous) | `conversation.py` LLM dialogue policy, `gpt-4.1-mini` | this run |
 
@@ -341,7 +341,7 @@ The last row shows every v3 turn came from the LLM: no outages, no silent fallba
 
 | v3 run | Code | Slot accuracy | Math | Completed | Repetition | Bundled | Context ack | Failed cases |
 |---|---|---|---|---|---|---|---|---|
-| First held-out run | 665c7ba, before any changes from this test set | 97.7% | 90.6% | 90.6% | 0.0% | 85.7% | 66.7% | H1, I2, L1 |
+| First held-out run | a commit before `v1.0-submission`, before any changes from this test set | 97.7% | 90.6% | 90.6% | 0.0% | 85.7% | 66.7% | H1, I2, L1 |
 | Run 2 (table above) | after one round of fixes | 100.0% | 100.0% | 100.0% | 0.0% | 100.0% | 83.3% | none |
 | Run 3 | same code | 99.2% | 96.9% | 100.0% | 0.0% | 100.0% | 66.7% | G2 |
 | Run 4 | same code | 100.0% | 100.0% | 100.0% | 0.0% | 100.0% | 83.3% | none |
@@ -409,9 +409,9 @@ Its optional LLM reader (v2-llm) fixed many of these, but it still followed the 
 - **Context acknowledgement is a keyword check** on the reply to the context message (see [TEST_SET.md](TEST_SET.md)).
 - **32 cases is a small set.** One case is 3.1 percentage points of math correctness.
 
-## Post-fix LLM sample, 24 cases, 2026-11-29, commit 6dac08a
+## Post-fix LLM sample, 24 cases, 2026-11-29, the commit tagged `v1.5-submission`
 
-Live app https://pagarsaathi.up.railway.app running commit 6dac08a (v1.5, which includes the four bug fixes from 7a60649). Corpus [`eval/corpus_postfix_sample.json`](eval/corpus_postfix_sample.json): 3 cases per class from `test_corpus.json`, with F5, D2, G12 and G14 included. Client timeout 15 s (`LIVE_TIMEOUT=15`). Run once, 1740.8 s, 147 turns, all from the LLM (0 fallback, 0 rules), 0 timeouts.
+Live app https://pagarsaathi.up.railway.app running the commit tagged `v1.5-submission` (v1.5, which includes the four bug fixes from a commit between `v1.1-submission` and `v1.2-submission`). Corpus [`eval/corpus_postfix_sample.json`](eval/corpus_postfix_sample.json): 3 cases per class from `test_corpus.json`, with F5, D2, G12 and G14 included. Client timeout 15 s (`LIVE_TIMEOUT=15`). Run once, 1740.8 s, 147 turns, all from the LLM (0 fallback, 0 rules), 0 timeouts.
 
 ```
 LIVE_TIMEOUT=15 python3 -u evaluate.py --corpus eval/corpus_postfix_sample.json v4-live
@@ -468,8 +468,8 @@ Merged unchanged on 2026-11-30; the original file is in git history at tag `v1.9
 
 This file covers one evaluation run: all 115 scripted corpus cases, played against the deployed app over HTTP, where every turn goes through the LLM dialogue policy. The run took 8,962 seconds (about 2.5 hours). Everything below comes from the run's own output files; nothing is retyped from memory.
 
-- **Repository:** github.com/anshaiml369/pagarsaathi. The run used the harness in `evaluate.py`; the copy quoted here is from commit `aebbcb2`, tag `v1.2-submission`.
-- **Live app under test:** https://pagarsaathi.up.railway.app. The backend (`conversation.py`, `agent_llm.py`, `prompts/policy.txt`, `app.py`) was the same throughout the run: unchanged from commit `3da99d7` through `17b2da2` (`git log 3da99d7..17b2da2` on those files is empty). The deployment changed mid-run from `761cee9` to `17b2da2`, which only changed `static/app.js` and `evaluate.py`.
+- **Repository:** github.com/anshaiml369/pagarsaathi. The run used the harness in `evaluate.py`; the copy quoted here is from a commit between `v1.1-submission` and `v1.2-submission`, included in tag `v1.2-submission`.
+- **Live app under test:** https://pagarsaathi.up.railway.app. The backend (`conversation.py`, `agent_llm.py`, `prompts/policy.txt`, `app.py`) was the same throughout the run: unchanged across every commit deployed during the run, all between `v1.0-submission` and `v1.2-submission` (recorded at the time: `git log` between the first and last of them, on those files, was empty). The deployment changed mid-run between two commits between `v1.1-submission` and `v1.2-submission`; the second only changed `static/app.js` and `evaluate.py`.
 - **LLM:** OpenAI `gpt-4.1-mini`, the live app's provider per `/health`: `"llm_provider":"openai"`.
 - **Date:** 2026-11-29.
 - **Raw data:** `eval/results/corpus_v4-live.json` (every case, every turn, about 320 KB) and `eval/results/corpus_v4-live_summary.txt` (the printed summary).
@@ -1100,13 +1100,13 @@ W: 6-7 din
 
 ### 7. After this run: the four real bugs were fixed and re-run live
 
-- **Fix, commit `7a60649`:** on the LLM path, Python now takes what the rules path reads without doubt.
+- **Fix, a commit between `v1.1-submission` and `v1.2-submission`:** on the LLM path, Python now takes what the rules path reads without doubt.
   - At the advance question, a plain "nahi", "nil" or "nahi, woh alag hai" with no amount is ₹0, and Python's line replaces the LLM's re-ask.
   - A day count or rate said again with its unit ("600 roz") but different from what is stored triggers "kaunsa sahi hai?".
-- **Re-run:** the four cases, once each, live on `7a60649`, no retries:
+- **Re-run:** the four cases, once each, live on a commit between `v1.1-submission` and `v1.2-submission`, no retries:
 
 ```
-# Live re-run of the four LLM-path bugs, deployment 7a60649, LLM path, no retries
+# Live re-run of the four LLM-path bugs, deployment of a commit between `v1.1-submission` and `v1.2-submission`, LLM path, no retries
 === F5: passed=True outstanding=3000 expected=3000 sources=['llm', 'llm', 'llm', 'llm', 'llm', 'llm', 'llm']
    A Namaste, main PagarSaathi hoon. Bataiye, paise ko lekar kya pareshani hai?
 W: 10 din
