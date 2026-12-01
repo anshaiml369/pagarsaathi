@@ -1285,6 +1285,9 @@ CONTEXT_RULES = (
              "समझ गया। जो लोन आपकी मज़दूरी से काटा गया, उसे एडवांस में गिनेंगे। ")},
     {"keys": _W("saal", "year", "years", "baras", "साल", "बरस"),
      "note": "Has worked there for years",
+     # Fix 9: said inside a bundled first message with the days named: acknowledged, never counted as days
+     "ack": ("Itne saal se saath hain, samajh sakta hoon. Jis time ka paisa baaki hai, wahi ginenge. ",
+             "इतने साल से साथ हैं, समझ सकता हूँ। जिस समय का पैसा बाकी है, वही गिनेंगे। "),
      "days": ("Lamba saath hai. Jis time ka paisa baaki hai, jaise pichhla hafta ya mahina, usme kitne din kaam kiya?",
               "लंबा साथ है। जिस टाइम का पैसा बाकी है, जैसे पिछला हफ़्ता या महीना, उसमें कितने दिन काम किया?")},
     {"keys": _W("mahina", "mahine", "mahino", "month", "months", "महीना", "महीने"),
@@ -1788,12 +1791,31 @@ def derive_turn(session, text, llm_observations=None):
     for c in contexts:
         _note(session, CONTEXT_NOTES.get(c.get("category")))
     prefix = next((a for a in map(_ack_for, contexts) if a), None)   # the first context Python has a line for
+    if prefix is None and session["state"] == START and len(facts_new) >= 2:
+        # Fix 9: context inside a bundled first message ("teen saal se is thekedar ke paas hoon, …6 din, roz 700…")
+        ctx = rules_context(None, text)
+        prefix = ctx["line"] if ctx and ctx.get("line") else None
 
     # the answer to "Kya woh 5000 mazdoori mein se kaate gaye?"
     if session.get("last_question_type") == "clarify:is_advance":
         loan = next((o for o in stored if o.get("type") == "advance" and o.get("ambiguous")), None)
         if loan:
             cut = parse_yes_no(text) is True or bool(set(tokens(text)) & observe.CUT)
+            # Fix 8: "kuch nahi mila" / "2000 mile" answers the payment, not this question (its "nahi" is not a
+            # "no, not cut"): store the payment and ask the cut question once more
+            pay = [o for o in observe.extract(text, {"asking": "payments"}) if o["type"] == "payment"]
+            if pay and not cut and set(tokens(text)) & observe.PAID and not session.get("_loan_reasked"):
+                session["_loan_reasked"] = True
+                v = round(derive._num(pay[0]["value"]))
+                session["facts"]["payments"] = v
+                stored.append({"type": "payment", "value": v, "ambiguous": False, "confirmed": True})
+                _refresh(session)
+                q = next((a["question"] for a in session["ambiguity"] if a.get("kind") == "is_advance"), None) or (
+                    f"Kya woh {loan['value']} rupaye aapki mazdoori mein se kaate gaye ya katenge?",
+                    f"क्या वह {loan['value']} रुपये आपकी मज़दूरी में से काटे गए या कटेंगे?")
+                return _reply(session, _with(_with(prefix, (f"Theek hai, mile {v}. ", f"ठीक है, {v} रुपये मिले। ")), q),
+                              action="clarify", qtype="clarify:is_advance", clarify="is_advance",
+                              facts=dict(session["facts"]), intentional_repeat=True)
             if cut or parse_yes_no(text) is False:
                 loan["ambiguous"] = False
                 if not cut:
@@ -2161,8 +2183,11 @@ def _post(session, text, reply, before_state, policy=False):
                     break
     if contexts and before_state in COLLECT:
         ack = next((a for a in map(_ack_for, contexts) if a), None)
-        if ack and not any(m in reply["agent_text"].lower() for m in ACK_MARKERS) and \
-                session.get("language", "hi") in ("hi", "bho"):
+        lang = session.get("language", "hi")
+        if ack and lang not in ("hi", "bho"):
+            ack = localise(session, ack)[0]    # Fix 9: the acknowledgement in English, Marathi or Gujarati too
+        already = any(m in reply["agent_text"].lower() for m in ACK_MARKERS) or (ack and ack[0].strip() in reply["agent_text"])
+        if ack and not already and (lang in ("hi", "bho") or not __import__("lock").violates(ack[0], lang)):
             body = (reply["agent_text"], reply["speak_text"])
             if policy:            # the LLM acknowledged in its own words: one acknowledgement, Python's
                 body = (_question_only(body[0]), _question_only(body[1]))
@@ -2248,6 +2273,22 @@ def emergency_step(session, text):
         return _post(session, text, _reply(session, emergency.line(lang, "ask_reason", em)), state)
     _advance_to(session, CONFIRM)
     return _post(session, text, _reply(session, emergency.line(lang, "confirm", em)), state)
+
+
+EMPTY = {"en-mix": "I didn't catch that. Please say it again.", "hi-roman": "Kuch sunai nahi diya. Ek baar phir boliye.",
+         "hi": "कुछ सुनाई नहीं दिया। एक बार फिर बोलिए।", "mr": "काही ऐकू आलं नाही. पुन्हा एकदा सांगा.",
+         "gu": "કંઈ સંભળાયું નહીં. ફરી એક વાર કહો."}
+
+
+def empty_turn(session):
+    """Fix 11: an empty turn: "please say it again" and the question that was pending; nothing changes."""
+    lang, state = session.get("language", "hi"), session["state"]
+    line = (EMPTY["hi-roman"], EMPTY["hi"]) if lang == "hi" else (EMPTY.get(lang, EMPTY["en-mix"]),) * 2
+    if state in STATES and STATES[state].get("question_hi"):
+        q = localise(session, STATES[state]["question_hi"])[0]
+        line = (f"{line[0]} {q[0]}", f"{line[1]} {q[1]}")
+    record_turn(session, "", state, action="empty_turn")
+    return _reply(session, line, action="empty_turn", intentional_repeat=True)
 
 
 def general_step(session, text):
@@ -2340,8 +2381,8 @@ def guard_repeat(session, reply, source):
     before (an LLM line then a rules line, or the other way round), the second one is replaced by a
     different way of asking, so the worker never hears the same question twice in a row.
     A read-back with changed numbers is not a repeat (its words differ)."""
-    if reply.get("action") in ("side_question", "general_query"):
-        return reply     # an answer to a side question, then the pending question again: on purpose, not a loop
+    if reply.get("action") in ("side_question", "general_query") or reply.pop("intentional_repeat", False):
+        return reply     # an answer to a side question (or one deliberate re-ask), then the question again: not a loop
     turns = session.get("turns") or []
     prev = turns[-1].get("agent") if turns and turns[-1].get("worker") is not None else None
     # the shown line may be Roman and the earlier one Devanagari (or the reverse): compare both forms

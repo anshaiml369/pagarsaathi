@@ -167,6 +167,13 @@ def side_topic(text):
     return None
 
 
+def fixed_answer(text):
+    """True for the side questions that always get Python's checked answer, on every path (Fixes 4 and 5):
+    who built you / are you government, and the minimum wage (no rupee figure is ever stated)."""
+    side = side_topic(text)
+    return bool(side and side[0] == "identity") or topic(text) == "minimum"
+
+
 def side_answer(lang, topic):
     """(shown, spoken) for a side question; the caller adds the question that was pending."""
     if topic[0] == "calc":

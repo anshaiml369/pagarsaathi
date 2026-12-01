@@ -13,6 +13,87 @@ LOCAL = ("mr", "gu", "en-mix")          # languages with every fixed line transl
 _MADE = set()                           # English lines built here (read-back, result, derived): already local
 
 
+def _mixed(text, lang):
+    """A Marathi or Gujarati line that still starts in Hinglish ("Theek hai, din 6. कन्फर्म करतो…"): the Hinglish
+    pieces must be translated too (the lock allows no mixed line)."""
+    if lang not in ("mr", "gu"):
+        return False
+    import lock
+    return lock.violates(text, lang)
+
+
+def _context_lines(c, lang):
+    """The acknowledgement and context lines (conversation.ACKS, CONTEXT_RULES) in English, Marathi and Gujarati.
+    Without these an English session showed Hinglish ("Hospital mein the, samajh sakta hoon.")."""
+    A, R = c.ACKS, {r["note"] if r.get("note") else str(sorted(r["keys"]))[:20]: r for r in c.CONTEXT_RULES}
+    rules = list(c.CONTEXT_RULES)
+    T = {
+        A["health"]: ("I am sorry to hear that, I understand. ", "हे ऐकून वाईट वाटले, मी समजू शकतो. ",
+                      "આ સાંભળીને દુઃખ થયું, હું સમજી શકું છું. "),
+        A["health_hospital"]: ("You were in hospital, I understand. ", "तुम्ही हॉस्पिटलमध्ये होता, मी समजू शकतो. ",
+                               "તમે હોસ્પિટલમાં હતા, હું સમજી શકું છું. "),
+        A["threat"]: ("Don't be afraid, we are only working out the sum. ", "घाबरू नका, आपण फक्त हिशोब काढत आहोत. ",
+                      "ડરશો નહીં, આપણે ફક્ત હિસાબ કાઢી રહ્યા છીએ. "),
+        A["question_identity"]: ("I am PagarSaathi, here to work out your pay. ", "मी पगार साथी, तुमच्या पगाराचा हिशोब करण्यासाठी. ",
+                                 "હું પગાર સાથી, તમારા પગારનો હિસાબ કરવા માટે. "),
+        A["question_cost"]: ("It is completely free; it costs nothing. ", "हे पूर्णपणे मोफत आहे, काही पैसे लागत नाहीत. ",
+                             "આ બિલકુલ મફત છે, કોઈ પૈસા નથી લાગતા. "),
+        A["question_privacy"]: ("Your account stays only in your case; say 'delete my case' to erase it. ",
+                                "तुमचा हिशोब फक्त तुमच्या केसमध्ये राहतो; 'माझी केस डिलीट करा' म्हणून मिटवू शकता. ",
+                                "તમારો હિસાબ ફક્ત તમારા કેસમાં રહે છે; 'મારો કેસ ડિલીટ કરો' કહીને ભૂંસી શકો છો. "),
+        A["emotion"]: ("Don't worry, let us go one step at a time. ", "काळजी करू नका, एक एक करून पाहू. ",
+                       "ચિંતા ન કરો, એક એક કરીને જોઈએ. "),
+        A["legal_court"]: ("First we make an exact account; the complaint draft is built from it. ",
+                           "आधी पक्का हिशोब करू; त्यावरूनच तक्रारीचा मसुदा बनेल. ",
+                           "પહેલાં પાકો હિસાબ બનાવીએ; તેના પરથી જ ફરિયાદનો મુસદ્દો બનશે. "),
+        A["legal_proof"]: ("The account is saved with a Case ID; that is your record. ",
+                           "हिशोब केस आयडीसह सेव्ह होईल, तोच तुमचा रेकॉर्ड आहे. ",
+                           "હિસાબ કેસ આઈડી સાથે સેવ થશે, એ જ તમારો રેકોર્ડ છે. "),
+        A["legal_refusal"]: ("If the contractor refuses, you can make a complaint draft from the card. ",
+                             "ठेकेदाराने नकार दिला तर कार्डवरून तक्रारीचा मसुदा बनवू शकता. ",
+                             "ઠેકેદાર ના પાડે તો કાર્ડ પરથી ફરિયાદનો મુસદ્દો બનાવી શકો છો. "),
+        A["legal_when"]: ("When you get paid is up to the contractor; we prepare the account and the message. ",
+                          "पैसे कधी मिळतील हे ठेकेदारावर आहे; आपण हिशोब आणि मेसेज तयार करतो. ",
+                          "પૈસા ક્યારે મળશે એ ઠેકેદાર પર છે; આપણે હિસાબ અને મેસેજ તૈયાર કરીએ છીએ. "),
+        A["wage_raise"]: ("Before a raise, let us settle what is still owed. ", "पगारवाढीआधी, जे बाकी आहे त्याचा हिशोब पक्का करू. ",
+                          "પગાર વધારા પહેલાં, જે બાકી છે તેનો હિસાબ પાકો કરીએ. "),
+        A["fear"]: ("There is nothing to fear; we are only working out the sum. ",
+                    "घाबरण्याचं काही कारण नाही, आपण फक्त हिशोब काढत आहोत. ",
+                    "ડરવાની કોઈ વાત નથી, આપણે ફક્ત હિસાબ કાઢી રહ્યા છીએ. "),
+        A["question_govt"]: ("This is not a government app; I am PagarSaathi, here to work out your pay. ",
+                             "हे सरकारी ॲप नाही; मी पगार साथी, तुमच्या पगाराचा हिशोब करण्यासाठी. ",
+                             "આ સરકારી એપ નથી; હું પગાર સાથી, તમારા પગારનો હિસાબ કરવા માટે. "),
+        A["absconded"]: ("Even if the contractor has gone, an exact account and a complaint draft will help. ",
+                         "ठेकेदार गायब झाला तरी पक्का हिशोब आणि तक्रारीचा मसुदा उपयोगी पडेल. ",
+                         "ઠેકેદાર ગાયબ થાય તો પણ પાકો હિસાબ અને ફરિયાદનો મુસદ્દો કામ આવશે. "),
+        A["private_loan"]: ("That is a separate loan; it will not count against your wages. ",
+                            "ते वेगळे उधार आहे, ते मजुरीत धरणार नाही. ", "એ અલગ ઉધાર છે, તેને મજૂરીમાં નહીં ગણીએ. "),
+        A["market_rate"]: ("Not the market rate: we count what was agreed with you. ",
+                           "बाजारभाव नाही, तुमच्याशी जे ठरले तेच धरू. ", "બજાર ભાવ નહીં, તમારી સાથે જે નક્કી થયું તે જ ગણીશું. "),
+        rules[0]["ack"]: ("I am sorry to hear that. We count only the days you worked. ",
+                          "हे ऐकून वाईट वाटले. फक्त काम केलेले दिवसच धरू. ", "આ સાંભળીને દુઃખ થયું. ફક્ત કામ કરેલા દિવસો જ ગણીશું. "),
+        rules[0]["days"]: ("I am sorry to hear that; take care. Leaving out the hospital or sick days, how many days did you work?",
+                           "हे ऐकून वाईट वाटले, काळजी घ्या. हॉस्पिटल किंवा आजारपणाचे दिवस सोडून, किती दिवस काम केलं?",
+                           "આ સાંભળીને દુઃખ થયું, કાળજી લો. હોસ્પિટલ કે બીમારીના દિવસો છોડીને, કેટલા દિવસ કામ કર્યું?"),
+        rules[1]["ack"]: ("Understood. A loan cut from your wages counts as an advance. ",
+                          "समजलं. मजुरीतून कापलेलं उधार ॲडव्हान्समध्ये धरू. ", "સમજાયું. મજૂરીમાંથી કપાયેલું ઉધાર એડવાન્સમાં ગણીશું. "),
+        rules[2]["ack"]: ("You have been with them for years, I understand. We count only the time you were not paid. ",
+                          "इतकी वर्षं सोबत आहात, मी समजू शकतो. ज्या काळाचे पैसे बाकी आहेत, तेवढेच धरू. ",
+                          "આટલાં વર્ષથી સાથે છો, હું સમજી શકું છું. જે સમયના પૈસા બાકી છે, એટલા જ ગણીશું. "),
+        rules[2]["days"]: ("A long time together. For the time you were not paid, like last week or month, how many days did you work?",
+                           "खूप जुनी साथ आहे. ज्या काळाचे पैसे बाकी आहेत, जसे मागचा आठवडा किंवा महिना, त्यात किती दिवस काम केलं?",
+                           "લાંબો સાથ છે. જે સમયના પૈસા બાકી છે, જેમ કે ગયું અઠવાડિયું કે મહિનો, તેમાં કેટલા દિવસ કામ કર્યું?"),
+        rules[3]["days"]: ("All right. How many days did you actually work that month? Leave out the days off.",
+                           "ठीक आहे. त्या महिन्यात खरंच किती दिवस काम केलं? सुट्टीचे दिवस सोडून सांगा.",
+                           "ઠીક છે. એ મહિનામાં ખરેખર કેટલા દિવસ કામ કર્યું? રજાના દિવસો છોડીને કહો."),
+        rules[4]["days"]: ("How many days a week did you work, six or seven? Or just say how many days you went.",
+                           "आठवड्यात किती दिवस काम केलं, सहा की सात? किंवा जितके दिवस गेलात तितके सांगा.",
+                           "અઠવાડિયે કેટલા દિવસ કામ કર્યું, છ કે સાત? અથવા જેટલા દિવસ ગયા એટલા કહો."),
+    }
+    i = {"en-mix": 0, "mr": 1, "gu": 2}[lang]
+    return {k: v[i] for k, v in T.items()}
+
+
 def _in_script(text, lang):
     if lang == "en-mix":                # Latin, like Hinglish: only lines this module built count
         return text in _MADE
@@ -31,6 +112,7 @@ def _table(lang="mr"):
         return _TABLES[lang]
     import conversation as c
     m = {"mr": _MR_LINES, "gu": _GU_LINES, "en-mix": _EN_LINES}[lang](c)
+    m.update(_context_lines(c, lang))
     _TABLES[lang] = {hi[0]: (t, t) for hi, t in m.items()}
     return _TABLES[lang]
 
@@ -256,7 +338,7 @@ def localise(session, line, lang=None):
         return line, lang
     want = session.get("language", "hi")
     if want in LOCAL:
-        if line[1] and _in_script(line[0], want):
+        if line[1] and _in_script(line[0], want) and not _mixed(line[0], want):
             return line, want             # already localised (readback / result / derived lines)
         parts = _pieces(line[0], want)
         if parts:

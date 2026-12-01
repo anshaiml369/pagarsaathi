@@ -19,6 +19,7 @@ With no API key, or when the loop fails or runs out of time, turn() returns None
 path (conversation.step) takes the turn, starting from the facts the agent already stored.
 """
 import ast
+import concurrent.futures
 import json
 import operator
 import os
@@ -43,10 +44,11 @@ from wage_math import calculate_wages
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 PROMPT = open(os.path.join(BASE_DIR, "prompts", "agent.txt"), encoding="utf-8").read()
-TIMEOUT_S = float(os.getenv("AGENT_TIMEOUT_S", "20"))     # wall clock for the whole turn
+TIMEOUT_S = float(os.getenv("AGENT_TIMEOUT_S", "10"))     # Fix 10: wall clock for the whole turn (client waits 15 s)
+_CALLS = concurrent.futures.ThreadPoolExecutor(max_workers=8)   # model calls run under the turn cap (Fix 10)
 MAX_STEPS = 6                                             # model calls per turn (loop guard)
 MAX_TOOL_CALLS = 16                                       # tool executions per turn
-LAST_CALL_S = 7.0                                         # time kept for the forced last reply
+LAST_CALL_S = 4.0                                         # time kept for the forced last reply
 COLLECT = (c.START, c.ASK_DAYS, c.ASK_RATE, c.ASK_ADVANCE, c.ASK_PAYMENTS)
 PRIMARY = "worker"                                        # the person this conversation's hisaab is for
 
@@ -63,7 +65,12 @@ GLOSSARY = {
                 "the daily wage.",
     "deduction": "Money cut from wages for food, tools, room or a fine. The worker should know the reason.",
     "outstanding": "What is still owed: total earned minus everything already received (advance and payments).",
-    "helpline": "India Labourline (Government of India, for workers' wage complaints): 1800-833-9020.",
+    "helpline": "India Labourline, a national helpline for informal workers' wage complaints, run by Working Peoples' "
+                "Charter with Aajeevika Bureau (not a government line): 1800-833-9020 (toll-free).",
+    "identity": "PagarSaathi is a student project built for the Scaler × Wispr Flow hackathon. It is not a government "
+                "app and not run by the employer.",
+    "minimum wage": "Minimum wages are fixed by each state and depend on the kind of work and the skill level. Never "
+                    "state a rupee figure; India Labourline 1800-833-9020 (toll-free) can tell the worker the rate.",
     "proof": "Keep the hisaab card, the case hash, payment screenshots, and the names of co-workers who saw the work.",
 }
 
@@ -502,6 +509,7 @@ def think(session, text, chat=None, log=None):
             return None, []
         chat = _provider_chat(time.monotonic() + TIMEOUT_S)
     deadline = getattr(chat, "deadline", None)
+    turn_deadline = deadline if deadline is not None else time.monotonic() + TIMEOUT_S
     messages = [{"role": "system", "content": PROMPT}, {"role": "user", "content": _frame(session, text)}]
     trace, executed, rounds = [], 0, []
     session["agent_rounds"] = rounds       # which tools each model call chose (diagnostics, no worker words)
@@ -521,7 +529,12 @@ def think(session, text, chat=None, log=None):
             messages.append({"role": "user", "content": "Last step: call respond now. If something is still "
                                                         "missing, ask for it; ready_for_readback=false."})
         try:
-            msg, used = chat(messages, final=final_step) if final_step else chat(messages)
+            # Fix 10: every call runs under the turn cap; past it the rules path takes this turn
+            left = (turn_deadline - time.monotonic())
+            if left <= 0:
+                raise TimeoutError("agent turn cap")
+            call = (lambda: chat(messages, final=final_step)) if final_step else (lambda: chat(messages))
+            msg, used = _CALLS.submit(call).result(timeout=left)
         except Exception as e:  # noqa: BLE001 - any failure: the rules path takes the turn
             status = getattr(getattr(e, "response", None), "status_code", None)
             session["llm_error"] = session["agent_error"] = f"agent {type(e).__name__}{f' {status}' if status else ''}"
@@ -803,6 +816,13 @@ def _asks_total_days(line):
 
 def turn(session, text, chat=None, log=None):
     """One worker turn through the agent. Returns a reply dict like conversation.step(), or None."""
+    import worker_help
+    if worker_help.fixed_answer(text):
+        # Fixes 4/5: "who built you", "are you government", "minimum wage": Python's checked answer in the session
+        # language, then the pending question (live test D2 fell to the 'say that once more' template; E1 refused)
+        reply = c.general_step(session, text)
+        if reply is not None:
+            return reply
     memory(session)
     session.pop("agent_failure", None)
     adopt_fallback_facts(session)

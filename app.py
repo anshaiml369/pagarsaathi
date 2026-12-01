@@ -449,9 +449,8 @@ def turn():
         return mark_sent_reply(session, scripted)
 
     text = str(data.get("text") or "").strip()[:500]
-    if not text:
-        return jsonify({"session_id": session["id"], "state": session["state"],
-                        "error": "Jawab khaali hai. Wispr Flow se boliye ya likhiye."}), 400
+    if not text:     # Fix 11: an empty turn is not an error: "please say it again", in the session language
+        return respond(session, conversation.empty_turn(session), scripted, heard="", text_source="rules")
 
     hold_language(session, text)
 
@@ -463,6 +462,9 @@ def turn():
 
     reply, source, started = None, "rules", time.time()
     python_only = session["state"] in (conversation.FOLLOWUP, conversation.ASK_EXTRAS)
+    import worker_help
+    if worker_help.fixed_answer(text):
+        python_only = True     # Fixes 4/5: "who built you", "minimum wage": one checked answer, never improvised
     import emergency
     if session.get("intent") == emergency.INTENT or (not session["facts"] and emergency.detect(text)):
         python_only = True     # an emergency advance: amount and reason only, answered by Python
