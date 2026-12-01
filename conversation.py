@@ -2280,13 +2280,22 @@ EMPTY = {"en-mix": "I didn't catch that. Please say it again.", "hi-roman": "Kuc
          "gu": "કંઈ સંભળાયું નહીં. ફરી એક વાર કહો."}
 
 
+_NOISE_WORDS = {"hmm", "hm", "hmmm", "uh", "um", "umm", "uhh", "err", "huh"}
+
+
+def is_noise(text):
+    """Nothing to read: empty, punctuation only ("?", "-", "..."), or a filler sound ("hmm", "uh")."""
+    t = (text or "").strip().lower()
+    return not re.sub(r"[\W_]+", "", t) or re.sub(r"[\W_]+", "", t) in _NOISE_WORDS
+
+
 def empty_turn(session):
     """Fix 11: an empty turn: "please say it again" and the question that was pending; nothing changes."""
     lang, state = session.get("language", "hi"), session["state"]
     line = (EMPTY["hi-roman"], EMPTY["hi"]) if lang == "hi" else (EMPTY.get(lang, EMPTY["en-mix"]),) * 2
-    if state in STATES and STATES[state].get("question_hi"):
-        q = localise(session, STATES[state]["question_hi"])[0]
-        line = (f"{line[0]} {q[0]}", f"{line[1]} {q[1]}")
+    ask = state if state in STATES and STATES[state].get("question_hi") else ASK_DAYS   # at the start: the first question
+    q = localise(session, STATES[ask]["question_hi"])[0]
+    line = (f"{line[0]} {q[0]}", f"{line[1]} {q[1]}")
     record_turn(session, "", state, action="empty_turn")
     return _reply(session, line, action="empty_turn", intentional_repeat=True)
 

@@ -255,7 +255,11 @@ def main():
     ap.add_argument("--path", choices=("rules", "live"), required=True)
     ap.add_argument("--ids", help="comma-separated case ids (default: all)")
     ap.add_argument("--rescore", action="store_true", help="re-score the saved transcripts of --path; send nothing")
+    ap.add_argument("--out", help="write results here instead of test_report_100.json (CI: never touch the record)")
     a = ap.parse_args()
+    if a.out:
+        global REPORT, TRANSCRIPTS
+        REPORT, TRANSCRIPTS = a.out, os.devnull
     if a.rescore:
         by_id = {c["id"]: c for c in json.load(open(CASES, encoding="utf-8"))["cases"]}
         report = json.load(open(REPORT, encoding="utf-8"))

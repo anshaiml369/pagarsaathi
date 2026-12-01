@@ -1,0 +1,61 @@
+{
+ "note": "Regression baseline. Round 2 numbers from docs/TEST_REPORT_100.md (rules 80/100, live LLM sample 10/15); the synthetic-corpus numbers are its first Round 3 run. A commit may not lower any of them; a rise is written back.",
+ "round2": {
+  "rules_overall": 80.0,
+  "llm_overall": 66.7,
+  "rules_by_category": {
+   "A": 100.0,
+   "B": 57.1,
+   "C": 28.6,
+   "D": 14.3,
+   "E": 71.4,
+   "F": 100.0,
+   "G": 100.0,
+   "H": 100.0,
+   "I": 85.7,
+   "J": 85.7,
+   "K": 100.0,
+   "L": 100.0,
+   "M": 83.3,
+   "N": 83.3,
+   "O": 100.0
+  },
+  "llm_by_category": {
+   "B": 33.3,
+   "D": 80.0,
+   "E": 80.0,
+   "O": 50.0
+  }
+ },
+ "corpus_v2_rules": {
+  "overall": 82.0,
+  "by_side_class": {
+   "arithmetic": 90.0,
+   "emergency": 100.0,
+   "government": 90.0,
+   "hostility": 0.0,
+   "identity": 90.0,
+   "legal_rights": 90.0,
+   "medical_family": 90.0,
+   "minimum_wage": 90.0,
+   "silence": 90.0,
+   "small_talk": 90.0
+  },
+  "by_wage_shape": {
+   "agreed-days month": 90.0,
+   "bundled plus context": 90.0,
+   "bundled single message": 90.0,
+   "correction": 90.0,
+   "daily": 90.0,
+   "loan vs advance": 90.0,
+   "monthly full month": 50.0,
+   "overtime per week in a month": 90.0,
+   "overtime total": 90.0,
+   "partial month (26 assumed)": 90.0,
+   "refusal": 90.0,
+   "weekly full week": 50.0,
+   "weekly, days of a week": 50.0,
+   "zero owed": 90.0
+  }
+ }
+}

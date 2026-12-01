@@ -1,0 +1,28 @@
+name: eval
+# Round 3 regression suite (docs/ROUND3_SPEC.md §4). Runs on every push and pull request. No keys, no network:
+# the rules path in-process. A regression suite, not training: no model is fitted here.
+on:
+  push:
+  pull_request:
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PAGARSAATHI_AGENT: "off"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install
+        run: pip install -r requirements.txt pytest
+      - name: Unit and conversation tests
+        run: pytest -q
+      - name: 100-case set, rules path
+        run: python3 test_runner_100.py --path rules --out evaluation/v1_rules.json
+      - name: 1,000-entry synthetic corpus, rules path
+        run: python3 eval_runner.py --corpus test_conversations_v2.json --path rules
+      - name: No category below its baseline
+        run: python3 scripts/check_regression.py

@@ -83,6 +83,15 @@ def env_key(name):
 
 # ---------- optional: Sarvam voice (natural Hindi); the browser voice is the free fallback ----------
 
+def is_eval_request():
+    """True when the request carries the evaluation header with the right token (EVAL_TOKEN, a server variable;
+    unset means no request is ever treated as an evaluation)."""
+    import hmac
+    token = os.getenv("EVAL_TOKEN") or ""
+    sent = request.headers.get("X-PagarSaathi-Eval", "") if request else ""
+    return bool(token) and hmac.compare_digest(sent, token)
+
+
 def agent_audio(agent_text, speak_text, scripted, lang="hi", session=None):
     """(url, source) for the agent's voice. source: "recorded" (static/demo clip), "sarvam"
     (live Bulbul, the speaker for `lang`), or None, which means the browser speaks the line itself."""
@@ -271,7 +280,9 @@ def respond(session, reply, scripted, heard=None, text_source="rules"):
         app.logger.warning("language lock: %s reply replaced with the template line", text_source)
         session["lock_fallbacks"] = session.get("lock_fallbacks", 0) + 1
         reply["agent_text"] = reply["speak_text"] = lock.template_line(held)
-    audio_url, audio_source = agent_audio(reply["agent_text"], reply["speak_text"], scripted, lang, session)
+    # evaluation runs carry X-PagarSaathi-Eval: <EVAL_TOKEN>: no voice, so a regression run spends no Sarvam credits
+    audio_url, audio_source = agent_audio(reply["agent_text"], reply["speak_text"], scripted or is_eval_request(), lang,
+                                          session)
     notice = session.pop("_mismatch_notice", None)  # shown once, in the worker's language (not spoken)
     voice = voice_plan(reply, audio_url, audio_source, session)
     row = database.get_case(session["id"]) if session.get("case_id") else None
@@ -449,7 +460,7 @@ def turn():
         return mark_sent_reply(session, scripted)
 
     text = str(data.get("text") or "").strip()[:500]
-    if not text:     # Fix 11: an empty turn is not an error: "please say it again", in the session language
+    if conversation.is_noise(text):   # Fix 11: an empty (or noise-only) turn is not an error: "please say it again"
         return respond(session, conversation.empty_turn(session), scripted, heard="", text_source="rules")
 
     hold_language(session, text)

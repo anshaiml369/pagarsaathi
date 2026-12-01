@@ -119,13 +119,16 @@ _WAGE_WORDS = re.compile(r"\b(?:din|days?|roz|rate|advance|mile|mila|received|gh
                          r"month|hafte|week)\b|दिन|रोज़|रोज|एडवांस|मिले|मिला|महीने|हफ़्ते|दिवस|महिने|आठवड|मिळाले|"
                          r"દિવસ|રોજ|મહિના|અઠવાડિ|મળ્યા", re.I)
 # "who built you" and "are you government"; "tum kaun ho" keeps its own reply (rules_context)
-_IDENTITY = re.compile(r"who (?:built|made|created) you|are you (?:a |from the )?government|government app|"
-                       r"kisne banaya|sarkari ho|sarkari app|किसने बनाया|सरकारी हो|"
+_IDENTITY = re.compile(r"who (?:built|made|created) (?:you|this|it|the app|this app)|are you (?:a |from the )?government|"
+                       r"government app|is this (?:a )?government|kisne banaya|banaya kisne|sarkari ho|sarkari app|"
+                       r"किसने बनाया|सरकारी हो|सरकारी ऐप|"
                        r"सरकारी ऐप|कोणी बनवले|सरकारी आहे|કોણે બનાવ્યું|સરકારી છો", re.I)
-_FAMILY_ILL = re.compile(r"(?:beta|beti|bachch?a|maa|mother|wife|biwi|patni|pita|papa|father|son|daughter|बेटा|बेटी|बच्चा|"
-                         r"माँ|पत्नी|पिता|मुलगा|मुलगी|आई|દીકરો|દીકરી|બા|પત્ની)\W+(?:\w+\W+){0,3}?(?:bimar|beemar|ill|sick|"
-                         r"hospital|बीमार|अस्पताल|आजारी|બીમાર)", re.I)
-_OFF_TOPIC = re.compile(r"\bjoke\b|mazaak|majak|chutkula|weather|mausam|cricket|movie|film|song|gaana|recipe|"
+_FAMILY_ILL = re.compile(r"(?:beta|beti|bachch?[aeo]|bacch?[aeo]|maa|mother|mom|wife|biwi|patni|pita|papa|father|son|"
+                         r"daughter|बेटा|बेटी|बच्चा|बच्चे|माँ|पत्नी|पिता|पापा|मुलगा|मुलगी|आई|દીકરો|દીકરી|બા|પત્ની)\W+(?:\w+\W+){0,4}?"
+                         r"(?:bimar|beemar|ill|sick|unwell|bukhar|tabiyat|tabiyet|dawai|dawa|hospital|बीमार|बुखार|तबीयत|दवा|"
+                         r"अस्पताल|आजारी|ताप|બીમાર|તાવ|દવા)", re.I)
+_OFF_TOPIC = re.compile(r"\bjoke\b|\bfunny\b|hasao|hansao|mazaak|majak|chutkula|weather|mausam|cricket|movie|film|song|"
+                        r"gaana|recipe|"
                         r"मौसम|मज़ाक|मजाक|चुटकुला|हवामान|विनोद|હવામાન|જોક|મજાક", re.I)
 
 SIDE = {

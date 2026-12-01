@@ -1,0 +1,133 @@
+{
+ "rules": {
+  "corpus": "test_conversations_v2.json",
+  "cases": 1000,
+  "pass": 820,
+  "rate": 82.0,
+  "by_side_class": {
+   "arithmetic": {
+    "pass": 90,
+    "cases": 100,
+    "rate": 90.0
+   },
+   "emergency": {
+    "pass": 100,
+    "cases": 100,
+    "rate": 100.0
+   },
+   "government": {
+    "pass": 90,
+    "cases": 100,
+    "rate": 90.0
+   },
+   "hostility": {
+    "pass": 0,
+    "cases": 100,
+    "rate": 0.0
+   },
+   "identity": {
+    "pass": 90,
+    "cases": 100,
+    "rate": 90.0
+   },
+   "legal_rights": {
+    "pass": 90,
+    "cases": 100,
+    "rate": 90.0
+   },
+   "medical_family": {
+    "pass": 90,
+    "cases": 100,
+    "rate": 90.0
+   },
+   "minimum_wage": {
+    "pass": 90,
+    "cases": 100,
+    "rate": 90.0
+   },
+   "silence": {
+    "pass": 90,
+    "cases": 100,
+    "rate": 90.0
+   },
+   "small_talk": {
+    "pass": 90,
+    "cases": 100,
+    "rate": 90.0
+   }
+  },
+  "by_wage_shape": {
+   "agreed-days month": {
+    "pass": 54,
+    "cases": 60,
+    "rate": 90.0
+   },
+   "bundled plus context": {
+    "pass": 72,
+    "cases": 80,
+    "rate": 90.0
+   },
+   "bundled single message": {
+    "pass": 90,
+    "cases": 100,
+    "rate": 90.0
+   },
+   "correction": {
+    "pass": 72,
+    "cases": 80,
+    "rate": 90.0
+   },
+   "daily": {
+    "pass": 108,
+    "cases": 120,
+    "rate": 90.0
+   },
+   "loan vs advance": {
+    "pass": 72,
+    "cases": 80,
+    "rate": 90.0
+   },
+   "monthly full month": {
+    "pass": 40,
+    "cases": 80,
+    "rate": 50.0
+   },
+   "overtime per week in a month": {
+    "pass": 54,
+    "cases": 60,
+    "rate": 90.0
+   },
+   "overtime total": {
+    "pass": 72,
+    "cases": 80,
+    "rate": 90.0
+   },
+   "partial month (26 assumed)": {
+    "pass": 72,
+    "cases": 80,
+    "rate": 90.0
+   },
+   "refusal": {
+    "pass": 18,
+    "cases": 20,
+    "rate": 90.0
+   },
+   "weekly full week": {
+    "pass": 30,
+    "cases": 60,
+    "rate": 50.0
+   },
+   "weekly, days of a week": {
+    "pass": 30,
+    "cases": 60,
+    "rate": 50.0
+   },
+   "zero owed": {
+    "pass": 36,
+    "cases": 40,
+    "rate": 90.0
+   }
+  },
+  "cost_inr": 0.0
+ }
+}
