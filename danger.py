@@ -21,8 +21,12 @@ _TRIGGERS = re.compile(
     r"\baccident\b|\bkhoon\b|\bbleeding\b|\bchot lagi\b|\binjured\b|\bhurt badly\b|"
     r"एम्बुलेंस|एंबुलेंस|बचाओ|आग|दुर्घटना|ख़ून|खून|चोट लगी|रुग्णवाहिका|अपघात|वाचवा|रक्त|"
     r"એમ્બ્યુલન્સ|બચાવો|આગ|અકસ્માત|લોહી|"
-    r"\bhospital\b.{0,25}" + _NOW + "|" + _NOW + r".{0,25}\bhospital\b",
+    r"\b__never__\b",
     re.I)
+# "hospital" with an urgency word is danger only when no money is asked for: "I need ₹5,000 urgently for hospital
+# expenses" is an advance request (emergency.py), not someone hurt right now
+_HOSPITAL_NOW = re.compile(r"\bhospital\b.{0,25}" + _NOW + "|" + _NOW + r".{0,25}\bhospital\b", re.I)
+_MONEY = re.compile(r"₹|\d{3,}|rupa?ye|rupees|paise|paisa|money|kharch|expense|advance|loan|udhaar|रुपये|पैसे|खर्च", re.I)
 # a past injury or accident told as part of the wage story: context, not danger
 _PAST_STORY = re.compile(r"\b(?:tha|thi|the|was|had|hua tha|lagi thi|pichhle|last week|last month)\b|था|थी|थे|पिछले", re.I)
 _WAGE = re.compile(r"\d+\s*(?:din|days?|roz|दिन|रोज़)|\broz\b|per day|kaam kiya|worked|mila|mile|received|advance", re.I)
@@ -32,7 +36,7 @@ def detect(text):
     """True when the line says someone is hurt or in danger now."""
     t = text or ""
     if not _TRIGGERS.search(t):
-        return False
+        return bool(_HOSPITAL_NOW.search(t)) and not _MONEY.search(t) and not (_PAST_STORY.search(t) and _WAGE.search(t))
     if _PAST_STORY.search(t) and _WAGE.search(t):
         return False                       # "chot lagi thi, 5 din kaam kiya": the wage story goes on
     return True
