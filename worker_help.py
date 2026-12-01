@@ -20,7 +20,7 @@ _SCOPE = re.compile(r"wage|salary|pay|job|work|employer|contractor|labou?r|leave
                     r"naukri|kaam|malik|thekedar|मज़दूरी|मजदूरी|तनख़्वाह|वेतन|नौकरी|काम|मालिक|ठेकेदार|पगार|"
                     r"मजुरी|नोकरी|पગાર|મજૂરી|નોકરી|કામ|માલિક|ઠેકેદાર|" + "|".join(t[1] for t in TOPICS), re.I)
 
-LINE = "1800 1800 999"
+LINE = "1800-833-9020"
 ANSWERS = {
     "en-mix": {
         "minimum": "Minimum wages are fixed by each state and depend on the kind of work and skill level. "

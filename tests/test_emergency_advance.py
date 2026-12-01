@@ -55,7 +55,7 @@ def test_emergency_advance_skips_days_and_rate_and_runs_all_three_actions(cl, la
     row = database.get_case(sid)
     assert row["intent"] == "advance_request" and row["requested_amount"] == 5000
     assert "₹5,000" in d["message"] and reason in d["message"] and row["case_hash"][:12] in d["message"]
-    assert "1800 1800 999" in d["escalation_draft"] and row["case_hash"][:16] in d["escalation_draft"]
+    assert "1800-833-9020" in d["escalation_draft"] and row["case_hash"][:16] in d["escalation_draft"]
     assert d["reference_id"] in cl.get("/cases").get_data(as_text=True)
     body = cl.get(f"/case/{d['reference_id']}").get_data(as_text=True)
     assert page[0] in body and page[1] in body

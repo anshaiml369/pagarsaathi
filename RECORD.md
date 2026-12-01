@@ -23,7 +23,7 @@ The backup runs the built-in Hindi demo by itself and ends at ₹700 (the A1 reg
     WhatsApp then goes back to its chat list, not the chat: that is WhatsApp's behaviour. Switch back to PagarSaathi.
 11. **Screen:** the bar "Did you send the message on WhatsApp?" with **Yes, sent** / **No, copy it again**.
     Tap **Yes, sent**. **Screen:** "Marked as sent at [time]. Case ID: PS-2026-…".
-    Status lines: "Case saved: PS-2026-…", "WhatsApp opened", "Complaint draft ready — … India Labourline 1800 1800 999",
+    Status lines: "Case saved: PS-2026-…", "WhatsApp opened", "Complaint draft ready — … India Labourline 1800-833-9020",
     "Thank you. All three actions are done."
 12. Click **See my cases** → /cases lists the PS- reference. Click it → /case/PS-2026-…: numbers, transcript,
     the complaint draft; its "Case hash" equals the hash in the WhatsApp message.
@@ -41,7 +41,7 @@ Do not restart the live take. Say: "This is the same app on the built-in rules, 
    Malayalam and Odia have no voice on the TTS model (Sarvam Bulbul v4-flash). The chosen language is held all session.
 2. **The number:** the LLM only tags what the worker said (with the quote). Python does every sum (wage_math.py).
    Without the LLM, the built-in rules path still reaches the answer: that is the guarantee.
-3. **Helpline:** India Labourline 1800 1800 999 (tap to call). Nineteen-sixteen is a police line, not a labour line.
+3. **Helpline:** India Labourline 1800-833-9020 (tap to call).
 4. **Persistence:** saved cases live in SQLite on a Railway volume at /data; they survived a redeploy.
 5. **What changed in v2.1:** the message is copied before WhatsApp opens, and a one-tap "did you send it?" bar
    on return records the send (WhatsApp itself goes back to its chat list). Numbers are spoken in the session

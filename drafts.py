@@ -19,8 +19,20 @@ def _monthly(case):
         return None
     if unit == "week" and case["rate"] != (case.get("wage_amount") or case["rate"]):
         return None              # a weekly wage split over the days stated ("4 days this week"): a daily case
+    if _part_month(case):
+        return 1, case.get("monthly_wage") or case.get("wage_amount") or case["rate"]
     return (case.get("months") or case.get("weeks") or case["days"],
             case.get("monthly_wage") or case.get("weekly_wage") or case.get("wage_amount") or case["rate"])
+
+
+def _part_month(case):
+    """(monthly, agreed days, days worked, earned) for a monthly wage over part of a month (Fix 3), else None."""
+    a, d = case.get("agreed_days"), case.get("days_worked")
+    if case.get("wage_unit") != "month" or not a or d is None or d == a:
+        return None
+    m = case.get("monthly_wage") or case.get("wage_amount") or case["rate"]
+    import wage_math
+    return m, a, d, wage_math.monthly_earned(m, a, d)
 
 
 def _lang(lang):
@@ -72,6 +84,7 @@ MESSAGE = {
     "en-mix": {"greet": "Hello,", "head": "My wage account:", "work": "• Work: {d} days × {r} = {w}",
                "month": "• Monthly wage: {m}", "months": "• Monthly wage: {m} × {n} months = {t}",
                "week": "• Weekly wage: {m}", "weeks": "• Weekly wage: {m} × {n} weeks = {t}",
+               "month_part": "• Monthly wage {m} ÷ {a} agreed days × {d} days worked = {t}",
                "ot": "• Overtime: {h} hours × {r} = {o}", "bonus": "• Bonus: {x}", "ded": "• Deductions: {x}",
                "earned": "• Total earned: {x}", "adv": "• Advance received: {x}", "paid": "• Paid so far: {x}",
                "recv": "• Total received: {x}", "out": "Outstanding: {x}",
@@ -80,6 +93,7 @@ MESSAGE = {
     "hi": {"greet": "नमस्ते ठेकेदार जी,", "head": "मेरी मज़दूरी का हिसाब:", "work": "• काम: {d} दिन × {r} = {w}",
            "month": "• महीने की मज़दूरी: {m}", "months": "• महीने की मज़दूरी: {m} × {n} महीने = {t}",
            "week": "• हफ़्ते की मज़दूरी: {m}", "weeks": "• हफ़्ते की मज़दूरी: {m} × {n} हफ़्ते = {t}",
+           "month_part": "• महीने की मज़दूरी {m} ÷ {a} तय दिन × {d} काम के दिन = {t}",
            "ot": "• ओवरटाइम: {h} घंटे × {r} = {o}", "bonus": "• बोनस: {x}", "ded": "• कटौती: {x}",
            "earned": "• कुल कमाई: {x}", "adv": "• एडवांस मिला: {x}", "paid": "• अब तक मिला: {x}",
            "recv": "• कुल मिला: {x}", "out": "बाकी: {x}", "ask": "कृपया बाकी {x} जल्दी दे दीजिए। धन्यवाद।",
@@ -87,6 +101,7 @@ MESSAGE = {
     "mr": {"greet": "नमस्कार ठेकेदार साहेब,", "head": "माझ्या मजुरीचा हिशोब:", "work": "• काम: {d} दिवस × {r} = {w}",
            "month": "• महिन्याची मजुरी: {m}", "months": "• महिन्याची मजुरी: {m} × {n} महिने = {t}",
            "week": "• आठवड्याची मजुरी: {m}", "weeks": "• आठवड्याची मजुरी: {m} × {n} आठवडे = {t}",
+           "month_part": "• महिन्याची मजुरी {m} ÷ {a} ठरलेले दिवस × {d} कामाचे दिवस = {t}",
            "ot": "• ओव्हरटाइम: {h} तास × {r} = {o}", "bonus": "• बोनस: {x}", "ded": "• कपात: {x}",
            "earned": "• एकूण कमाई: {x}", "adv": "• ॲडव्हान्स मिळाला: {x}", "paid": "• आतापर्यंत मिळाले: {x}",
            "recv": "• एकूण मिळाले: {x}", "out": "बाकी: {x}", "ask": "कृपया बाकी {x} लवकर द्या. धन्यवाद.",
@@ -94,6 +109,7 @@ MESSAGE = {
     "gu": {"greet": "નમસ્તે ઠેકેદાર સાહેબ,", "head": "મારી મજૂરીનો હિસાબ:", "work": "• કામ: {d} દિવસ × {r} = {w}",
            "month": "• મહિનાની મજૂરી: {m}", "months": "• મહિનાની મજૂરી: {m} × {n} મહિના = {t}",
            "week": "• અઠવાડિયાની મજૂરી: {m}", "weeks": "• અઠવાડિયાની મજૂરી: {m} × {n} અઠવાડિયા = {t}",
+           "month_part": "• મહિનાની મજૂરી {m} ÷ {a} નક્કી દિવસ × {d} કામના દિવસ = {t}",
            "ot": "• ઓવરટાઇમ: {h} કલાક × {r} = {o}", "bonus": "• બોનસ: {x}", "ded": "• કપાત: {x}",
            "earned": "• કુલ કમાણી: {x}", "adv": "• એડવાન્સ મળ્યો: {x}", "paid": "• અત્યાર સુધી મળ્યા: {x}",
            "recv": "• કુલ મળ્યા: {x}", "out": "બાકી: {x}", "ask": "કૃપા કરી બાકી {x} જલદી આપો. આભાર.",
@@ -110,7 +126,11 @@ def whatsapp_message(case, lang, case_hash=None):
     if _monthly(case):                            # FIX C: the monthly wage, never days × a daily rate
         n, mw = _monthly(case)
         k = "week" if case.get("wage_unit") == "week" else "month"
-        work = (w[k].format(m=f(mw)) if n == 1 else w[k + "s"].format(m=f(mw), n=n, t=f(n * mw)))
+        part = _part_month(case)
+        if part:
+            work = w["month_part"].format(m=f(part[0]), a=part[1], d=part[2], t=f(part[3]))
+        else:
+            work = (w[k].format(m=f(mw)) if n == 1 else w[k + "s"].format(m=f(mw), n=n, t=f(n * mw)))
     else:
         work = w["work"].format(d=case["days"], r=f(case["rate"]), w=f(case["days"] * case["rate"]))
     lines = [w["greet"], w["head"], work]
@@ -133,16 +153,16 @@ def whatsapp_message(case, lang, case_hash=None):
 # one status line per action ({ref}, {name}, {why}); the helpline is written in the session script
 STATUS = {
     "hi": {"save": "केस सेव हो गया: {ref}", "message": "WhatsApp खुल रहा है",
-           "complaint": "शिकायत का मसौदा तैयार है — कॉपी कीजिए या इंडिया लेबरलाइन 1800 1800 999 पर कॉल कीजिए",
+           "complaint": "शिकायत का मसौदा तैयार है — कॉपी कीजिए या इंडिया लेबरलाइन 1800-833-9020 पर कॉल कीजिए",
            "fail": "{name} नहीं हुआ: {why}"},
     "en-mix": {"save": "Case saved: {ref}", "message": "Opening WhatsApp",
-               "complaint": "Complaint draft ready — copy it or call India Labourline 1800 1800 999",
+               "complaint": "Complaint draft ready — copy it or call India Labourline 1800-833-9020",
                "fail": "{name} failed: {why}"},
     "mr": {"save": "केस सेव्ह झाली: {ref}", "message": "WhatsApp उघडत आहे",
-           "complaint": "तक्रारीचा मसुदा तयार आहे — कॉपी करा किंवा इंडिया लेबरलाइन 1800 1800 999 वर कॉल करा",
+           "complaint": "तक्रारीचा मसुदा तयार आहे — कॉपी करा किंवा इंडिया लेबरलाइन 1800-833-9020 वर कॉल करा",
            "fail": "{name} झालं नाही: {why}"},
     "gu": {"save": "કેસ સેવ થયો: {ref}", "message": "WhatsApp ખૂલી રહ્યું છે",
-           "complaint": "ફરિયાદનો મુસદ્દો તૈયાર છે — કૉપી કરો અથવા ઇન્ડિયા લેબરલાઇન 1800 1800 999 પર કૉલ કરો",
+           "complaint": "ફરિયાદનો મુસદ્દો તૈયાર છે — કૉપી કરો અથવા ઇન્ડિયા લેબરલાઇન 1800-833-9020 પર કૉલ કરો",
            "fail": "{name} ન થયું: {why}"},
 }
 WHY = {
@@ -251,6 +271,12 @@ def case_lines(case, lang):
     if unit == "month" and scope == "month":
         names = i18n.MONTHS.get(_lang(lang), i18n.MONTHS["en-mix"])
         m = case.get("dispute_month")
+        part = _part_month(case)
+        if part:                   # Fix 3: monthly ÷ agreed days × days worked
+            basis = (L["month"].format(m=names[m - 1], r=format_inr(amount)) if m else
+                     L["months"].format(n=1, r=format_inr(amount)))
+            head = f"{L['monthly']} {format_inr(part[0])} ÷ {part[1]} × {part[2]} = {format_inr(part[3])}"
+            return basis, " ".join([head, *extras, *tail])
         basis = L["month"].format(m=names[m - 1], r=format_inr(amount)) if m and days == 1 \
             else L["months"].format(n=days, r=format_inr(amount))
         head = f"{L['monthly']} {format_inr(amount)}" + (f" × {days} = {format_inr(days * rate)}" if days != 1 else "")

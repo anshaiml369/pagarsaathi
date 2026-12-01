@@ -26,8 +26,11 @@ WORK_DAYS_PER_MONTH = 26          # stated to the worker whenever it is used
 WEEKS_PER_MONTH = 4.33
 DEFAULT_DAYS_PER_WEEK = 6
 SLOTS = ("days", "rate", "advance", "payments")
+import wage_math
+from wage_math import DEFAULT_AGREED_DAYS
+
 TYPES = ("period", "frequency", "explicit_days", "rate", "trips", "advance", "payment", "deduction", "bonus",
-         "context", "overtime_hours", "overtime_days", "wage", "month_name")
+         "context", "overtime_hours", "overtime_days", "wage", "month_name", "agreed_days")
 
 
 # ---------- monthly wage (FIX A/B): a full month's wage is the month's earning, never wage ÷ 26 × days ----------
@@ -38,15 +41,43 @@ def weeks_in_month(month=None):
     return FEBRUARY_WEEKS if month == 2 else MONTH_WEEKS
 
 
-def monthly_plan(monthly, months=None, days_per_week=None, month=None):
-    """The monthly-wage case: expected = months × monthly wage. Days worked (days a week × weeks in the
-    month) are context for the read-back, never a multiplier on the wage."""
+def monthly_plan(monthly, months=None, days_per_week=None, month=None, days_worked=None, agreed_days=None):
+    """The monthly-wage case. Full month(s): expected = months × monthly wage (days a week × weeks in the
+    month are context for the read-back, never a multiplier). A stated day count in one month (Fix 3):
+    expected = monthly ÷ agreed days × days worked (agreed days 26 when unsaid, and said aloud).
+    `count` / `amount` are what the facts hold (days, rate): months and the monthly wage, or days worked
+    and the monthly wage; the calculation always goes through plan_case(), never days × rate."""
     months = 1 if months is None else months
     weeks = weeks_in_month(month)
     work_days = round(days_per_week * weeks * months) if days_per_week else None
-    return {"unit": "month", "monthly": round(monthly), "months": months, "month": month,
+    plan = {"unit": "month", "monthly": round(monthly), "months": months, "month": month,
             "days_per_week": days_per_week, "weeks": weeks, "work_days": work_days,
             "count": months, "amount": round(monthly)}
+    if days_worked is not None and months == 1:
+        agreed = round(agreed_days) if agreed_days else DEFAULT_AGREED_DAYS
+        d = round(days_worked)
+        plan.update(agreed_days=agreed, agreed_assumed=not agreed_days, days_worked=d, count=d,
+                    partial=d != agreed, work_days=d,
+                    earned=wage_math.monthly_earned(round(monthly), agreed, d))
+    return plan
+
+
+def plan_base(plan):
+    """The wage part of a plan's earning (before extras): months × monthly, monthly ÷ agreed × days, or
+    weeks × weekly."""
+    if plan["unit"] == "month" and plan.get("days_worked") is not None:
+        return plan["earned"]
+    return plan["count"] * plan["amount"]
+
+
+def plan_case(plan, advance=0, payments=0, overtime_hours=0, overtime_rate=0, deductions=0, bonus=0):
+    """The case for a monthly or weekly plan, computed by wage_math (never days × rate on the facts)."""
+    if plan["unit"] == "month":
+        return wage_math.calculate_monthly(plan["monthly"], plan.get("agreed_days") or DEFAULT_AGREED_DAYS,
+                                           plan.get("days_worked"), advance, payments, overtime_hours,
+                                           overtime_rate, deductions, bonus, months=plan["months"])
+    return wage_math.calculate_wages(plan["count"], plan["amount"], advance, payments, overtime_hours,
+                                     overtime_rate, deductions, bonus)
 
 
 def monthly_overtime_hours(per_week, month=None, months=1):
@@ -241,15 +272,22 @@ def derive(observations):
     # FIX A: a monthly wage for whole months (no partial day count said) is the earning itself
     rate_o = _last([o for o in observations if o.get("per") != "hour"], "rate")
     months = _whole_months(_last(observations, "period"))
+    said_days = _last(observations, "explicit_days")
     if rate_o and rate_o.get("per") == "month" and not rate_o.get("range") and months and \
-            not _last(observations, "explicit_days"):
+            (not said_days or months == 1):
         freq, mname = _last(observations, "frequency"), _last(observations, "month_name")
+        agreed = _last(observations, "agreed_days")
         plan = monthly_plan(_num(rate_o["value"]), months, _num(freq["days_per_week"]) if freq else None,
-                            mname["month"] if mname else None)
+                            mname["month"] if mname else None,
+                            days_worked=_num(said_days["value"]) if said_days else None,
+                            agreed_days=_num(agreed["value"]) if agreed else None)
         ambiguity = [a for a in ambiguity if a["slot"] not in ("days", "rate")]
-        canonical.update(days=months, rate=plan["monthly"], wage_plan=plan)
-        derivation["days"] = {"value": months, "formula": f"{months} mo (monthly wage, not split into days)",
-                              "source": "monthly wage", "confirmed": True, "assumption": None}
+        canonical.update(days=plan["count"], rate=plan["monthly"], wage_plan=plan)
+        derivation["days"] = {"value": plan["count"], "formula": (
+            f"{plan['count']} of {plan['agreed_days']} agreed days (monthly ÷ agreed days × days worked)"
+            if plan.get("days_worked") is not None else f"{months} mo (monthly wage, not split into days)"),
+            "source": "monthly wage", "confirmed": True,
+            "assumption": f"{DEFAULT_AGREED_DAYS} agreed working days/month" if plan.get("agreed_assumed") else None}
         derivation["rate"] = {"value": plan["monthly"], "formula": f"{plan['monthly']}/mo (worker said)",
                               "source": "worker said", "confirmed": True, "assumption": None}
     # a weekly wage for whole weeks with no day count said: the earning is the weekly wage itself.
@@ -288,7 +326,9 @@ def derive(observations):
     if has_bonus:
         canonical["bonus"] = bonus
     if all(s in canonical for s in SLOTS):
-        expected = canonical["days"] * canonical["rate"] + bonus - deductions
+        plan = canonical.get("wage_plan")
+        base = plan_base(plan) if plan else canonical["days"] * canonical["rate"]   # never days × a monthly wage
+        expected = base + bonus - deductions
         received = canonical["advance"] + canonical["payments"]
         canonical.update(expected=expected, received=received, outstanding=max(0, expected - received))
     return {"canonical": canonical, "derivation": derivation, "ambiguity": ambiguity}
@@ -379,10 +419,11 @@ def derive_ledger(ledger):
                                                       if float(val["period_months"]).is_integer() else None)
     plan = None
     if val["monthly_rate"] is not None and val["daily_rate"] is None and val["weekly_rate"] is None and \
-            val["regular_days"] is None and val["period_weeks"] is None and months:
+            val["period_weeks"] is None and months and (val["regular_days"] is None or months == 1):
         plan = monthly_plan(val["monthly_rate"], months, val["days_per_week"],
-                            int(val["dispute_month"]) if val["dispute_month"] else None)
-        facts["days"], facts["rate"] = months, plan["monthly"]
+                            int(val["dispute_month"]) if val["dispute_month"] else None,
+                            days_worked=val["regular_days"])
+        facts["days"], facts["rate"] = plan["count"], plan["monthly"]
     weeks = 1 if val["period_weeks"] is None else (int(val["period_weeks"])
                                                     if float(val["period_weeks"]).is_integer() else None)
     if not plan and val["weekly_rate"] is not None and val["daily_rate"] is None and val["monthly_rate"] is None \

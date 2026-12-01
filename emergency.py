@@ -12,7 +12,7 @@ from hinglish_numbers import parse_amounts
 from wage_math import format_inr
 
 INTENT = "advance_request"           # next month's salary in advance, a medical emergency, an urgent loan
-LABOURLINE = "1800 1800 999"
+LABOURLINE = "1800-833-9020"
 
 _REASONS = (
     ("next_month", r"next month|agle mahine|agale mahine|aane wale mahine|अगले महीने|आने वाले महीने|"

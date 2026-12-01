@@ -102,7 +102,9 @@ def test_ui_strings_of_the_four_languages_are_complete_and_locked():
         pairs = re.findall(r"(\w+): (?:'((?:[^'\\]|\\.)*)'|\"([^\"]*)\")", block + extra)
         keys[lang] = {k: (a or b) for k, a, b in pairs}
         code = "en-mix" if lang == "en" else lang
-        bad = {k: v for k, v in keys[lang].items() if v and lock.violates(re.sub(r"<[^>]+>", " ", v), code)}
+        # {time} / {ref} are placeholders filled in by code, not words the worker reads
+        bad = {k: v for k, v in keys[lang].items()
+               if v and lock.violates(re.sub(r"<[^>]+>|\{\w+\}", " ", v), code)}
         assert not bad, (lang, bad)
     assert set(keys["hi"]) == set(keys["mr"]) == set(keys["gu"]) == set(keys["en"])
     assert keys["en"]["helpline"] == "India Labourline (toll-free)"

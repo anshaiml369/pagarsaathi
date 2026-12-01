@@ -338,9 +338,9 @@ SORRY = ("Maaf kijiye, theek se samajh nahi aaya. ", "माफ़ कीजि�
 STALL_LIMIT = 3        # one ask + two rephrases of the same number with nothing new -> Python moves on
 TURN_CAP = 12          # worker turns; after this the agent stops collecting and points to help
 HELPLINE = ("Abhi poora hisaab nahi ban paaya. Jo aapne bataya woh screen par hai. Kisi saathi, union ya "
-            "India Labourline 1800 1800 999 se madad lijiye.",
+            "India Labourline 1800-833-9020 se madad lijiye.",
             "अभी पूरा हिसाब नहीं बन पाया। जो आपने बताया वह स्क्रीन पर है। किसी साथी, यूनियन या "
-            "इंडिया लेबरलाइन 1800 1800 999 से मदद लीजिए।")
+            "इंडिया लेबरलाइन 1800-833-9020 से मदद लीजिए।")
 _NO_ADVANCE = re.compile(r"\b(advance|एडवांस)\s+(nahi|nahin|nai|no|नहीं|नही)\b|\bno\s+advance\b|"
                          r"\b(koi|kuch)\s+advance\s+(nahi|nahin|नहीं)\b", re.I)
 

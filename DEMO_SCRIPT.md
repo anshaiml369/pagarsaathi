@@ -24,10 +24,10 @@
 | 53–68s | Agent + screen | The card shows **Baaki ₹700** and the Case ID. The agent says: "…Baaki saat sau rupaye. Ab kya karun: message bhejun, escalate karun, ya sirf case save karun?" |
 | 68–72s | Worker | **"Message bhej do."** Continue. |
 | 72–80s | Worker | *Tap **WhatsApp par bhejein** (full width).* WhatsApp opens with the message filled in. *Switch back:* the card says **"Bheja gaya: <time>"**. |
-| 80–86s | Screen | *Point at **India Labourline 1800 1800 999** on the card. Tapping it opens the phone's dialer (`tel:18001800999`).* Point at the footer: "Yeh app paise nahi bhejti. Sirf hisaab aur message banati hai." |
+| 80–86s | Screen | *Point at **India Labourline 1800-833-9020** on the card. Tapping it opens the phone's dialer (`tel:18008339020`).* Point at the footer: "Yeh app paise nahi bhejti. Sirf hisaab aur message banati hai." |
 | 86–90s | Close | "PagarSaathi. Bolo, hisaab pao. Built with Wispr Flow and Claude Code." End card: **pagarsaathi.up.railway.app** |
 
-**About the helpline link.** The card links India Labourline 1800 1800 999 (toll-free), the sourced labour helpline; see README, "Helpline".
+**About the helpline link.** The card links India Labourline 1800-833-9020 (toll-free), the sourced labour helpline; see README, "Helpline".
 
 ## If the live demo stutters
 

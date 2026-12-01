@@ -182,6 +182,14 @@ def extract(text, frame=None):
     if re.search(r"pichhle mahine se|pichle mahine se|पिछले महीने से|last month se", t):
         obs.append({"type": "period", "value": "1-2", "unit": "month", "range": [1, 2]})
 
+    # Fix 3: the agreed working days in a month ("26 din ka mahina", "a 30-day month", "agreement of 30 days")
+    m = re.search(r"(\d{2})\s*(?:-|\s)?\s*(?:din|days?|दिन|दिवस|દિવસ)\s*(?:ka|ki|का|की|चा|ची|નો|ના)?\s*"
+                  r"(?:mahina|mahine|month|agreement|tay|महीना|महिना|મહિનો)|"
+                  r"(?:month|agreement)\s+of\s+(\d{2})\s+(?:working\s+)?days", t)
+    if m:
+        v = int(m.group(1) or m.group(2))
+        if 20 <= v <= 31:
+            obs.append({"type": "agreed_days", "value": v})
     # the month the dispute is about ("February", "फ़रवरी") and "this month": one month (FIX B)
     for name, num in MONTH_NAMES.items():
         if re.search(r"(?<!\w)" + re.escape(name) + r"(?!\w)", t):
@@ -309,6 +317,9 @@ def extract(text, frame=None):
             o["correction"] = True
     if frame.get("asking") in ("advance", "payments") and says_none(text) and not obs:
         obs.append({"type": "advance" if frame["asking"] == "advance" else "payment", "value": 0, "ambiguous": False})
+    agreed = next((o["value"] for o in obs if o["type"] == "agreed_days"), None)
+    if agreed is not None:             # "26 din ka mahina" is the agreement, not 26 days worked or 26 months
+        obs = [o for o in obs if not (o["type"] in ("explicit_days", "period") and o.get("value") == agreed)]
     # "..., nothing received": no payment, said in a line with other facts
     if not any(o["type"] == "payment" for o in obs) and NOTHING_RECEIVED.search(text.lower()):
         obs.append({"type": "payment", "value": 0, "ambiguous": False})

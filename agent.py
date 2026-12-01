@@ -62,7 +62,7 @@ GLOSSARY = {
                 "the daily wage.",
     "deduction": "Money cut from wages for food, tools, room or a fine. The worker should know the reason.",
     "outstanding": "What is still owed: total earned minus everything already received (advance and payments).",
-    "helpline": "India Labourline (Government of India, for workers' wage complaints): 1800 1800 999.",
+    "helpline": "India Labourline (Government of India, for workers' wage complaints): 1800-833-9020.",
     "proof": "Keep the hisaab card, the case hash, payment screenshots, and the names of co-workers who saw the work.",
 }
 
@@ -315,8 +315,13 @@ def compare_scenarios(session, args):
                 f[k] = round(v)
             elif k in ("overtime_hours", "overtime_rate", "deductions", "bonus") and isinstance(v, (int, float)) and v >= 0:
                 x[k] = round(v)
-        r = calculate_wages(f["days"], f["rate"], f["advance"], f["payments"], x.get("overtime_hours", 0),
-                            x.get("overtime_rate", 0), x.get("deductions", 0), x.get("bonus", 0))
+        plan = c.current_plan({**session, "facts": f})
+        if plan:     # a monthly or weekly wage: through the plan, never days × rate
+            r = derive.plan_case(plan, f["advance"], f["payments"], x.get("overtime_hours", 0),
+                                 x.get("overtime_rate", 0), x.get("deductions", 0), x.get("bonus", 0))
+        else:
+            r = calculate_wages(f["days"], f["rate"], f["advance"], f["payments"], x.get("overtime_hours", 0),
+                                x.get("overtime_rate", 0), x.get("deductions", 0), x.get("bonus", 0))
         out.append({"label": str(sc.get("label") or "")[:60], "inputs": {**f, **x},
                     "formula": "days × rate + overtime_hours × overtime_rate + bonus − deductions − advance − payments",
                     "earned": r["expected"], "received": r["received"], "outstanding": r["outstanding"]})
@@ -576,7 +581,7 @@ def _allowed_numbers(session, text):
     d = derive.derive_ledger(session.get("ledger"))
     said |= {v for v in list(d["facts"].values()) + list(d["extras"].values()) if isinstance(v, int)}
     said |= {round(n) for n in session.get("tool_numbers", []) if isinstance(n, (int, float))}
-    said |= {1800, 999}                                    # India Labourline 1800 1800 999 (glossary)
+    said |= {1800, 833, 9020, 18008339020}                                    # India Labourline 1800-833-9020 (glossary)
     return said
 
 

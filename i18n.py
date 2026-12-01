@@ -73,7 +73,7 @@ def _MR_LINES(c):
         c.EDIT_OPEN: "काही हरकत नाही. खाली आकडे बदला, मग पुन्हा हिशोब दाबा.",
         c.SORRY: "माफ करा, नीट समजलं नाही. ",
         c.HELPLINE: "आत्ता पूर्ण हिशोब झाला नाही. तुम्ही सांगितलेलं स्क्रीनवर आहे. एखादा साथीदार, युनियन किंवा "
-                    "इंडिया लेबरलाइन 1800 1800 999 कडून मदत घ्या.",
+                    "इंडिया लेबरलाइन 1800-833-9020 कडून मदत घ्या.",
     }
 
 
@@ -115,7 +115,7 @@ def _GU_LINES(c):
         c.EDIT_OPEN: "કોઈ વાંધો નહીં. નીચે આંકડા બદલો, પછી ફરી હિસાબ દબાવો.",
         c.SORRY: "માફ કરજો, બરાબર સમજાયું નહીં. ",
         c.HELPLINE: "અત્યારે પૂરો હિસાબ થયો નથી. તમે કહ્યું તે સ્ક્રીન પર છે. કોઈ સાથી, યુનિયન કે "
-                    "ઇન્ડિયા લેબરલાઇન 1800 1800 999 પાસેથી મદદ લો.",
+                    "ઇન્ડિયા લેબરલાઇન 1800-833-9020 પાસેથી મદદ લો.",
     }
 
 
@@ -157,7 +157,7 @@ def _EN_LINES(c):
         c.EDIT_OPEN: "No problem. Change the numbers below, then press Recalculate.",
         c.SORRY: "Sorry, I did not understand that well. ",
         c.HELPLINE: "The full account is not done yet. What you said is on the screen. Take help from a friend, a union or "
-                    "India Labourline 1800 1800 999.",
+                    "India Labourline 1800-833-9020.",
     }
 
 
@@ -559,6 +559,20 @@ _WEEKLY = {
 }
 
 
+_PART = {
+    "en-mix": {"part": "Your monthly wage was {m} for {a} working days; you worked {d} days: {m} ÷ {a} × {d} = {e}.",
+               "assumed": "({a} working days a month assumed; say the agreed days if different.)"},
+    "hi-roman": {"part": "Mahine ki mazdoori {m}, {a} kaam ke din tay; aapne {d} din kaam kiya: {m} ÷ {a} × {d} = {e}.",
+                 "assumed": "({a} din ka mahina maana; alag tay tha to bataiye.)"},
+    "hi": {"part": "महीने की मज़दूरी {m}, {a} काम के दिन तय; आपने {d} दिन काम किया: {m} ÷ {a} × {d} = {e}।",
+           "assumed": "({a} दिन का महीना माना; अलग तय था तो बताइए।)"},
+    "mr": {"part": "महिन्याची मजुरी {m}, {a} कामाचे दिवस ठरले; तुम्ही {d} दिवस काम केले: {m} ÷ {a} × {d} = {e}.",
+           "assumed": "({a} दिवसांचा महिना धरला; वेगळे ठरले असेल तर सांगा.)"},
+    "gu": {"part": "મહિનાની મજૂરી {m}, {a} કામના દિવસ નક્કી; તમે {d} દિવસ કામ કર્યું: {m} ÷ {a} × {d} = {e}.",
+           "assumed": "({a} દિવસનો મહિનો માન્યો; અલગ નક્કી હોય તો કહો.)"},
+}
+
+
 def _words(lang, plan):
     w = _MONTHLY.get(lang, _MONTHLY["hi"])
     if plan.get("unit") == "week":
@@ -575,13 +589,13 @@ def format_rupees(amount):
 
 
 def _monthly_text(w, plan, f, extras, lang):
-    from wage_math import calculate_wages
+    import derive
     x = extras or {}
-    c = calculate_wages(plan["count"], plan["amount"], f.get("advance", 0), f.get("payments", 0),
-                        x.get("overtime_hours", 0), x.get("overtime_rate", 0), x.get("deductions", 0), x.get("bonus", 0))
+    c = derive.plan_case(plan, f.get("advance", 0), f.get("payments", 0), x.get("overtime_hours", 0),
+                         x.get("overtime_rate", 0), x.get("deductions", 0), x.get("bonus", 0))
     r = format_rupees
     parts = []
-    if plan.get("work_days") and plan["unit"] == "month":
+    if plan.get("work_days") and plan.get("days_per_week") and plan["unit"] == "month" and not plan.get("partial"):
         g = lambda v: f"{v:g}"                                              # noqa: E731
         if plan.get("month"):
             names = MONTHS.get("en-mix" if lang == "hi-roman" else lang, MONTHS["en-mix"])
@@ -589,7 +603,13 @@ def _monthly_text(w, plan, f, extras, lang):
                                           t=plan["work_days"]))
         else:
             parts.append(w["days_n"].format(d=g(plan["days_per_week"]), w=g(plan["weeks"]), t=plan["work_days"]))
-    if plan["count"] == 1:
+    if plan.get("days_worked") is not None and plan.get("partial"):
+        p = _PART.get(lang, _PART["en-mix"])            # Fix 3: monthly ÷ agreed days × days worked, said aloud
+        parts.append(p["part"].format(m=r(plan["monthly"]), a=plan["agreed_days"], d=plan["days_worked"],
+                                      e=r(plan["earned"])))
+        if plan.get("agreed_assumed"):
+            parts.append(p["assumed"].format(a=plan["agreed_days"]))
+    elif plan["count"] == 1:
         parts.append(w["wage"].format(m=r(plan["amount"])))
     else:
         parts.append(w["wage_n"].format(m=r(plan["amount"]), n=plan["count"], e=r(plan["count"] * plan["amount"])))
@@ -629,8 +649,12 @@ def monthly_breakdown(case, plan, lang="hi"):
     """The card for a monthly case: Monthly wage, Advance, Received, Outstanding (C3)."""
     lab = _words(lang if lang in _MONTHLY and "card" in _MONTHLY[lang] else "hi", plan)["card"]
     r = format_rupees
-    wage = {"label": lab[0], "math": "" if plan["count"] == 1 else f"{plan['count']} × {r(plan['amount'])}",
-            "amount": r(plan["count"] * plan["amount"]), "icon": "rupee"}
+    if plan.get("days_worked") is not None and plan.get("partial"):
+        math = f"{r(plan['monthly'])} ÷ {plan['agreed_days']} × {plan['days_worked']}"
+    else:
+        math = "" if plan["count"] == 1 else f"{plan['count']} × {r(plan['amount'])}"
+    import derive
+    wage = {"label": lab[0], "math": math, "amount": r(derive.plan_base(plan)), "icon": "rupee"}
     # 3c: overtime (and deductions, bonus) as their own lines, so every number on the card sums to Outstanding
     ex = _CARD_EXTRAS.get(lang, _CARD_EXTRAS["hi"])
     more = []

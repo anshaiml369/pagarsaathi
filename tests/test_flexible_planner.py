@@ -40,7 +40,7 @@ def check_actions(cl, sid, amount, reason):
     row = database.get_case(sid)
     assert row["intent"] == "advance_request" and row["requested_amount"] == amount
     assert amount_text(amount) in d["message"] and reason in d["message"] and row["case_hash"][:12] in d["message"]
-    assert "1800 1800 999" in d["escalation_draft"] and row["case_hash"][:16] in d["escalation_draft"]
+    assert "1800-833-9020" in d["escalation_draft"] and row["case_hash"][:16] in d["escalation_draft"]
     assert d["reference_id"] in cl.get("/cases").get_data(as_text=True)
     return d
 
@@ -93,7 +93,7 @@ def test_weekly_overtime_in_a_month_is_12_hours_on_card_and_case_page(cl):
 ])
 def test_out_of_box_question_gets_a_helpful_non_looping_answer(cl, lang, question, expect):
     sid, r, said = run(cl, lang, [question])
-    assert expect in said[0] and "1800 1800 999" in said[0] and all(not lock.violates(s, lang) for s in said)
+    assert expect in said[0] and "1800-833-9020" in said[0] and all(not lock.violates(s, lang) for s in said)
     assert not agent._asks_total_days(said[0])                          # not trapped in the wage form
     _, r2, said2 = None, *run_more(cl, sid, ["I worked 6 days, 700 per day."])
     assert said2[0] != said[0] and r2["facts"].get("days") == 6           # the sum still works afterwards

@@ -98,7 +98,7 @@ def test_complaint_action_builds_draft_with_hash(client):
     cl.post("/actions", json={"session_id": sid, "actions": r["actions_checked"]})
     row = db.get_case(sid)
     assert f"केस हैश: {row['case_hash'][:16]}" in row["escalation_draft"]
-    assert "1800 1800 999" in row["escalation_draft"]            # templates/complaint.md, line 7
+    assert "1800-833-9020" in row["escalation_draft"]            # templates/complaint.md, line 7
 
 
 def test_message_action_stores_sent_time_and_state_shows_it(client):
@@ -135,7 +135,7 @@ def test_escalate_button_and_share_page(client):
     page = cl.get(f"/case/{sid}/share")
     assert page.status_code == 200
     body = page.get_data(as_text=True)
-    assert db.get_case(sid)["case_hash"] in body and "BAATCHEET" in body and "tel:18001800999" in body
+    assert db.get_case(sid)["case_hash"] in body and "BAATCHEET" in body and "tel:18008339020" in body
 
 
 def test_delete_needs_spoken_yes_and_removes_row(client):

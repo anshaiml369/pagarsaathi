@@ -27,11 +27,17 @@ def test_weeks_times_frequency():
     assert out["derivation"]["days"]["formula"] == "3 wk × 6 d/wk = 18"
 
 
-def test_monthly_rate_becomes_daily():
+def test_monthly_rate_for_a_full_month_is_not_split_into_days():
+    # Fix 3 / FIX A: a monthly wage with no day count is the month's earning (was 15000 / 26 = 577 a day)
     out = d.derive(obs({"type": "rate", "value": 15000, "per": "month"}))
-    assert out["canonical"]["rate"] == 577
-    assert out["derivation"]["rate"]["confirmed"] is False
-    assert "26" in out["derivation"]["rate"]["formula"]
+    plan = out["canonical"]["wage_plan"]
+    assert (out["canonical"]["days"], out["canonical"]["rate"]) == (1, 15000) and d.plan_base(plan) == 15000
+
+
+def test_monthly_rate_with_days_worked_is_monthly_over_agreed_days():
+    out = d.derive(obs({"type": "rate", "value": 15000, "per": "month"}, {"type": "explicit_days", "value": 20}))
+    plan = out["canonical"]["wage_plan"]
+    assert plan["earned"] == 11538 and plan["agreed_days"] == 26 and plan["agreed_assumed"] is True
 
 
 def test_rate_range_is_an_ambiguity_not_a_value():
@@ -66,9 +72,14 @@ def test_frequency_alone_asks_one_thing():
     assert out["ambiguity"][0]["kind"] == "need_period"
 
 
-def test_weekly_rate_divides_by_six():
-    out = d.derive(obs({"type": "rate", "value": 3500, "per": "week"}))
-    assert out["canonical"]["rate"] == 583
+def test_weekly_rate_for_a_full_week_is_the_weekly_wage():
+    out = d.derive(obs({"type": "rate", "value": 3500, "per": "week"}))   # no day count: the week's wage
+    assert out["canonical"]["rate"] == 3500 and out["canonical"]["wage_plan"]["unit"] == "week"
+
+
+def test_weekly_rate_with_days_worked_divides_by_six():
+    out = d.derive(obs({"type": "rate", "value": 3500, "per": "week"}, {"type": "explicit_days", "value": 4}))
+    assert out["canonical"]["rate"] == 583 and "wage_plan" not in out["canonical"]
 
 
 def test_trip_rate_needs_trips_per_day():

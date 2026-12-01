@@ -80,5 +80,5 @@ def test_english_draft_text(cl):
         "Period: 130 working days, this period",
         "Amount outstanding: ₹700 (earned ₹91,000, received ₹90,300)",
         f"Case hash: {h[:16]}",
-        "Prepared with PagarSaathi. Labour helpline: India Labourline 1800 1800 999.",
+        "Prepared with PagarSaathi. Labour helpline: India Labourline 1800-833-9020.",
     ]

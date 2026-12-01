@@ -49,13 +49,13 @@ def test_llm_observation_with_a_number_never_said_is_dropped():
     assert "156" not in r["agent_text"] and "days" not in s["facts"]
 
 
-def test_monthly_rate_is_confirmed_before_use():
+def test_monthly_rate_after_days_is_monthly_over_agreed_days():
     s = started()
-    s["state"], s["facts"] = c.ASK_RATE, {"days": 20}
-    r = c.step(s, "mahine ke 15000 tay the", c.local_extract)
-    assert "577" in r["agent_text"] and "rate" not in s["facts"]
+    for t in ("20 din kaam kiya", "mahine ke 15000 tay the", "advance nahi", "kuch nahi mila"):
+        r = c.step(s, t, c.local_extract)
+    assert "₹15,000 ÷ 26 × 20 = ₹11,538" in r["agent_text"] and "26 din ka mahina maana" in r["agent_text"]
     c.step(s, "haan", c.local_extract)
-    assert s["facts"]["rate"] == 577
+    assert s["case"]["expected"] == 11538 and s["case"]["outstanding"] == 11538
 
 
 def test_rate_range_is_asked_once():
@@ -119,7 +119,8 @@ def _play(lines, state=None):
 
 def test_number_for_another_slot_while_a_derived_one_waits_is_kept():   # F15, A5
     s, out = _play(["mahine ke 15000", "20 din"])
-    assert s["facts"] == {"rate": 577, "days": 20}
+    assert s["facts"] == {"rate": 15000, "days": 20}               # 20 days of a ₹15,000 month, never 20 × 15000
+    assert c.current_plan(s)["earned"] == 11538
 
 
 def test_corrected_period_is_proposed_not_rephrased_away():             # A5
@@ -291,8 +292,9 @@ def test_a_resent_line_on_the_policy_path():
 
 
 def test_two_haan_in_a_row_still_confirm_two_proposals():
-    s, out = _play(["meri pagar badhao.", "mahine ke 15000", "haan", "kuch 5-6 mahine", "haan"])
-    assert "rate" in s["facts"] and s["facts"]["days"] == 156
+    s, out = _play(["meri pagar badhao.", "mahine ke 15000", "haan", "kuch 5-6 mahine", "haan", "6 mahine",
+                    "advance nahi", "kuch nahi mila", "haan"])
+    assert s["case"]["expected"] == 90000                          # 6 × ₹15,000, no ₹577-a-day drift
 
 
 def test_absconded_line_beats_an_llm_threat_label():                     # live 21b

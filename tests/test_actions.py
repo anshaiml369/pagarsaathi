@@ -45,7 +45,7 @@ def test_all_three_together(cl):
     assert row["sent_at"] is None and "sent_at" not in d or d["sent_at"] is None    # not "sent" until the tab opens
     at = cl.post("/mark-sent", json={"session_id": sid}).get_json()["sent_at"]     # the page calls this once it opened
     assert at and database.get_case(sid)["sent_at"] == at
-    assert "1800 1800 999" in d["results"][2]["status"]
+    assert "1800-833-9020" in d["results"][2]["status"]
 
 
 def test_save_only_is_visible_in_cases_and_its_page(cl):
@@ -60,7 +60,7 @@ def test_save_only_is_visible_in_cases_and_its_page(cl):
     assert one.status_code == 200 and "₹91,000" in body and "₹700" in body
     assert "roz 700" in body                                       # the transcript
     assert "https://wa.me/?text=" in body and "शिकायत का मसौदा" in body and "केस सेव हो चुका है" in body
-    assert 'href="tel:18001800999"' in body and "इंडिया लेबरलाइन (टोल-फ़्री)" in body
+    assert 'href="tel:18008339020"' in body and "इंडिया लेबरलाइन (टोल-फ़्री)" in body
 
 
 def test_message_and_complaint_without_save_write_no_row(cl):

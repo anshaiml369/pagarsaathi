@@ -393,7 +393,7 @@ Its optional LLM reader (v2-llm) fixed many of these, but it still followed the 
 
 **v3 adds:**
 - **An LLM policy that chooses every move.** The moves are ask, follow up, clarify, acknowledge context, handle off-topic, rephrase and conclude. It reads a frame: the four numbers, `context_notes`, `unresolved`, `last_question` and `turn_count`.
-- **Python guards.** A number is stored only if the worker said it. Python adds amounts. A line is blocked if it states an amount the worker didn't say. Neither the same line nor the same question is allowed twice in a row without progress. After 1 ask and 2 rephrases, Python moves on and marks the number unresolved. At 12 turns it stops and points to a union or India Labourline (1800 1800 999). The read-back always comes before the maths.
+- **Python guards.** A number is stored only if the worker said it. Python adds amounts. A line is blocked if it states an amount the worker didn't say. Neither the same line nor the same question is allowed twice in a row without progress. After 1 ask and 2 rephrases, Python moves on and marks the number unresolved. At 12 turns it stops and points to a union or India Labourline (1800-833-9020). The read-back always comes before the maths.
 - **A better no-key path.** v3-fallback now acknowledges hospital, loan and years topics (66.7% context acknowledgement against v2's 0%), with the same accuracy as v2.
 
 **What v3 still cannot do:**

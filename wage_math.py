@@ -26,6 +26,34 @@ def _whole(name, value):
     return value
 
 
+DEFAULT_AGREED_DAYS = 26     # used only when the worker does not say the agreed working days; said aloud
+
+
+def monthly_earned(monthly_pay, agreed_days=DEFAULT_AGREED_DAYS, days_worked=None):
+    """Monthly mode: earned = round(monthly_pay / agreed_days × days_worked).
+    The full month (days_worked unsaid, or equal to agreed_days) is exactly monthly_pay: no rounding drift."""
+    monthly_pay = _whole("monthly_pay", monthly_pay)
+    agreed_days = _whole("agreed_days", agreed_days)
+    if agreed_days <= 0:
+        raise ValueError("agreed_days must be at least 1")
+    if days_worked is None or days_worked == agreed_days:
+        return monthly_pay
+    days_worked = _whole("days_worked", days_worked)
+    return round(monthly_pay / agreed_days * days_worked)
+
+
+def calculate_monthly(monthly_pay, agreed_days=DEFAULT_AGREED_DAYS, days_worked=None, advance=0, payments=0,
+                      overtime_hours=0, overtime_rate=0, deductions=0, bonus=0, months=1):
+    """A monthly wage: earned for the month (monthly_earned) × whole months, plus the extras; then
+    outstanding = max(0, earned − advance − paid). Returns the calculate_wages result plus the monthly fields."""
+    months = _whole("months", months or 1)
+    base = monthly_earned(monthly_pay, agreed_days, days_worked) if months == 1 else months * _whole("monthly_pay", monthly_pay)
+    out = calculate_wages(1, base, advance, payments, overtime_hours, overtime_rate, deductions, bonus)
+    out.update(monthly_pay=_whole("monthly_pay", monthly_pay), agreed_days=agreed_days,
+               days_worked=days_worked if days_worked is not None else agreed_days, months=months, base=base)
+    return out
+
+
 def calculate_wages(days, rate, advance=0, payments=0, overtime_hours=0, overtime_rate=0, deductions=0, bonus=0):
     """expected = days × rate + overtime_hours × overtime_rate + bonus − deductions (never below 0);
     received = advance + payments; outstanding = max(0, expected − received).

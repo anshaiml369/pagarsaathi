@@ -408,9 +408,9 @@ EDIT_OPEN = ("Koi baat nahi. Neeche number badaliye, phir Dobara hisaab dabaiye.
 STALL_LIMIT = 3        # one ask + two rephrases of the same number with nothing new -> Python moves on
 TURN_CAP = 12          # worker turns; after this the agent stops collecting and points to help
 HELPLINE = ("Abhi poora hisaab nahi ban paaya. Jo aapne bataya woh screen par hai. Kisi saathi, union ya "
-            "India Labourline 1800 1800 999 se madad lijiye.",
+            "India Labourline 1800-833-9020 se madad lijiye.",
             "अभी पूरा हिसाब नहीं बन पाया। जो आपने बताया वह स्क्रीन पर है। किसी साथी, यूनियन या "
-            "इंडिया लेबरलाइन 1800 1800 999 से मदद लीजिए।")
+            "इंडिया लेबरलाइन 1800-833-9020 से मदद लीजिए।")
 _NO_ADVANCE = re.compile(r"\b(advance|एडवांस)\s+(nahi|nahin|nai|no|नहीं|नही)\b|\bno\s+advance\b|"
                          r"\b(koi|kuch)\s+advance\s+(nahi|nahin|नहीं)\b", re.I)
 
@@ -850,13 +850,21 @@ def calculate(session):
         session.setdefault("guards", []).append(guard)
         _advance_to(session, CONFIRM)
         return _reply(session, readback(f, session.get("language", "hi"), extras=x, plan=plan), guarded=guard)
-    session["case"] = calculate_wages(f["days"], f["rate"], f["advance"], f["payments"],
-                                      x.get("overtime_hours", 0), x.get("overtime_rate", 0), x.get("deductions", 0),
-                                      x.get("bonus", 0))
+    if plan:   # a monthly or weekly wage: wage_math through the plan, never days × rate on the facts
+        session["case"] = derive.plan_case(plan, f["advance"], f["payments"], x.get("overtime_hours", 0),
+                                           x.get("overtime_rate", 0), x.get("deductions", 0), x.get("bonus", 0))
+        session["case"].update(days=plan["count"], rate=plan["amount"])
+    else:
+        session["case"] = calculate_wages(f["days"], f["rate"], f["advance"], f["payments"],
+                                          x.get("overtime_hours", 0), x.get("overtime_rate", 0),
+                                          x.get("deductions", 0), x.get("bonus", 0))
     if plan:
         import i18n
         session["case"].update(wage_unit=plan["unit"], dispute_scope=plan["unit"], wage_amount=plan["amount"],
-                               work_days=plan.get("work_days"))
+                               work_days=plan.get("work_days"), base=derive.plan_base(plan))
+        if plan.get("days_worked") is not None:   # Fix 3: monthly ÷ agreed days × days worked
+            session["case"].update(agreed_days=plan["agreed_days"], days_worked=plan["days_worked"],
+                                   agreed_assumed=plan["agreed_assumed"])
         if plan["unit"] == "month":
             session["case"].update(months=plan["months"], monthly_wage=plan["monthly"])
         else:
@@ -1895,6 +1903,13 @@ def derive_turn(session, text, llm_observations=None):
         session["pending_derived"] = None
     out = _refresh(session)
     plan = out["canonical"].get("wage_plan")
+    stale = session.get("plan_facts")
+    if not plan and stale and (session["facts"].get("days"), session["facts"].get("rate")) == tuple(stale):
+        # the plan these numbers came from no longer holds ("mahine ke 15000", then "kuch 5-6 mahine"): they
+        # are dropped, never kept as days × a monthly wage
+        session["facts"].pop("days", None)
+        session["facts"].pop("rate", None)
+        session["plan_facts"] = None
     if plan and (session["facts"].get("days"), session["facts"].get("rate")) != (plan["count"], plan["amount"]):
         # FIX A/B: a monthly wage for whole months is the earning; the days are context, never asked or
         # confirmed on their own (they are said in the read-back), so a pending day count is dropped
@@ -1902,6 +1917,7 @@ def derive_turn(session, text, llm_observations=None):
             session["pending_derived"] = None
         session.get("derived_facts", {}).pop("days", None)
         session["facts"]["days"], session["facts"]["rate"] = plan["count"], plan["amount"]
+        session["plan_facts"] = [plan["count"], plan["amount"]]
         for o in facts_new:                       # an advance or payment said in the same breath
             slot = {"advance": "advance", "payment": "payments"}.get(o["type"])
             if slot and slot not in session["facts"] and out["canonical"].get(slot) is not None:

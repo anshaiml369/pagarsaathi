@@ -24,7 +24,7 @@
     <h2>{{ w.three }}</h2>
     <div class="acts">
       <a href="{{ whatsapp }}" target="_blank" rel="noopener">{{ w.send }}</a>
-      <a href="tel:{{ labourline | replace(' ', '') }}">{{ helpline }} {{ labourline }}</a>
+      <a href="tel:{{ labourline | replace(' ', '') | replace('-', '') }}">{{ helpline }} {{ labourline }}</a>
       <a href="/case/{{ row.session_id }}/share" target="_blank" rel="noopener">{{ w.share }}</a>
     </div>
     <p class="meta">{{ w.kept }}</p>

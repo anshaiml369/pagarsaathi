@@ -131,7 +131,7 @@ These are real replies from live and evaluation runs, so the exact words vary fr
 - A line is blocked if it states an amount the worker didn't say.
 - The same line, or the same question with nothing new, never comes twice in a row.
 - Each number gets 1 ask and 2 rephrases, then Python moves on and marks it `unresolved`. Advance and payments are then assumed ₹0 and flagged.
-- After 12 turns the agent stops and points to a union or India Labourline (1800 1800 999).
+- After 12 turns the agent stops and points to a union or India Labourline (1800-833-9020).
 - The read-back always comes before the maths.
 
 Each `/turn` reply carries `action` and `policy_source` (`llm` or `fallback`).
@@ -186,10 +186,10 @@ The language sentence and the translation note at the top of this README are gen
 
 ## Helpline
 
-India Labourline 1800 1800 999. 1916 is a police helpline, not a labour line.
+India Labourline: **1800-833-9020** (`tel:18008339020`). The number 1800 1800 999 is Aajeevika Bureau's own Labour Line, not India Labourline.
 
 The result card, the complaint draft and the case page have a tap-to-call link captioned "India Labourline (toll-free)" (in the session language), plus the SAMADHAN portal. Only numbers we could source are used:
-- **India Labourline 1800 1800 999** (`tel:18001800999`), a helpline for informal workers that helps recover unpaid wages ([The Leaflet](https://theleaflet.in/india-labourline-launched-a-new-national-labour-helpline-to-serve-indias-informal-workers), [The Mooknayak](https://en.themooknayak.com/labourer/india-labour-line-helps-788-laborers-to-claim-outstanding-wages-of-rs-1-crore-34-lakhs)).
+- **India Labourline 1800-833-9020** (`tel:18008339020`), a helpline for informal workers that helps recover unpaid wages ([The Leaflet](https://theleaflet.in/india-labourline-launched-a-new-national-labour-helpline-to-serve-indias-informal-workers), [The Mooknayak](https://en.themooknayak.com/labourer/india-labour-line-helps-788-laborers-to-claim-outstanding-wages-of-rs-1-crore-34-lakhs)).
 - **SAMADHAN portal** (https://samadhan.labour.gov.in), the Ministry of Labour's portal for wage claims.
 
 ## What happens without keys
@@ -278,7 +278,7 @@ The **Hugging Face Inference API** is a documented alternative LLM provider: any
 | A government route exists for unpaid-wage claims (Payment of Wages Act, Minimum Wages Act). | SOURCED | [SAMADHAN portal](https://samadhan.labour.gov.in) |
 | Wispr Flow supports Hinglish dictation, including romanised output. | SOURCED | [wisprflow.ai/india](https://wisprflow.ai/india), [Wispr Flow blog](https://wisprflow.ai/post/supporting-languages) |
 | Existing wage apps are built for the employer or contractor, not the worker. PagarBook lists 10M+ downloads. | SOURCED (app listings) | [PagarBook](https://pagarbook.com/), [AppBrain listing](https://appgoblin.info/apps/com.gyantech.pagarbook) |
-| India Labourline (1800 1800 999) is a helpline for informal workers that helps recover unpaid wages. The agent names it after 12 turns. | SOURCED (one web search; check before a pilot) | [The Leaflet](https://theleaflet.in/india-labourline-launched-a-new-national-labour-helpline-to-serve-indias-informal-workers), [The Mooknayak](https://en.themooknayak.com/labourer/india-labour-line-helps-788-laborers-to-claim-outstanding-wages-of-rs-1-crore-34-lakhs) |
+| India Labourline (1800-833-9020) is a helpline for informal workers that helps recover unpaid wages. The agent names it after 12 turns. | SOURCED (one web search; check before a pilot) | [The Leaflet](https://theleaflet.in/india-labourline-launched-a-new-national-labour-helpline-to-serve-indias-informal-workers), [The Mooknayak](https://en.themooknayak.com/labourer/india-labour-line-helps-788-laborers-to-claim-outstanding-wages-of-rs-1-crore-34-lakhs) |
 | How many workers are short-paid each week, and by how much | UNVERIFIED | No reliable national figure found |
 | Speaking is faster than typing for this user | UNVERIFIED | Not measured |
 

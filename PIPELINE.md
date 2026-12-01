@@ -50,7 +50,7 @@ The conversation is not a fixed list of questions. With a key set, the LLM decid
 | The line may not be the same words as the last one | Asking the same question again and again |
 | A number asked once and rephrased twice with nothing new: Python moves on and marks it `unresolved` (advance and payments assumed ₹0 and flagged; days and rate asked again after the others) | Going round in circles |
 | The same question twice in a row with nothing new is replaced by a rephrase; a line identical to either of the last two is never said | "question one, question one" |
-| 12 worker turns without all four numbers: the agent stops and points to a union or India Labourline (1800 1800 999) | Endless conversations |
+| 12 worker turns without all four numbers: the agent stops and points to a union or India Labourline (1800-833-9020) | Endless conversations |
 | A number the worker clearly tagged ("rate 700", "advance nahi") is kept if the model missed it | Lost facts in a bundle |
 | When all four numbers are known, the next line is always Python's read-back, and the maths runs only on a "haan" the rules also do not read as "nahi" | Skipping the read-back |
 | A rejected line is replaced by the rules' answer or a fixed question | Saying anything unsafe |

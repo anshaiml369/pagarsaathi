@@ -322,7 +322,7 @@ def test_turn_cap_ends_with_help_line():
     s["state"] = c.ASK_DAYS
     for _ in range(c.TURN_CAP):
         r = c.step_policy(s, "hmm", decided(text="Kuch bataiye?"))
-    assert r["state"] == c.DONE and "1800 1800 999" in r["agent_text"] and r["capped"]
+    assert r["state"] == c.DONE and "1800-833-9020" in r["agent_text"] and r["capped"]
     assert set(s["unresolved"]) == {"days", "rate", "advance", "payments"} and s["case"] is None
 
 
