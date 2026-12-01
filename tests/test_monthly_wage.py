@@ -150,3 +150,25 @@ def test_a1_still_700():
         if s["case"]:
             break
     assert s["case"]["outstanding"] == 700 and s["facts"]["days"] == 130
+
+
+@pytest.mark.parametrize("lang", ["hi", "en-mix"])
+def test_monthly_wage_then_kuch_5_6_mahine_is_90000_with_no_stale_daily_rate_prompt(lang):
+    """A monthly wage, then a month range mid-session: one clean months question, never a day count
+    (156 din) or a daily-rate prompt left over from the dropped plan, and no "which one is right?" loop."""
+    import lock
+    s = c.new_session()
+    s["language"] = lang
+    c.opening(s)
+    lines = []
+    for t in ["meri pagar badhao.", "mahine ke 15000", "haan", "kuch 5-6 mahine", "6 mahine", "advance nahi",
+              "kuch nahi mila", "haan"]:
+        r = c.step(s, t, c.local_extract)
+        # Hindi is shown in Devanagari (the server shows speak_text); the Roman twin is checked for stale words too
+        lines.append((t, r["speak_text"] if lang == "hi" else r["agent_text"], r["agent_text"]))
+    after = [x for _, shown, roman in lines[3:] for x in (shown, roman)]   # from "kuch 5-6 mahine" on
+    stale = ("roz", "रोज़", "per day", "a day", "daily", "156", "577", "kaunsa sahi", "which one is right")
+    assert not any(w in a.lower() for a in after for w in stale), after
+    assert any(("5 ya 6 mahine" in a or "5 या 6 महीने" in a or "5 or 6 months" in a) for a in after)
+    assert s["case"]["expected"] == 90000 and s["case"]["outstanding"] == 90000
+    assert all(not lock.violates(shown, lang) for _, shown, _ in lines)

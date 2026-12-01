@@ -1923,7 +1923,9 @@ def derive_turn(session, text, llm_observations=None):
         # refining a number that is still waiting for a yes ("nahi, 5 mahine") is an update, not a conflict
         updating = pend and ((pend["slot"] == "days" and c and c["slot"] in ("period", "frequency", "explicit_days"))
                              or (pend["slot"] == "rate" and c and c["slot"] in ("rate", "trips")))
-        if c and not updating and not said_no:
+        # the answer to "5 ya 6 mahine — kitne mahine?" settles the range: it is not a contradiction
+        answering = session.get("last_question_type") == "clarify:months_range" and c and c["slot"] == "period"
+        if c and not updating and not said_no and not answering:
             session["pending_obs_conflict"] = {"slot": c["slot"], "old": c["old"], "new": c["new"]}
             session["turns"][-1]["conflict_asked"] = {"slot": c["slot"]}
             old, new_ = derive.describe(c["old"]), derive.describe(c["new"])

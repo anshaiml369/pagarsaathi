@@ -46,7 +46,15 @@ Fill one row per worker the same evening. Leave a cell empty rather than guess. 
 | N1 | | | | | |
 | N2 | | | | | |
 
-New phrasings that broke the app go into `test_corpus_holdout.json` (fix 13), never the worker's name.
+## Phrasings to add
+
+Copy the worker's exact words here, one conversation per row, lines separated by ` / `, with the amount the worker is really owed (work it out with them, by hand). No names, no phone numbers. Then run `python3 scripts/add_field_phrasings.py --from-log docs/FIELD_TEST_LOG.md`: each row goes into `test_corpus_holdout.json` (fix 13) and is checked on the built-in rules.
+
+| User | Worker's lines (separate with " / ") | Really owed (₹) | Notes (place, date) |
+|---|---|---|---|
+| W1 | | | |
+| W2 | | | |
+| W3 | | | |
 
 ## Email to NGOs and the helpline (send 2 Dec)
 

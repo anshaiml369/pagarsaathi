@@ -167,6 +167,9 @@ import re as _re
 
 _SLOT = {"din": "days", "roz": "rate", "advance": "advance", "mile": "payments", "rupaye roz": "rate"}
 _OK = {"mr": "ठीक आहे, ", "gu": "ઠીક છે, ", "en-mix": "All right, "}
+_MONTHS_RANGE = {"en-mix": "{a} or {b} months — for how many months is your pay still owed?",
+                 "mr": "{a} की {b} महिने — किती महिन्यांचे पैसे बाकी आहेत?",
+                 "gu": "{a} કે {b} મહિના — કેટલા મહિનાના પૈસા બાકી છે?"}
 _WHICH = {"mr": "आधी {o}, आता {n}: कोणतं बरोबर आहे?", "gu": "પહેલાં {o}, હવે {n}: કયું સાચું છે?",
           "en-mix": "Earlier you said {o}, now {n}: which one is right?"}
 _DYN = (
@@ -174,6 +177,7 @@ _DYN = (
     ("ok_first", _re.compile(r"Theek hai, (\d+) (din|rupaye roz)\. ?")),
     ("also", _re.compile(r"(Din|Roz|Advance|Mile) (\d+)\. ?")),
     ("fixed", _re.compile(r"Theek hai, (din|roz|advance|mile) ([a-z ]+?) kar diya\. ?")),
+    ("months_range", _re.compile(r"(\d+) ya (\d+) mahine — kitne mahine ka paisa baaki hai\? ?")),
     ("which", _re.compile(r"Aapne pehle ([a-z ]+?) (din|roz|advance|mile) kaha, ab ([a-z ]+?) (?:din|roz|advance|mile): "
                           r"kaunsa sahi hai\?")),
 )
@@ -199,6 +203,8 @@ def _dynamic(rest, lang):
             text = _OK[lang] + also[_SLOT[g[1]]].format(v=g[0])
         elif kind == "also":
             text = also[_SLOT[g[0].lower()]].format(v=g[1])
+        elif kind == "months_range":
+            text = _MONTHS_RANGE[lang].format(a=g[0], b=g[1])
         elif kind == "fixed":
             v = _num(g[1])
             if v is None:

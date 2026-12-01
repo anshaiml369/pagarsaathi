@@ -290,6 +290,19 @@ def derive(observations):
             "assumption": f"{DEFAULT_AGREED_DAYS} agreed working days/month" if plan.get("agreed_assumed") else None}
         derivation["rate"] = {"value": plan["monthly"], "formula": f"{plan['monthly']}/mo (worker said)",
                               "source": "worker said", "confirmed": True, "assumption": None}
+    period_o = _last(observations, "period")
+    if rate_o and rate_o.get("per") == "month" and not rate_o.get("range") and not said_days and period_o \
+            and period_o.get("unit") == "month" and period_o.get("range"):
+        # a monthly wage over "kuch 5-6 mahine": never a day count or a daily rate (156 din, 577 roz);
+        # one period question: how many months are owed. The answer makes a monthly plan (months × wage).
+        lo, hi = (_fmt(v) for v in _span(period_o))
+        for slot in ("days", "rate"):
+            canonical.pop(slot, None)
+            derivation.pop(slot, None)
+        ambiguity = [a for a in ambiguity if a["slot"] not in ("days", "rate")]
+        ambiguity.append({"slot": "days", "kind": "months_range", "blocking": True, "options": [lo, hi],
+                          "question": (f"{lo} ya {hi} mahine — kitne mahine ka paisa baaki hai?",
+                                       f"{lo} या {hi} महीने — कितने महीने का पैसा बाकी है?")})
     # a weekly wage for whole weeks with no day count said: the earning is the weekly wage itself.
     # "4 days this week" (a day count) keeps the daily path, with its assumption said aloud.
     weeks = _whole_weeks(_last(observations, "period"))
