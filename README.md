@@ -79,7 +79,7 @@ Setup steps are in [`WISPR_FLOW_SETUP.md`](WISPR_FLOW_SETUP.md).
 | Part | With keys | With no keys |
 |---|---|---|
 | Voice in | Wispr Flow (OS-level dictation) | Same: Wispr Flow needs no key |
-| Deciding what to say next | An LLM dialogue policy (OpenAI `gpt-4.1-mini`, or OpenRouter) reads the whole conversation and chooses each move: ask, follow up, clarify, respond to what the worker volunteered (hospital, a loan, "3 saal"), answer an off-topic question, rephrase | Built-in Hinglish rules: digits, Roman, Devanagari, "nahi mila", plus answers for hospital, loan, years, "ek hafta" |
+| Deciding what to say next | A tool-using LLM agent (OpenAI `gpt-4.1`, or OpenRouter) reads the whole conversation and chooses each move: ask, follow up, clarify, respond to what the worker volunteered (hospital, a loan, "3 saal"), answer an off-topic question, rephrase | Built-in Hinglish rules: digits, Roman, Devanagari, "nahi mila", plus answers for hospital, loan, years, "ek hafta" |
 | Maths | `wage_math.py` (Python) | Same |
 | Voice out | Sarvam Bulbul, a natural voice per language | Pre-recorded Sarvam clips for fixed lines, then the browser's own voice |
 
@@ -256,7 +256,7 @@ There are 114 tests. They need no network or keys (the LLM is faked). They cover
 - **Flask** (Python 3.11) and **gunicorn**
 - **Wispr Flow**: the voice layer (OS-level dictation)
 - **Browser SpeechSynthesis**: the agent's voice
-- **OpenAI `gpt-4.1-mini`**, with **OpenRouter** as backup: the optional conversational layer; it never calculates
+- **OpenAI `gpt-4.1`**, with **OpenRouter** as backup: the optional conversational layer; it never calculates
 - **Sarvam Bulbul `bulbul:v4-flash`**: the agent's voice, one speaker per language (live, and the 7 recorded clips of the scripted demo)
 - **Sarvam Saaras v3**: used offline only, to check that every recorded clip and every language's voice says the right words. The app has no speech-to-text; Wispr Flow does that on the device.
 - **Railway**: hosting

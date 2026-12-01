@@ -1087,16 +1087,60 @@ def extras_step(session, text, first=False):
 
 # ---------- follow-up on a case sent more than a day ago ----------
 
-def followup_opening(session, prior):
-    """Open with a question about the earlier case instead of the greeting."""
+# Fix 8: the 24-hour follow-up, triggered now for the demo ("Simulate 24h Follow-Up"), and the escalation
+# when the contractor still does not pay. Each line in the session language.
+FOLLOWUP_DEMO = {
+    "en-mix": {"q": "24 hours have passed — what did the contractor say?",
+               "refused": "Noted: still not paid. Here is the complaint draft with your case hash. You can also call "
+                          "India Labourline 1800-833-9020 (toll-free) for help."},
+    "hi-roman": {"q": "24 ghante beet gaye — thekedar ne kya kaha?",
+                 "refused": "Note kar liya: abhi bhi paisa nahi mila. Yeh raha shikayat ka draft, case hash ke saath. "
+                            "India Labourline 1800-833-9020 (toll-free) par bhi madad le sakte hain."},
+    "hi": {"q": "24 घंटे बीत गए — ठेकेदार ने क्या कहा?",
+           "refused": "नोट कर लिया: अभी भी पैसा नहीं मिला। यह रहा शिकायत का मसौदा, केस हैश के साथ। "
+                      "इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) पर भी मदद ले सकते हैं।"},
+    "mr": {"q": "24 तास झाले — ठेकेदार काय म्हणाला?",
+           "refused": "नोंद केली: अजून पैसे मिळाले नाहीत. हा तक्रारीचा मसुदा, केस हॅशसह. "
+                      "इंडिया लेबरलाइन 1800-833-9020 (टोल-फ्री) वरही मदत घेऊ शकता."},
+    "gu": {"q": "24 કલાક થઈ ગયા — ઠેકેદારે શું કહ્યું?",
+           "refused": "નોંધ કરી: હજી પૈસા મળ્યા નથી. આ રહ્યો ફરિયાદનો મુસદ્દો, કેસ હેશ સાથે. "
+                      "ઇન્ડિયા લેબરલાઇન 1800-833-9020 (ટોલ-ફ્રી) પર પણ મદદ લઈ શકો છો."},
+}
+_REFUSED = re.compile(r"refus|won'?t pay|will not pay|didn'?t pay|did not pay|not pay|no money|denied|"
+                      r"mana kar|manaa kar|nahi dega|nahin dega|nahi diya|nahin diya|nahi denge|paise nahi|"
+                      r"मना कर|नहीं देगा|नहीं दिया|नहीं देंगे|इनकार|नाही देणार|नाही दिले|नकार|નહીં આપે|નથી આપ્યા|ના પાડી", re.I)
+
+
+def _demo_line(session, key):
+    lang = session.get("language", "hi")
+    if lang == "hi":
+        return FOLLOWUP_DEMO["hi-roman"][key], FOLLOWUP_DEMO["hi"][key]
+    text = FOLLOWUP_DEMO.get(lang, FOLLOWUP_DEMO["en-mix"])[key]
+    return text, text
+
+
+def followup_opening(session, prior, demo=False):
+    """Open with a question about the earlier case instead of the greeting. demo: the 24-hour follow-up,
+    triggered now from the result screen or /case/<ref> ("Simulate 24h Follow-Up (Demo)")."""
     session["state"] = FOLLOWUP
     session["followup_of"] = prior["session_id"]
     session["node_path"] = [FOLLOWUP]
-    return _reply(session, FOLLOWUP_Q, followup_case=prior["session_id"])
+    session["followup_demo"] = bool(demo)
+    return _reply(session, _demo_line(session, "q") if demo else FOLLOWUP_Q, followup_case=prior["session_id"])
 
 
 def followup_reply(session, text):
     when = audit.commitment_from(text)
+    if not when and _REFUSED.search(text or ""):
+        # still unpaid: log it and give the escalation draft now, with the helpline and the case hash
+        import database
+        import drafts
+        row = database.get_case(session.get("followup_of") or "")
+        draft = drafts.complaint(audit.case_from_row(row), session.get("language", "hi"), row.get("case_hash"),
+                                 saved=True) if row else None
+        session["state"] = START
+        return _reply(session, _demo_line(session, "refused"), followup={"at": _now(), "text": text, "unpaid": True},
+                      followup_draft=draft)
     ack = ("Note kar liya. ", "नोट कर लिया। ")
     if when:
         d = datetime.fromisoformat(when)

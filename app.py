@@ -25,6 +25,7 @@ import feedback
 import agent_llm
 import audit
 import conversation
+import cost
 import database
 import drafts
 import language
@@ -82,7 +83,7 @@ def env_key(name):
 
 # ---------- optional: Sarvam voice (natural Hindi); the browser voice is the free fallback ----------
 
-def agent_audio(agent_text, speak_text, scripted, lang="hi"):
+def agent_audio(agent_text, speak_text, scripted, lang="hi", session=None):
     """(url, source) for the agent's voice. source: "recorded" (static/demo clip), "sarvam"
     (live Bulbul, the speaker for `lang`), or None, which means the browser speaks the line itself."""
     name = sarvam_tts.audio_name(agent_text, lang)
@@ -91,7 +92,10 @@ def agent_audio(agent_text, speak_text, scripted, lang="hi"):
     if scripted or not env_key("SARVAM_API_KEY"):
         return None, None
     started = time.time()
+    cached = os.path.exists(os.path.join(TTS_DIR, sarvam_tts.audio_name(speak_text, lang)))
     name = sarvam_tts.synthesize(speak_text, env_key("SARVAM_API_KEY"), TTS_DIR, app.logger, lang)
+    if name and not cached and session is not None:
+        cost.add_tts(session, len(speak_text))        # Sarvam bills the characters of a new clip only
     app.logger.info("tts sarvam %s in %.2fs", "ok" if name else "FAILED", time.time() - started)
     return (f"/static/tts/{name}", "sarvam") if name else (None, None)
 
@@ -247,6 +251,8 @@ def respond(session, reply, scripted, heard=None, text_source="rules"):
         session["case_hash"] = session["case_id"] = None
     if reply.get("followup") and session.get("followup_of"):
         database.add_followup(session["followup_of"], reply["followup"], reply.get("commitment_date"))
+        if reply.get("followup_draft"):            # still unpaid after the follow-up: the draft is kept on the case
+            database.set_escalation(session["followup_of"], reply["followup_draft"])
     lang = reply.get("line_lang") or "hi"
     held = session.get("language", "hi")
     if session.get("language_locked") and held in ("en-mix", "mr", "gu"):
@@ -265,7 +271,7 @@ def respond(session, reply, scripted, heard=None, text_source="rules"):
         app.logger.warning("language lock: %s reply replaced with the template line", text_source)
         session["lock_fallbacks"] = session.get("lock_fallbacks", 0) + 1
         reply["agent_text"] = reply["speak_text"] = lock.template_line(held)
-    audio_url, audio_source = agent_audio(reply["agent_text"], reply["speak_text"], scripted, lang)
+    audio_url, audio_source = agent_audio(reply["agent_text"], reply["speak_text"], scripted, lang, session)
     notice = session.pop("_mismatch_notice", None)  # shown once, in the worker's language (not spoken)
     voice = voice_plan(reply, audio_url, audio_source, session)
     row = database.get_case(session["id"]) if session.get("case_id") else None
@@ -300,6 +306,8 @@ def respond(session, reply, scripted, heard=None, text_source="rules"):
         "reasked": reply.get("reasked", False),
         "needs_assistance": reply.get("needs_assistance", False),
         "facts": dict(session["facts"]),
+        "cost_estimate": cost.estimate(session),    # ₹ per conversation so far (LLM tokens + new Sarvam clips)
+        "followup_draft": reply.get("followup_draft"),   # Fix 8: the escalation draft after "he refused"
         # a monthly or full-week wage: the page labels the days and rate chips as months / monthly wage
         "wage_plan": {k: v for k, v in (conversation.current_plan(session) or {}).items()
                       if k in ("unit", "count", "amount", "month")} or None,
@@ -428,9 +436,10 @@ def turn():
             choose_language(session, data["language"], "chosen")
         with SESSIONS_LOCK:
             SESSIONS[session["id"]] = session
-        prior = due_followup(data.get("prior_session"))
+        demo = bool(data.get("demo_followup"))
+        prior = due_followup(data.get("prior_session"), demo=demo)
         if prior:
-            return respond(session, conversation.followup_opening(session, prior), scripted)
+            return respond(session, conversation.followup_opening(session, prior, demo=demo), scripted)
         return respond(session, conversation.opening(session), scripted)
 
     if data.get("language") in E2E_CODES and data["language"] != session.get("language"):
@@ -463,8 +472,10 @@ def turn():
         if reply is not None:
             source = "agent"
     if reply is None and not scripted and agent_llm.enabled() and not python_only:
+        agent_llm.LAST_USAGE.clear()
         decision = conversation.decide_mirrored(
             session, text, lambda s_, t_, nudge=None: agent_llm.decide(s_, t_, app.logger, nudge=nudge))
+        cost.add_llm(session, agent_llm.LAST_USAGE.get("prompt_tokens"), agent_llm.LAST_USAGE.get("completion_tokens"))
         if decision:
             reply, source = conversation.step_policy(session, text, decision), "llm"
     if reply is None:   # no key, scripted demo, or the LLM failed: built-in rules
@@ -532,9 +543,12 @@ def hold_language(session, text):
         session["_mismatch_notice"] = MISMATCH[note].format(said=said, chosen=chosen, ask=ASK_SWITCH[note])
 
 
-def due_followup(prior_session):
-    """The earlier case, if it was sent more than FOLLOWUP_AFTER_H hours ago."""
+def due_followup(prior_session, demo=False):
+    """The earlier case, if it was sent more than FOLLOWUP_AFTER_H hours ago. demo: any saved case, now
+    (the "Simulate 24h Follow-Up (Demo)" button; nothing else changes)."""
     row = database.get_case(str(prior_session or "")[:64]) if prior_session else None
+    if row and demo:
+        return row
     if not row or not row.get("sent_at"):
         return None
     sent = datetime.fromisoformat(row["sent_at"])
@@ -746,6 +760,7 @@ def state_route():
     out = {"session_id": sid, **_case_view(row)}
     if session is not None:
         out.update(state=session["state"], facts=dict(session["facts"]), extras=dict(session.get("extras") or {}),
+                   cost_estimate=cost.estimate(session),
                    language=session.get("language"), node_path=list(session.get("node_path", [])),
                    context_notes=list(session.get("context_notes", [])), unresolved=list(session["unresolved"]),
                    choice=session.get("choice"), followup_of=session.get("followup_of"),

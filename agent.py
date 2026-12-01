@@ -36,6 +36,7 @@ import derive
 import feedback
 import i18n
 import lock
+import cost
 import observe
 from hinglish_numbers import parse_amounts, parse_yes_no, says_nothing, tokens
 from wage_math import calculate_wages
@@ -528,6 +529,7 @@ def think(session, text, chat=None, log=None):
         usage["calls"] += 1
         usage["prompt_tokens"] += int(used.get("prompt_tokens", 0) or 0)
         usage["completion_tokens"] += int(used.get("completion_tokens", 0) or 0)
+        cost.add_llm(session, used.get("prompt_tokens", 0), used.get("completion_tokens", 0))   # ₹ per case
         calls = msg.get("tool_calls") or []
         rounds.append([call["function"]["name"] for call in calls] or ["(text, no tool)"])
         if not calls:

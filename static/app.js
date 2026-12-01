@@ -42,6 +42,7 @@
       copy: 'कॉपी करें', copied: 'कॉपी हो गया', msg: 'ठेकेदार को मैसेज', send: 'WhatsApp पर भेजें', again: 'नया हिसाब', log: 'बातचीत',
       notes: 'आपने बताया', f_days: 'दिन', f_rate: 'रोज़', f_advance: 'एडवांस', f_payments: 'मिला', sent: 'भेजा गया',
       f_months: 'महीने', f_monthly: 'मासिक', f_weeks: 'हफ़्ते', f_weekly: 'साप्ताहिक',
+      followup_demo: '24 घंटे बाद का फ़ॉलो-अप चलाइए (डेमो)',
       reminder: 'ठेकेदार का वादा', followup: 'पिछला केस', beta: '' },
     mr: {
       err_heard: 'ऐकू आलं नाही, पुन्हा बोला.', err_empty: 'आधी Wispr Flow ने बोला किंवा लिहा, मग पुढे दाबा.',
@@ -61,6 +62,7 @@
       copy: 'कॉपी करा', copied: 'कॉपी झाले', msg: 'ठेकेदाराला मेसेज', send: 'व्हॉट्सॲपवर पाठवा', again: 'नवीन हिशोब', log: 'संवाद',
       notes: 'तुम्ही सांगितले', f_days: 'दिवस', f_rate: 'रोज', f_advance: 'ॲडव्हान्स', f_payments: 'मिळाले', sent: 'पाठवले',
       f_months: 'महिने', f_monthly: 'मासिक', f_weeks: 'आठवडे', f_weekly: 'साप्ताहिक',
+      followup_demo: '24 तासांनंतरचा फॉलो-अप चालवा (डेमो)',
       reminder: 'ठेकेदाराचे वचन', followup: 'मागची केस', beta: '' },
     gu: {
       err_heard: 'સંભળાયું નહીં, ફરી બોલો.', err_empty: 'પહેલાં Wispr Flow થી બોલો કે લખો, પછી આગળ દબાવો.',
@@ -80,6 +82,7 @@
       copy: 'કૉપી કરો', copied: 'કૉપી થયું', msg: 'ઠેકેદારને મેસેજ', send: 'વોટ્સએપ પર મોકલો', again: 'નવો હિસાબ', log: 'વાતચીત',
       notes: 'તમે કહ્યું', f_days: 'દિવસ', f_rate: 'રોજ', f_advance: 'એડવાન્સ', f_payments: 'મળ્યા', sent: 'મોકલ્યો',
       f_months: 'મહિના', f_monthly: 'માસિક', f_weeks: 'અઠવાડિયા', f_weekly: 'સાપ્તાહિક',
+      followup_demo: '24 કલાક પછીનો ફોલો-અપ ચલાવો (ડેમો)',
       reminder: 'ઠેકેદારનું વચન', followup: 'ગયો કેસ', beta: '' },
     en: {
       err_heard: 'I could not hear that, please say it again.', err_empty: 'First speak or type with Wispr Flow, then press Continue.',
@@ -99,6 +102,7 @@
       copy: 'Copy', copied: 'Copied', msg: 'Message to contractor', send: 'Send on WhatsApp', again: 'New calculation', log: 'Conversation',
       notes: 'You told us', f_days: 'Days', f_rate: 'Daily', f_advance: 'Advance', f_payments: 'Paid', sent: 'Sent',
       f_months: 'Months', f_monthly: 'Monthly', f_weeks: 'Weeks', f_weekly: 'Weekly',
+      followup_demo: 'Simulate 24h Follow-Up (Demo)',
       reminder: "Contractor's promise", followup: 'Earlier case', beta: '', },
     bn: { tagline: 'মজুরির হিসাব, কণ্ঠে', start: 'শুরু করুন', continue: 'এগিয়ে যান', hisaab: 'হিসাব', baaki: 'বাকি',
       f_days: 'দিন', f_rate: 'রোজ', f_advance: 'অগ্রিম', f_payments: 'পেয়েছি', again: 'নতুন হিসাব', log: 'কথোপকথন',
@@ -524,6 +528,15 @@
     anim(el.toast, { opacity: [0, 1], y: [24, 0] }, SPRING);
   }
 
+  // Fix 8: open the saved case's 24-hour follow-up now (demo): the next start asks "what did the contractor say?"
+  $('followup-demo').addEventListener('click', () => {
+    try {
+      if (sessionId) localStorage.setItem('ps_last_case', JSON.stringify({ session_id: sessionId, at: Date.now() }));
+      localStorage.setItem('ps_followup_demo', '1');
+    } catch { /* storage blocked */ }
+    location.href = '/';
+  });
+
   function showDraft(text) {
     $('draft').textContent = text;
     const wrap = $('draft-wrap');
@@ -610,6 +623,7 @@
     if (data.case_hash_short) {
       try { localStorage.setItem('ps_last_case', JSON.stringify({ session_id: data.session_id, at: Date.now() })); } catch { /* storage blocked */ }
     }
+    if (data.followup_draft) showDraft(data.followup_draft);   // still unpaid after the follow-up: the draft
 
     if (data.state === 'ASK_SEND' && data.case_data) showActions(data);
     const finished = data.done;
@@ -710,7 +724,10 @@
     try {
       let prior = null;
       try { prior = scripted ? null : JSON.parse(localStorage.getItem('ps_last_case') || 'null'); } catch { /* storage blocked */ }
-      const ok = await handle(await post(prior ? { prior_session: prior.session_id } : {}));
+      // Fix 8: "Simulate 24h Follow-Up (Demo)" set this flag; the saved case's follow-up opens now
+      let demo = false;
+      try { demo = localStorage.getItem('ps_followup_demo') === '1'; localStorage.removeItem('ps_followup_demo'); } catch { /* storage blocked */ }
+      const ok = await handle(await post(prior ? { prior_session: prior.session_id, demo_followup: demo } : {}));
       if (ok && scripted) runScript();
       if (!ok) { started = false; applyLang(); }
     } catch {
@@ -973,6 +990,7 @@
       try { localStorage.setItem('ps_last_case', JSON.stringify({ session_id: sessionId, at: Date.now() })); } catch { /* storage blocked */ }
     }
     show(el.again, true);
+    show($('followup-demo'), !!(d.reference_id || d.case_hash_short));   // a saved case: the loop can be shown
   });
 
   applyLang();

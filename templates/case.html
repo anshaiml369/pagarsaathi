@@ -26,6 +26,7 @@
       <a href="{{ whatsapp }}" target="_blank" rel="noopener">{{ w.send }}</a>
       <a href="tel:{{ labourline | replace(' ', '') | replace('-', '') }}">{{ helpline }} {{ labourline }}</a>
       <a href="/case/{{ row.session_id }}/share" target="_blank" rel="noopener">{{ w.share }}</a>
+      <a href="/" id="followup-demo" data-sid="{{ row.session_id }}">{{ w.followup_demo }}</a>
     </div>
     <p class="meta">{{ w.kept }}</p>
     <details><summary>{{ w.msg }}</summary><pre class="box" id="case-message">{{ message }}</pre></details>
@@ -39,5 +40,14 @@
     {% endfor %}
   </section>
 </main>
+<script>
+  // Fix 8: "Simulate 24h Follow-Up (Demo)": the home page opens this case's follow-up now
+  document.getElementById('followup-demo').addEventListener('click', function () {
+    try {
+      localStorage.setItem('ps_last_case', JSON.stringify({ session_id: this.dataset.sid, at: Date.now() }));
+      localStorage.setItem('ps_followup_demo', '1');
+    } catch (e) { /* storage blocked: the link still opens the home page */ }
+  });
+</script>
 </body>
 </html>

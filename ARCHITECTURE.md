@@ -33,7 +33,7 @@ In two days a small model trained on a few hundred synthetic examples would do w
 
 ## 3. Honest limitations of (c)
 
-- **Cost per turn.** Every worker message is one LLM call (`gpt-4.1-mini`, about 1–2k tokens in and up to 400 out), plus one Sarvam voice clip.
+- **Cost per turn.** Every worker message is one or more LLM calls (`gpt-4.1`, the tool-using agent; measured cost per case in README, "Cost per case"), plus one Sarvam voice clip.
 - **Latency.** The LLM takes about 2 s per turn. Live turns measured 6–16 s, because the Sarvam voice is added on top. The LLM gets at most 8 s per turn (`LLM_TIMEOUT_S`); after that the turn uses the rules.
 - **It needs keys.** Without an OpenAI or OpenRouter key, the built-in rules run instead. They handle a few known topics (hospital, loan, years, "ek hafta") but are much less flexible. The evaluation reports them separately as `v3-fallback`.
 - **It cannot settle a truly contradictory account.** If the worker's own figures conflict and they cannot resolve them, the agent can ask and read back, but it cannot know which figure is true. After the turn cap it points them to a union or a helpline.

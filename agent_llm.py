@@ -186,6 +186,7 @@ def build_user_message(session, text):
 
 
 _POOL = concurrent.futures.ThreadPoolExecutor(max_workers=4)
+LAST_USAGE = {}
 
 
 def _call(url, key, model, messages):
@@ -200,7 +201,9 @@ def _call(url, key, model, messages):
         body.update(max_tokens=2000, reasoning={"effort": "low"})
     resp = httpx.post(url, headers={"Authorization": f"Bearer {key}"}, timeout=TIMEOUT_S, json=body)
     resp.raise_for_status()
-    return normalise(json.loads(resp.json()["choices"][0]["message"]["content"]))
+    body = resp.json()
+    LAST_USAGE.update(body.get("usage") or {})          # read by decide() for the per-case cost estimate
+    return normalise(json.loads(body["choices"][0]["message"]["content"]))
 
 
 def _call_anthropic(key, model, messages):

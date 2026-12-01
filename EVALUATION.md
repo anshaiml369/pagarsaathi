@@ -120,11 +120,11 @@ Played over HTTP against https://pagarsaathi.up.railway.app (LLM path on every t
   Now a number the worker confirmed as an estimate is proposed again when later detail changes it: "Pehle 156 din likhe the. 5-6 mahine, hafte mein 5 din — matlab kareeb 130 din. Sahi hai?". Live on deployment of a commit between `v1.0-submission` and `v1.1-submission` (LLM path, no retries), the same early "haan" now ends at **₹700**: `eval/results/live_early_haan.txt`.
 - **Fixed in a commit between `v1.0-submission` and `v1.1-submission`: a resent message counted as a confirmation.** In another attempt, the script's timeout retry sent "kuch 5-6 mahine" a second time, and the agent took it as "haan" to the 156 days. Same wrong result, ₹18,900. The passing runs above had no retries. Now an identical line while a number waits gets "Haan ya nahi boliye: kareeb 156 din, sahi hai?"; live on a commit between `v1.0-submission` and `v1.1-submission` the run then reaches 130 days and ₹700 (same file).
 
-### LLM path on the 115-case corpus (run once, 2026-11-29, model=gpt-4.1-mini)
+### LLM path on the 115-case corpus (run once, 2026-11-29, model at the time: gpt-4.1-mini; the live app now uses gpt-4.1)
 
 **How it was run.** `python3 evaluate.py --corpus test_corpus.json v4-live` played every corpus case over HTTP against the live app at https://pagarsaathi.up.railway.app/turn, using the same scripted worker as the rules run.
 - **Why over HTTP:** the local OpenAI key is rejected (401). The local OpenRouter key passes auth, but every real call returned 402 Payment Required. An earlier local attempt through OpenRouter therefore ran 0 LLM turns and is **not** an LLM result.
-- **Model:** the live app uses OpenAI `gpt-4.1-mini`.
+- **Model:** this run used OpenAI `gpt-4.1-mini`; the live app now uses `gpt-4.1`.
 - **Settings:** one case at a time, paced at about 5 s per turn to stay under the app's rate limit, with a 10 s client timeout per turn and no retries. A resent line can count as a confirmation, so nothing was resent.
 - **Duration:** 8,962 s in total.
 
@@ -470,7 +470,7 @@ This file covers one evaluation run: all 115 scripted corpus cases, played again
 
 - **Repository:** github.com/anshaiml369/pagarsaathi. The run used the harness in `evaluate.py`; the copy quoted here is from a commit between `v1.1-submission` and `v1.2-submission`, included in tag `v1.2-submission`.
 - **Live app under test:** https://pagarsaathi.up.railway.app. The backend (`conversation.py`, `agent_llm.py`, `prompts/policy.txt`, `app.py`) was the same throughout the run: unchanged across every commit deployed during the run, all between `v1.0-submission` and `v1.2-submission` (recorded at the time: `git log` between the first and last of them, on those files, was empty). The deployment changed mid-run between two commits between `v1.1-submission` and `v1.2-submission`; the second only changed `static/app.js` and `evaluate.py`.
-- **LLM:** OpenAI `gpt-4.1-mini`, the live app's provider per `/health`: `"llm_provider":"openai"`.
+- **LLM:** OpenAI `gpt-4.1-mini` at the time of this run (now `gpt-4.1`), the live app's provider per `/health`: `"llm_provider":"openai"`.
 - **Date:** 2026-11-29.
 - **Raw data:** `eval/results/corpus_v4-live.json` (every case, every turn, about 320 KB) and `eval/results/corpus_v4-live_summary.txt` (the printed summary).
 

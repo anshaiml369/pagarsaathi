@@ -5,7 +5,22 @@ import sqlite3
 from datetime import datetime, timezone
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DB_PATH = os.getenv("DATABASE_PATH") or os.path.join(BASE_DIR, "pagarsaathi.db")
+VOLUME_DIR = "/data"      # the Railway persistent volume (mounted at /data); cases survive a redeploy there
+
+
+def resolve_db_path(env=None, volume_dir=VOLUME_DIR):
+    """DB_PATH (or the older DATABASE_PATH) if set; else /data/pagarsaathi.db when /data exists and is
+    writable (Railway volume); else ./pagarsaathi.db next to the code (local dev, Docker without /data)."""
+    env = os.environ if env is None else env
+    explicit = env.get("DB_PATH") or env.get("DATABASE_PATH")
+    if explicit:
+        return explicit
+    if os.path.isdir(volume_dir) and os.access(volume_dir, os.W_OK):
+        return os.path.join(volume_dir, "pagarsaathi.db")
+    return os.path.join(BASE_DIR, "pagarsaathi.db")
+
+
+DB_PATH = resolve_db_path()
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS wage_cases (
@@ -172,6 +187,11 @@ def revise_case(session_id, case, case_json, case_hash):
              case["outstanding"], case_json, case_hash, case.get("wage_unit") or "day",
              case.get("wage_amount", case["rate"]), case.get("dispute_scope") or "day", case.get("dispute_month"),
              session_id))
+
+
+def set_escalation(session_id, draft):
+    with connect() as conn:
+        conn.execute("UPDATE wage_cases SET escalation_draft = ? WHERE session_id = ?", (draft, session_id))
 
 
 def mark_sent(session_id, at=None):

@@ -15,7 +15,7 @@ This page is written from the code (`app.py`, `agent_llm.py`, `conversation.py`,
 
 | Mode | Source | Code |
 |---|---|---|
-| Live with an LLM key | **OpenAI `gpt-4.1-mini`** via `OPENAI_API_KEY`, tried first. If that fails: **OpenRouter `openai/gpt-4.1-mini`** via `OPENROUTER_API_KEY`. Settings: temperature 0.4, max 400 tokens, JSON output, 8 s timeout (`LLM_TIMEOUT_S`). Models can be overridden with `OPENAI_MODEL` / `OPENROUTER_MODEL`. | `agent_llm.providers()`, `agent_llm.decide()` |
+| Live with an LLM key | **OpenAI `gpt-4.1`** via `OPENAI_API_KEY`, tried first. If that fails: **OpenRouter `anthropic/claude-sonnet-5.5`**, then `google/gemini-4-hydrogen`, via `OPENROUTER_API_KEY`. Settings: temperature 0.4, max 400 tokens, JSON output, 8 s timeout (`LLM_TIMEOUT_S`). Models can be overridden with `OPENAI_MODEL` / `OPENROUTER_MODEL`. | `agent_llm.providers()`, `agent_llm.decide()` |
 | | **The LLM is the dialogue policy.** Each turn it gets the frame, the whole conversation and the latest message, and chooses the next move and writes the line (see "The dialogue policy" below). **Python** keeps the frame, accepts only numbers the worker said, breaks loops, forces the read-back and does all the maths. The read-back and the result lines are fixed text from `conversation.py`. | `conversation.step_policy()`, `wage_math.py` |
 | | Fallback: if every provider fails or times out, that turn uses the rules below. | `app.turn()` |
 | Live without keys | **Rules:** the state machine in `conversation.py` plus the Hinglish number reader in `hinglish_numbers.py` (digits, Roman, Devanagari; tags amounts by "din", "roz", "advance", "mile"). The rules also answer a few off-script topics (hospital or illness, a loan, "3 saal", "ek hafta", "ek mahina") and never repeat the same line twice in a row. | `conversation.step()`, `conversation.local_extract()` |
@@ -130,7 +130,7 @@ text_source=llm policy_source=llm action=ask_slot llm_error=None audio=sarvam 8.
 
 | Provider | Live status (2026-11-28) |
 |---|---|
-| OpenAI `gpt-4.1-mini` (tried first) | **Working.** Every turn of a Hindi and a Marathi test conversation came from the LLM, 2.5–8 s per turn including the Sarvam voice. |
+| OpenAI `gpt-4.1` (tried first) | **Working.** Every turn of a Hindi and a Marathi test conversation came from the LLM, 2.5–8 s per turn including the Sarvam voice. |
 | OpenRouter (backup) | **Out of credits** (HTTP 402). If OpenAI fails on a turn, that turn goes straight to the rules, which still reach the right amount. |
 | Sarvam Bulbul voice | Working (`audio_source: sarvam`, or `recorded` for the demo clips). |
 
