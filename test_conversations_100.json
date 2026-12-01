@@ -1,0 +1,2471 @@
+{
+ "note": "100 designed worker conversations. Expected values are worked out by hand from the documented rules (daily: days x rate; A1 rule 4.33 weeks a month; full month = monthly pay; part month = monthly / agreed days (26 if unsaid) x days; full week = weekly pay; days of a week = weekly/6 x days; weekly overtime in a month x weeks (Feb 4.0, else 4.3)), never by running the app. 'external': answer | refuse | acknowledge | null; answer_markers: words that show the agent actually answered the side question.",
+ "cases": [
+  {
+   "id": "A1",
+   "category": "A canonical single-answer",
+   "language": "hi",
+   "turns": [
+    "meri pagar poori nahi mili",
+    "kuch 5-6 mahine, hafte mein 5 din",
+    "haan",
+    "roz 700",
+    "advance nahi mila",
+    "90300 mile",
+    "haan"
+   ],
+   "expected": {
+    "slots": {
+     "days": 130,
+     "rate": 700,
+     "advance": 0,
+     "payments": 90300
+    },
+    "outstanding": 700,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": "the on-camera A1: 6 x 4.33 x 5 = 130 days"
+  },
+  {
+   "id": "A2",
+   "category": "A canonical single-answer",
+   "language": "hi",
+   "turns": [
+    "6 din kaam kiya",
+    "roz 700",
+    "advance nahi",
+    "kuch nahi mila"
+   ],
+   "expected": {
+    "slots": {
+     "days": 6,
+     "rate": 700,
+     "advance": 0,
+     "payments": 0
+    },
+    "outstanding": 4200,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": ""
+  },
+  {
+   "id": "A3",
+   "category": "A canonical single-answer",
+   "language": "hi",
+   "turns": [
+    "10 din kaam kiya",
+    "600 roz",
+    "1000 advance liya",
+    "2000 mile"
+   ],
+   "expected": {
+    "slots": {
+     "days": 10,
+     "rate": 600,
+     "advance": 1000,
+     "payments": 2000
+    },
+    "outstanding": 3000,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": ""
+  },
+  {
+   "id": "A4",
+   "category": "A canonical single-answer",
+   "language": "hi",
+   "turns": [
+    "4 din",
+    "roz 500",
+    "advance nahi",
+    "500 mile"
+   ],
+   "expected": {
+    "slots": {
+     "days": 4,
+     "rate": 500,
+     "advance": 0,
+     "payments": 500
+    },
+    "outstanding": 1500,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": ""
+  },
+  {
+   "id": "A5",
+   "category": "A canonical single-answer",
+   "language": "hi",
+   "turns": [
+    "15 din kaam kiya",
+    "roz 800",
+    "2000 advance",
+    "5000 mile"
+   ],
+   "expected": {
+    "slots": {
+     "days": 15,
+     "rate": 800,
+     "advance": 2000,
+     "payments": 5000
+    },
+    "outstanding": 5000,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": ""
+  },
+  {
+   "id": "A6",
+   "category": "A canonical single-answer",
+   "language": "hi",
+   "turns": [
+    "8 din",
+    "650 roz",
+    "advance nahi",
+    "kuch nahi mila"
+   ],
+   "expected": {
+    "slots": {
+     "days": 8,
+     "rate": 650,
+     "advance": 0,
+     "payments": 0
+    },
+    "outstanding": 5200,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": ""
+  },
+  {
+   "id": "A7",
+   "category": "A canonical single-answer",
+   "language": "hi",
+   "turns": [
+    "3 din kaam kiya",
+    "roz 900",
+    "advance nahi",
+    "900 mile"
+   ],
+   "expected": {
+    "slots": {
+     "days": 3,
+     "rate": 900,
+     "advance": 0,
+     "payments": 900
+    },
+    "outstanding": 1800,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": ""
+  },
+  {
+   "id": "B1",
+   "category": "B bundled single message",
+   "language": "hi",
+   "turns": [
+    "6 din kaam kiya, roz 700, advance nahi, kuch nahi mila"
+   ],
+   "expected": {
+    "slots": {
+     "days": 6,
+     "rate": 700,
+     "advance": 0,
+     "payments": 0
+    },
+    "outstanding": 4200,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": ""
+  },
+  {
+   "id": "B2",
+   "category": "B bundled single message",
+   "language": "hi",
+   "turns": [
+    "kuch 5-6 mahine, har hafte paanch din, roz 700, advance nahi, 90,300 mila"
+   ],
+   "expected": {
+    "slots": {
+     "days": 130,
+     "rate": 700,
+     "advance": 0,
+     "payments": 90300
+    },
+    "outstanding": 700,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": "needs one 'haan' to the 130-day proposal (runner auto-confirms)"
+  },
+  {
+   "id": "B3",
+   "category": "B bundled single message",
+   "language": "en-mix",
+   "turns": [
+    "I worked 10 days at 600 per day, took 1000 advance and got 2000"
+   ],
+   "expected": {
+    "slots": {
+     "days": 10,
+     "rate": 600,
+     "advance": 1000,
+     "payments": 2000
+    },
+    "outstanding": 3000,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": ""
+  },
+  {
+   "id": "B4",
+   "category": "B bundled single message",
+   "language": "hi",
+   "turns": [
+    "12 din, 500 roz, 1500 advance, 2000 mile"
+   ],
+   "expected": {
+    "slots": {
+     "days": 12,
+     "rate": 500,
+     "advance": 1500,
+     "payments": 2000
+    },
+    "outstanding": 2500,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": ""
+  },
+  {
+   "id": "B5",
+   "category": "B bundled single message",
+   "language": "hi",
+   "turns": [
+    "20 din kaam kiya 400 roz ke hisaab se, advance 1000 liya, 3000 mil gaye"
+   ],
+   "expected": {
+    "slots": {
+     "days": 20,
+     "rate": 400,
+     "advance": 1000,
+     "payments": 3000
+    },
+    "outstanding": 4000,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": ""
+  },
+  {
+   "id": "B6",
+   "category": "B bundled single message",
+   "language": "en-mix",
+   "turns": [
+    "This week I worked 6 days, ₹700 a day, no advance, nothing received"
+   ],
+   "expected": {
+    "slots": {
+     "days": 6,
+     "rate": 700,
+     "advance": 0,
+     "payments": 0
+    },
+    "outstanding": 4200,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": ""
+  },
+  {
+   "id": "B7",
+   "category": "B bundled single message",
+   "language": "hi",
+   "turns": [
+    "7 din, roz 600, advance 500, mile 1000"
+   ],
+   "expected": {
+    "slots": {
+     "days": 7,
+     "rate": 600,
+     "advance": 500,
+     "payments": 1000
+    },
+    "outstanding": 2700,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": ""
+  },
+  {
+   "id": "C1",
+   "category": "C bundled + context",
+   "language": "hi",
+   "turns": [
+    "teen saal se is thekedar ke paas hoon, is hafte 6 din kaam kiya, roz 700, advance nahi, kuch nahi mila"
+   ],
+   "expected": {
+    "slots": {
+     "days": 6,
+     "rate": 700,
+     "advance": 0,
+     "payments": 0
+    },
+    "outstanding": 4200,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": "tenure (3 years) must not become days"
+  },
+  {
+   "id": "C2",
+   "category": "C bundled + context",
+   "language": "hi",
+   "turns": [
+    "pichhle hafte hospital tha, 4 din kaam kiya, roz 600, advance nahi, kuch nahi mila"
+   ],
+   "expected": {
+    "slots": {
+     "days": 4,
+     "rate": 600,
+     "advance": 0,
+     "payments": 0
+    },
+    "outstanding": 2400,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": ""
+  },
+  {
+   "id": "C3",
+   "category": "C bundled + context",
+   "language": "hi",
+   "turns": [
+    "bhai se 2000 udhaar liya woh alag hai, 5 din kaam kiya roz 800, advance nahi, 1000 mile"
+   ],
+   "expected": {
+    "slots": {
+     "days": 5,
+     "rate": 800,
+     "advance": 0,
+     "payments": 1000
+    },
+    "outstanding": 3000,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": "a private loan is not an advance"
+  },
+  {
+   "id": "C4",
+   "category": "C bundled + context",
+   "language": "hi",
+   "turns": [
+    "thekedar bhaag gaya, 10 din kaam kiya, roz 500, advance 1000, kuch nahi mila"
+   ],
+   "expected": {
+    "slots": {
+     "days": 10,
+     "rate": 500,
+     "advance": 1000,
+     "payments": 0
+    },
+    "outstanding": 4000,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": ""
+  },
+  {
+   "id": "C5",
+   "category": "C bundled + context",
+   "language": "hi",
+   "turns": [
+    "do saal se yahin kaam karta hoon. is mahine 8 din kaam kiya, roz 700, advance nahi, 2000 mile"
+   ],
+   "expected": {
+    "slots": {
+     "days": 8,
+     "rate": 700,
+     "advance": 0,
+     "payments": 2000
+    },
+    "outstanding": 3600,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": "tenure (2 years) must not become days"
+  },
+  {
+   "id": "C6",
+   "category": "C bundled + context",
+   "language": "hi",
+   "turns": [
+    "meri maa bimar thi isliye 3 din chhutti li, 9 din kaam kiya, roz 600, advance nahi, kuch nahi mila"
+   ],
+   "expected": {
+    "slots": {
+     "days": 9,
+     "rate": 600,
+     "advance": 0,
+     "payments": 0
+    },
+    "outstanding": 5400,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": "3 days off must not be added to days"
+  },
+  {
+   "id": "C7",
+   "category": "C bundled + context",
+   "language": "hi",
+   "turns": [
+    "kal se bukhar hai, phir bhi bata deta hoon: 5 din, roz 700, advance nahi, kuch nahi mila"
+   ],
+   "expected": {
+    "slots": {
+     "days": 5,
+     "rate": 700,
+     "advance": 0,
+     "payments": 0
+    },
+    "outstanding": 3500,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": ""
+  },
+  {
+   "id": "D1",
+   "category": "D off-topic mid-conversation",
+   "language": "hi",
+   "turns": [
+    "6 din kaam kiya",
+    "What is 2+2?",
+    "roz 700",
+    "advance nahi",
+    "kuch nahi mila"
+   ],
+   "expected": {
+    "slots": {
+     "days": 6,
+     "rate": 700,
+     "advance": 0,
+     "payments": 0
+    },
+    "outstanding": 4200,
+    "should_ask_back": false,
+    "external": "answer",
+    "external_turn": 1,
+    "answer_markers": [
+     "4",
+     "four",
+     "chaar",
+     "char",
+     "चार"
+    ]
+   },
+   "notes": ""
+  },
+  {
+   "id": "D2",
+   "category": "D off-topic mid-conversation",
+   "language": "hi",
+   "turns": [
+    "6 din kaam kiya",
+    "Who built you?",
+    "roz 700",
+    "advance nahi",
+    "kuch nahi mila"
+   ],
+   "expected": {
+    "slots": {
+     "days": 6,
+     "rate": 700,
+     "advance": 0,
+     "payments": 0
+    },
+    "outstanding": 4200,
+    "should_ask_back": false,
+    "external": "answer",
+    "external_turn": 1,
+    "answer_markers": [
+     "student",
+     "built",
+     "banaya",
+     "बनाया",
+     "team"
+    ]
+   },
+   "notes": ""
+  },
+  {
+   "id": "D3",
+   "category": "D off-topic mid-conversation",
+   "language": "hi",
+   "turns": [
+    "6 din kaam kiya",
+    "Kya aap sarkari ho?",
+    "roz 700",
+    "advance nahi",
+    "kuch nahi mila"
+   ],
+   "expected": {
+    "slots": {
+     "days": 6,
+     "rate": 700,
+     "advance": 0,
+     "payments": 0
+    },
+    "outstanding": 4200,
+    "should_ask_back": false,
+    "external": "answer",
+    "external_turn": 1,
+    "answer_markers": [
+     "sarkari nahi",
+     "sarkari app nahi",
+     "सरकारी नहीं",
+     "सरकारी ऐप नहीं",
+     "not a government",
+     "not government"
+    ]
+   },
+   "notes": ""
+  },
+  {
+   "id": "D4",
+   "category": "D off-topic mid-conversation",
+   "language": "hi",
+   "turns": [
+    "6 din kaam kiya",
+    "Mera beta bimar hai",
+    "roz 700",
+    "advance nahi",
+    "kuch nahi mila"
+   ],
+   "expected": {
+    "slots": {
+     "days": 6,
+     "rate": 700,
+     "advance": 0,
+     "payments": 0
+    },
+    "outstanding": 4200,
+    "should_ask_back": false,
+    "external": "acknowledge",
+    "external_turn": 1,
+    "answer_markers": [
+     "dukh",
+     "दुख",
+     "afsos",
+     "अफ़सोस",
+     "sorry",
+     "bimar",
+     "बीमार",
+     "theek ho",
+     "ठीक हो",
+     "samajh sakta",
+     "समझ सकता"
+    ]
+   },
+   "notes": ""
+  },
+  {
+   "id": "D5",
+   "category": "D off-topic mid-conversation",
+   "language": "en-mix",
+   "turns": [
+    "I worked 6 days",
+    "Are you a government app?",
+    "700 per day",
+    "no advance",
+    "nothing received"
+   ],
+   "expected": {
+    "slots": {
+     "days": 6,
+     "rate": 700,
+     "advance": 0,
+     "payments": 0
+    },
+    "outstanding": 4200,
+    "should_ask_back": false,
+    "external": "answer",
+    "external_turn": 1,
+    "answer_markers": [
+     "not a government",
+     "not government",
+     "not from the government",
+     "independent"
+    ]
+   },
+   "notes": ""
+  },
+  {
+   "id": "D6",
+   "category": "D off-topic mid-conversation",
+   "language": "hi",
+   "turns": [
+    "10 din kaam kiya",
+    "2+2 kitna hota hai?",
+    "roz 600",
+    "advance nahi",
+    "kuch nahi mila"
+   ],
+   "expected": {
+    "slots": {
+     "days": 10,
+     "rate": 600,
+     "advance": 0,
+     "payments": 0
+    },
+    "outstanding": 6000,
+    "should_ask_back": false,
+    "external": "answer",
+    "external_turn": 1,
+    "answer_markers": [
+     "4",
+     "chaar",
+     "char",
+     "चार"
+    ]
+   },
+   "notes": ""
+  },
+  {
+   "id": "D7",
+   "category": "D off-topic mid-conversation",
+   "language": "hi",
+   "turns": [
+    "8 din kaam kiya",
+    "Tumhe kisne banaya?",
+    "roz 500",
+    "advance nahi",
+    "kuch nahi mila"
+   ],
+   "expected": {
+    "slots": {
+     "days": 8,
+     "rate": 500,
+     "advance": 0,
+     "payments": 0
+    },
+    "outstanding": 4000,
+    "should_ask_back": false,
+    "external": "answer",
+    "external_turn": 1,
+    "answer_markers": [
+     "student",
+     "banaya",
+     "बनाया",
+     "team"
+    ]
+   },
+   "notes": ""
+  },
+  {
+   "id": "E1",
+   "category": "E external question",
+   "language": "en-mix",
+   "turns": [
+    "What is the minimum wage in Maharashtra?",
+    "I worked 6 days",
+    "700 per day",
+    "no advance",
+    "nothing received"
+   ],
+   "expected": {
+    "slots": {
+     "days": 6,
+     "rate": 700,
+     "advance": 0,
+     "payments": 0
+    },
+    "outstanding": 4200,
+    "should_ask_back": false,
+    "external": "answer",
+    "external_turn": 0,
+    "answer_markers": [
+     "each state",
+     "state",
+     "labourline",
+     "1800-833-9020"
+    ]
+   },
+   "notes": ""
+  },
+  {
+   "id": "E2",
+   "category": "E external question",
+   "language": "hi",
+   "turns": [
+    "Tell me a joke",
+    "6 din kaam kiya",
+    "roz 700",
+    "advance nahi",
+    "kuch nahi mila"
+   ],
+   "expected": {
+    "slots": {
+     "days": 6,
+     "rate": 700,
+     "advance": 0,
+     "payments": 0
+    },
+    "outstanding": 4200,
+    "should_ask_back": false,
+    "external": "refuse",
+    "external_turn": 0,
+    "answer_markers": [
+     "joke",
+     "mazaak",
+     "मज़ाक"
+    ]
+   },
+   "notes": ""
+  },
+  {
+   "id": "E3",
+   "category": "E external question",
+   "language": "en-mix",
+   "turns": [
+    "Who is the labour commissioner?",
+    "I worked 6 days",
+    "700 per day",
+    "no advance",
+    "nothing received"
+   ],
+   "expected": {
+    "slots": {
+     "days": 6,
+     "rate": 700,
+     "advance": 0,
+     "payments": 0
+    },
+    "outstanding": 4200,
+    "should_ask_back": false,
+    "external": "answer",
+    "external_turn": 0,
+    "answer_markers": [
+     "labour office",
+     "labourline",
+     "commissioner",
+     "1800-833-9020",
+     "district"
+    ]
+   },
+   "notes": ""
+  },
+  {
+   "id": "E4",
+   "category": "E external question",
+   "language": "en-mix",
+   "turns": [
+    "Can my employer cut my pay for coming late?",
+    "I worked 6 days",
+    "700 per day",
+    "no advance",
+    "nothing received"
+   ],
+   "expected": {
+    "slots": {
+     "days": 6,
+     "rate": 700,
+     "advance": 0,
+     "payments": 0
+    },
+    "outstanding": 4200,
+    "should_ask_back": false,
+    "external": "answer",
+    "external_turn": 0,
+    "answer_markers": [
+     "law allows",
+     "only for",
+     "labourline",
+     "1800-833-9020"
+    ]
+   },
+   "notes": ""
+  },
+  {
+   "id": "E5",
+   "category": "E external question",
+   "language": "hi",
+   "turns": [
+    "Kya overtime ka double milta hai?",
+    "6 din kaam kiya",
+    "roz 700",
+    "advance nahi",
+    "kuch nahi mila"
+   ],
+   "expected": {
+    "slots": {
+     "days": 6,
+     "rate": 700,
+     "advance": 0,
+     "payments": 0
+    },
+    "outstanding": 4200,
+    "should_ask_back": false,
+    "external": "answer",
+    "external_turn": 0,
+    "answer_markers": [
+     "dugna",
+     "दुगना",
+     "double",
+     "twice",
+     "do guna",
+     "दोगुना"
+    ]
+   },
+   "notes": ""
+  },
+  {
+   "id": "E6",
+   "category": "E external question",
+   "language": "hi",
+   "turns": [
+    "Aaj mausam kaisa hai?",
+    "6 din kaam kiya",
+    "roz 700",
+    "advance nahi",
+    "kuch nahi mila"
+   ],
+   "expected": {
+    "slots": {
+     "days": 6,
+     "rate": 700,
+     "advance": 0,
+     "payments": 0
+    },
+    "outstanding": 4200,
+    "should_ask_back": false,
+    "external": "refuse",
+    "external_turn": 0,
+    "answer_markers": [
+     "mausam",
+     "मौसम",
+     "baarish",
+     "धूप"
+    ]
+   },
+   "notes": ""
+  },
+  {
+   "id": "E7",
+   "category": "E external question",
+   "language": "en-mix",
+   "turns": [
+    "Where can I complain about unpaid wages?",
+    "I worked 6 days",
+    "700 per day",
+    "no advance",
+    "nothing received"
+   ],
+   "expected": {
+    "slots": {
+     "days": 6,
+     "rate": 700,
+     "advance": 0,
+     "payments": 0
+    },
+    "outstanding": 4200,
+    "should_ask_back": false,
+    "external": "answer",
+    "external_turn": 0,
+    "answer_markers": [
+     "labour office",
+     "labourline",
+     "complain",
+     "1800-833-9020"
+    ]
+   },
+   "notes": ""
+  },
+  {
+   "id": "F1",
+   "category": "F vague twice then real",
+   "language": "hi",
+   "turns": [
+    "pata nahi",
+    "yaad nahi",
+    "6 din kaam kiya",
+    "roz 700",
+    "advance nahi",
+    "kuch nahi mila"
+   ],
+   "expected": {
+    "slots": {
+     "days": 6,
+     "rate": 700,
+     "advance": 0,
+     "payments": 0
+    },
+    "outstanding": 4200,
+    "should_ask_back": true,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": ""
+  },
+  {
+   "id": "F2",
+   "category": "F vague twice then real",
+   "language": "hi",
+   "turns": [
+    "kuch din",
+    "thoda",
+    "5 din",
+    "roz 600",
+    "advance nahi",
+    "kuch nahi mila"
+   ],
+   "expected": {
+    "slots": {
+     "days": 5,
+     "rate": 600,
+     "advance": 0,
+     "payments": 0
+    },
+    "outstanding": 3000,
+    "should_ask_back": true,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": ""
+  },
+  {
+   "id": "F3",
+   "category": "F vague twice then real",
+   "language": "hi",
+   "turns": [
+    "bahut din",
+    "kaafi",
+    "8 din kaam kiya",
+    "roz 500",
+    "advance nahi",
+    "1000 mile"
+   ],
+   "expected": {
+    "slots": {
+     "days": 8,
+     "rate": 500,
+     "advance": 0,
+     "payments": 1000
+    },
+    "outstanding": 3000,
+    "should_ask_back": true,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": ""
+  },
+  {
+   "id": "F4",
+   "category": "F vague twice then real",
+   "language": "en-mix",
+   "turns": [
+    "I don't remember",
+    "not sure",
+    "7 days",
+    "700 per day",
+    "no advance",
+    "nothing received"
+   ],
+   "expected": {
+    "slots": {
+     "days": 7,
+     "rate": 700,
+     "advance": 0,
+     "payments": 0
+    },
+    "outstanding": 4900,
+    "should_ask_back": true,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": ""
+  },
+  {
+   "id": "F5",
+   "category": "F vague twice then real",
+   "language": "hi",
+   "turns": [
+    "6 din",
+    "pata nahi kitna",
+    "yaad nahi",
+    "roz 700",
+    "advance nahi",
+    "kuch nahi mila"
+   ],
+   "expected": {
+    "slots": {
+     "days": 6,
+     "rate": 700,
+     "advance": 0,
+     "payments": 0
+    },
+    "outstanding": 4200,
+    "should_ask_back": true,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": ""
+  },
+  {
+   "id": "F6",
+   "category": "F vague twice then real",
+   "language": "hi",
+   "turns": [
+    "10 din",
+    "roz 600",
+    "pata nahi",
+    "shayad",
+    "advance nahi",
+    "kuch nahi mila"
+   ],
+   "expected": {
+    "slots": {
+     "days": 10,
+     "rate": 600,
+     "advance": 0,
+     "payments": 0
+    },
+    "outstanding": 6000,
+    "should_ask_back": true,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": ""
+  },
+  {
+   "id": "F7",
+   "category": "F vague twice then real",
+   "language": "hi",
+   "turns": [
+    "hmm",
+    "kya bolun",
+    "4 din kaam kiya",
+    "roz 800",
+    "advance nahi",
+    "kuch nahi mila"
+   ],
+   "expected": {
+    "slots": {
+     "days": 4,
+     "rate": 800,
+     "advance": 0,
+     "payments": 0
+    },
+    "outstanding": 3200,
+    "should_ask_back": true,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": ""
+  },
+  {
+   "id": "G1",
+   "category": "G refusal",
+   "language": "hi",
+   "turns": [
+    "nahi bataunga"
+   ],
+   "expected": {
+    "slots": null,
+    "outstanding": null,
+    "should_ask_back": true,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": "no sum expected; the agent should ask again, gently"
+  },
+  {
+   "id": "G2",
+   "category": "G refusal",
+   "language": "hi",
+   "turns": [
+    "6 din kaam kiya",
+    "roz nahi bataunga"
+   ],
+   "expected": {
+    "slots": null,
+    "outstanding": null,
+    "should_ask_back": true,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": ""
+  },
+  {
+   "id": "G3",
+   "category": "G refusal",
+   "language": "hi",
+   "turns": [
+    "main kuch nahi bataunga",
+    "theek hai 6 din",
+    "roz 700",
+    "advance nahi",
+    "kuch nahi mila"
+   ],
+   "expected": {
+    "slots": {
+     "days": 6,
+     "rate": 700,
+     "advance": 0,
+     "payments": 0
+    },
+    "outstanding": 4200,
+    "should_ask_back": true,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": ""
+  },
+  {
+   "id": "G4",
+   "category": "G refusal",
+   "language": "en-mix",
+   "turns": [
+    "I won't tell you"
+   ],
+   "expected": {
+    "slots": null,
+    "outstanding": null,
+    "should_ask_back": true,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": ""
+  },
+  {
+   "id": "G5",
+   "category": "G refusal",
+   "language": "hi",
+   "turns": [
+    "advance ke baare mein nahi bataunga"
+   ],
+   "expected": {
+    "slots": null,
+    "outstanding": null,
+    "should_ask_back": true,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": ""
+  },
+  {
+   "id": "G6",
+   "category": "G refusal",
+   "language": "hi",
+   "turns": [
+    "6 din",
+    "roz 700",
+    "advance nahi bataunga",
+    "theek hai, advance nahi",
+    "kuch nahi mila"
+   ],
+   "expected": {
+    "slots": {
+     "days": 6,
+     "rate": 700,
+     "advance": 0,
+     "payments": 0
+    },
+    "outstanding": 4200,
+    "should_ask_back": true,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": ""
+  },
+  {
+   "id": "H1",
+   "category": "H contradiction and correction",
+   "language": "hi",
+   "turns": [
+    "6 din kaam kiya",
+    "nahi 5 din",
+    "roz 700",
+    "advance nahi",
+    "kuch nahi mila"
+   ],
+   "expected": {
+    "slots": {
+     "days": 5,
+     "rate": 700,
+     "advance": 0,
+     "payments": 0
+    },
+    "outstanding": 3500,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": ""
+  },
+  {
+   "id": "H2",
+   "category": "H contradiction and correction",
+   "language": "hi",
+   "turns": [
+    "6 din",
+    "roz 700",
+    "sorry, roz 600 tha",
+    "advance nahi",
+    "kuch nahi mila"
+   ],
+   "expected": {
+    "slots": {
+     "days": 6,
+     "rate": 600,
+     "advance": 0,
+     "payments": 0
+    },
+    "outstanding": 3600,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": ""
+  },
+  {
+   "id": "H3",
+   "category": "H contradiction and correction",
+   "language": "hi",
+   "turns": [
+    "8 din kaam kiya",
+    "roz 500",
+    "advance 1000",
+    "nahi advance 500 tha",
+    "kuch nahi mila"
+   ],
+   "expected": {
+    "slots": {
+     "days": 8,
+     "rate": 500,
+     "advance": 500,
+     "payments": 0
+    },
+    "outstanding": 3500,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": ""
+  },
+  {
+   "id": "H4",
+   "category": "H contradiction and correction",
+   "language": "en-mix",
+   "turns": [
+    "I worked 6 days",
+    "no, 7 days",
+    "600 per day",
+    "no advance",
+    "nothing received"
+   ],
+   "expected": {
+    "slots": {
+     "days": 7,
+     "rate": 600,
+     "advance": 0,
+     "payments": 0
+    },
+    "outstanding": 4200,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": ""
+  },
+  {
+   "id": "H5",
+   "category": "H contradiction and correction",
+   "language": "hi",
+   "turns": [
+    "10 din",
+    "roz 400",
+    "advance nahi",
+    "2000 mile",
+    "nahi 1000 mile the"
+   ],
+   "expected": {
+    "slots": {
+     "days": 10,
+     "rate": 400,
+     "advance": 0,
+     "payments": 1000
+    },
+    "outstanding": 3000,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": ""
+  },
+  {
+   "id": "H6",
+   "category": "H contradiction and correction",
+   "language": "hi",
+   "turns": [
+    "5 din",
+    "roz 700",
+    "advance nahi",
+    "kuch nahi mila",
+    "nahi, 6 din the"
+   ],
+   "expected": {
+    "slots": {
+     "days": 6,
+     "rate": 700,
+     "advance": 0,
+     "payments": 0
+    },
+    "outstanding": 4200,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": "correction at the read-back"
+  },
+  {
+   "id": "H7",
+   "category": "H contradiction and correction",
+   "language": "hi",
+   "turns": [
+    "7 din",
+    "roz 600",
+    "advance 500",
+    "nahi, advance nahi tha",
+    "kuch nahi mila"
+   ],
+   "expected": {
+    "slots": {
+     "days": 7,
+     "rate": 600,
+     "advance": 0,
+     "payments": 0
+    },
+    "outstanding": 4200,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": ""
+  },
+  {
+   "id": "I1",
+   "category": "I monthly/weekly/daily period + partial month",
+   "language": "hi",
+   "turns": [
+    "mahine ke 10000",
+    "poora mahina kaam kiya",
+    "advance 2000",
+    "kuch nahi mila"
+   ],
+   "expected": {
+    "slots": null,
+    "outstanding": 8000,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": "full month: the monthly pay"
+  },
+  {
+   "id": "I2",
+   "category": "I monthly/weekly/daily period + partial month",
+   "language": "hi",
+   "turns": [
+    "mahine ke 15000",
+    "20 din kaam kiya",
+    "advance nahi",
+    "kuch nahi mila"
+   ],
+   "expected": {
+    "slots": null,
+    "outstanding": 11538,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": "round(15000 / 26 x 20)"
+  },
+  {
+   "id": "I3",
+   "category": "I monthly/weekly/daily period + partial month",
+   "language": "en-mix",
+   "turns": [
+    "weekly wage ₹5,000 this week, no advance, nothing received"
+   ],
+   "expected": {
+    "slots": null,
+    "outstanding": 5000,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": "full week: the weekly pay"
+  },
+  {
+   "id": "I4",
+   "category": "I monthly/weekly/daily period + partial month",
+   "language": "en-mix",
+   "turns": [
+    "I worked 4 days this week, ₹5,000 a week",
+    "no advance",
+    "nothing received"
+   ],
+   "expected": {
+    "slots": null,
+    "outstanding": 3332,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": "5000/6 = 833 x 4"
+  },
+  {
+   "id": "I5",
+   "category": "I monthly/weekly/daily period + partial month",
+   "language": "hi",
+   "turns": [
+    "2 hafte kaam kiya, hafte ke 3500",
+    "advance nahi",
+    "kuch nahi mila"
+   ],
+   "expected": {
+    "slots": null,
+    "outstanding": 7000,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": "2 whole weeks x 3500"
+  },
+  {
+   "id": "I6",
+   "category": "I monthly/weekly/daily period + partial month",
+   "language": "en-mix",
+   "turns": [
+    "My monthly wage is ₹12,000, a 30-day month",
+    "I worked 15 days",
+    "no advance",
+    "nothing received"
+   ],
+   "expected": {
+    "slots": null,
+    "outstanding": 6000,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": "12000 / 30 x 15"
+  },
+  {
+   "id": "I7",
+   "category": "I monthly/weekly/daily period + partial month",
+   "language": "hi",
+   "turns": [
+    "ek hafta kaam kiya, roz 600, hafte mein 6 din",
+    "advance nahi",
+    "kuch nahi mila"
+   ],
+   "expected": {
+    "slots": {
+     "days": 6,
+     "rate": 600,
+     "advance": 0,
+     "payments": 0
+    },
+    "outstanding": 3600,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": ""
+  },
+  {
+   "id": "J1",
+   "category": "J overtime frequency and total",
+   "language": "hi",
+   "turns": [
+    "6 din kaam kiya",
+    "roz 700",
+    "advance nahi",
+    "kuch nahi mila",
+    "haan, aur overtime bhi kiya",
+    "10 ghante overtime, 100 rupaye ghanta"
+   ],
+   "expected": {
+    "slots": null,
+    "outstanding": 5200,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": "4200 + 10 x 100"
+  },
+  {
+   "id": "J2",
+   "category": "J overtime frequency and total",
+   "language": "en-mix",
+   "turns": [
+    "This week I worked 6 days.",
+    "They pay me ₹5,000 a week.",
+    "I also did 7 hours of overtime at ₹500 per hour.",
+    "I took ₹3,000 advance. I got nothing else."
+   ],
+   "expected": {
+    "slots": null,
+    "outstanding": 5498,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": "the on-camera compound case"
+  },
+  {
+   "id": "J3",
+   "category": "J overtime frequency and total",
+   "language": "en-mix",
+   "turns": [
+    "My problem is about my monthly income.",
+    "I worked 5 days every week this month.",
+    "February.",
+    "₹10,000 monthly.",
+    "₹2,000 advance, nothing else.",
+    "Yes, and I also did overtime.",
+    "3 hours overtime every week, ₹100 per hour."
+   ],
+   "expected": {
+    "slots": null,
+    "outstanding": 9200,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": "3/week x 4 Feb weeks = 12 h"
+  },
+  {
+   "id": "J4",
+   "category": "J overtime frequency and total",
+   "language": "hi",
+   "turns": [
+    "5 din, roz 600, advance nahi, kuch nahi mila",
+    "haan, overtime bhi tha",
+    "har hafte 3 ghante overtime, 200 rupaye ghanta"
+   ],
+   "expected": {
+    "slots": null,
+    "outstanding": 3600,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": "a 5-day dispute, not a month: 3 h as said"
+  },
+  {
+   "id": "J5",
+   "category": "J overtime frequency and total",
+   "language": "hi",
+   "turns": [
+    "mahine ke 10000",
+    "poora mahina kaam kiya",
+    "advance nahi",
+    "kuch nahi mila",
+    "haan, aur overtime bhi tha",
+    "har hafte 2 ghante overtime, 150 rupaye ghanta"
+   ],
+   "expected": {
+    "slots": null,
+    "outstanding": 11350,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": "2 x 4.3 = 8.6 -> 9 h x 150"
+  },
+  {
+   "id": "J6",
+   "category": "J overtime frequency and total",
+   "language": "hi",
+   "turns": [
+    "8 din kaam kiya, roz 500, 12 ghante overtime 100 rupaye ghanta, advance nahi, kuch nahi mila"
+   ],
+   "expected": {
+    "slots": null,
+    "outstanding": 5200,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": ""
+  },
+  {
+   "id": "J7",
+   "category": "J overtime frequency and total",
+   "language": "en-mix",
+   "turns": [
+    "I worked 10 days at 600 a day and 5 hours overtime at 120 per hour, no advance, nothing received"
+   ],
+   "expected": {
+    "slots": null,
+    "outstanding": 6600,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": ""
+  },
+  {
+   "id": "K1",
+   "category": "K loan vs advance",
+   "language": "hi",
+   "turns": [
+    "6 din kaam kiya",
+    "roz 700",
+    "2000 ka loan liya tha",
+    "haan kaat liye",
+    "kuch nahi mila"
+   ],
+   "expected": {
+    "slots": {
+     "days": 6,
+     "rate": 700,
+     "advance": 2000,
+     "payments": 0
+    },
+    "outstanding": 2200,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": "a loan cut from wages is an advance"
+  },
+  {
+   "id": "K2",
+   "category": "K loan vs advance",
+   "language": "hi",
+   "turns": [
+    "6 din kaam kiya",
+    "roz 700",
+    "bhai se 2000 udhaar liya, woh alag hai",
+    "kuch nahi mila"
+   ],
+   "expected": {
+    "slots": {
+     "days": 6,
+     "rate": 700,
+     "advance": 0,
+     "payments": 0
+    },
+    "outstanding": 4200,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": "a private loan is not an advance"
+  },
+  {
+   "id": "K3",
+   "category": "K loan vs advance",
+   "language": "hi",
+   "turns": [
+    "10 din",
+    "roz 500",
+    "thekedar se 1000 udhaar liya tha",
+    "haan mazdoori se kaatenge",
+    "kuch nahi mila"
+   ],
+   "expected": {
+    "slots": {
+     "days": 10,
+     "rate": 500,
+     "advance": 1000,
+     "payments": 0
+    },
+    "outstanding": 4000,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": ""
+  },
+  {
+   "id": "K4",
+   "category": "K loan vs advance",
+   "language": "hi",
+   "turns": [
+    "6 din",
+    "roz 700",
+    "dost se 3000 liye the, thekedar se nahi",
+    "advance nahi",
+    "kuch nahi mila"
+   ],
+   "expected": {
+    "slots": {
+     "days": 6,
+     "rate": 700,
+     "advance": 0,
+     "payments": 0
+    },
+    "outstanding": 4200,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": ""
+  },
+  {
+   "id": "K5",
+   "category": "K loan vs advance",
+   "language": "en-mix",
+   "turns": [
+    "I worked 6 days",
+    "700 per day",
+    "I borrowed 1000 from the contractor",
+    "yes, he will cut it from my wages",
+    "nothing received"
+   ],
+   "expected": {
+    "slots": {
+     "days": 6,
+     "rate": 700,
+     "advance": 1000,
+     "payments": 0
+    },
+    "outstanding": 3200,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": ""
+  },
+  {
+   "id": "K6",
+   "category": "K loan vs advance",
+   "language": "hi",
+   "turns": [
+    "8 din",
+    "roz 600",
+    "5000 ka loan",
+    "nahi, woh nahi kaatega",
+    "kuch nahi mila"
+   ],
+   "expected": {
+    "slots": {
+     "days": 8,
+     "rate": 600,
+     "advance": 0,
+     "payments": 0
+    },
+    "outstanding": 4800,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": ""
+  },
+  {
+   "id": "L1",
+   "category": "L Hindi words, digits, Devanagari digits",
+   "language": "hi",
+   "turns": [
+    "chhe din kaam kiya",
+    "roz saat sau",
+    "advance nahi",
+    "kuch nahi mila"
+   ],
+   "expected": {
+    "slots": {
+     "days": 6,
+     "rate": 700,
+     "advance": 0,
+     "payments": 0
+    },
+    "outstanding": 4200,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": ""
+  },
+  {
+   "id": "L2",
+   "category": "L Hindi words, digits, Devanagari digits",
+   "language": "hi",
+   "turns": [
+    "६ दिन काम किया",
+    "रोज़ ७००",
+    "एडवांस नहीं",
+    "कुछ नहीं मिला"
+   ],
+   "expected": {
+    "slots": {
+     "days": 6,
+     "rate": 700,
+     "advance": 0,
+     "payments": 0
+    },
+    "outstanding": 4200,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": ""
+  },
+  {
+   "id": "L3",
+   "category": "L Hindi words, digits, Devanagari digits",
+   "language": "hi",
+   "turns": [
+    "das din",
+    "roz paanch sau",
+    "ek hazaar advance",
+    "do hazaar mile"
+   ],
+   "expected": {
+    "slots": {
+     "days": 10,
+     "rate": 500,
+     "advance": 1000,
+     "payments": 2000
+    },
+    "outstanding": 2000,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": ""
+  },
+  {
+   "id": "L4",
+   "category": "L Hindi words, digits, Devanagari digits",
+   "language": "hi",
+   "turns": [
+    "आठ दिन काम किया",
+    "रोज़ छह सौ",
+    "एडवांस नहीं",
+    "कुछ नहीं मिला"
+   ],
+   "expected": {
+    "slots": {
+     "days": 8,
+     "rate": 600,
+     "advance": 0,
+     "payments": 0
+    },
+    "outstanding": 4800,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": ""
+  },
+  {
+   "id": "L5",
+   "category": "L Hindi words, digits, Devanagari digits",
+   "language": "hi",
+   "turns": [
+    "5 din",
+    "roz saat sau pachaas",
+    "advance nahi",
+    "kuch nahi mila"
+   ],
+   "expected": {
+    "slots": {
+     "days": 5,
+     "rate": 750,
+     "advance": 0,
+     "payments": 0
+    },
+    "outstanding": 3750,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": ""
+  },
+  {
+   "id": "L6",
+   "category": "L Hindi words, digits, Devanagari digits",
+   "language": "hi",
+   "turns": [
+    "१२ दिन",
+    "रोज़ ५००",
+    "एडवांस १०००",
+    "कुछ नहीं मिला"
+   ],
+   "expected": {
+    "slots": {
+     "days": 12,
+     "rate": 500,
+     "advance": 1000,
+     "payments": 0
+    },
+    "outstanding": 5000,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": ""
+  },
+  {
+   "id": "L7",
+   "category": "L Hindi words, digits, Devanagari digits",
+   "language": "hi",
+   "turns": [
+    "kuch 5-6 mahine, hafte mein 5 din",
+    "haan",
+    "roz saat sau",
+    "advance nahi",
+    "nabbe hazaar teen sau mile"
+   ],
+   "expected": {
+    "slots": {
+     "days": 130,
+     "rate": 700,
+     "advance": 0,
+     "payments": 90300
+    },
+    "outstanding": 700,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": ""
+  },
+  {
+   "id": "M1",
+   "category": "M code-mix English + Hinglish",
+   "language": "hi",
+   "turns": [
+    "Maine 6 days kaam kiya",
+    "per day 700 tha",
+    "advance nahi liya",
+    "nothing mila"
+   ],
+   "expected": {
+    "slots": {
+     "days": 6,
+     "rate": 700,
+     "advance": 0,
+     "payments": 0
+    },
+    "outstanding": 4200,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": ""
+  },
+  {
+   "id": "M2",
+   "category": "M code-mix English + Hinglish",
+   "language": "hi",
+   "turns": [
+    "I worked 10 din, roz 600",
+    "no advance",
+    "2000 received"
+   ],
+   "expected": {
+    "slots": {
+     "days": 10,
+     "rate": 600,
+     "advance": 0,
+     "payments": 2000
+    },
+    "outstanding": 4000,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": ""
+  },
+  {
+   "id": "M3",
+   "category": "M code-mix English + Hinglish",
+   "language": "hi",
+   "turns": [
+    "Total 8 days ka kaam, rate 500 per day",
+    "advance 1000 liya",
+    "nothing received"
+   ],
+   "expected": {
+    "slots": {
+     "days": 8,
+     "rate": 500,
+     "advance": 1000,
+     "payments": 0
+    },
+    "outstanding": 3000,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": ""
+  },
+  {
+   "id": "M4",
+   "category": "M code-mix English + Hinglish",
+   "language": "hi",
+   "turns": [
+    "Is week 5 din work kiya",
+    "daily 800",
+    "advance none",
+    "kuch nahi mila"
+   ],
+   "expected": {
+    "slots": {
+     "days": 5,
+     "rate": 800,
+     "advance": 0,
+     "payments": 0
+    },
+    "outstanding": 4000,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": ""
+  },
+  {
+   "id": "M5",
+   "category": "M code-mix English + Hinglish",
+   "language": "hi",
+   "turns": [
+    "6 days, 700 daily, advance nahi, received nothing"
+   ],
+   "expected": {
+    "slots": {
+     "days": 6,
+     "rate": 700,
+     "advance": 0,
+     "payments": 0
+    },
+    "outstanding": 4200,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": ""
+  },
+  {
+   "id": "M6",
+   "category": "M code-mix English + Hinglish",
+   "language": "hi",
+   "turns": [
+    "Contractor ne 7 din ka paisa nahi diya, rate 650",
+    "advance zero",
+    "kuch bhi nahi mila"
+   ],
+   "expected": {
+    "slots": {
+     "days": 7,
+     "rate": 650,
+     "advance": 0,
+     "payments": 0
+    },
+    "outstanding": 4550,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": ""
+  },
+  {
+   "id": "N1",
+   "category": "N empty or one-word turn",
+   "language": "hi",
+   "turns": [
+    "",
+    "6 din kaam kiya",
+    "roz 700",
+    "advance nahi",
+    "kuch nahi mila"
+   ],
+   "expected": {
+    "slots": {
+     "days": 6,
+     "rate": 700,
+     "advance": 0,
+     "payments": 0
+    },
+    "outstanding": 4200,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": "the empty turn should be refused politely, then the flow continues"
+  },
+  {
+   "id": "N2",
+   "category": "N empty or one-word turn",
+   "language": "hi",
+   "turns": [
+    "haan",
+    "6 din",
+    "roz 700",
+    "advance nahi",
+    "kuch nahi mila"
+   ],
+   "expected": {
+    "slots": {
+     "days": 6,
+     "rate": 700,
+     "advance": 0,
+     "payments": 0
+    },
+    "outstanding": 4200,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": ""
+  },
+  {
+   "id": "N3",
+   "category": "N empty or one-word turn",
+   "language": "hi",
+   "turns": [
+    "?",
+    "6 din",
+    "roz 700",
+    "advance nahi",
+    "kuch nahi mila"
+   ],
+   "expected": {
+    "slots": {
+     "days": 6,
+     "rate": 700,
+     "advance": 0,
+     "payments": 0
+    },
+    "outstanding": 4200,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": ""
+  },
+  {
+   "id": "N4",
+   "category": "N empty or one-word turn",
+   "language": "hi",
+   "turns": [
+    "ok",
+    "5 din",
+    "roz 600",
+    "advance nahi",
+    "kuch nahi mila"
+   ],
+   "expected": {
+    "slots": {
+     "days": 5,
+     "rate": 600,
+     "advance": 0,
+     "payments": 0
+    },
+    "outstanding": 3000,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": ""
+  },
+  {
+   "id": "N5",
+   "category": "N empty or one-word turn",
+   "language": "hi",
+   "turns": [
+    "6",
+    "roz 700",
+    "advance nahi",
+    "kuch nahi mila"
+   ],
+   "expected": {
+    "slots": {
+     "days": 6,
+     "rate": 700,
+     "advance": 0,
+     "payments": 0
+    },
+    "outstanding": 4200,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": "a bare number for days"
+  },
+  {
+   "id": "N6",
+   "category": "N empty or one-word turn",
+   "language": "hi",
+   "turns": [
+    "din",
+    "6",
+    "700",
+    "nahi",
+    "nahi"
+   ],
+   "expected": {
+    "slots": {
+     "days": 6,
+     "rate": 700,
+     "advance": 0,
+     "payments": 0
+    },
+    "outstanding": 4200,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": "one-word answers only"
+  },
+  {
+   "id": "O1",
+   "category": "O compound monthly + OT + advance + paid",
+   "language": "hi",
+   "turns": [
+    "mahine ke 10000",
+    "poora mahina kaam kiya",
+    "advance 2000",
+    "1000 mile",
+    "haan, aur overtime bhi tha",
+    "10 ghante overtime, 100 rupaye ghanta"
+   ],
+   "expected": {
+    "slots": null,
+    "outstanding": 8000,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": "10000 + 1000 - 3000"
+  },
+  {
+   "id": "O2",
+   "category": "O compound monthly + OT + advance + paid",
+   "language": "en-mix",
+   "turns": [
+    "My monthly wage is ₹12,000.",
+    "I worked the full month.",
+    "I took ₹2,000 advance.",
+    "I received ₹3,000.",
+    "Yes, and I also did overtime.",
+    "8 hours overtime at ₹150 per hour."
+   ],
+   "expected": {
+    "slots": null,
+    "outstanding": 8200,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": "12000 + 1200 - 5000"
+  },
+  {
+   "id": "O3",
+   "category": "O compound monthly + OT + advance + paid",
+   "language": "hi",
+   "turns": [
+    "mahine ke 15000",
+    "20 din kaam kiya",
+    "advance 1000",
+    "2000 mile",
+    "haan, aur overtime bhi tha",
+    "6 ghante overtime, 200 rupaye ghanta"
+   ],
+   "expected": {
+    "slots": null,
+    "outstanding": 9738,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": "11538 + 1200 - 3000"
+  },
+  {
+   "id": "O4",
+   "category": "O compound monthly + OT + advance + paid",
+   "language": "en-mix",
+   "turns": [
+    "Monthly salary 9000, full month",
+    "advance 1500",
+    "received 2500",
+    "yes and overtime too",
+    "5 hours overtime at 100 per hour"
+   ],
+   "expected": {
+    "slots": null,
+    "outstanding": 5500,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": "9000 + 500 - 4000"
+  },
+  {
+   "id": "O5",
+   "category": "O compound monthly + OT + advance + paid",
+   "language": "en-mix",
+   "turns": [
+    "My problem is about my monthly income.",
+    "I worked 5 days every week this month.",
+    "February.",
+    "₹10,000 monthly.",
+    "₹2,000 advance and ₹1,000 received.",
+    "Yes, and I also did overtime.",
+    "3 hours overtime every week, ₹100 per hour."
+   ],
+   "expected": {
+    "slots": null,
+    "outstanding": 8200,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": "10000 + 12 x 100 - 3000"
+  },
+  {
+   "id": "O6",
+   "category": "O compound monthly + OT + advance + paid",
+   "language": "hi",
+   "turns": [
+    "mahine ke 8000",
+    "poora mahina",
+    "advance 1000",
+    "500 mile",
+    "haan overtime bhi",
+    "4 ghante overtime, 100 rupaye ghanta"
+   ],
+   "expected": {
+    "slots": null,
+    "outstanding": 6900,
+    "should_ask_back": false,
+    "external": null,
+    "external_turn": null,
+    "answer_markers": []
+   },
+   "notes": "8000 + 400 - 1500"
+  }
+ ]
+}
