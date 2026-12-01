@@ -1224,7 +1224,8 @@ def tagged_facts(text):
     """{field: value} for amounts clearly tied to a fact word. Two different values for the same
     fact cancel out (unclear), and Python never adds them here."""
     found = {}
-    not_mine = {o.get("value") for o in observe.extract(text)
+    obs = observe.extract(text)
+    not_mine = {o.get("value") for o in obs
                 if o["type"] in ("overtime_hours", "overtime_days") or o.get("per") == "hour"}
     for value, before, after in amount_groups(text):
         if value in not_mine:
@@ -1234,7 +1235,15 @@ def tagged_facts(text):
         field = _tag(before, after)
         if field:
             found.setdefault(field, set()).add(value)
-    return {f: vals.pop() for f, vals in found.items() if len(vals) == 1}
+    out = {f: vals.pop() for f, vals in found.items() if len(vals) == 1}
+    if out:
+        # a bundled line ("…, advance 1000, kuch nahi mila" / "…took 1000 advance and got 2000"): the payment and
+        # the advance that observe.py reads without doubt are kept too, so the last clause is never asked again
+        for kind, field in (("payment", "payments"), ("advance", "advance")):
+            seen = [o for o in obs if o["type"] == kind and not o.get("ambiguous")]
+            if field not in out and len(seen) == 1 and isinstance(seen[0].get("value"), (int, float)):
+                out[field] = round(seen[0]["value"])
+    return out
 
 
 def _merge_tagged(session, text, skip=None):
@@ -2241,6 +2250,20 @@ def general_step(session, text):
     state = session["state"]
     if state not in (START, ASK_DAYS, ASK_RATE, ASK_ADVANCE, ASK_PAYMENTS) or session.get("intent") == "advance_request":
         return None
+    lang = session.get("language", "hi")
+    side = worker_help.side_topic(text)
+    if side:
+        # not about labour ("2+2", "who built you", "mera beta bimar hai", a joke): answer or decline in one line,
+        # then the question that was pending, so the side question never lands in the wage flow
+        line = worker_help.side_answer(lang, side)
+        if line is None:
+            return None
+        if state != START and state in STATES and STATES[state].get("question_hi"):
+            q = localise(session, STATES[state]["question_hi"])[0]
+            line = (f"{line[0]} {q[0]}", f"{line[1]} {q[1]}")
+        text = (text or "").strip()
+        record_turn(session, text, state, action="side_question")
+        return _post(session, text, _reply(session, line, action="side_question"), state)
     key = worker_help.topic(text)
     if key is None or any(o["type"] in FACT_TYPES for o in observe.extract(text)):
         return None
@@ -2248,8 +2271,7 @@ def general_step(session, text):
         session["intent"] = worker_help.INTENT
     text = (text or "").strip()
     record_turn(session, text, state, action="general_query")
-    return _post(session, text, _reply(session, worker_help.answer(session.get("language", "hi"), key),
-                                       action="general_query"), state)
+    return _post(session, text, _reply(session, worker_help.answer(lang, key), action="general_query"), state)
 
 
 def step(session, text, extract):
@@ -2310,6 +2332,8 @@ def guard_repeat(session, reply, source):
     before (an LLM line then a rules line, or the other way round), the second one is replaced by a
     different way of asking, so the worker never hears the same question twice in a row.
     A read-back with changed numbers is not a repeat (its words differ)."""
+    if reply.get("action") in ("side_question", "general_query"):
+        return reply     # an answer to a side question, then the pending question again: on purpose, not a loop
     turns = session.get("turns") or []
     prev = turns[-1].get("agent") if turns and turns[-1].get("worker") is not None else None
     # the shown line may be Roman and the earlier one Devanagari (or the reverse): compare both forms

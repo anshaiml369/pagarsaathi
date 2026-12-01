@@ -25,8 +25,14 @@ _REASONS = (
     ("urgent", r"emergency|urgent|turant|zaroor|jaroor|इमरजेंसी|तुरंत|ज़रूरी|जरूरी|आणीबाणी|तातडी|"
                r"ઇમરજન્સી|તાત્કાલિક|જરૂરી"),
 )
-_ASK = re.compile(r"advance|loan|udh?aar|need|want|chahiye|chaahiye|request|borrow|de do|dedo|"
-                  r"एडवांस|उधार|लोन|चाहिए|ॲडव्हान्स|उसने|हवे|हवा|पाहिजे|एडव्हान्स|એડવાન્સ|ઉધાર|લોન|જોઈએ", re.I)
+# a request needs a request verb: "advance", "loan" on their own are nouns ("advance nahi" in a wage story
+# is not a request; test run 100, case C2 was read as a ₹600 emergency request)
+_ASK = re.compile(r"\bneed\b|\bwant\b|chahiye|chaahiye|\brequest|\bborrow|de do|dedo|de dijiye|dila do|"
+                  r"चाहिए|दे दो|दे दीजिए|हवे|हवा|पाहिजे|द्या|જોઈએ|આપો", re.I)
+# a line that tells the work done or the pay received is a wage dispute, never an advance request
+_WAGE_STORY = re.compile(r"kaam kiya|kaam karta|worked|\bdin\b[^.]*\broz\b|\broz \d|\d+ roz|per day|a day\b|daily|"
+                         r"\bmil[ae]\b|\bmili\b|received|baaki|pagar nahi|काम किया|मिला|मिले|रोज़ \d|काम केले|"
+                         r"मिळाले|કામ કર્યું|મળ્યા", re.I)
 # an advance already taken is part of a wage dispute ("ilaaj ke liye advance liya tha"), not a new request
 _PAST = re.compile(r"liya tha|liye the|li thi|took|had taken|लिया था|लिए थे|ली थी|घेतले|घेतला|લીધા|લીધું", re.I)
 _MANAGER = re.compile(r"(?:manager|supervisor|seth|malik|sahab|saheb)\s+([A-Z][a-z]{2,15})|"
@@ -38,7 +44,7 @@ def detect(text):
     t = text or ""
     low = t.lower()
     reason = next((k for k, rx in _REASONS if re.search(rx, low)), None)
-    if not reason or not _ASK.search(low) or _PAST.search(low):
+    if not reason or not _ASK.search(low) or _PAST.search(low) or _WAGE_STORY.search(low):
         return None
     return {"reason": reason, "amount": amount_in(t), "manager": manager_in(t)}
 

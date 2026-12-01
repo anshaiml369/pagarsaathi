@@ -207,7 +207,9 @@ def record_fact(session, text, args):
             return {"ok": True, "note": f"already stored as {same[0]['id']} (from the worker's words "
                                         f"'{same[0]['quote'][:60]}'); not counted again. If the worker clearly said "
                                         "this is a second, separate amount, record it with separate=true"}
-    if kind in ("advance", "payment") and not args.get("separate"):
+    if kind in ("advance", "payment") and not args.get("separate") and value != 0:
+        # (₹0 is never a twin: "advance nahi, kuch nahi mila" is no advance AND nothing received; a zero cannot be
+        # counted twice. Test run 100, live B1/B6: the ₹0 payment was refused and the agent asked to confirm it.)
         # one sentence, one amount, one role: "I took ₹3,000 advance. I got nothing else." is an
         # advance, not also a payment (live 766fb11: stored as both, the case ended at ₹2,498, not ₹5,498)
         other = "payment" if kind == "advance" else "advance"

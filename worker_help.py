@@ -108,3 +108,78 @@ def answer(lang, key):
     w = ANSWERS.get(lang, ANSWERS["en-mix"])
     text = f"{w[key]} {w['offer']}"
     return text, text
+
+
+# ---------- side questions that are not about labour (test run 100: D1, D2, D4–D7, E2, E6 were blended) ----------
+
+# "5-6 mahine" is a range, not 5 minus 6: a minus counts only with spaces around it ("10 - 4")
+_OP = r"(?:\s*[+*/x×÷]\s*|\s+-\s+)"
+_CALC = re.compile(r"(\d+(?:\.\d+)?" + _OP + r"\d+(?:" + _OP + r"\d+)*)")
+_WAGE_WORDS = re.compile(r"\b(?:din|days?|roz|rate|advance|mile|mila|received|ghante|hours?|overtime|mahine|mahina|"
+                         r"month|hafte|week)\b|दिन|रोज़|रोज|एडवांस|मिले|मिला|महीने|हफ़्ते|दिवस|महिने|आठवड|मिळाले|"
+                         r"દિવસ|રોજ|મહિના|અઠવાડિ|મળ્યા", re.I)
+# "who built you" and "are you government"; "tum kaun ho" keeps its own reply (rules_context)
+_IDENTITY = re.compile(r"who (?:built|made|created) you|are you (?:a |from the )?government|government app|"
+                       r"kisne banaya|sarkari ho|sarkari app|किसने बनाया|सरकारी हो|"
+                       r"सरकारी ऐप|कोणी बनवले|सरकारी आहे|કોણે બનાવ્યું|સરકારી છો", re.I)
+_FAMILY_ILL = re.compile(r"(?:beta|beti|bachch?a|maa|mother|wife|biwi|patni|pita|papa|father|son|daughter|बेटा|बेटी|बच्चा|"
+                         r"माँ|पत्नी|पिता|मुलगा|मुलगी|आई|દીકરો|દીકરી|બા|પત્ની)\W+(?:\w+\W+){0,3}?(?:bimar|beemar|ill|sick|"
+                         r"hospital|बीमार|अस्पताल|आजारी|બીમાર)", re.I)
+_OFF_TOPIC = re.compile(r"\bjoke\b|mazaak|majak|chutkula|weather|mausam|cricket|movie|film|song|gaana|recipe|"
+                        r"मौसम|मज़ाक|मजाक|चुटकुला|हवामान|विनोद|હવામાન|જોક|મજાક", re.I)
+
+SIDE = {
+    "en-mix": {"identity": "I am PagarSaathi, a student project built for the Scaler × Wispr Flow hackathon. I am not a "
+                           "government app.",
+               "empathy": "I am sorry to hear that. I hope they get well soon.",
+               "offtopic": "I only help with wages, advances and workers' rights. Let's get back to your pay."},
+    "hi-roman": {"identity": "Main PagarSaathi hoon, Scaler × Wispr Flow hackathon ke liye students ka banaya project. "
+                             "Main sarkari app nahi hoon.",
+                 "empathy": "Sun kar dukh hua. Unka dhyan rakhiye.",
+                 "offtopic": "Main sirf mazdoori, advance aur mazdoor ke haq mein madad karta hoon. Chaliye, aapke paison "
+                             "par lautte hain."},
+    "hi": {"identity": "मैं पगार साथी हूँ, स्केलर × Wispr Flow हैकाथॉन के लिए छात्रों का बनाया प्रोजेक्ट। मैं सरकारी ऐप नहीं हूँ।",
+           "empathy": "सुनकर दुख हुआ। उनका ध्यान रखिए।",
+           "offtopic": "मैं सिर्फ़ मज़दूरी, एडवांस और मज़दूर के हक़ में मदद करता हूँ। चलिए, आपके पैसों पर लौटते हैं।"},
+    "mr": {"identity": "मी पगार साथी, स्केलर × Wispr Flow हॅकाथॉनसाठी विद्यार्थ्यांनी बनवलेला प्रकल्प. मी सरकारी ॲप नाही.",
+           "empathy": "ऐकून वाईट वाटले. त्यांची काळजी घ्या.",
+           "offtopic": "मी फक्त मजुरी, ॲडव्हान्स आणि कामगारांच्या हक्कांसाठी मदत करतो. चला, तुमच्या पैशांकडे परत येऊ."},
+    "gu": {"identity": "હું પગાર સાથી છું, સ્કેલર × Wispr Flow હેકાથોન માટે વિદ્યાર્થીઓએ બનાવેલો પ્રોજેક્ટ. હું સરકારી એપ નથી.",
+           "empathy": "સાંભળીને દુઃખ થયું. તેમની કાળજી લો.",
+           "offtopic": "હું ફક્ત મજૂરી, એડવાન્સ અને કામદારના હક્કો માટે મદદ કરું છું. ચાલો, તમારા પૈસા પર પાછા આવીએ."},
+}
+
+
+def side_topic(text):
+    """("calc", expression) | ("identity",) | ("empathy",) | ("offtopic",) for a side question, else None."""
+    t = (text or "").strip()
+    if not t:
+        return None
+    m = _CALC.search(t)
+    if m and len(t) <= 60 and not _WAGE_WORDS.search(t):
+        return ("calc", m.group(1))
+    if _IDENTITY.search(t):
+        return ("identity",)
+    if _FAMILY_ILL.search(t) and not re.search(r"\d", t):
+        return ("empathy",)
+    if _OFF_TOPIC.search(t) and not _WAGE_WORDS.search(t):
+        return ("offtopic",)
+    return None
+
+
+def side_answer(lang, topic):
+    """(shown, spoken) for a side question; the caller adds the question that was pending."""
+    if topic[0] == "calc":
+        import agent
+        try:
+            expr = topic[1].replace("x", "*")
+            result = agent.calculate(expr)
+            line = f"{topic[1].replace('*', '×').replace('x', '×')} = {result}."
+        except ValueError:
+            return None
+        return line, line
+    key = topic[0]
+    if lang == "hi":
+        return SIDE["hi-roman"][key], SIDE["hi"][key]
+    text = SIDE.get(lang, SIDE["en-mix"])[key]
+    return text, text

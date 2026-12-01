@@ -24,7 +24,7 @@ TRIP = N("trip", "trips", "chakkar", "fera", "phera", "ट्रिप", "चक
 ADVANCE = N("advance", "advanced", "peshgi", "एडवांस", "पेशगी", "ॲडव्हान्स", "उचल", "એડવાન્સ", "ઉપાડ")
 LOAN = N("loan", "udhaar", "udhar", "karz", "karza", "qarz", "karj", "उधार", "कर्ज़", "कर्ज", "लोन", "liya", "liye",
          "लिया", "लिए")
-PAID = N("mile", "mila", "mili", "milaa", "paid", "received", "payment", "मिले", "मिला", "मिली", "मिळाले", "मिळाला",
+PAID = N("mile", "mila", "mili", "milaa", "mil", "got", "paid", "received", "payment", "मिले", "मिला", "मिली", "मिळाले", "मिळाला",
          "મળ્યા", "મળ્યો", "મળ્યું",
          "upi", "cash", "nakad", "gpay", "phonepe", "paytm", "transfer")
 GAVE = N("diye", "diya", "दिए", "दिया")
@@ -261,9 +261,10 @@ def extract(text, frame=None):
             def tag_of(ws):
                 return ("cut" if ws & CUT else "bonus" if ws & BONUS else "advance" if ws & ADVANCE else
                         "paid" if ws & PAID else "loan" if ws & LOAN else None)
-            tag = tag_of(nxt) or tag_of(prv - N("aur", "and", "or"))   # the words after an amount win
-            if set(before[-1:]) & ADVANCE and tag == "paid":
-                tag = "advance"                          # "advance 1000 mila tha": named right before it
+            # the words after an amount win; then the word right before it ("…advance and got 2000": got → paid)
+            tag = tag_of(nxt) or tag_of(set(before[-1:]) - N("aur", "and", "or")) or tag_of(prv - N("aur", "and", "or"))
+            if set(before[-1:]) & ADVANCE and tag in ("paid", "loan"):
+                tag = "advance"                          # "advance 1000 mila tha" / "advance 1000 liya": named right before it
             if tag is None:
                 tag = ("cut" if cw & CUT else "bonus" if cw & BONUS else None)
             if tag == "cut":
@@ -323,6 +324,12 @@ def extract(text, frame=None):
     # "..., nothing received": no payment, said in a line with other facts
     if not any(o["type"] == "payment" for o in obs) and NOTHING_RECEIVED.search(text.lower()):
         obs.append({"type": "payment", "value": 0, "ambiguous": False})
+    # "6 din kaam kiya, roz 700, advance nahi, kuch nahi mila": the last clause of a bundle is the payment (0),
+    # unless it names the advance or is the answer to the advance question
+    if not any(o["type"] == "payment" for o in obs) and frame.get("asking") != "advance" \
+            and any(o["type"] in ("rate", "explicit_days", "period", "advance") for o in obs) \
+            and any(BUNDLE_NOTHING.search(c) and not set(tokens(c)) & ADVANCE for c in _clauses(text)):
+        obs.append({"type": "payment", "value": 0, "ambiguous": False})
     # "₹2,000 advance, nothing else": the advance, and nothing received besides it
     if any(o["type"] == "advance" and (o.get("value") or 0) > 0 for o in obs) \
             and not any(o["type"] == "payment" for o in obs) and NOTHING_ELSE.search(text.lower()):
@@ -340,6 +347,8 @@ def is_weekly(text):
     return bool(WEEKLY.search((text or "").lower()))
 
 
+BUNDLE_NOTHING = re.compile(r"\bkuch(?:h)? (?:bhi )?nahi?n? mil(?:a|e|i|aa)\b|\bnothing (?:mila|received)\b|\breceived nothing\b"
+                            r"|\bgot nothing\b|कुछ (?:भी )?नहीं मिला|काहीच मिळाले नाही|કંઈ મળ્યું નથી")
 NOTHING_RECEIVED = re.compile(r"nothing (?:was |has been )?received|received nothing|(?:got|been paid) nothing so far"
                               r"|abhi tak kuch nahi mila|अभी तक कुछ नहीं मिला|काहीच मिळाले नाही|કંઈ મળ્યું નથી")
 NOTHING_ELSE = re.compile(r"nothing else|got nothing|received nothing|nothing more|kuch aur nahi|aur kuch nahi"
