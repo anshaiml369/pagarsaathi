@@ -2323,8 +2323,24 @@ def general_step(session, text):
     return _post(session, text, _reply(session, worker_help.answer(lang, key), action="general_query"), state)
 
 
+def danger_step(session, text):
+    """Someone is hurt or in danger now (danger.py): stop the wage flow, name 112 / 108, offer to save the case.
+    No number is calculated. The state stays where it was, so the case can be finished later."""
+    import danger
+    if not danger.detect(text):
+        return None
+    state, text = session["state"], (text or "").strip()
+    record_turn(session, text, state, action="danger")
+    session["danger"] = True
+    _note(session, "Said someone was hurt or in danger; told to call 112 / 108")
+    return _reply(session, danger.line(session.get("language", "hi")), action="danger", intentional_repeat=True)
+
+
 def step(session, text, extract):
     """One worker turn on the rules path. `extract(field, question, text)` -> {"field", "value", "confidence"}."""
+    dg = danger_step(session, text)              # safety first, before any number is read
+    if dg is not None:
+        return dg
     em = emergency_step(session, text)
     if em is not None:
         return em

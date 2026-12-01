@@ -462,7 +462,10 @@ def turn():
 
     reply, source, started = None, "rules", time.time()
     python_only = session["state"] in (conversation.FOLLOWUP, conversation.ASK_EXTRAS)
+    import danger
     import worker_help
+    if danger.detect(text):
+        python_only = True     # someone is hurt or in danger: 112 / 108 first, never the agent
     if worker_help.fixed_answer(text):
         python_only = True     # Fixes 4/5: "who built you", "minimum wage": one checked answer, never improvised
     import emergency
