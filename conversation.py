@@ -302,6 +302,14 @@ def _step_core(session, text, extract):
         return followup_reply(session, text)
 
     if state == START:
+        bare = re.fullmatch(r"\s*(\d{1,2})\s*[.!]?\s*", text or "")
+        if bare and 1 <= int(bare.group(1)) <= 31 and "days" not in session["facts"]:
+            # a bare "6" as the first answer: the days worked, said back at once so the worker can correct it
+            # (the read-back confirms it again before any maths). Test run 100, case N5.
+            session["facts"]["days"] = int(bare.group(1))
+            said = (f"Theek hai, din {session['facts']['days']}. ", f"ठीक है, {session['facts']['days']} दिन। ")
+            return _reply(session, _join(said, _ask(session, _next_missing(session))), facts=dict(session["facts"]),
+                          parsed={"field": "days", "value": session["facts"]["days"]})
         stored = _merge_tagged(session, text)           # "6 din, 700 roz" in the first message counts
         ctx = rules_context(None, text)                 # "pichhle hafte bimar tha": say something human
         for note in rules_notes(text):
@@ -1359,8 +1367,8 @@ def local_extract(field, question, text):
 COLLECT = (START, ASK_DAYS, ASK_RATE, ASK_ADVANCE, ASK_PAYMENTS)
 SLOT_OF = {ASK_DAYS: "days", ASK_RATE: "rate", ASK_ADVANCE: "advance", ASK_PAYMENTS: "payments"}
 FACT_TYPES = ("period", "frequency", "explicit_days", "rate", "trips", "advance", "payment", "deduction", "bonus",
-              "month_name")
-DERIVE_TYPES = ("period", "frequency", "trips", "deduction", "bonus", "month_name")
+              "month_name", "agreed_days")
+DERIVE_TYPES = ("period", "frequency", "trips", "deduction", "bonus", "month_name", "agreed_days")
 
 # One line, before the next question, whenever the worker said something outside the numbers.
 ACKS = {
@@ -1944,7 +1952,7 @@ def derive_turn(session, text, llm_observations=None):
 
     # store: a correction replaces the earlier observation of its type; a repeat is not counted twice
     for o in facts_new:
-        single = o["type"] in ("period", "frequency", "explicit_days", "rate", "trips", "month_name")
+        single = o["type"] in ("period", "frequency", "explicit_days", "rate", "trips", "month_name", "agreed_days")
         if o.get("correction") or single or said_no and o["type"] in ("advance", "payment"):
             # the new one replaces it (a regular rate never replaces the hourly overtime rate)
             stored[:] = [s for s in stored if s.get("type") != o["type"] or s.get("per") == "hour"]
