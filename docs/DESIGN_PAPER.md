@@ -12,7 +12,7 @@ What it is not:
 
 ## 2. The one demo path
 
-This is the live A1 run from [EVALUATION.md](EVALUATION.md), on the LLM path. The worker speaks each line with Wispr Flow.
+This is the live A1 run from [EVALUATION.md](../EVALUATION.md), on the LLM path. The worker speaks each line with Wispr Flow.
 
 | Worker | Agent |
 |---|---|

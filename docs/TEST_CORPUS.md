@@ -6,7 +6,7 @@
 python3 evaluate.py --corpus test_corpus.json
 ```
 
-That command runs both backends. `v3-before` is `legacy/v3_current.py`, the code at tag `v3-before-derivation`. `v4` is `conversation.py` with derivation. Results go to [EVALUATION.md](EVALUATION.md).
+That command runs both backends. `v3-before` is `legacy/v3_current.py`, the code at tag `v3-before-derivation`. `v4` is `conversation.py` with derivation. Results go to [EVALUATION.md](../EVALUATION.md).
 
 **Size.** The brief asked for "100 conversations", with 15 per class for A, B, C, D, F, G and H, and 10 for E. Those counts add up to 115, so the corpus keeps the per-class counts and has **115 cases**.
 

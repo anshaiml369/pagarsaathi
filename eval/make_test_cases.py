@@ -1,5 +1,5 @@
 """Builds test_cases.json. Expected `outstanding` is computed by wage_math (Python), never typed by hand.
-Written before running any version against it; see TEST_SET.md."""
+Written before running any version against it; see docs/TEST_SET.md."""
 import json
 import os
 import sys

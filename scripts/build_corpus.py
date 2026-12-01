@@ -1,4 +1,4 @@
-"""Writes test_corpus.json: 115 scripted conversations in classes A-H (see TEST_CORPUS.md).
+"""Writes test_corpus.json: 115 scripted conversations in classes A-H (see docs/TEST_CORPUS.md).
 
 The brief asked for "100 conversations" and for 15 per class A, B, C, D, F, G, H plus 10 for E; those
 counts add up to 115, so the per-class counts are kept and the total is 115.

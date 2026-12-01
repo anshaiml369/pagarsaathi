@@ -1,120 +1,99 @@
-# PagarSaathi: pitch deck (10 slides)
+# PagarSaathi: pitch deck (9 slides)
 
-Every number on a slide carries a label: **[SOURCED]** (with its source), **[UNVERIFIED]** or **[TARGET]**. Numbers from our own live runs are marked [SOURCED: EVALUATION.md]. Earlier versions are in git history. A PDF of this deck is `PITCH_DECK.pdf`.
+<!-- Every number carries a tag: [SOURCED: …] public source, [MEASURED] our own live runs or tests,
+     [TARGET] a plan, not a result. Build the PDF with: python3 scripts/deck_pdf.py -->
 
-Live app: **https://pagarsaathi.up.railway.app**
+## 1 · A worker's week
 
----
+> **Illustrative story:** a construction helper works 6 days for a contractor at ₹700 a day. He took ₹1,000 advance on Tuesday. On Saturday he is handed ₹3,000 and told "baaki baad mein". He knows he is short. He cannot prove by how much, so the argument ends there.
 
-## Slide 1: What and who
+**PagarSaathi: the worker says what happened, in his own words. Python works out exactly how much is still owed, writes the WhatsApp message to the contractor, and keeps a tamper-evident record.**
 
-**PagarSaathi: a worker speaks with Wispr Flow, and gets back what the contractor still owes them, plus a message to send.**
-
-For daily-wage workers paid by word of mouth, and for the union or legal-aid volunteer sitting next to them.
-
-*Bolo, hisaab pao.*
+*Bolo, hisaab pao.* · Live: https://pagarsaathi.up.railway.app
 
 ---
 
-## Slide 2: Problem and solution
+## 2 · The problem
 
-**Who has the problem.** A daily-wage worker, on a building site, loading trucks or doing domestic work, agrees a daily rate by word of mouth. At the end of the week the contractor pays "something", minus an advance given earlier. Nobody writes down the gap. In a survey of 950 rescued bonded labourers, more than half had not been paid **[SOURCED: NCCEBL survey, via The Quint]**.
-
-**Why it stays unsolved.** The worker remembers "kuch 5-6 mahine, hafte mein paanch din", not a clean day count, and cannot do the sum under pressure **[SOURCED: the A1 worker line, EVALUATION.md]**. Formal routes such as the SAMADHAN portal start with paperwork the worker does not have.
-
-**How the product solves it.** The worker speaks in their own language through Wispr Flow. The agent asks one question at a time, turns loose phrases into numbers, says each assumption out loud ("matlab kareeb 130 din. Sahi hai?"), and reads everything back **[SOURCED: live A1 run, EVALUATION.md]**. Python works out what is owed. The case is sealed with a hash, and the worker gets a WhatsApp message to send, or a complaint draft for a union volunteer or the labour office.
-
----
-
-## Slide 3: Who it is for, and how many
-
-**User group:** construction and other daily-wage workers paid in cash by a contractor, who speak one of the languages the app offers (see the dependencies slide) and own a phone. The second user is the union or legal-aid volunteer helping them.
-
-**How many:** about 5.7 crore workers are registered with the state Building and Other Construction Workers welfare boards **[SOURCED: Ministry of Labour BoCW Monitoring Committee, 30 September 2024, via ThePrint]**. That is construction alone, and only those registered.
-
-**First pilot:** 20 workers with one union or legal-aid partner, over 4 weeks **[TARGET]**.
+- Daily-wage and migrant workers are paid by word of mouth: days, a daily rate, an advance in between, part payments.
+- They lose track: "kuch 5-6 mahine, hafte mein paanch din" is how it is remembered, not a clean day count.
+- When they ask, the contractor disputes a verbal claim. With no written sum, the worker gives up the gap.
+- Formal routes (labour office, SAMADHAN portal, helplines) start with numbers and paperwork the worker does not have.
 
 ---
 
-## Slide 4: The next 90 seconds are the live demo
+## 3 · Scale, and why voice now
 
-**What you will see next is the live app, not a video.**
-
-The worker chooses English on the first screen and says four short lines, the way people talk, with Wispr Flow:
-
-> "This week I worked 6 days." · "They pay me ₹5,000 a week." · "I also did 7 hours of overtime at ₹500 per hour." · "I took ₹3,000 advance. I got nothing else." **[SOURCED: live run on deployment of a commit between `v1.7-submission` and `v1.9-submission`, evidence/night/n4_live_compound.json]**
-
-The agent turns ₹5,000 a week into ₹833 a day (6 working days, said back to the worker), reads every number back, and Python ends at **₹5,498 owed** (6 × ₹833 + 7 × ₹500 − ₹3,000) **[SOURCED: live run on deployment of a commit between `v1.7-submission` and `v1.9-submission`, evidence/night/n4_live_compound.json]**.
-
-Then three independent actions, ticked together, one Do it: a WhatsApp message, a complaint draft, and saving the case. The saved case gets a reference ID, listed on /cases with its own page, and the message, the draft and the saved case carry the same sha256 hash **[SOURCED: reference PS-2026-0005, live run on deployment of a commit between `v1.7-submission` and `v1.9-submission`]**.
-
----
-
-## Slide 5: How it works
-
-| Voice in | Observations | Python derivation | Message out |
-|---|---|---|---|
-| Wispr Flow on the phone or Mac. The app has no mic code. | The LLM (or rules, without a key) tags what was said, e.g. "5-6 months", "5 days a week", "700 a day" **[SOURCED: the live run's inputs]**. | `derive.py` multiplies, states the assumption, and asks the worker to confirm. `wage_math.py` computes what is owed. | A sealed case with a hash fingerprint, a WhatsApp message, a complaint draft. |
-
-Every agent line shows its source: `Text: LLM` or `Text: Rules`, plus the voice used.
-
----
-
-## Slide 6: The hardest decision
-
-**We don't let the LLM do arithmetic.**
-
-- The model only describes what the worker said. Python turns "5-6 mahine, hafte mein 5 din" into 130 days **[SOURCED: derive.py formula, shown in the app's debug view]**, says the assumption out loud, and waits for "haan".
-- That makes a wrong total a code bug we can test, not a model mood. Our scripted corpus passes 115 of 115 cases on the rules path **[SOURCED: EVALUATION.md, our own scripted cases, not real workers]**, and 96 of 115 on the live LLM path, run once **[SOURCED: EVALUATION.md; most failures were client timeouts]**.
-
----
-
-## Slide 7: What it depends on, and what happens if it gets costly or stops
-
-| Dependency | What it does | If it gets costly or stops |
+| What | Number | Source |
 |---|---|---|
-| **Wispr Flow** (on the worker's device) | Speech to text. The app never receives audio. | The worker or volunteer types the same words into the box. |
-| **OpenAI or OpenRouter** (LLM) | Tags observations in what the worker said, and writes the conversational reply. | Each turn falls back to the built-in rules, which complete the case. |
-| **Sarvam Bulbul** (voice out only) | The agent's spoken voice. Sarvam does not do our speech-to-text. | Recorded clips for the fixed lines, then the browser's own voice, then text on screen. |
-| **Railway** (hosting) | Runs the live app from `main`. | `docker compose up` runs the same app on any machine. |
+| Workers at a Thane labour naka | about **500 a day** at most nakas (a worker's estimate) | [SOURCED: Citizen Matters, labour nakas in Thane] |
+| Unskilled pay there | **₹400–500 a day** | [SOURCED: Citizen Matters] |
+| Cases at one national labour helpline | **3,600+ cases**, **₹8 crore** of wage disputes, July 2021 – June 2022; ₹2.1 crore recovered | [SOURCED: Scroll / IndiaSpend, Aug 2022: India Labourline] |
 
-If Sarvam raises its price or goes down, the rules path still completes the case, and the case record is still hashed and stored. There is no worker audio to store: Wispr Flow turns speech into text on the device. The voice providers are an experience layer; the arithmetic and the case record do not depend on them.
-
-<!-- lang-line -->Languages: Hindi, Marathi, Gujarati and English. Not offered, voice verified but the app's fixed lines are not translated: Bengali, Kannada, Punjabi, Tamil and Telugu. Not offered: Malayalam and Odia — no voice on the TTS model we use (Sarvam Bulbul `v4-flash`). The worker picks the language on the first screen; it is held for the whole session and changes only when the worker asks for another one.<!-- /lang-line -->
-
-<!-- lang-note -->Translation note: the English, Gujarati, Marathi and Hindi UI strings were produced by the build and verified by a live conversation reaching the correct amount. A native-speaker review is planned before the finale.<!-- /lang-note -->
+**Why voice now:** low-literacy workers speak naturally. With Wispr Flow they (or a helper) dictate the story in Hindi, Marathi, Gujarati or English instead of filling a form, and hear the numbers read back before anything is calculated.
 
 ---
 
-## Slide 8: Launch plan: how we reach the first users and grow
+## 4 · What workers do today, and why switch
 
-- **First: unions and legal-aid NGOs.** Their volunteers already sit with workers who are owed money. One partner, one cluster of sites, 20 workers **[TARGET]**.
-- **Then measure, then fix.** How many cases end in a sent message, and how many of those get paid. Fix the top failure phrases and re-run the corpus after each fix.
-- **Grow through the partner network.** More unions and NGOs, more clusters.
-- **Then a 3PL or labour contractor** that wants clean wage records for its own workforce, as a paying buyer **[TARGET]**.
+| Today | What goes wrong |
+|---|---|
+| Memory | Days and advances blur over weeks |
+| A paper notebook | Lost, or not believed |
+| The contractor's word | He decides what is "baaki" |
+| A helpline call | The worker must rebuild the numbers under pressure, on the phone |
 
-**Who pays:** the worker pays nothing, always **[TARGET]**. The buyer is the union, NGO or, later, the 3PL, at about ₹5 per case **[TARGET: not agreed with anyone]**.
-
----
-
-## Slide 9: What we cut, and why
-
-- **No guaranteed payment.** We write the claim. We can't make the contractor pay.
-- **No contractor-side app.** Contractor payroll apps already exist. The worker's side is the gap.
-- **No eKYC.** Identity checks add friction and data risk before trust exists.
-- **One extra confirmation question.** We accept one extra confirmation question per case. It is the price of the derivation, and it is why the number is right.
-- **Not instant.** Each turn makes one LLM call, measured at about 1–5 seconds live **[SOURCED: our live runs, text only]**.
+**PagarSaathi:** the exact amount owed, a message ready to send, and a saved record with a reference ID, in **under 2 minutes** of talking [MEASURED: the ₹5,498 live demo case].
 
 ---
 
-## Slide 10: The ask
+## 5 · Live demo, and assisted mode
 
-**An introduction to one workers' union or legal-aid group for a pilot.**
+**The core:** speak the wages → Python calculates → WhatsApp message + saved record.
 
-- Free for the worker, always **[TARGET]**.
-- A 4-week pilot with 20 workers and one partner **[TARGET]**.
-- India Labourline, 1800-833-9020, for help beyond the hisaab **[SOURCED: The Leaflet, The Mooknayak; see README]**.
+- On stage: "This week I worked 6 days. They pay me ₹5,000 a week. 7 hours of overtime at ₹500. I took ₹3,000 advance." → read-back → **₹5,498 owed** [MEASURED: live, gpt-4.1 agent].
+- **Assisted mode:** most workers will not have Wispr Flow. An NGO field worker, a union volunteer or a literate family member dictates with Flow on the worker's behalf; the worker hears the read-back in his language and says "haan" or corrects it.
+- The read-back is mandatory: nothing is calculated until the worker confirms every number.
 
-Try it: **https://pagarsaathi.up.railway.app** · backup demo: `/?mode=scripted`
+---
 
-*Sources: BoCW count, ThePrint, https://theprint.in/india/labour-secretary-chairs-16th-meeting-of-building-and-other-construction-workers-monitoring-committee/2444545 · NCCEBL survey, The Quint · India Labourline, see README.*
+## 6 · Trust and architecture
+
+- **The LLM never does maths.** `gpt-4.1` (tool-using agent) only tags what the worker said, with the quote. Python (`wage_math.py`, `derive.py`) does 100% of the arithmetic.
+- **Rules fallback:** if the LLM fails or is slow, the built-in rules finish the same conversation. That is the guarantee.
+- **Monthly and weekly pay, exactly:** a full month is the monthly pay; part of a month is monthly ÷ agreed days × days worked, with the 26-day assumption said aloud when the worker does not give one.
+- **Tamper-evident record:** each case is sealed as canonical JSON with a **SHA-256 hash**. Any later edit stops the hash matching. It shows a record was not changed; it is not, by itself, legal evidence.
+- **424 automated tests pass** [MEASURED: pytest, 2026-12-01].
+
+---
+
+## 7 · The one loop
+
+1. **Case saved:** reference `PS-2026-####`, hash on the card, listed on "My cases".
+2. **24 hours later:** "What did the contractor say?" (the demo button shows it now).
+3. **Paid, or a promise** ("kal dega"): logged, with a reminder date on the card.
+4. **Still unpaid:** the complaint draft is ready at once, with the case hash and **India Labourline 1800-833-9020** (toll-free).
+
+The worker comes back because the case is still open, not because of a notification.
+
+---
+
+## 8 · First 10 users: Karjat to CSMT
+
+**Plan:** 10 workers by 7 Dec, plus 2 NGO or helpline staff in assisted mode [TARGET]. Karjat sites (lunch), Thane nakas (Kapurbawdi, Jambhli Naka, Kalwa, after 10:30 am), Kalyan / Dombivli, Saki Naka; partners: India Labourline, YUVA.
+
+| User | Place, date | Language | Short-paid before? | Finished without help? | Number felt right? | Would send WhatsApp? |
+|---|---|---|---|---|---|---|
+| W1–W10 | field days 4–6 Dec | | | | | |
+
+Consent first: no names, faces or numbers recorded without a clear yes. Full script and log: `docs/FIELD_TEST_LOG.md`.
+
+---
+
+## 9 · Viability, and the ask
+
+- **Free for workers.** NGOs, unions and legal-aid helplines pay per case, or per field-staff seat, for a tool that turns a phone call into a calculated, sealed case [TARGET: price set after the pilot].
+- **Cost per case: ₹13.08** for one full conversation: ₹11.29 LLM (`gpt-4.1`) + ₹1.79 Sarvam voice [MEASURED: live, 2026-12-01; $1 = ₹85 assumed]. The rules path runs with no LLM cost at all.
+- **The ask:** introductions to one labour NGO or helpline for a 4-week pilot with their field staff [TARGET], and Wispr Flow access for assisted-mode volunteers.
+
+*PagarSaathi calculates; it does not enforce. The worker decides what to send.*

@@ -8,7 +8,7 @@ A calculator needs four clean numbers. A worker has "kuch 5-6 mahine, hafte mein
 **2. Who pays?**
 - The worker never pays **[TARGET]**.
 - The model we would test is a union or NGO paying about ₹5 per case they run with workers **[TARGET: not agreed with anyone]**.
-- Our cost per case with keys is roughly ₹1–2 for the LLM and voice **[UNVERIFIED: worked out from list prices in the earlier deck, not a measured bill]**.
+- Our cost per case with keys is **₹13.08** for one full conversation: ₹11.29 LLM (`gpt-4.1`, the tool-using agent) + ₹1.79 Sarvam voice **[MEASURED: live, 2026-12-01; $1 = ₹85 assumed]**. Every reply carries `cost_estimate`.
 - The keyless path costs nothing per case: rules, recorded voice, and the scripted demo.
 
 **3. What if Sarvam fails?**
@@ -17,7 +17,7 @@ A calculator needs four clean numbers. A worker has "kuch 5-6 mahine, hafte mein
 - `?mode=scripted` needs no outside service at all.
 
 **4. Is the worker's memory evidence?**
-No, and we don't claim it is. It is a structured, timestamped record of what the worker said, confirmed by them at the read-back, and sealed with a sha256 hash. The hash shows whether the record was changed later; it does not prove the facts. It is the starting point for a claim to a contractor, a union or the SAMADHAN portal, not a verdict.
+No, and we don't claim it is. It is a **tamper-evident record**: a structured, timestamped record of what the worker said, confirmed by them at the read-back, and sealed with a SHA-256 hash. The hash shows whether the record was changed later; it does not prove the facts. It is the starting point for a claim to a contractor, a union or the SAMADHAN portal, not a verdict.
 
 **5. Why not just WhatsApp the contractor?**
 That's exactly where the conversation ends: the Send button opens WhatsApp with the message already written. What the worker lacks is the exact figure and the words. "Aapne 130 din, 700 roz… baaki ₹700" is harder to brush off than "paise baaki hain".
@@ -40,7 +40,7 @@ Both, in different places:
 - No filing: the complaint is a draft for the worker or a volunteer to submit, and there is no SAMADHAN API behind the button.
 - No speech-to-text of our own.
 - Full read-backs for Bengali, Tamil and Telugu: these are still beta and read the result in Hindi.
-See [LIMITATIONS.md](LIMITATIONS.md).
+See [LIMITATIONS.md](../LIMITATIONS.md).
 
 **9. How do you know it works?**
 - 171 unit tests.

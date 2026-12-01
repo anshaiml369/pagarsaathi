@@ -22,7 +22,7 @@ python3 evaluate.py --corpus test_corpus_holdout.json
 python3 evaluate.py --corpus test_corpus.json v3-before-llm v4-llm
 ```
 
-The corpus classes and the simulated worker are described in [TEST_CORPUS.md](TEST_CORPUS.md). It has 115 cases, because the brief's per-class counts add up to 115.
+The corpus classes and the simulated worker are described in [docs/TEST_CORPUS.md](docs/TEST_CORPUS.md). It has 115 cases, because the brief's per-class counts add up to 115.
 
 ### The proof conversation (A1)
 
@@ -217,7 +217,7 @@ The failures in that run were real bugs, fixed in this phase. Each now has a reg
 - "ek trip ke 150" was read as 1 trip a day.
 - "seven hundred per day" was read as 700 days.
 
-v3-before went from 38.3% to 40.9% passed between the two runs, because nine `must_contain_in_agent` strings in classes E and H were corrected (see TEST_CORPUS.md).
+v3-before went from 38.3% to 40.9% passed between the two runs, because nine `must_contain_in_agent` strings in classes E and H were corrected (see docs/TEST_CORPUS.md).
 
 ### Held-out: 20 cases (run 1 is the untuned result)
 
@@ -297,7 +297,7 @@ That run used the committed code at the commit tagged `v1.0-submission`, in a cl
 
 ## Earlier phases (32-case test set)
 
-Every number in this part was printed by `evaluate.py` on the 32-case test set ([TEST_SET.md](TEST_SET.md)). Full transcripts are in `eval/results/`.
+Every number in this part was printed by `evaluate.py` on the 32-case test set ([docs/TEST_SET.md](docs/TEST_SET.md)). Full transcripts are in `eval/results/`.
 
 To reproduce (v2-llm and v3 need `OPENAI_API_KEY` or `OPENROUTER_API_KEY`):
 
@@ -406,7 +406,7 @@ Its optional LLM reader (v2-llm) fixed many of these, but it still followed the 
 ## Caveats about the measurement
 
 - **The worker is scripted.** The worker's lines don't adapt to what the agent asks. A version that asks something unexpected can get a mismatched answer, which penalises every version equally.
-- **Context acknowledgement is a keyword check** on the reply to the context message (see [TEST_SET.md](TEST_SET.md)).
+- **Context acknowledgement is a keyword check** on the reply to the context message (see [docs/TEST_SET.md](docs/TEST_SET.md)).
 - **32 cases is a small set.** One case is 3.1 percentage points of math correctness.
 
 ## Post-fix LLM sample, 24 cases, 2026-11-29, the commit tagged `v1.5-submission`

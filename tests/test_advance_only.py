@@ -1,4 +1,4 @@
-"""The on-camera case (RECORD.md): "I took ₹3,000 advance. I got nothing else." is one amount, an advance. Live 766fb11 stored it as advance AND payment and ended at ₹2,498; it must end at ₹5,498
+"""The on-camera case (docs/RECORD.md): "I took ₹3,000 advance. I got nothing else." is one amount, an advance. Live 766fb11 stored it as advance AND payment and ended at ₹2,498; it must end at ₹5,498
 (6 × ₹833 + 7 × ₹500 − ₹3,000). The model is scripted (tests/agent_script.py); the guard is real code."""
 import agent
 import agent_llm

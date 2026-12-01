@@ -4,7 +4,7 @@
 
 The brief asked for 25 scenarios *and* at least two per category. With 16 categories, that means at least 32, so there are 32: two per category.
 
-**Held out.** The cases were written before any version was run against them. One round of v3 fixes was made after the first run. [EVALUATION.md](EVALUATION.md) reports both the first run and the later runs, so the effect of that tuning is visible.
+**Held out.** The cases were written before any version was run against them. One round of v3 fixes was made after the first run. [EVALUATION.md](../EVALUATION.md) reports both the first run and the later runs, so the effect of that tuning is visible.
 
 ## Case format
 

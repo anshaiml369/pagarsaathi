@@ -21,7 +21,7 @@ What PagarSaathi does not claim is in [`LIMITATIONS.md`](LIMITATIONS.md).
 >
 > <!-- lang-note -->Translation note: the English, Gujarati, Marathi and Hindi UI strings were produced by the build and verified by a live conversation reaching the correct amount. A native-speaker review is planned before the finale.<!-- /lang-note -->
 
-> **Live app: https://pagarsaathi.up.railway.app** · Backup demo: [`/?mode=scripted`](https://pagarsaathi.up.railway.app/?mode=scripted) · Pitch deck: [`PITCH_DECK.md`](PITCH_DECK.md) · Where each reply comes from: [`PIPELINE.md`](PIPELINE.md) · Demo video: _link to be added_
+> **Live app: https://pagarsaathi.up.railway.app** · Backup demo: [`/?mode=scripted`](https://pagarsaathi.up.railway.app/?mode=scripted) · Pitch deck: [`PITCH_DECK.md`](PITCH_DECK.md) · Where each reply comes from: [`docs/PIPELINE.md`](docs/PIPELINE.md) · Demo video: [youtu.be/gl4-iW8rMZs](https://youtu.be/gl4-iW8rMZs) · Internal notes, demo script, Q&A and field log: [`docs/`](docs/)
 
 ## The problem
 
@@ -68,7 +68,7 @@ Worker speaks (Wispr Flow) → text box → agent asks: days? rate? advance? pai
 
 The worker speaks, and the words land in PagarSaathi's text box. **The app receives text, and needs no Wispr Flow API key and no speech-to-text service.** The page has no microphone button by design.
 
-Setup steps are in [`WISPR_FLOW_SETUP.md`](WISPR_FLOW_SETUP.md).
+Setup steps are in [`docs/WISPR_FLOW_SETUP.md`](docs/WISPR_FLOW_SETUP.md).
 
 **How voice works.**
 - **Voice in** is Wispr Flow dictation on the device: double-tap Fn on a Mac, or the Wispr Flow keyboard on an iPhone. The app receives text.
@@ -83,9 +83,9 @@ Setup steps are in [`WISPR_FLOW_SETUP.md`](WISPR_FLOW_SETUP.md).
 | Maths | `wage_math.py` (Python) | Same |
 | Voice out | Sarvam Bulbul, a natural voice per language | Pre-recorded Sarvam clips for fixed lines, then the browser's own voice |
 
-**Every line shows its source.** A small grey badge under each agent line reads, for example, `Text: LLM · Voice: Sarvam` or `Text: Rules · Voice: Recorded`. Worker lines read `Wispr Flow / typed`. The full pipeline, with the exact model and voice names, is in [`PIPELINE.md`](PIPELINE.md).
+**Every line shows its source.** A small grey badge under each agent line reads, for example, `Text: LLM · Voice: Sarvam` or `Text: Rules · Voice: Recorded`. Worker lines read `Wispr Flow / typed`. The full pipeline, with the exact model and voice names, is in [`docs/PIPELINE.md`](docs/PIPELINE.md).
 
-**The LLM decides the conversation, never the money.** Each turn it returns an action, the line to say, the numbers it heard and any new context, as JSON. Python stores a number only if the worker actually said it, adds multiple amounts, blocks any line that states an amount the worker did not say, never lets the same line repeat, moves on after one ask and two rephrases of a number, stops at 12 turns, and always runs the "Sahi hai?" read-back before the maths. If the LLM fails or takes over 8 seconds, that turn uses the built-in rules. The full contract and guards are in [`PIPELINE.md`](PIPELINE.md#the-dialogue-policy-llm-path).
+**The LLM decides the conversation, never the money.** Each turn it returns an action, the line to say, the numbers it heard and any new context, as JSON. Python stores a number only if the worker actually said it, adds multiple amounts, blocks any line that states an amount the worker did not say, never lets the same line repeat, moves on after one ask and two rephrases of a number, stops at 12 turns, and always runs the "Sahi hai?" read-back before the maths. If the LLM fails or takes over 8 seconds, that turn uses the built-in rules. The full contract and guards are in [`docs/PIPELINE.md`](docs/PIPELINE.md#the-dialogue-policy-llm-path).
 
 ### A real conversation (LLM path)
 
@@ -148,7 +148,9 @@ pip3 install -r requirements.txt
 python3 app.py
 ```
 
-Open http://127.0.0.1:5050. No `.env` is needed. The dev server uses port 5050, not 5000, because macOS AirPlay Receiver already listens on port 5000.
+Open http://127.0.0.1:5050. No `.env` is needed.
+
+**Saved cases (SQLite).** The path is `DB_PATH` (or the older `DATABASE_PATH`). Unset, it is `/data/pagarsaathi.db` when `/data` exists and is writable, else `./pagarsaathi.db`. On Railway, attach a volume mounted at **`/data`** (Service → Volumes) so saved cases and their reference IDs survive a redeploy; the live app runs this way. The dev server uses port 5050, not 5000, because macOS AirPlay Receiver already listens on port 5000.
 
 ## Run with Docker
 
@@ -160,13 +162,14 @@ Open http://localhost:5050. The container listens on 5000 and docker-compose.yml
 
 ## The audit layer
 
-A finished case is a record that a union volunteer or a labour officer can check.
+A finished case is a **tamper-evident record** that a union volunteer or a labour officer can check. It is not legal evidence by itself: the hash shows whether the record was changed after it was made.
 
 - **Sealed at the result.** When Python calculates, the case becomes one canonical JSON record: the slots, expected, received, outstanding, the full transcript with a timestamp on every turn, the language, `created_at`, `policy_source` (LLM or fallback) and `node_path` (the states the conversation went through). Its **sha256** is stored with it in `wage_cases` (`case_json`, `case_hash`) and is never overwritten.
 - **The card shows the first 12 characters** of the hash. The caption is honest: a hash does not stop anyone editing the database, but any edit makes the hash stop matching, so the change can be detected. `GET /state` recomputes it (`hash_verified`).
 - **Three choices, by voice:** "Message bhejun, escalate karun, ya sirf case save karun?" Python reads the choice words ("bhejo", "escalate", "sirf save") before the LLM.
 - **Sent.** Tapping the WhatsApp button calls `POST /mark-sent`, which stores `sent_at`. The card shows "Bheja gaya: <time>".
-- **Follow-up.** The browser keeps the last case id (localStorage). If that case was sent more than 24 hours ago (`FOLLOWUP_AFTER_H`), the next visit opens with "Pichhle case ke baare mein: thekedar ya manager ne kya kaha?". The reply goes into `followup_log`. "Kal dega", "parson", "agle hafte" set `commitment_date`, and the card shows a reminder chip.
+- **Follow-up (the one loop).** The browser keeps the last case id (localStorage). If that case was sent more than 24 hours ago (`FOLLOWUP_AFTER_H`), the next visit opens with "what did the contractor say?". The reply goes into `followup_log`. "Kal dega", "parson", "agle hafte" set `commitment_date`, and the card shows a reminder chip. If the contractor refused ("mana kar diya", "he refused to pay"), the reply is logged as unpaid and the complaint draft comes back at once, with the case hash and India Labourline 1800-833-9020.
+- **"Simulate 24h Follow-Up (Demo)".** A button on the result screen and on `/case/<ref>` opens that follow-up now, for a demo: saved case → "24 hours have passed — what did the contractor say?" → "he refused" → the draft. Nothing else changes; without the button, the 24-hour rule holds.
 - **Escalate.** A Hinglish complaint draft with the days, rate, amounts, the send date, follow-ups and the full hash, addressed to the Labour Commissioner / SAMADHAN portal. It is text to copy. **Nothing is submitted for the worker; there is no complaint API.**
 - **Share with a union or legal aid.** `GET /case/<id>/share` is one printable page (Print → PDF) with the case, the hash, the calculation, the transcript, follow-ups and the draft, plus a copy button.
 
@@ -222,7 +225,7 @@ Everything in the core flow works:
 
 ## Tests
 
-Full testing report with before/after metrics: [TESTING_REPORT.md](TESTING_REPORT.md).
+Full testing report with before/after metrics: [docs/TESTING_REPORT.md](docs/TESTING_REPORT.md).
 
 ```bash
 pip3 install -r requirements-dev.txt
@@ -287,13 +290,14 @@ The **Hugging Face Inference API** is a documented alternative LLM provider: any
 - **WhatsApp popup verification is by human click in production; the automated test records popup_blocked_by_automation when the browser blocks it.**
 - **WhatsApp does not return to the conversation after send; it returns to the chat list.** PagarSaathi confirms the send with a one-tap prompt when the worker returns to the tab, and copies the message to the clipboard so it can be pasted if the deep link is blocked.
 - **Numbers are formatted in the session language** (`i18n.format_money`) and read by that language's voice. Mixed-language number strings are a bug.
-- **Monthly wage for a full month is not converted to a daily rate.** The calculation uses the monthly amount unless the dispute period is shorter than a month or the worker states a partial month.
+- **Monthly wage mode.** A full month is the monthly pay itself (no rounding drift). A stated day count in a month is `round(monthly pay ÷ agreed working days × days worked)` (`wage_math.calculate_monthly`); the agreed working days default to 26 only when the worker does not say them, and the read-back says so.
 - **It calculates; it does not enforce.** The message is sent by the worker, if they choose to.
 - **Simple cases only:** one daily rate. Overtime and deductions are optional extras at the read-back; half days and a bonus are not handled.
 - **No accounts.** Conversations in progress live in server memory (one gunicorn worker); finished cases go to SQLite. The follow-up depends on the same browser keeping the case id.
 - More in [`LIMITATIONS.md`](LIMITATIONS.md).
 - **Not yet tested with real workers.** Real dictation will bring new phrasings. The LLM handles more of them than the built-in rules, and the read-back catches what either gets wrong.
-- **With keys, each conversation costs a little:** a few LLM calls and short Sarvam clips.
+- **Cost per case, measured:** one full on-camera conversation (the ₹5,498 case, live, 2026-12-01) cost **₹13.08**: ₹11.29 of LLM (`gpt-4.1`, 62,503 input + 971 output tokens over the agent's tool rounds) and ₹1.79 of Sarvam voice (895 characters). Rates: gpt-4.1 $2 / $8 per 1M tokens, Sarvam ₹2 per 1,000 characters, $1 = ₹85 (assumption). Every reply carries `cost_estimate`; `GET /state` shows it too. Most of it is the agent re-reading its prompt each tool round.
+- **Voice fallback.** If Sarvam fails (no credits / 402, a 5xx, a timeout, no key) the reply has no audio and the page speaks it with the browser voice for the session language (`hi-IN`, `en-IN`, `mr-IN`, `gu-IN`); no error is shown and the turn is not blocked. With no voice for the language, the line stays on screen, silent.
 
 ## Files
 
@@ -306,20 +310,20 @@ The **Hugging Face Inference API** is a documented alternative LLM provider: any
 | `LIMITATIONS.md` | What PagarSaathi does not claim |
 | `conversation.py` | The frame and states, the built-in Hinglish reader, and the guarded LLM policy turn (`step_policy`) |
 | `agent_llm.py`, `prompts/policy.txt` | The optional LLM dialogue policy: chooses the next move and writes the line |
-| `PIPELINE.md` | Exactly where each line's text and voice come from, in each mode |
+| `docs/PIPELINE.md` | Exactly where each line's text and voice come from, in each mode |
 | `ARCHITECTURE.md` | Why an LLM policy plus a frame, and not a trained RNN or LSTM |
-| `evaluate.py`, `test_cases.json`, `TEST_SET.md`, `EVALUATION.md` | The 32-case test set, the harness, and the measured v1 → v2 → v3 results |
+| `evaluate.py`, `test_cases.json`, `docs/TEST_SET.md`, `EVALUATION.md` | The 32-case test set, the harness, and the measured v1 → v2 → v3 results |
 | `legacy/` | v1 (tag `v1-original`) and v2 (tag `v2-current`) conversation logic, frozen for the evaluation only |
 | `wage_math.py` | All arithmetic, as pure functions |
 | `hinglish_numbers.py` | Number words, both ways (4200 ⇄ "chaar hazaar do sau") |
 | `sarvam_tts.py` | Sarvam voice |
 | `database.py` | SQLite `wage_cases`: `save_case()`, `get_case()`, `mark_sent()`, `add_followup()`, `delete_case()` |
 | `templates/index.html`, `static/app.js` | The one screen |
-| `WISPR_FLOW_SETUP.md` | Mac and iPhone setup |
-| `PITCH_DECK.md`, `DEMO_SCRIPT.md` | Pitch and demo |
-| `TESTING_REPORT.md` | Every test run, with commands to reproduce, raw outputs and live transcripts |
-| `JUDGE_QA.md` | Ten likely judge questions, answered |
-| `DESIGN_PAPER.md` | The product, the demo path and the three engineering decisions, in two pages |
+| `docs/WISPR_FLOW_SETUP.md` | Mac and iPhone setup |
+| `PITCH_DECK.md`, `docs/DEMO_SCRIPT.md` | Pitch and demo |
+| `docs/TESTING_REPORT.md` | Every test run, with commands to reproduce, raw outputs and live transcripts |
+| `docs/JUDGE_QA.md` | Ten likely judge questions, answered |
+| `docs/DESIGN_PAPER.md` | The product, the demo path and the three engineering decisions, in two pages |
 | `ARCHITECTURE.md` ("Visual design spec") | Visual design spec: tokens, components, touch targets |
 
 The repo history contains an earlier unrelated prototype. The submission is the code on `main`; see ARCHITECTURE.md for the current design.

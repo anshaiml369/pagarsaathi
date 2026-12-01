@@ -1,4 +1,4 @@
-"""PITCH_DECK.md -> PITCH_DECK.pdf: one slide per page, real text (selectable), A4 landscape.
+"""PITCH_DECK.md -> PITCH_DECK.pdf: one designed 16:9 slide per page, real text (selectable).
 Converts the deck's small Markdown subset to HTML, then prints it with headless Chrome.
 
     python3 scripts/deck_pdf.py
@@ -10,10 +10,31 @@ import subprocess
 import tempfile
 
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-CSS = """@page{size:A4 landscape;margin:16mm}body{font-family:-apple-system,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.45;color:#1a1a1a}
-section{page-break-after:always}section:last-child{page-break-after:auto}h1{font-size:30px}h2{font-size:26px;border-bottom:3px solid #1f7a4d;padding-bottom:6px}
-table{border-collapse:collapse;width:100%;font-size:13px}td,th{border:1px solid #bbb;padding:6px;vertical-align:top}th{background:#eef5f0}
-blockquote{border-left:4px solid #1f7a4d;margin:0;padding-left:12px}code{font-size:13px}"""
+CSS = """@page{size:338.7mm 190.5mm;margin:0}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Helvetica Neue",-apple-system,Helvetica,Arial,sans-serif;color:#1d2321;background:#fff}
+section{position:relative;width:338.7mm;height:190.5mm;padding:16mm 20mm 18mm 26mm;page-break-after:always;overflow:hidden;
+  background:linear-gradient(180deg,#fbf8f1 0,#fff 55%)}
+section:last-child{page-break-after:auto}
+section:before{content:"";position:absolute;left:0;top:0;bottom:0;width:9mm;background:#1f7a4d}
+section:after{content:"PagarSaathi · Bolo, hisaab pao";position:absolute;right:20mm;bottom:8mm;font-size:14px;color:#7a837f;letter-spacing:.04em}
+section:first-child{background:#123d2a;color:#f4efe2}
+section:first-child:before{background:#e9a23b}
+section:first-child h2{color:#e9a23b;border:none}
+section:first-child blockquote{background:rgba(255,255,255,.08);border-left-color:#e9a23b;color:#f4efe2}
+section:first-child b{color:#fff}
+h1{display:none}
+h2{font-size:46px;line-height:1.12;margin:0 0 10mm;color:#123d2a;letter-spacing:-.01em}
+p,li{font-size:23px;line-height:1.45}
+ul,ol{padding-left:28px;margin:0 0 5mm}li{margin:0 0 4mm}
+b{color:#123d2a}section:first-child p{font-size:26px}section:first-child i{color:#e9a23b}
+blockquote{margin:0 0 7mm;padding:5mm 7mm;border-left:5px solid #1f7a4d;background:#eef5f0;border-radius:0 8px 8px 0;font-size:24px;line-height:1.45}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:19px;margin:0 0 7mm;border:1px solid #d6dcd8;border-radius:10px;overflow:hidden}
+th{background:#123d2a;color:#fff;text-align:left;font-weight:600}
+td,th{padding:12px 16px;vertical-align:top;border-bottom:1px solid #e3e8e5}tr:last-child td{border-bottom:none}
+tr:nth-child(even) td{background:#f6f8f7}
+code{font-family:Menlo,monospace;font-size:19px;background:#eef1ef;padding:1px 5px;border-radius:4px}
+i{color:#4c5752}"""
 
 
 def inline(t):
@@ -48,12 +69,19 @@ def block(md):
                 items.append(lines[i][2:])
                 i += 1
             out.append("<ul>" + "".join(f"<li>{inline(x)}</li>" for x in items) + "</ul>")
+        elif re.match(r"\d+\. ", line):
+            items = []
+            while i < len(lines) and re.match(r"\d+\. ", lines[i]):
+                items.append(re.sub(r"^\d+\. ", "", lines[i]))
+                i += 1
+            out.append("<ol>" + "".join(f"<li>{inline(x)}</li>" for x in items) + "</ol>")
         elif line.startswith("> "):
             out.append(f"<blockquote>{inline(line[2:])}</blockquote>")
             i += 1
         else:
             para = []
-            while i < len(lines) and lines[i].strip() and not lines[i].startswith(("#", "|", "- ", "> ")):
+            while i < len(lines) and lines[i].strip() and not lines[i].startswith(("#", "|", "- ", "> ")) \
+                    and not re.match(r"\d+\. ", lines[i]):
                 para.append(lines[i])
                 i += 1
             out.append(f"<p>{inline(' '.join(para))}</p>")
@@ -61,8 +89,10 @@ def block(md):
 
 
 def main():
-    src = re.sub(r"<!--.*?-->", "", open("PITCH_DECK.md", encoding="utf-8").read())
-    body = "".join(f"<section>{block(p.strip())}</section>" for p in src.split("\n---\n"))
+    src = re.sub(r"<!--.*?-->", "", open("PITCH_DECK.md", encoding="utf-8").read(), flags=re.S)
+    parts = [p.strip() for p in src.split("\n---\n")]
+    parts = [re.sub(r"^# .*\n", "", p, count=1).strip() if p.startswith("# ") else p for p in parts]
+    body = "".join(f"<section>{block(p)}</section>" for p in parts if p)
     page = (f'<!doctype html><html><head><meta charset="utf-8"><title>PagarSaathi pitch deck</title>'
             f"<style>{CSS}</style></head><body>{body}</body></html>")
     with tempfile.NamedTemporaryFile("w", suffix=".html", delete=False, encoding="utf-8") as f:
