@@ -1,3 +1,5 @@
+Post-run fixes A, B, C, D applied after the 100-case run. Original score unchanged. See ROUND3_RESULTS.md.
+
 # TEST_REPORT_100: 100 worker conversations, rules path and a live LLM sample
 
 Run by `test_runner_100.py` on `test_conversations_100.json`; every transcript is in [test_report_100_transcripts.md](test_report_100_transcripts.md) and `test_report_100.json`. Rules path: the app in-process with no keys (the same `POST /turn`). LLM sample: the live app (gpt-4.1 agent), 5 s between turns, 15 s timeout, no resends. Expected values were worked out by hand from the documented rules, never by running the app.
