@@ -265,6 +265,104 @@ _DYN = (
 )
 
 
+# Run-time and second-try lines that had no translation: an English, Marathi or Gujarati session got them in Hinglish, or
+# (when the lock caught it) "please say that once more", so the worker could not answer (found with the case K5 loan
+# question). (pattern, English, Marathi, Gujarati); {0}, {1} are the groups, described by _said_part where they are words.
+_V = r"(\d[\d,.\-]*)"
+_PART_SAID = r"((?:hafte mein )?\d[\d,.\-]*(?: (?:din|roz|hafte ke|mahine ke|trip ke|ghante ke|mahina|mahine|hafta|hafte))?)"
+_MORE = tuple((_re.compile(rx), {"en-mix": en, "mr": mr, "gu": gu}) for rx, en, mr, gu in (
+    (rf"Kya woh {_V} rupaye aapki mazdoori mein se kaate gaye ya katenge\? ?",
+     "Was that {0} rupees cut from your wages, or will it be?", "ते {0} रुपये तुमच्या मजुरीतून कापले का, किंवा कापणार आहेत का?",
+     "તે {0} રૂપિયા તમારી મજૂરીમાંથી કપાયા કે કપાશે?"),
+    (rf"Theek hai, {_V} advance mein gine\. ?", "All right, {0} counted as advance.", "ठीक आहे, {0} ॲडव्हान्समध्ये धरले.",
+     "ઠીક છે, {0} એડવાન્સમાં ગણ્યા."),
+    (r"Theek hai, woh alag udhaar hai, mazdoori mein nahi ginenge\. ?",
+     "All right, that is a separate loan; it will not count against your wages.", "ठीक आहे, ते वेगळं उधार आहे, मजुरीत धरणार नाही.",
+     "ઠીક છે, તે અલગ ઉધાર છે, મજૂરીમાં નહીં ગણીએ."),
+    (r"Theek hai, woh alag udhaar hai; mazdoori ka advance 0 likhta hoon\. ?",
+     "All right, that is a separate loan; I will write the advance as 0.", "ठीक आहे, ते वेगळं उधार आहे; मजुरीचा ॲडव्हान्स 0 लिहितो.",
+     "ઠીક છે, તે અલગ ઉધાર છે; મજૂરીનો એડવાન્સ 0 લખું છું."),
+    (r"To mazdoori ka advance 0 likhta hoon\. ?", "So I will write the advance as 0.", "मग मजुरीचा ॲडव्हान्स 0 लिहितो.",
+     "તો મજૂરીનો એડવાન્સ 0 લખું છું."),
+    (r"Theek hai, koi advance nahi\. ?", "All right, no advance.", "ठीक आहे, ॲडव्हान्स नाही.", "ઠીક છે, કોઈ એડવાન્સ નહીં."),
+    (rf"Theek hai, mile {_V}\. ?", "All right, {0} received.", "ठीक आहे, {0} मिळाले.", "ઠીક છે, {0} મળ્યા."),
+    (r"Pakka yaad na ho to aise boliye: kitne hafte ya mahine kaam kiya, aur hafte mein kitne din\? ?",
+     "If you are not sure, say it this way: how many weeks or months did you work, and how many days a week?",
+     "नक्की आठवत नसेल तर असं सांगा: किती आठवडे किंवा महिने काम केलं, आणि आठवड्यात किती दिवस?",
+     "પાકું યાદ ન હોય તો આમ કહો: કેટલાં અઠવાડિયાં કે મહિના કામ કર્યું, અને અઠવાડિયામાં કેટલા દિવસ?"),
+    (r"Roz, hafte ya mahine ka, jaise bhi paisa tay hua tha, waise hi boliye\. Hisaab main kar lunga\. ?",
+     "By the day, the week or the month: say it the way the pay was agreed. I will do the sum.",
+     "रोजचे, आठवड्याचे किंवा महिन्याचे, जसे पैसे ठरले होते तसेच सांगा. हिशोब मी करतो.",
+     "રોજના, અઠવાડિયાના કે મહિનાના, જેમ પૈસા નક્કી થયા હતા તેમ જ કહો. હિસાબ હું કરી લઈશ."),
+    (r"Thekedar se kabhi beech mein paise uthaye the\? Haan to kitne, nahi to boliye nahi\. ?",
+     "Did you ever take money from the contractor during the work? If yes, how much; if not, say no.",
+     "ठेकेदाराकडून मध्ये कधी पैसे उचलले होते का? हो असेल तर किती, नसेल तर नाही म्हणा.",
+     "ઠેકેદાર પાસેથી વચ્ચે ક્યારેય પૈસા ઉપાડ્યા હતા? હા તો કેટલા, નહીં તો ના કહો."),
+    (r"Cash ya UPI, jitna bhi ab tak mila, andaaz se jod ke boliye\. Kuch nahi to boliye nahi\. ?",
+     "Cash or UPI, say roughly how much you have received in all. If nothing, say no.",
+     "रोख किंवा यूपीआय, आतापर्यंत एकूण किती मिळाले ते अंदाजे सांगा. काहीच नाही तर नाही म्हणा.",
+     "રોકડ કે યુપીઆઈ, અત્યાર સુધી કુલ કેટલા મળ્યા તે અંદાજે કહો. કંઈ નહીં તો ના કહો."),
+    (r"Overtime ke ek ghante ka kitna milna tha\? ?", "How much was one hour of overtime to be paid?",
+     "ओव्हरटाइमच्या एका तासाचे किती मिळणार होते?", "ઓવરટાઇમના એક કલાકના કેટલા મળવાના હતા?"),
+    (r"Theek hai\. To kul kitne din kaam kiya, andaaz se boliye\? ?", "All right. Then roughly how many days did you work in all?",
+     "ठीक आहे. मग एकूण अंदाजे किती दिवस काम केलं?", "ઠીક છે. તો કુલ અંદાજે કેટલા દિવસ કામ કર્યું?"),
+    (r"Theek hai\. Ek din ke kitne rupaye bante the\? ?", "All right. How many rupees was it for one day?",
+     "ठीक आहे. एका दिवसाचे किती रुपये होत होते?", "ઠીક છે. એક દિવસના કેટલા રૂપિયા થતા હતા?"),
+    (rf"Haan ya nahi boliye: kareeb {_V} din, sahi hai\? ?", "Please say yes or no: about {0} days, is that right?",
+     "हो किंवा नाही म्हणा: अंदाजे {0} दिवस, बरोबर आहे का?", "હા કે ના કહો: આશરે {0} દિવસ, બરાબર છે?"),
+    (rf"Haan ya nahi boliye: kareeb {_V} rupaye roz, sahi hai\? ?", "Please say yes or no: about {0} rupees a day, is that right?",
+     "हो किंवा नाही म्हणा: अंदाजे रोज {0} रुपये, बरोबर आहे का?", "હા કે ના કહો: આશરે રોજના {0} રૂપિયા, બરાબર છે?"),
+    (rf"Pehle {_V} din likhe the\. ?", "Earlier it was {0} days.", "आधी {0} दिवस लिहिले होते.", "પહેલાં {0} દિવસ લખ્યા હતા."),
+    (rf"Pehle {_V} rupaye roz likhe the\. ?", "Earlier it was {0} rupees a day.", "आधी रोज {0} रुपये लिहिले होते.",
+     "પહેલાં રોજના {0} રૂપિયા લખ્યા હતા."),
+    (rf"{_V} rupaye katauti note kar li\. ?", "Noted, {0} rupees deducted.", "{0} रुपये कपात नोंदवली.", "{0} રૂપિયા કપાત નોંધી."),
+    (rf"{_V} rupaye bonus note kar liya\. ?", "Noted, a bonus of {0} rupees.", "{0} रुपये बोनस नोंदवला.", "{0} રૂપિયા બોનસ નોંધ્યું."),
+    (rf"Aapne pehle {_PART_SAID} kaha, ab {_PART_SAID} — kaunsa sahi hai\? ?", "Earlier you said {0}, now {1}: which one is right?",
+     "आधी {0} सांगितले, आता {1}: कोणतं बरोबर आहे?", "પહેલાં {0} કહ્યું, હવે {1}: કયું સાચું છે?"),
+    (r"Maaf kijiye, shayad main theek se samjha nahi\. ?", "Sorry, I may not have understood you.", "माफ करा, मला कदाचित नीट समजलं नाही.",
+     "માફ કરશો, કદાચ મને બરાબર સમજાયું નહીં."),
+    (r"Ek baar poori baat number ke saath boliye, jaise: 7 ghante overtime, 500 rupaye ghanta\. ?",
+     "Please say it once in full with the numbers, for example: 7 hours of overtime, 500 rupees an hour.",
+     "एकदा पूर्ण गोष्ट आकड्यांसह सांगा, जसे: 7 तास ओव्हरटाइम, 500 रुपये तास.",
+     "એક વાર આખી વાત આંકડા સાથે કહો, જેમ કે: 7 કલાક ઓવરટાઇમ, 500 રૂપિયા કલાક."),
+    (r"Note kar liya\. ?", "Noted.", "नोंद केली.", "નોંધી લીધું."),
+    (r"Unhone (\d+ [A-Z][a-z]+) tak dene ko kaha hai\. Card par yaad dila dunga\. ?",
+     "They said they will pay by {0}. I will remind you on the card.", "त्यांनी {0} पर्यंत द्यायला सांगितलं आहे. कार्डवर आठवण करून देईन.",
+     "તેમણે {0} સુધી આપવાનું કહ્યું છે. કાર્ડ પર યાદ કરાવીશ."),
+    (r"Na de to Escalate button se shikayat ka draft bana sakte hain\. Naya hisaab karna ho to bataiye, kya pareshani hai\? ?",
+     "If they do not pay, the Escalate button makes a complaint draft. For a new account, tell me what the problem is.",
+     "दिले नाहीत तर एस्कलेट बटणाने तक्रारीचा मसुदा बनवू शकता. नवीन हिशोब करायचा असेल तर सांगा, काय अडचण आहे?",
+     "ન આપે તો એસ્કેલેટ બટનથી ફરિયાદનો મુસદ્દો બનાવી શકો છો. નવો હિસાબ કરવો હોય તો કહો, શું તકલીફ છે?"),
+    (r"Theek hai\. ?", "All right.", "ठीक आहे.", "ઠીક છે."),
+))
+_SAID = {"en-mix": {"din": "{n} days", "roz": "{n} a day", "hafte ke": "{n} a week", "mahine ke": "{n} a month", "trip ke": "{n} a trip",
+                    "ghante ke": "{n} an hour", "mahin": "{n} months", "haft": "{n} weeks", "freq": "{n} days a week"},
+         "mr": {"din": "{n} दिवस", "roz": "रोज {n}", "hafte ke": "आठवड्याचे {n}", "mahine ke": "महिन्याचे {n}", "trip ke": "ट्रिपचे {n}",
+                "ghante ke": "तासाचे {n}", "mahin": "{n} महिने", "haft": "{n} आठवडे", "freq": "आठवड्यात {n} दिवस"},
+         "gu": {"din": "{n} દિવસ", "roz": "રોજના {n}", "hafte ke": "અઠવાડિયાના {n}", "mahine ke": "મહિનાના {n}", "trip ke": "ટ્રિપના {n}",
+                "ghante ke": "કલાકના {n}", "mahin": "{n} મહિના", "haft": "{n} અઠવાડિયાં", "freq": "અઠવાડિયામાં {n} દિવસ"}}
+
+
+def _said_part(words, lang):
+    """derive.describe()'s short Hinglish ("5000 hafte ke", "hafte mein 5 din") in the session language."""
+    date = _re.fullmatch(r"(\d+) ([A-Z][a-z]+)", words)
+    if date and date.group(2) in MONTHS["en-mix"]:
+        return f"{date.group(1)} {MONTHS.get(lang, MONTHS['en-mix'])[MONTHS['en-mix'].index(date.group(2))]}"
+    n = _re.search(r"\d[\d,.\-]*", words)
+    rest = words.replace(n.group(0), "").strip() if n else ""
+    if not n or not rest:
+        return words
+    if words.startswith("hafte mein"):
+        key = "freq"
+    else:
+        key = next((k for k in ("hafte ke", "mahine ke", "trip ke", "ghante ke", "roz", "din") if rest == k), None) or \
+            ("mahin" if rest.startswith("mahin") else "haft" if rest.startswith("haft") else None)
+    if key is None:
+        return words
+    text = _SAID[lang][key].format(n=n.group(0))
+    return _re.sub(r"^1 (day|week|month)s", r"1 \1", text)
+
+
 def _num(words):
     from hinglish_numbers import parse_amounts
     nums = parse_amounts(words)
@@ -299,6 +397,10 @@ def _dynamic(rest, lang):
             slot = _SLOT[g[1]]
             text = _WHICH[lang].format(o=also[slot].format(v=o).strip(" ."), n=also[slot].format(v=n).strip(" ."))
         return text.strip() + " ", m.end()
+    for rx, words in _MORE:
+        m = rx.match(rest)
+        if m:
+            return words[lang].format(*(_said_part(g, lang) for g in m.groups())) + " ", m.end()
     return None
 
 

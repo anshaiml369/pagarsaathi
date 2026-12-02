@@ -251,6 +251,10 @@ def record_fact(session, text, args):
                                         f"({twin[0]['id']}); not counted again as {kind}. Only if the worker said "
                                         f"a separate {kind} of the same amount, record it with separate=true. If nothing else was "
                                         f"received, record {kind} 0 with the worker's words"}
+    if kind == "payment" and value == 0 and any(o["type"] == "advance" for o in seen) and not any(
+            o["type"] == "payment" for o in seen) and set(tokens(quote)) & observe.ADVANCE:
+        return {"ok": False, "error": "that says there was no ADVANCE; it says nothing about money received for the work. "
+                                      "Record advance 0 and ask how much they have received"}
     if old and old["value"] == value:
         return {"ok": True, "note": "already stored", "id": old["id"]}
     if old:                                     # a later value of the same kind: the old one is kept, superseded
@@ -673,6 +677,30 @@ def one_question(line):
     return " ".join(k for k in kept if k).strip()
 
 
+_ADV = re.compile(r"advance|आधीच?\s+(?:काही\s+)?घेत|एडवांस|एडव्हान्स|ॲडव्हान्स|अ‍?ॅडव्हान्स|ऍडव्हान्स|એડવાન્સ", re.I)
+_TELL_IF = re.compile(r"\b(?:tell me|let me know)\s+(?:if|whether|about)\b|बताइए कि|बताएं कि|बताइये कि", re.I)      # asks with no "?"
+_OR = re.compile(r"(?:^|[\s,])(?:or|and|ya|aur|या|और|अथवा|किंवा|आणि|की|અથવા|અને|કે)(?=[\s,])", re.I)
+
+
+def _split_money_question(session, line):
+    """(shown, spoken) with one question when the model asks about the advance and the payment together ("did you get any
+    advance or payment?"): a "no" to that says nothing certain about either one. The statements stay; the question is
+    Python's, for the one that comes first. None when the line asks something else (an amount in it is a clarification)."""
+    facts = session["facts"]
+    ask = c.ASK_ADVANCE if "advance" not in facts else c.ASK_PAYMENTS if "payments" not in facts else None
+    if not ask or "days" not in facts or "rate" not in facts:
+        return None
+    out = []
+    for text in line:
+        sents = [x for x in re.split(_SENT, text.strip()) if x]
+        asks = [x for x in sents if _is_ask(x) or _TELL_IF.search(x)]
+        if not any(_ADV.search(x) and _OR.search(x) and not re.search(r"\d", x) for x in asks):
+            return None
+        out.append(" ".join(x for x in sents if x not in asks))
+    q = c.localise(session, c.STATES[ask]["question_hi"])[0]
+    return f"{out[0]} {q[0]}".strip(), f"{out[1]} {q[1]}".strip()
+
+
 def _fixed_line(session, key, complete, text):
     """(shown, spoken) for a side question the agent recognised in any words: Python's checked line in the session
     language, then the question that is pending (live: "app kisne develop kiya" fell to the 'say that again' line)."""
@@ -942,11 +970,18 @@ def turn(session, text, chat=None, log=None):
         reply, deva = one_question(reply), one_question(deva)
         session["turns"][-1]["guarded"] = "one question (trimmed)"
     line = (reply, deva if lang == "hi" else reply)
+    if final.get("fixed_answer") not in FIXED and not (final.get("ready_for_readback") and d["complete"]):
+        one = _split_money_question(session, line)
+        if one:
+            line = one
+            session["turns"][-1]["guarded"] = "advance and payment asked apart"
     extra = {"facts": dict(session["facts"]), "agent_tools": [t["tool"] for t in trace],
              "decision": session["turns"][-1]["decision"]}
     if final.get("ready_for_readback") and d["complete"]:
         c._advance_to(session, c.CONFIRM)
         intro = (line[0] + " ", line[1] + " ") if final.get("fixed_answer") in FIXED else c._statements(line)
+        if intro and session.get("language_locked") and lock.violates(intro[1] if lang == "hi" else intro[0], lang):
+            intro = None                   # a line in another language is dropped; Python's read-back says everything
         ex = _assumption_line(d, lang) if not d.get("wage_plan") else ("", "")
         rb, rb_lang = c.localise(session, c.readback(session["facts"], lang, extras=session["extras"],
                                                      plan=c.current_plan(session)))

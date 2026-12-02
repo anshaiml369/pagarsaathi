@@ -10085,7 +10085,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "Kya woh 1000 rupaye aapki mazdoori mein se kaate gaye ya katenge?",
+     "agent": "Was that 1000 rupees cut from your wages, or will it be?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -10095,7 +10095,7 @@
       "rate": 700
      },
      "extras": {},
-     "question": "Kya woh 1000 rupaye aapki mazdoori mein se kaate gaye ya katenge?",
+     "question": "Was that 1000 rupees cut from your wages, or will it be?",
      "repeated_verbatim": false
     },
     {
@@ -10103,7 +10103,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "Sorry, please say that once more.",
+     "agent": "All right, 1000 counted as advance. How much have you received so far?",
      "source": "rules",
      "voice": null,
      "state": "ASK_PAYMENTS",
@@ -10114,7 +10114,7 @@
       "rate": 700
      },
      "extras": {},
-     "question": "",
+     "question": "How much have you received so far?",
      "repeated_verbatim": false
     },
     {

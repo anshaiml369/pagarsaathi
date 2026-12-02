@@ -106,7 +106,14 @@ _HINGLISH = _MARKERS["hi"] - {"the"} | _N("theek", "aapko", "aapne", "kitne", "k
                                          # BUG 2: the live English session ended "Agar aapko aage bhi madad chahiye"
                                          "agar", "madad", "chahiye", "chahie", "batayega", "bataiyega", "batayenge",
                                          "aage", "zaroorat", "jaroorat", "dijiye", "kijiye", "sakte", "dhanyavaad",
-                                         "shukriya", "bhej", "diya", "gaya", "hoga", "karenge")
+                                         "shukriya", "bhej", "diya", "gaya", "hoga", "karenge",
+                                         # live sample W016: "Aapke ₹1000 milne ki baat note kar li" passed as English.
+                                         # Words that are also English ("main", "mere", "mile", "the", "par") stay out.
+                                         "aapke", "aapki", "aapka", "apna", "apne", "apni", "mera", "meri", "milne", "milna",
+                                         "mili", "ki", "ke", "ka", "ko", "kar", "karo", "karna", "raha", "rahi", "rahe", "hoon",
+                                         "hain", "tha", "thi", "hua", "hui", "pura", "poora", "poori", "abhi", "kuch", "phir",
+                                         "lekin", "bahut", "samajh", "baat", "mazdoori", "dihadi", "hafte", "mahine", "ghante",
+                                         "liya", "liye", "bola", "suna", "sunata", "sunaunga", "batao", "bataya")
 
 
 def hinglish_words(text):
