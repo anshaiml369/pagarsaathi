@@ -49,12 +49,14 @@ _CALLS = concurrent.futures.ThreadPoolExecutor(max_workers=8)   # model calls ru
 MAX_STEPS = 6                                             # model calls per turn (loop guard)
 MAX_TOOL_CALLS = 16                                       # tool executions per turn
 LAST_CALL_S = 4.0                                         # time kept for the forced last reply
+FIXED = ("identity", "minimum_wage", "labour_question", "upset", "family_ill", "off_topic")   # respond.fixed_answer
 COLLECT = (c.START, c.ASK_DAYS, c.ASK_RATE, c.ASK_ADVANCE, c.ASK_PAYMENTS)
 PRIMARY = "worker"                                        # the person this conversation's hisaab is for
 
 UNIT = {"regular_days": "days", "overtime_days": "days", "overtime_hours": "hours", "daily_rate": "INR/day",
         "weekly_rate": "INR/week", "monthly_rate": "INR/month", "overtime_rate_per_hour": "INR/hour",
         "days_per_week": "days/week", "period_months": "months", "period_weeks": "weeks", "dispute_month": "month",
+        "agreed_days": "days/month",
         "advance": "INR",
         "payment": "INR", "deduction": "INR", "bonus": "INR"}
 
@@ -199,6 +201,21 @@ def record_fact(session, text, args):
     err = _check_value(session, text, kind, value, quote)
     if err:
         return {"ok": False, "error": err}
+    said = [t["worker"] for t in session["turns"] if t.get("worker")]
+    at = _source_msg(session, quote)
+    seen = observe.extract(said[at] if at is not None else text)
+    if kind in ("regular_days", "period_months", "period_weeks") and entity == PRIMARY:
+        # "25 din ka mahina", "a 28-day month": the agreed days of a month, not days worked or a length of time (live
+        # sample: 4 wrong amounts, the month was taken as 26 days)
+        same = {o["type"] for o in seen if o.get("value") == value}
+        if "agreed_days" in same and "explicit_days" not in same:
+            return record_fact(session, text, {**args, "kind": "agreed_days"})
+    if kind in ("advance", "payment") and any(o.get("category") == "private_loan" and str(o.get("text", "")).split(" ")[0] ==
+                                              str(round(value)) for o in seen) and not any(
+            o["type"] in ("advance", "payment") and o.get("value") == value for o in seen):
+        # "bhai se 3000 udhaar liya, woh alag hai" (live sample: cut from the wages, ₹3,000 too little)
+        return {"ok": False, "error": f"{value} is a private loan the worker called separate: it is not an advance or a "
+                                      "payment and is never cut from the wages. Do not record it; go on"}
     if entity != PRIMARY:
         memory(session)["entities"].setdefault(entity, {"role": "mentioned by the worker"})
     old = _active(session, kind, entity) if kind in derive.SINGLE else None
@@ -403,10 +420,13 @@ REGISTRY = {
                      "ready_for_readback": {"type": "boolean"},
                      "danger": {"type": "boolean", "description": "true only when someone is hurt or in danger RIGHT NOW: "
                                 "Python then says the emergency line. Never for a past injury in a wage story."},
-                     "fixed_answer": {"type": "string", "enum": ["none", "identity", "minimum_wage"], "description":
-                                      "identity: the worker asks who built / made / owns you, or if you are government or "
-                                      "human. minimum_wage: asks the legal minimum pay. Python then says the checked "
-                                      "answer and the pending question. Otherwise none."},
+                     "fixed_answer": {"type": "string", "enum": ["none", *FIXED], "description":
+                                      "Python says the checked line and the pending question, so your reply is not used. "
+                                      "identity: ONLY about this app itself (who built or owns PagarSaathi, is it government). "
+                                      "minimum_wage: the legal minimum pay. labour_question: any other question about labour "
+                                      "law, rights, officials (labour commissioner), cuts, overtime law or where to complain. "
+                                      "upset: an insult or dismissal aimed at you. family_ill: someone in the family is ill. "
+                                      "off_topic: a joke, song, weather, news. Otherwise none."},
                      "note": {"type": "string", "description": "a non-number fact worth keeping, or empty"},
                      "summary": {"type": "string", "description": "one short line: what you decided this turn and "
                                  "why (stored for audit; not shown)"}},
@@ -653,28 +673,25 @@ def one_question(line):
     return " ".join(k for k in kept if k).strip()
 
 
-FIXED = ("identity", "minimum_wage")
-
-
-def _fixed_line(session, key, complete):
-    """(shown, spoken) for a side question the agent recognised in any words: Python's checked answer in the session
+def _fixed_line(session, key, complete, text):
+    """(shown, spoken) for a side question the agent recognised in any words: Python's checked line in the session
     language, then the question that is pending (live: "app kisne develop kiya" fell to the 'say that again' line)."""
     import worker_help
     lang = session.get("language", "hi")
-    if key == "identity":
-        line = worker_help.side_answer(lang, ("identity",))
-    elif lang == "hi":
-        line = worker_help.ANSWERS["hi-roman"]["minimum"], worker_help.ANSWERS["hi"]["minimum"]
+    labour = worker_help.labour_question(text)
+    if key == "identity" and labour:
+        key = "labour_question"            # an official or a right is never "who built you", whatever the model said
+    if key == "minimum_wage":
+        line = worker_help.plain_answer(lang, "minimum")
+    elif key == "labour_question":
+        line = worker_help.plain_answer(lang, labour or worker_help.topic(text) or "other")
     else:
-        line = (worker_help.ANSWERS.get(lang, worker_help.ANSWERS["en-mix"])["minimum"],) * 2
-    if session["state"] == c.CONFIRM:
-        ask = c.STATES[c.CONFIRM]["simpler"]
-    elif complete:
-        return line
-    else:
-        ask = c.STATES[next((st for f, st in c.ORDER if f not in session["facts"]), c.ASK_PAYMENTS)]["question_hi"]
-    q = c.localise(session, ask)[0]
-    return f"{line[0]} {q[0]}", f"{line[1]} {q[1]}"
+        line = worker_help.side_answer(lang, ({"upset": "hostile", "family_ill": "empathy", "off_topic": "offtopic"}.get(key, key),))
+    if session["state"] != c.CONFIRM:
+        if complete:
+            return line                    # the read-back follows
+        session["state"] = next((st for f, st in c.ORDER if f not in session["facts"]), c.ASK_PAYMENTS)
+    return c.with_pending_question(session, line)
 
 
 def _check_reply(session, text, args, last=False):
@@ -833,6 +850,23 @@ def adopt_fallback_facts(session):
         e["source"] = "rules_path"
 
 
+def _python_wage_facts(session, text):
+    """What Python reads without doubt and the sum depends on, so it never rests on the model recording it: the agreed
+    days of a month ("25 din ka mahina"), also when said before the agent took over, and a loan the worker calls separate
+    (as on the rules path: while the advance is the open question, the advance is ₹0)."""
+    for words in ([] if _active(session, "agreed_days") else _worker_words(session, "")[:-1]) + [text]:
+        for o in observe.extract(words):
+            old = _active(session, "agreed_days")
+            if o["type"] == "agreed_days" and (old or {}).get("value") != o["value"]:
+                if old:
+                    old["status"] = "superseded"
+                _store(session, "agreed_days", o["value"], words, PRIMARY, "high")["source"] = "python"
+    seen = observe.extract(text)
+    if session["state"] == c.ASK_ADVANCE and any(o.get("category") == "private_loan" for o in seen) and \
+            not any(o["type"] == "advance" for o in seen) and not _has(session, "advance"):
+        _store(session, "advance", 0, text, PRIMARY, "high")["source"] = "python"
+
+
 def _python_period_facts(session, text):
     """FIX B: the month the dispute is about ("February") and "this month" are read by Python and kept in
     memory, so days a week × the weeks in that month is derived, never asked for again."""
@@ -865,6 +899,7 @@ def turn(session, text, chat=None, log=None):
     session.pop("agent_failure", None)
     adopt_fallback_facts(session)
     _python_period_facts(session, text)
+    _python_wage_facts(session, text)
     state = session["state"]
     c.record_turn(session, text, state, action="agent")
     session["turn_count"] = session.get("turn_count", 0) + 1
@@ -897,7 +932,7 @@ def turn(session, text, chat=None, log=None):
     if final.get("fixed_answer") in FIXED:
         at_readback = state == c.CONFIRM and not any(t["tool"] not in ("respond",) and t["result"].get("ok", True) and
                                                      t["tool"].startswith(("record", "remove")) for t in trace)
-        reply, deva = _fixed_line(session, final["fixed_answer"], d["complete"])
+        reply, deva = _fixed_line(session, final["fixed_answer"], d["complete"], text)
         if at_readback:                    # nothing changed: the worker can still just say yes
             return c._reply(session, (reply, deva if lang == "hi" else reply), line_lang=lang, action="side_question",
                             facts=dict(session["facts"]))

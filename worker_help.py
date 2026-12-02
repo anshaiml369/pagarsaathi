@@ -11,7 +11,8 @@ _QUESTION = re.compile(r"\?|^\s*(?:what|which|how|can|could|is|are|do|does|shoul
                        r"काय|कसे|कसा|कोण|कुठे|का\s|શું|કેવી|કોણ|ક્યાં|કેમ", re.I)
 TOPICS = (
     ("minimum", r"minimum wage|minimum pay|nyuntam|न्यूनतम|किमान वेतन|किमान मजुरी|લઘુત્તમ"),
-    ("deduction", r"\bcut\b|deduct|\bfine\b|\blate\b|katauti|kaat|kaata|कटौती|काट|जुर्माना|देर|कपात|दंड|उशीर|"
+    ("deduction", r"\bkeep (?:my|the|our|back)\b|\bhold(?:ing)? (?:back )?(?:my|the|our)\b|withhold|(?:paise|paisa|pagar|mazdoori) (?:rok|rakh)|"
+                  r"\bcut\b|deduct|\bfine\b|\blate\b|katauti|kaat|kaata|कटौती|काट|जुर्माना|देर|कपात|दंड|उशीर|"
                   r"કપાત|દંડ|મોડું"),
     ("overtime", r"overtime|ओवरटाइम|ओव्हरटाइम|ઓવરટાઇમ"),
     ("complaint", r"complain|complaint|shikayat|शिकायत|तक्रार|ફરિયાદ|labour office|labor office"),
@@ -100,6 +101,13 @@ def topic(text):
     return next((k for k, rx in TOPICS if re.search(rx, low)), "other")
 
 
+def plain_answer(lang, key):
+    """(shown, spoken): the checked answer alone, for a question asked in the middle of a hisaab."""
+    if lang == "hi":
+        return ANSWERS["hi-roman"][key], ANSWERS["hi"][key]
+    return (ANSWERS.get(lang, ANSWERS["en-mix"])[key],) * 2
+
+
 def answer(lang, key):
     """(shown, spoken): the answer, then the offer to calculate or draft a message."""
     if lang == "hi":
@@ -186,11 +194,39 @@ def side_topic(text):
     return None
 
 
+# officials, rights and the law: a labour question, never "who built you" (live sample W005: "Who is the labour
+# commissioner?" got the identity line)
+_OFFICIAL = re.compile(r"commissioner|labou?r (?:rights?|law|laws|court|officer|inspector|minister|department|ministry)|"
+                       r"workers'? rights?|mazdoor(?:on)? (?:ke |ka )?(?:haq|adhikar|kanoon)|shram (?:vibhag|mantri|adhikari)|"
+                       r"आयुक्त|कमिश्नर|लेबर ऑफ़िसर|श्रम (?:विभाग|मंत्री|अधिकारी)|मज़दूर(?:ों)? के (?:हक़|हक|अधिकार)|"
+                       r"कामगार (?:आयुक्त|हक्क|अधिकारी)|શ્રમ (?:કમિશનર|અધિકારી)|કામદારના (?:હક|હક્ક)|કમિશનર", re.I)
+
+
+def labour_question(text):
+    """The answer key for a labour question that gets a checked answer with India Labourline on every path, else None.
+    A line that also tells a wage fact is never one: the fact must be stored."""
+    import observe
+    key = topic(text)
+    if key is None and _OFFICIAL.search(text or "") and not re.search(r"\d", text or ""):
+        key = "other"                          # "labour commissioner" without a question word
+    if key is None or any(o["type"] not in ("context",) for o in observe.extract(text)):
+        return None
+    if key in ("minimum", "deduction", "complaint"):
+        return key
+    if key == "overtime":
+        return key if re.search(r"doubl|twice|dugn|dogun|दुगु?न|डबल|दुप्पट|બમણ|ડબલ", text.lower()) else None
+    return key if _OFFICIAL.search(text) else None
+
+
 def fixed_answer(text):
-    """True for the side questions that always get Python's checked answer, on every path (Fixes 4 and 5):
-    who built you / are you government, and the minimum wage (no rupee figure is ever stated)."""
+    """True for the side questions that always get Python's checked line, on every path: who built you / are you
+    government, the minimum wage and labour rights (with India Labourline), an insult, a sick family member, a joke or
+    the weather. The live agent improvised these (live sample: it quoted an insult back and told a joke about wages)."""
+    import observe
     side = side_topic(text)
-    return bool(side and side[0] == "identity") or topic(text) == "minimum"
+    if side and side[0] != "calc":
+        return not any(o["type"] not in ("context",) for o in observe.extract(text))
+    return labour_question(text) is not None
 
 
 def side_answer(lang, topic):

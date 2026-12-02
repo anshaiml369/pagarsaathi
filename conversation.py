@@ -2348,6 +2348,16 @@ def empty_turn(session):
     return _reply(session, line, action="empty_turn", intentional_repeat=True)
 
 
+def with_pending_question(session, line):
+    """The line, then the question the worker has not answered yet, once and unchanged (none at the start)."""
+    state = session["state"]
+    ask = STATES.get(state, {}).get("question_hi") or (STATES[CONFIRM]["simpler"] if state == CONFIRM else None)
+    if state == START or not ask:
+        return line
+    q = localise(session, ask)[0]
+    return f"{line[0]} {q[0]}", f"{line[1]} {q[1]}"
+
+
 def general_step(session, text):
     """A general employment question ("can my employer cut my pay for coming late?"): one short answer in the
     session language and the offer to calculate or draft a message. The current step is not changed, so the
@@ -2358,7 +2368,8 @@ def general_step(session, text):
         return None
     lang = session.get("language", "hi")
     side = worker_help.side_topic(text)
-    if state == CONFIRM and not side:
+    labour = worker_help.labour_question(text)
+    if state == CONFIRM and not side and not labour:
         return None                    # at the read-back only a side question is answered here; the rest is yes, no or a fix
     if side:
         # not about labour ("2+2", "who built you", "mera beta bimar hai", a joke): answer or decline in one line,
@@ -2366,14 +2377,17 @@ def general_step(session, text):
         line = worker_help.side_answer(lang, side)
         if line is None:
             return None
-        ask = STATES.get(state, {}).get("question_hi") or (STATES[CONFIRM]["simpler"] if state == CONFIRM else None)
-        if state != START and ask:
-            q = localise(session, ask)[0]
-            line = (f"{line[0]} {q[0]}", f"{line[1]} {q[1]}")
+        line = with_pending_question(session, line)
         text = (text or "").strip()
         record_turn(session, text, state, action="side_question")
         return _post(session, text, _reply(session, line, action="side_question"), state)
-    key = worker_help.topic(text)
+    if labour and (session["facts"] or state != START):
+        # in the middle of a hisaab: the checked answer, then the question that was pending, not the offer to start
+        text = (text or "").strip()
+        record_turn(session, text, state, action="general_query")
+        line = with_pending_question(session, worker_help.plain_answer(lang, labour))
+        return _post(session, text, _reply(session, line, action="general_query"), state)
+    key = worker_help.topic(text) or labour
     if key is None or any(o["type"] in FACT_TYPES for o in observe.extract(text)):
         return None
     if not session["facts"]:

@@ -10085,18 +10085,17 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "Understood. A loan cut from your wages counts as an advance. How much have you received so far?",
+     "agent": "Kya woh 1000 rupaye aapki mazdoori mein se kaate gaye ya katenge?",
      "source": "rules",
      "voice": null,
-     "state": "ASK_PAYMENTS",
-     "action": null,
+     "state": "ASK_ADVANCE",
+     "action": "clarify",
      "facts": {
-      "advance": 1000,
       "days": 6,
       "rate": 700
      },
      "extras": {},
-     "question": "How much have you received so far?",
+     "question": "Kya woh 1000 rupaye aapki mazdoori mein se kaate gaye ya katenge?",
      "repeated_verbatim": false
     },
     {
@@ -10104,18 +10103,18 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "Leaving out the advance, how many rupees have you received so far? If nothing, say no.",
+     "agent": "Sorry, please say that once more.",
      "source": "rules",
      "voice": null,
      "state": "ASK_PAYMENTS",
-     "action": null,
+     "action": "python_derived",
      "facts": {
       "advance": 1000,
       "days": 6,
       "rate": 700
      },
      "extras": {},
-     "question": "Leaving out the advance, how many rupees have you received so far?",
+     "question": "",
      "repeated_verbatim": false
     },
     {

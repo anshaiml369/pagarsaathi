@@ -486,7 +486,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। रोज़ की मज़दूरी कितनी तय हुई थी?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -495,7 +495,7 @@
       "days": 6
      },
      "extras": {},
-     "question": "",
+     "question": "रोज़ की मज़दूरी कितनी तय हुई थी?",
      "repeated_verbatim": false
     },
     {
@@ -637,7 +637,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "मालिक सिर्फ़ क़ानून में दी गई वजह से पैसे काट सकता है, जैसे पहले लिया एडवांस। किसी और कटौती के लिए इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) मदद कर सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "मालिक सिर्फ़ क़ानून में दी गई वजह से पैसे काट सकता है, जैसे पहले लिया एडवांस। किसी और कटौती के लिए इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) मदद कर सकती है। रोज़ की मज़दूरी कितनी तय हुई थी?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -646,7 +646,7 @@
       "days": 6
      },
      "extras": {},
-     "question": "",
+     "question": "रोज़ की मज़दूरी कितनी तय हुई थी?",
      "repeated_verbatim": false
     },
     {
@@ -1916,7 +1916,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "Minimum wages are fixed by each state and depend on the kind of work and skill level. India Labourline 1800-833-9020 (toll-free) can tell you the rate for your state and job. If you like, tell me what you were owed or what you need, and I will work out the sum or draft a message to your manager.",
+     "agent": "Minimum wages are fixed by each state and depend on the kind of work and skill level. India Labourline 1800-833-9020 (toll-free) can tell you the rate for your state and job. What was the agreed pay per day?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -1925,7 +1925,7 @@
       "days": 10
      },
      "extras": {},
-     "question": "",
+     "question": "What was the agreed pay per day?",
      "repeated_verbatim": false
     },
     {
@@ -2067,7 +2067,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "You can complain at your district labour office or call India Labourline 1800-833-9020 (toll-free). I can also prepare a complaint draft for you. If you like, tell me what you were owed or what you need, and I will work out the sum or draft a message to your manager.",
+     "agent": "You can complain at your district labour office or call India Labourline 1800-833-9020 (toll-free). I can also prepare a complaint draft for you. What was the agreed pay per day?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -2076,7 +2076,7 @@
       "days": 10
      },
      "extras": {},
-     "question": "",
+     "question": "What was the agreed pay per day?",
      "repeated_verbatim": false
     },
     {
@@ -3346,7 +3346,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "किमान वेतन प्रत्येक राज्य ठरवते, कामाच्या प्रकारानुसार आणि कौशल्यानुसार. इंडिया लेबरलाइन 1800-833-9020 (टोल-फ्री) तुमच्या राज्याचा आणि कामाचा दर सांगू शकते. हवं तर सांगा किती मिळायचे होते किंवा काय हवे आहे, मी हिशोब किंवा मालकाला मेसेज बनवतो.",
+     "agent": "किमान वेतन प्रत्येक राज्य ठरवते, कामाच्या प्रकारानुसार आणि कौशल्यानुसार. इंडिया लेबरलाइन 1800-833-9020 (टोल-फ्री) तुमच्या राज्याचा आणि कामाचा दर सांगू शकते. रोजची मजुरी किती ठरली होती?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -3355,7 +3355,7 @@
       "days": 4
      },
      "extras": {},
-     "question": "",
+     "question": "रोजची मजुरी किती ठरली होती?",
      "repeated_verbatim": false
     },
     {
@@ -3497,7 +3497,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "कायद्यानुसार ओव्हरटाइम सहसा नेहमीच्या दराच्या दुप्पट मिळतो. इंडिया लेबरलाइन 1800-833-9020 (टोल-फ्री) तुमच्या कामासाठी सांगू शकते. हवं तर सांगा किती मिळायचे होते किंवा काय हवे आहे, मी हिशोब किंवा मालकाला मेसेज बनवतो.",
+     "agent": "कायद्यानुसार ओव्हरटाइम सहसा नेहमीच्या दराच्या दुप्पट मिळतो. इंडिया लेबरलाइन 1800-833-9020 (टोल-फ्री) तुमच्या कामासाठी सांगू शकते. रोजची मजुरी किती ठरली होती?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -3506,7 +3506,7 @@
       "days": 4
      },
      "extras": {},
-     "question": "",
+     "question": "रोजची मजुरी किती ठरली होती?",
      "repeated_verbatim": false
     },
     {
@@ -4776,7 +4776,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "લઘુત્તમ વેતન દરેક રાજ્ય નક્કી કરે છે, કામ અને કુશળતા પ્રમાણે. ઇન્ડિયા લેબરલાઇન 1800-833-9020 (ટોલ-ફ્રી) તમારા રાજ્ય અને કામનો દર કહી શકે છે. ઈચ્છો તો કહો કેટલા મળવાના હતા અથવા શું જોઈએ છે, હું હિસાબ અથવા માલિકને મેસેજ બનાવી આપીશ.",
+     "agent": "લઘુત્તમ વેતન દરેક રાજ્ય નક્કી કરે છે, કામ અને કુશળતા પ્રમાણે. ઇન્ડિયા લેબરલાઇન 1800-833-9020 (ટોલ-ફ્રી) તમારા રાજ્ય અને કામનો દર કહી શકે છે. રોજની મજૂરી કેટલી નક્કી થઈ હતી?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -4785,7 +4785,7 @@
       "days": 15
      },
      "extras": {},
-     "question": "",
+     "question": "રોજની મજૂરી કેટલી નક્કી થઈ હતી?",
      "repeated_verbatim": false
     },
     {
@@ -4927,7 +4927,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "તમે જિલ્લા શ્રમ કચેરીમાં ફરિયાદ કરી શકો છો અથવા ઇન્ડિયા લેબરલાઇન 1800-833-9020 (ટોલ-ફ્રી) પર કૉલ કરી શકો છો. હું ફરિયાદનો મુસદ્દો પણ બનાવી શકું છું. ઈચ્છો તો કહો કેટલા મળવાના હતા અથવા શું જોઈએ છે, હું હિસાબ અથવા માલિકને મેસેજ બનાવી આપીશ.",
+     "agent": "તમે જિલ્લા શ્રમ કચેરીમાં ફરિયાદ કરી શકો છો અથવા ઇન્ડિયા લેબરલાઇન 1800-833-9020 (ટોલ-ફ્રી) પર કૉલ કરી શકો છો. હું ફરિયાદનો મુસદ્દો પણ બનાવી શકું છું. રોજની મજૂરી કેટલી નક્કી થઈ હતી?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -4936,7 +4936,7 @@
       "days": 15
      },
      "extras": {},
-     "question": "",
+     "question": "રોજની મજૂરી કેટલી નક્કી થઈ હતી?",
      "repeated_verbatim": false
     },
     {
@@ -6206,7 +6206,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। रोज़ की मज़दूरी कितनी तय हुई थी?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -6215,7 +6215,7 @@
       "days": 8
      },
      "extras": {},
-     "question": "",
+     "question": "रोज़ की मज़दूरी कितनी तय हुई थी?",
      "repeated_verbatim": false
     },
     {
@@ -6357,7 +6357,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "मैं मज़दूरी, एडवांस और मज़दूर के हक़ में मदद करता हूँ। नौकरी के दूसरे सवालों के लिए इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) सलाह दे सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "मैं मज़दूरी, एडवांस और मज़दूर के हक़ में मदद करता हूँ। नौकरी के दूसरे सवालों के लिए इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) सलाह दे सकती है। रोज़ की मज़दूरी कितनी तय हुई थी?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -6366,7 +6366,7 @@
       "days": 8
      },
      "extras": {},
-     "question": "",
+     "question": "रोज़ की मज़दूरी कितनी तय हुई थी?",
      "repeated_verbatim": false
     },
     {
@@ -7636,7 +7636,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "Minimum wages are fixed by each state and depend on the kind of work and skill level. India Labourline 1800-833-9020 (toll-free) can tell you the rate for your state and job. If you like, tell me what you were owed or what you need, and I will work out the sum or draft a message to your manager.",
+     "agent": "Minimum wages are fixed by each state and depend on the kind of work and skill level. India Labourline 1800-833-9020 (toll-free) can tell you the rate for your state and job. What was the agreed pay per day?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -7645,7 +7645,7 @@
       "days": 3
      },
      "extras": {},
-     "question": "",
+     "question": "What was the agreed pay per day?",
      "repeated_verbatim": false
     },
     {
@@ -7787,7 +7787,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "I help with wages, advances and labour rights. For other questions about your job, India Labourline 1800-833-9020 (toll-free) can advise you. If you like, tell me what you were owed or what you need, and I will work out the sum or draft a message to your manager.",
+     "agent": "An employer may cut wages only for reasons the law allows, such as an advance you already took. For any other cut, India Labourline 1800-833-9020 (toll-free) can help you. What was the agreed pay per day?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -7796,7 +7796,7 @@
       "days": 3
      },
      "extras": {},
-     "question": "",
+     "question": "What was the agreed pay per day?",
      "repeated_verbatim": false
     },
     {
@@ -9066,7 +9066,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "किमान वेतन प्रत्येक राज्य ठरवते, कामाच्या प्रकारानुसार आणि कौशल्यानुसार. इंडिया लेबरलाइन 1800-833-9020 (टोल-फ्री) तुमच्या राज्याचा आणि कामाचा दर सांगू शकते. हवं तर सांगा किती मिळायचे होते किंवा काय हवे आहे, मी हिशोब किंवा मालकाला मेसेज बनवतो.",
+     "agent": "किमान वेतन प्रत्येक राज्य ठरवते, कामाच्या प्रकारानुसार आणि कौशल्यानुसार. इंडिया लेबरलाइन 1800-833-9020 (टोल-फ्री) तुमच्या राज्याचा आणि कामाचा दर सांगू शकते. रोजची मजुरी किती ठरली होती?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -9075,7 +9075,7 @@
       "days": 12
      },
      "extras": {},
-     "question": "",
+     "question": "रोजची मजुरी किती ठरली होती?",
      "repeated_verbatim": false
     },
     {
@@ -9217,7 +9217,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "मालक फक्त कायद्याने दिलेल्या कारणासाठी पैसे कापू शकतो, जसे आधी घेतलेला ॲडव्हान्स. इतर कपातीसाठी इंडिया लेबरलाइन 1800-833-9020 (टोल-फ्री) मदत करू शकते. हवं तर सांगा किती मिळायचे होते किंवा काय हवे आहे, मी हिशोब किंवा मालकाला मेसेज बनवतो.",
+     "agent": "मालक फक्त कायद्याने दिलेल्या कारणासाठी पैसे कापू शकतो, जसे आधी घेतलेला ॲडव्हान्स. इतर कपातीसाठी इंडिया लेबरलाइन 1800-833-9020 (टोल-फ्री) मदत करू शकते. रोजची मजुरी किती ठरली होती?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -9226,7 +9226,7 @@
       "days": 12
      },
      "extras": {},
-     "question": "",
+     "question": "रोजची मजुरी किती ठरली होती?",
      "repeated_verbatim": false
     },
     {
@@ -10496,7 +10496,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "લઘુત્તમ વેતન દરેક રાજ્ય નક્કી કરે છે, કામ અને કુશળતા પ્રમાણે. ઇન્ડિયા લેબરલાઇન 1800-833-9020 (ટોલ-ફ્રી) તમારા રાજ્ય અને કામનો દર કહી શકે છે. ઈચ્છો તો કહો કેટલા મળવાના હતા અથવા શું જોઈએ છે, હું હિસાબ અથવા માલિકને મેસેજ બનાવી આપીશ.",
+     "agent": "લઘુત્તમ વેતન દરેક રાજ્ય નક્કી કરે છે, કામ અને કુશળતા પ્રમાણે. ઇન્ડિયા લેબરલાઇન 1800-833-9020 (ટોલ-ફ્રી) તમારા રાજ્ય અને કામનો દર કહી શકે છે. રોજની મજૂરી કેટલી નક્કી થઈ હતી?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -10505,7 +10505,7 @@
       "days": 5
      },
      "extras": {},
-     "question": "",
+     "question": "રોજની મજૂરી કેટલી નક્કી થઈ હતી?",
      "repeated_verbatim": false
     },
     {
@@ -10647,7 +10647,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "તમે જિલ્લા શ્રમ કચેરીમાં ફરિયાદ કરી શકો છો અથવા ઇન્ડિયા લેબરલાઇન 1800-833-9020 (ટોલ-ફ્રી) પર કૉલ કરી શકો છો. હું ફરિયાદનો મુસદ્દો પણ બનાવી શકું છું. ઈચ્છો તો કહો કેટલા મળવાના હતા અથવા શું જોઈએ છે, હું હિસાબ અથવા માલિકને મેસેજ બનાવી આપીશ.",
+     "agent": "તમે જિલ્લા શ્રમ કચેરીમાં ફરિયાદ કરી શકો છો અથવા ઇન્ડિયા લેબરલાઇન 1800-833-9020 (ટોલ-ફ્રી) પર કૉલ કરી શકો છો. હું ફરિયાદનો મુસદ્દો પણ બનાવી શકું છું. રોજની મજૂરી કેટલી નક્કી થઈ હતી?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -10656,7 +10656,7 @@
       "days": 5
      },
      "extras": {},
-     "question": "",
+     "question": "રોજની મજૂરી કેટલી નક્કી થઈ હતી?",
      "repeated_verbatim": false
     },
     {
@@ -11926,7 +11926,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। रोज़ की मज़दूरी कितनी तय हुई थी?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -11935,7 +11935,7 @@
       "days": 20
      },
      "extras": {},
-     "question": "",
+     "question": "रोज़ की मज़दूरी कितनी तय हुई थी?",
      "repeated_verbatim": false
     },
     {
@@ -12077,7 +12077,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "क़ानून के हिसाब से ओवरटाइम आम तौर पर सामान्य रेट का दुगना मिलता है। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके काम के लिए बता सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "क़ानून के हिसाब से ओवरटाइम आम तौर पर सामान्य रेट का दुगना मिलता है। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके काम के लिए बता सकती है। रोज़ की मज़दूरी कितनी तय हुई थी?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -12086,7 +12086,7 @@
       "days": 20
      },
      "extras": {},
-     "question": "",
+     "question": "रोज़ की मज़दूरी कितनी तय हुई थी?",
      "repeated_verbatim": false
     },
     {
@@ -13507,7 +13507,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "You can complain at your district labour office or call India Labourline 1800-833-9020 (toll-free). I can also prepare a complaint draft for you. If you like, tell me what you were owed or what you need, and I will work out the sum or draft a message to your manager.",
+     "agent": "You can complain at your district labour office or call India Labourline 1800-833-9020 (toll-free). I can also prepare a complaint draft for you. What was the agreed pay per day?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -13516,7 +13516,7 @@
       "days": 7
      },
      "extras": {},
-     "question": "",
+     "question": "What was the agreed pay per day?",
      "repeated_verbatim": false
     },
     {
@@ -14786,7 +14786,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "किमान वेतन प्रत्येक राज्य ठरवते, कामाच्या प्रकारानुसार आणि कौशल्यानुसार. इंडिया लेबरलाइन 1800-833-9020 (टोल-फ्री) तुमच्या राज्याचा आणि कामाचा दर सांगू शकते. हवं तर सांगा किती मिळायचे होते किंवा काय हवे आहे, मी हिशोब किंवा मालकाला मेसेज बनवतो.",
+     "agent": "किमान वेतन प्रत्येक राज्य ठरवते, कामाच्या प्रकारानुसार आणि कौशल्यानुसार. इंडिया लेबरलाइन 1800-833-9020 (टोल-फ्री) तुमच्या राज्याचा आणि कामाचा दर सांगू शकते. रोजची मजुरी किती ठरली होती?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -14795,7 +14795,7 @@
       "days": 9
      },
      "extras": {},
-     "question": "",
+     "question": "रोजची मजुरी किती ठरली होती?",
      "repeated_verbatim": false
     },
     {
@@ -14937,7 +14937,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "मालक फक्त कायद्याने दिलेल्या कारणासाठी पैसे कापू शकतो, जसे आधी घेतलेला ॲडव्हान्स. इतर कपातीसाठी इंडिया लेबरलाइन 1800-833-9020 (टोल-फ्री) मदत करू शकते. हवं तर सांगा किती मिळायचे होते किंवा काय हवे आहे, मी हिशोब किंवा मालकाला मेसेज बनवतो.",
+     "agent": "मालक फक्त कायद्याने दिलेल्या कारणासाठी पैसे कापू शकतो, जसे आधी घेतलेला ॲडव्हान्स. इतर कपातीसाठी इंडिया लेबरलाइन 1800-833-9020 (टोल-फ्री) मदत करू शकते. रोजची मजुरी किती ठरली होती?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -14946,7 +14946,7 @@
       "days": 9
      },
      "extras": {},
-     "question": "",
+     "question": "रोजची मजुरी किती ठरली होती?",
      "repeated_verbatim": false
     },
     {
@@ -16216,7 +16216,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "લઘુત્તમ વેતન દરેક રાજ્ય નક્કી કરે છે, કામ અને કુશળતા પ્રમાણે. ઇન્ડિયા લેબરલાઇન 1800-833-9020 (ટોલ-ફ્રી) તમારા રાજ્ય અને કામનો દર કહી શકે છે. ઈચ્છો તો કહો કેટલા મળવાના હતા અથવા શું જોઈએ છે, હું હિસાબ અથવા માલિકને મેસેજ બનાવી આપીશ.",
+     "agent": "લઘુત્તમ વેતન દરેક રાજ્ય નક્કી કરે છે, કામ અને કુશળતા પ્રમાણે. ઇન્ડિયા લેબરલાઇન 1800-833-9020 (ટોલ-ફ્રી) તમારા રાજ્ય અને કામનો દર કહી શકે છે. રોજની મજૂરી કેટલી નક્કી થઈ હતી?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -16225,7 +16225,7 @@
       "days": 14
      },
      "extras": {},
-     "question": "",
+     "question": "રોજની મજૂરી કેટલી નક્કી થઈ હતી?",
      "repeated_verbatim": false
     },
     {
@@ -16367,7 +16367,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "તમે જિલ્લા શ્રમ કચેરીમાં ફરિયાદ કરી શકો છો અથવા ઇન્ડિયા લેબરલાઇન 1800-833-9020 (ટોલ-ફ્રી) પર કૉલ કરી શકો છો. હું ફરિયાદનો મુસદ્દો પણ બનાવી શકું છું. ઈચ્છો તો કહો કેટલા મળવાના હતા અથવા શું જોઈએ છે, હું હિસાબ અથવા માલિકને મેસેજ બનાવી આપીશ.",
+     "agent": "તમે જિલ્લા શ્રમ કચેરીમાં ફરિયાદ કરી શકો છો અથવા ઇન્ડિયા લેબરલાઇન 1800-833-9020 (ટોલ-ફ્રી) પર કૉલ કરી શકો છો. હું ફરિયાદનો મુસદ્દો પણ બનાવી શકું છું. રોજની મજૂરી કેટલી નક્કી થઈ હતી?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -16376,7 +16376,7 @@
       "days": 14
      },
      "extras": {},
-     "question": "",
+     "question": "રોજની મજૂરી કેટલી નક્કી થઈ હતી?",
      "repeated_verbatim": false
     },
     {
@@ -17599,7 +17599,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। कोई एडवांस मिला था पहले?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -17609,7 +17609,7 @@
       "rate": 5000
      },
      "extras": {},
-     "question": "",
+     "question": "कोई एडवांस मिला था पहले?",
      "repeated_verbatim": false
     },
     {
@@ -17734,7 +17734,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "क़ानून के हिसाब से ओवरटाइम आम तौर पर सामान्य रेट का दुगना मिलता है। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके काम के लिए बता सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "क़ानून के हिसाब से ओवरटाइम आम तौर पर सामान्य रेट का दुगना मिलता है। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके काम के लिए बता सकती है। कोई एडवांस मिला था पहले?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -17744,7 +17744,7 @@
       "rate": 5000
      },
      "extras": {},
-     "question": "",
+     "question": "कोई एडवांस मिला था पहले?",
      "repeated_verbatim": false
     },
     {
@@ -18888,7 +18888,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "Minimum wages are fixed by each state and depend on the kind of work and skill level. India Labourline 1800-833-9020 (toll-free) can tell you the rate for your state and job. If you like, tell me what you were owed or what you need, and I will work out the sum or draft a message to your manager.",
+     "agent": "Minimum wages are fixed by each state and depend on the kind of work and skill level. India Labourline 1800-833-9020 (toll-free) can tell you the rate for your state and job. Did you get any advance before?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -18898,7 +18898,7 @@
       "rate": 4200
      },
      "extras": {},
-     "question": "",
+     "question": "Did you get any advance before?",
      "repeated_verbatim": false
     },
     {
@@ -19023,7 +19023,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "You can complain at your district labour office or call India Labourline 1800-833-9020 (toll-free). I can also prepare a complaint draft for you. If you like, tell me what you were owed or what you need, and I will work out the sum or draft a message to your manager.",
+     "agent": "You can complain at your district labour office or call India Labourline 1800-833-9020 (toll-free). I can also prepare a complaint draft for you. Did you get any advance before?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -19033,7 +19033,7 @@
       "rate": 4200
      },
      "extras": {},
-     "question": "",
+     "question": "Did you get any advance before?",
      "repeated_verbatim": false
     },
     {
@@ -20177,7 +20177,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। कोई एडवांस मिला था पहले?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -20187,7 +20187,7 @@
       "rate": 3500
      },
      "extras": {},
-     "question": "",
+     "question": "कोई एडवांस मिला था पहले?",
      "repeated_verbatim": false
     },
     {
@@ -20312,7 +20312,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "मैं मज़दूरी, एडवांस और मज़दूर के हक़ में मदद करता हूँ। नौकरी के दूसरे सवालों के लिए इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) सलाह दे सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "मैं मज़दूरी, एडवांस और मज़दूर के हक़ में मदद करता हूँ। नौकरी के दूसरे सवालों के लिए इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) सलाह दे सकती है। कोई एडवांस मिला था पहले?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -20322,7 +20322,7 @@
       "rate": 3500
      },
      "extras": {},
-     "question": "",
+     "question": "कोई एडवांस मिला था पहले?",
      "repeated_verbatim": false
     },
     {
@@ -21466,7 +21466,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "Minimum wages are fixed by each state and depend on the kind of work and skill level. India Labourline 1800-833-9020 (toll-free) can tell you the rate for your state and job. If you like, tell me what you were owed or what you need, and I will work out the sum or draft a message to your manager.",
+     "agent": "Minimum wages are fixed by each state and depend on the kind of work and skill level. India Labourline 1800-833-9020 (toll-free) can tell you the rate for your state and job. Did you get any advance before?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -21476,7 +21476,7 @@
       "rate": 6000
      },
      "extras": {},
-     "question": "",
+     "question": "Did you get any advance before?",
      "repeated_verbatim": false
     },
     {
@@ -21601,7 +21601,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "I help with wages, advances and labour rights. For other questions about your job, India Labourline 1800-833-9020 (toll-free) can advise you. If you like, tell me what you were owed or what you need, and I will work out the sum or draft a message to your manager.",
+     "agent": "An employer may cut wages only for reasons the law allows, such as an advance you already took. For any other cut, India Labourline 1800-833-9020 (toll-free) can help you. Did you get any advance before?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -21611,7 +21611,7 @@
       "rate": 6000
      },
      "extras": {},
-     "question": "",
+     "question": "Did you get any advance before?",
      "repeated_verbatim": false
     },
     {
@@ -22755,7 +22755,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। कोई एडवांस मिला था पहले?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -22765,7 +22765,7 @@
       "rate": 4800
      },
      "extras": {},
-     "question": "",
+     "question": "कोई एडवांस मिला था पहले?",
      "repeated_verbatim": false
     },
     {
@@ -22890,7 +22890,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "मालिक सिर्फ़ क़ानून में दी गई वजह से पैसे काट सकता है, जैसे पहले लिया एडवांस। किसी और कटौती के लिए इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) मदद कर सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "मालिक सिर्फ़ क़ानून में दी गई वजह से पैसे काट सकता है, जैसे पहले लिया एडवांस। किसी और कटौती के लिए इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) मदद कर सकती है। कोई एडवांस मिला था पहले?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -22900,7 +22900,7 @@
       "rate": 4800
      },
      "extras": {},
-     "question": "",
+     "question": "कोई एडवांस मिला था पहले?",
      "repeated_verbatim": false
     },
     {
@@ -24044,7 +24044,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "Minimum wages are fixed by each state and depend on the kind of work and skill level. India Labourline 1800-833-9020 (toll-free) can tell you the rate for your state and job. If you like, tell me what you were owed or what you need, and I will work out the sum or draft a message to your manager.",
+     "agent": "Minimum wages are fixed by each state and depend on the kind of work and skill level. India Labourline 1800-833-9020 (toll-free) can tell you the rate for your state and job. Did you get any advance before?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -24054,7 +24054,7 @@
       "rate": 3000
      },
      "extras": {},
-     "question": "",
+     "question": "Did you get any advance before?",
      "repeated_verbatim": false
     },
     {
@@ -24179,7 +24179,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "You can complain at your district labour office or call India Labourline 1800-833-9020 (toll-free). I can also prepare a complaint draft for you. If you like, tell me what you were owed or what you need, and I will work out the sum or draft a message to your manager.",
+     "agent": "You can complain at your district labour office or call India Labourline 1800-833-9020 (toll-free). I can also prepare a complaint draft for you. Did you get any advance before?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -24189,7 +24189,7 @@
       "rate": 3000
      },
      "extras": {},
-     "question": "",
+     "question": "Did you get any advance before?",
      "repeated_verbatim": false
     },
     {
@@ -25312,14 +25312,14 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। रोज़ की मज़दूरी कितनी तय हुई थी?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
      "action": "general_query",
      "facts": {},
      "extras": {},
-     "question": "",
+     "question": "रोज़ की मज़दूरी कितनी तय हुई थी?",
      "repeated_verbatim": false
     },
     {
@@ -25441,14 +25441,14 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "क़ानून के हिसाब से ओवरटाइम आम तौर पर सामान्य रेट का दुगना मिलता है। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके काम के लिए बता सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "क़ानून के हिसाब से ओवरटाइम आम तौर पर सामान्य रेट का दुगना मिलता है। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके काम के लिए बता सकती है। रोज़ की मज़दूरी कितनी तय हुई थी?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
      "action": "general_query",
      "facts": {},
      "extras": {},
-     "question": "",
+     "question": "रोज़ की मज़दूरी कितनी तय हुई थी?",
      "repeated_verbatim": false
     },
     {
@@ -26667,14 +26667,14 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "You can complain at your district labour office or call India Labourline 1800-833-9020 (toll-free). I can also prepare a complaint draft for you. If you like, tell me what you were owed or what you need, and I will work out the sum or draft a message to your manager.",
+     "agent": "You can complain at your district labour office or call India Labourline 1800-833-9020 (toll-free). I can also prepare a complaint draft for you. What was the agreed pay per day?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
      "action": "general_query",
      "facts": {},
      "extras": {},
-     "question": "",
+     "question": "What was the agreed pay per day?",
      "repeated_verbatim": false
     },
     {
@@ -27764,14 +27764,14 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। रोज़ की मज़दूरी कितनी तय हुई थी?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
      "action": "general_query",
      "facts": {},
      "extras": {},
-     "question": "",
+     "question": "रोज़ की मज़दूरी कितनी तय हुई थी?",
      "repeated_verbatim": false
     },
     {
@@ -27893,14 +27893,14 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "मालिक सिर्फ़ क़ानून में दी गई वजह से पैसे काट सकता है, जैसे पहले लिया एडवांस। किसी और कटौती के लिए इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) मदद कर सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "मालिक सिर्फ़ क़ानून में दी गई वजह से पैसे काट सकता है, जैसे पहले लिया एडवांस। किसी और कटौती के लिए इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) मदद कर सकती है। रोज़ की मज़दूरी कितनी तय हुई थी?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
      "action": "general_query",
      "facts": {},
      "extras": {},
-     "question": "",
+     "question": "रोज़ की मज़दूरी कितनी तय हुई थी?",
      "repeated_verbatim": false
     },
     {
@@ -28990,14 +28990,14 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "Minimum wages are fixed by each state and depend on the kind of work and skill level. India Labourline 1800-833-9020 (toll-free) can tell you the rate for your state and job. If you like, tell me what you were owed or what you need, and I will work out the sum or draft a message to your manager.",
+     "agent": "Minimum wages are fixed by each state and depend on the kind of work and skill level. India Labourline 1800-833-9020 (toll-free) can tell you the rate for your state and job. What was the agreed pay per day?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
      "action": "general_query",
      "facts": {},
      "extras": {},
-     "question": "",
+     "question": "What was the agreed pay per day?",
      "repeated_verbatim": false
     },
     {
@@ -29119,14 +29119,14 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "You can complain at your district labour office or call India Labourline 1800-833-9020 (toll-free). I can also prepare a complaint draft for you. If you like, tell me what you were owed or what you need, and I will work out the sum or draft a message to your manager.",
+     "agent": "You can complain at your district labour office or call India Labourline 1800-833-9020 (toll-free). I can also prepare a complaint draft for you. What was the agreed pay per day?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
      "action": "general_query",
      "facts": {},
      "extras": {},
-     "question": "",
+     "question": "What was the agreed pay per day?",
      "repeated_verbatim": false
     },
     {
@@ -30216,14 +30216,14 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। रोज़ की मज़दूरी कितनी तय हुई थी?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
      "action": "general_query",
      "facts": {},
      "extras": {},
-     "question": "",
+     "question": "रोज़ की मज़दूरी कितनी तय हुई थी?",
      "repeated_verbatim": false
     },
     {
@@ -30345,14 +30345,14 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "क़ानून के हिसाब से ओवरटाइम आम तौर पर सामान्य रेट का दुगना मिलता है। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके काम के लिए बता सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "क़ानून के हिसाब से ओवरटाइम आम तौर पर सामान्य रेट का दुगना मिलता है। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके काम के लिए बता सकती है। रोज़ की मज़दूरी कितनी तय हुई थी?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
      "action": "general_query",
      "facts": {},
      "extras": {},
-     "question": "",
+     "question": "रोज़ की मज़दूरी कितनी तय हुई थी?",
      "repeated_verbatim": false
     },
     {
@@ -31442,14 +31442,14 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "Minimum wages are fixed by each state and depend on the kind of work and skill level. India Labourline 1800-833-9020 (toll-free) can tell you the rate for your state and job. If you like, tell me what you were owed or what you need, and I will work out the sum or draft a message to your manager.",
+     "agent": "Minimum wages are fixed by each state and depend on the kind of work and skill level. India Labourline 1800-833-9020 (toll-free) can tell you the rate for your state and job. What was the agreed pay per day?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
      "action": "general_query",
      "facts": {},
      "extras": {},
-     "question": "",
+     "question": "What was the agreed pay per day?",
      "repeated_verbatim": false
     },
     {
@@ -31571,14 +31571,14 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "You can complain at your district labour office or call India Labourline 1800-833-9020 (toll-free). I can also prepare a complaint draft for you. If you like, tell me what you were owed or what you need, and I will work out the sum or draft a message to your manager.",
+     "agent": "You can complain at your district labour office or call India Labourline 1800-833-9020 (toll-free). I can also prepare a complaint draft for you. What was the agreed pay per day?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
      "action": "general_query",
      "facts": {},
      "extras": {},
-     "question": "",
+     "question": "What was the agreed pay per day?",
      "repeated_verbatim": false
     },
     {
@@ -32689,7 +32689,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। कोई एडवांस मिला था पहले?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -32699,7 +32699,7 @@
       "rate": 10000
      },
      "extras": {},
-     "question": "",
+     "question": "कोई एडवांस मिला था पहले?",
      "repeated_verbatim": false
     },
     {
@@ -32824,7 +32824,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "मैं मज़दूरी, एडवांस और मज़दूर के हक़ में मदद करता हूँ। नौकरी के दूसरे सवालों के लिए इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) सलाह दे सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "मैं मज़दूरी, एडवांस और मज़दूर के हक़ में मदद करता हूँ। नौकरी के दूसरे सवालों के लिए इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) सलाह दे सकती है। कोई एडवांस मिला था पहले?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -32834,7 +32834,7 @@
       "rate": 10000
      },
      "extras": {},
-     "question": "",
+     "question": "कोई एडवांस मिला था पहले?",
      "repeated_verbatim": false
     },
     {
@@ -33978,7 +33978,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "Minimum wages are fixed by each state and depend on the kind of work and skill level. India Labourline 1800-833-9020 (toll-free) can tell you the rate for your state and job. If you like, tell me what you were owed or what you need, and I will work out the sum or draft a message to your manager.",
+     "agent": "Minimum wages are fixed by each state and depend on the kind of work and skill level. India Labourline 1800-833-9020 (toll-free) can tell you the rate for your state and job. Did you get any advance before?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -33988,7 +33988,7 @@
       "rate": 12000
      },
      "extras": {},
-     "question": "",
+     "question": "Did you get any advance before?",
      "repeated_verbatim": false
     },
     {
@@ -34113,7 +34113,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "I help with wages, advances and labour rights. For other questions about your job, India Labourline 1800-833-9020 (toll-free) can advise you. If you like, tell me what you were owed or what you need, and I will work out the sum or draft a message to your manager.",
+     "agent": "An employer may cut wages only for reasons the law allows, such as an advance you already took. For any other cut, India Labourline 1800-833-9020 (toll-free) can help you. Did you get any advance before?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -34123,7 +34123,7 @@
       "rate": 12000
      },
      "extras": {},
-     "question": "",
+     "question": "Did you get any advance before?",
      "repeated_verbatim": false
     },
     {
@@ -35267,7 +35267,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "किमान वेतन प्रत्येक राज्य ठरवते, कामाच्या प्रकारानुसार आणि कौशल्यानुसार. इंडिया लेबरलाइन 1800-833-9020 (टोल-फ्री) तुमच्या राज्याचा आणि कामाचा दर सांगू शकते. हवं तर सांगा किती मिळायचे होते किंवा काय हवे आहे, मी हिशोब किंवा मालकाला मेसेज बनवतो.",
+     "agent": "किमान वेतन प्रत्येक राज्य ठरवते, कामाच्या प्रकारानुसार आणि कौशल्यानुसार. इंडिया लेबरलाइन 1800-833-9020 (टोल-फ्री) तुमच्या राज्याचा आणि कामाचा दर सांगू शकते. आधी काही ॲडव्हान्स मिळाला होता का?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -35277,7 +35277,7 @@
       "rate": 9000
      },
      "extras": {},
-     "question": "",
+     "question": "आधी काही ॲडव्हान्स मिळाला होता का?",
      "repeated_verbatim": false
     },
     {
@@ -35402,7 +35402,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "मालक फक्त कायद्याने दिलेल्या कारणासाठी पैसे कापू शकतो, जसे आधी घेतलेला ॲडव्हान्स. इतर कपातीसाठी इंडिया लेबरलाइन 1800-833-9020 (टोल-फ्री) मदत करू शकते. हवं तर सांगा किती मिळायचे होते किंवा काय हवे आहे, मी हिशोब किंवा मालकाला मेसेज बनवतो.",
+     "agent": "मालक फक्त कायद्याने दिलेल्या कारणासाठी पैसे कापू शकतो, जसे आधी घेतलेला ॲडव्हान्स. इतर कपातीसाठी इंडिया लेबरलाइन 1800-833-9020 (टोल-फ्री) मदत करू शकते. आधी काही ॲडव्हान्स मिळाला होता का?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -35412,7 +35412,7 @@
       "rate": 9000
      },
      "extras": {},
-     "question": "",
+     "question": "आधी काही ॲडव्हान्स मिळाला होता का?",
      "repeated_verbatim": false
     },
     {
@@ -36556,7 +36556,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "લઘુત્તમ વેતન દરેક રાજ્ય નક્કી કરે છે, કામ અને કુશળતા પ્રમાણે. ઇન્ડિયા લેબરલાઇન 1800-833-9020 (ટોલ-ફ્રી) તમારા રાજ્ય અને કામનો દર કહી શકે છે. ઈચ્છો તો કહો કેટલા મળવાના હતા અથવા શું જોઈએ છે, હું હિસાબ અથવા માલિકને મેસેજ બનાવી આપીશ.",
+     "agent": "લઘુત્તમ વેતન દરેક રાજ્ય નક્કી કરે છે, કામ અને કુશળતા પ્રમાણે. ઇન્ડિયા લેબરલાઇન 1800-833-9020 (ટોલ-ફ્રી) તમારા રાજ્ય અને કામનો દર કહી શકે છે. પહેલાં કોઈ એડવાન્સ મળ્યો હતો?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -36566,7 +36566,7 @@
       "rate": 15000
      },
      "extras": {},
-     "question": "",
+     "question": "પહેલાં કોઈ એડવાન્સ મળ્યો હતો?",
      "repeated_verbatim": false
     },
     {
@@ -36691,7 +36691,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "તમે જિલ્લા શ્રમ કચેરીમાં ફરિયાદ કરી શકો છો અથવા ઇન્ડિયા લેબરલાઇન 1800-833-9020 (ટોલ-ફ્રી) પર કૉલ કરી શકો છો. હું ફરિયાદનો મુસદ્દો પણ બનાવી શકું છું. ઈચ્છો તો કહો કેટલા મળવાના હતા અથવા શું જોઈએ છે, હું હિસાબ અથવા માલિકને મેસેજ બનાવી આપીશ.",
+     "agent": "તમે જિલ્લા શ્રમ કચેરીમાં ફરિયાદ કરી શકો છો અથવા ઇન્ડિયા લેબરલાઇન 1800-833-9020 (ટોલ-ફ્રી) પર કૉલ કરી શકો છો. હું ફરિયાદનો મુસદ્દો પણ બનાવી શકું છું. પહેલાં કોઈ એડવાન્સ મળ્યો હતો?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -36701,7 +36701,7 @@
       "rate": 15000
      },
      "extras": {},
-     "question": "",
+     "question": "પહેલાં કોઈ એડવાન્સ મળ્યો હતો?",
      "repeated_verbatim": false
     },
     {
@@ -37845,7 +37845,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। कोई एडवांस मिला था पहले?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -37855,7 +37855,7 @@
       "rate": 8000
      },
      "extras": {},
-     "question": "",
+     "question": "कोई एडवांस मिला था पहले?",
      "repeated_verbatim": false
     },
     {
@@ -37980,7 +37980,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "क़ानून के हिसाब से ओवरटाइम आम तौर पर सामान्य रेट का दुगना मिलता है। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके काम के लिए बता सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "क़ानून के हिसाब से ओवरटाइम आम तौर पर सामान्य रेट का दुगना मिलता है। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके काम के लिए बता सकती है। कोई एडवांस मिला था पहले?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -37990,7 +37990,7 @@
       "rate": 8000
      },
      "extras": {},
-     "question": "",
+     "question": "कोई एडवांस मिला था पहले?",
      "repeated_verbatim": false
     },
     {
@@ -39269,7 +39269,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "You can complain at your district labour office or call India Labourline 1800-833-9020 (toll-free). I can also prepare a complaint draft for you. If you like, tell me what you were owed or what you need, and I will work out the sum or draft a message to your manager.",
+     "agent": "You can complain at your district labour office or call India Labourline 1800-833-9020 (toll-free). I can also prepare a complaint draft for you. Did you get any advance before?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -39279,7 +39279,7 @@
       "rate": 11000
      },
      "extras": {},
-     "question": "",
+     "question": "Did you get any advance before?",
      "repeated_verbatim": false
     },
     {
@@ -40423,7 +40423,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "किमान वेतन प्रत्येक राज्य ठरवते, कामाच्या प्रकारानुसार आणि कौशल्यानुसार. इंडिया लेबरलाइन 1800-833-9020 (टोल-फ्री) तुमच्या राज्याचा आणि कामाचा दर सांगू शकते. हवं तर सांगा किती मिळायचे होते किंवा काय हवे आहे, मी हिशोब किंवा मालकाला मेसेज बनवतो.",
+     "agent": "किमान वेतन प्रत्येक राज्य ठरवते, कामाच्या प्रकारानुसार आणि कौशल्यानुसार. इंडिया लेबरलाइन 1800-833-9020 (टोल-फ्री) तुमच्या राज्याचा आणि कामाचा दर सांगू शकते. आधी काही ॲडव्हान्स मिळाला होता का?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -40433,7 +40433,7 @@
       "rate": 14000
      },
      "extras": {},
-     "question": "",
+     "question": "आधी काही ॲडव्हान्स मिळाला होता का?",
      "repeated_verbatim": false
     },
     {
@@ -40558,7 +40558,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "मालक फक्त कायद्याने दिलेल्या कारणासाठी पैसे कापू शकतो, जसे आधी घेतलेला ॲडव्हान्स. इतर कपातीसाठी इंडिया लेबरलाइन 1800-833-9020 (टोल-फ्री) मदत करू शकते. हवं तर सांगा किती मिळायचे होते किंवा काय हवे आहे, मी हिशोब किंवा मालकाला मेसेज बनवतो.",
+     "agent": "मालक फक्त कायद्याने दिलेल्या कारणासाठी पैसे कापू शकतो, जसे आधी घेतलेला ॲडव्हान्स. इतर कपातीसाठी इंडिया लेबरलाइन 1800-833-9020 (टोल-फ्री) मदत करू शकते. आधी काही ॲडव्हान्स मिळाला होता का?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -40568,7 +40568,7 @@
       "rate": 14000
      },
      "extras": {},
-     "question": "",
+     "question": "आधी काही ॲडव्हान्स मिळाला होता का?",
      "repeated_verbatim": false
     },
     {
@@ -41712,7 +41712,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "લઘુત્તમ વેતન દરેક રાજ્ય નક્કી કરે છે, કામ અને કુશળતા પ્રમાણે. ઇન્ડિયા લેબરલાઇન 1800-833-9020 (ટોલ-ફ્રી) તમારા રાજ્ય અને કામનો દર કહી શકે છે. ઈચ્છો તો કહો કેટલા મળવાના હતા અથવા શું જોઈએ છે, હું હિસાબ અથવા માલિકને મેસેજ બનાવી આપીશ.",
+     "agent": "લઘુત્તમ વેતન દરેક રાજ્ય નક્કી કરે છે, કામ અને કુશળતા પ્રમાણે. ઇન્ડિયા લેબરલાઇન 1800-833-9020 (ટોલ-ફ્રી) તમારા રાજ્ય અને કામનો દર કહી શકે છે. પહેલાં કોઈ એડવાન્સ મળ્યો હતો?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -41722,7 +41722,7 @@
       "rate": 7500
      },
      "extras": {},
-     "question": "",
+     "question": "પહેલાં કોઈ એડવાન્સ મળ્યો હતો?",
      "repeated_verbatim": false
     },
     {
@@ -41847,7 +41847,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "તમે જિલ્લા શ્રમ કચેરીમાં ફરિયાદ કરી શકો છો અથવા ઇન્ડિયા લેબરલાઇન 1800-833-9020 (ટોલ-ફ્રી) પર કૉલ કરી શકો છો. હું ફરિયાદનો મુસદ્દો પણ બનાવી શકું છું. ઈચ્છો તો કહો કેટલા મળવાના હતા અથવા શું જોઈએ છે, હું હિસાબ અથવા માલિકને મેસેજ બનાવી આપીશ.",
+     "agent": "તમે જિલ્લા શ્રમ કચેરીમાં ફરિયાદ કરી શકો છો અથવા ઇન્ડિયા લેબરલાઇન 1800-833-9020 (ટોલ-ફ્રી) પર કૉલ કરી શકો છો. હું ફરિયાદનો મુસદ્દો પણ બનાવી શકું છું. પહેલાં કોઈ એડવાન્સ મળ્યો હતો?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -41857,7 +41857,7 @@
       "rate": 7500
      },
      "extras": {},
-     "question": "",
+     "question": "પહેલાં કોઈ એડવાન્સ મળ્યો હતો?",
      "repeated_verbatim": false
     },
     {
@@ -43055,7 +43055,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। कोई एडवांस मिला था पहले?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -43065,7 +43065,7 @@
       "rate": 15000
      },
      "extras": {},
-     "question": "",
+     "question": "कोई एडवांस मिला था पहले?",
      "repeated_verbatim": false
     },
     {
@@ -43208,7 +43208,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "क़ानून के हिसाब से ओवरटाइम आम तौर पर सामान्य रेट का दुगना मिलता है। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके काम के लिए बता सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "क़ानून के हिसाब से ओवरटाइम आम तौर पर सामान्य रेट का दुगना मिलता है। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके काम के लिए बता सकती है। कोई एडवांस मिला था पहले?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -43218,7 +43218,7 @@
       "rate": 15000
      },
      "extras": {},
-     "question": "",
+     "question": "कोई एडवांस मिला था पहले?",
      "repeated_verbatim": false
     },
     {
@@ -44506,7 +44506,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "Minimum wages are fixed by each state and depend on the kind of work and skill level. India Labourline 1800-833-9020 (toll-free) can tell you the rate for your state and job. If you like, tell me what you were owed or what you need, and I will work out the sum or draft a message to your manager.",
+     "agent": "Minimum wages are fixed by each state and depend on the kind of work and skill level. India Labourline 1800-833-9020 (toll-free) can tell you the rate for your state and job. Did you get any advance before?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -44516,7 +44516,7 @@
       "rate": 10000
      },
      "extras": {},
-     "question": "",
+     "question": "Did you get any advance before?",
      "repeated_verbatim": false
     },
     {
@@ -44659,7 +44659,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "You can complain at your district labour office or call India Labourline 1800-833-9020 (toll-free). I can also prepare a complaint draft for you. If you like, tell me what you were owed or what you need, and I will work out the sum or draft a message to your manager.",
+     "agent": "You can complain at your district labour office or call India Labourline 1800-833-9020 (toll-free). I can also prepare a complaint draft for you. Did you get any advance before?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -44669,7 +44669,7 @@
       "rate": 10000
      },
      "extras": {},
-     "question": "",
+     "question": "Did you get any advance before?",
      "repeated_verbatim": false
     },
     {
@@ -45957,7 +45957,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। कोई एडवांस मिला था पहले?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -45967,7 +45967,7 @@
       "rate": 12000
      },
      "extras": {},
-     "question": "",
+     "question": "कोई एडवांस मिला था पहले?",
      "repeated_verbatim": false
     },
     {
@@ -46110,7 +46110,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "मैं मज़दूरी, एडवांस और मज़दूर के हक़ में मदद करता हूँ। नौकरी के दूसरे सवालों के लिए इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) सलाह दे सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "मैं मज़दूरी, एडवांस और मज़दूर के हक़ में मदद करता हूँ। नौकरी के दूसरे सवालों के लिए इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) सलाह दे सकती है। कोई एडवांस मिला था पहले?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -46120,7 +46120,7 @@
       "rate": 12000
      },
      "extras": {},
-     "question": "",
+     "question": "कोई एडवांस मिला था पहले?",
      "repeated_verbatim": false
     },
     {
@@ -47408,7 +47408,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "Minimum wages are fixed by each state and depend on the kind of work and skill level. India Labourline 1800-833-9020 (toll-free) can tell you the rate for your state and job. If you like, tell me what you were owed or what you need, and I will work out the sum or draft a message to your manager.",
+     "agent": "Minimum wages are fixed by each state and depend on the kind of work and skill level. India Labourline 1800-833-9020 (toll-free) can tell you the rate for your state and job. Did you get any advance before?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -47418,7 +47418,7 @@
       "rate": 9000
      },
      "extras": {},
-     "question": "",
+     "question": "Did you get any advance before?",
      "repeated_verbatim": false
     },
     {
@@ -47561,7 +47561,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "I help with wages, advances and labour rights. For other questions about your job, India Labourline 1800-833-9020 (toll-free) can advise you. If you like, tell me what you were owed or what you need, and I will work out the sum or draft a message to your manager.",
+     "agent": "An employer may cut wages only for reasons the law allows, such as an advance you already took. For any other cut, India Labourline 1800-833-9020 (toll-free) can help you. Did you get any advance before?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -47571,7 +47571,7 @@
       "rate": 9000
      },
      "extras": {},
-     "question": "",
+     "question": "Did you get any advance before?",
      "repeated_verbatim": false
     },
     {
@@ -48859,7 +48859,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। कोई एडवांस मिला था पहले?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -48869,7 +48869,7 @@
       "rate": 13000
      },
      "extras": {},
-     "question": "",
+     "question": "कोई एडवांस मिला था पहले?",
      "repeated_verbatim": false
     },
     {
@@ -49012,7 +49012,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "मालिक सिर्फ़ क़ानून में दी गई वजह से पैसे काट सकता है, जैसे पहले लिया एडवांस। किसी और कटौती के लिए इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) मदद कर सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "मालिक सिर्फ़ क़ानून में दी गई वजह से पैसे काट सकता है, जैसे पहले लिया एडवांस। किसी और कटौती के लिए इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) मदद कर सकती है। कोई एडवांस मिला था पहले?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -49022,7 +49022,7 @@
       "rate": 13000
      },
      "extras": {},
-     "question": "",
+     "question": "कोई एडवांस मिला था पहले?",
      "repeated_verbatim": false
     },
     {
@@ -50310,7 +50310,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "Minimum wages are fixed by each state and depend on the kind of work and skill level. India Labourline 1800-833-9020 (toll-free) can tell you the rate for your state and job. If you like, tell me what you were owed or what you need, and I will work out the sum or draft a message to your manager.",
+     "agent": "Minimum wages are fixed by each state and depend on the kind of work and skill level. India Labourline 1800-833-9020 (toll-free) can tell you the rate for your state and job. Did you get any advance before?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -50320,7 +50320,7 @@
       "rate": 8000
      },
      "extras": {},
-     "question": "",
+     "question": "Did you get any advance before?",
      "repeated_verbatim": false
     },
     {
@@ -50463,7 +50463,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "You can complain at your district labour office or call India Labourline 1800-833-9020 (toll-free). I can also prepare a complaint draft for you. If you like, tell me what you were owed or what you need, and I will work out the sum or draft a message to your manager.",
+     "agent": "You can complain at your district labour office or call India Labourline 1800-833-9020 (toll-free). I can also prepare a complaint draft for you. Did you get any advance before?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -50473,7 +50473,7 @@
       "rate": 8000
      },
      "extras": {},
-     "question": "",
+     "question": "Did you get any advance before?",
      "repeated_verbatim": false
     },
     {
@@ -51761,7 +51761,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। कोई एडवांस मिला था पहले?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -51771,7 +51771,7 @@
       "rate": 11000
      },
      "extras": {},
-     "question": "",
+     "question": "कोई एडवांस मिला था पहले?",
      "repeated_verbatim": false
     },
     {
@@ -51914,7 +51914,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "क़ानून के हिसाब से ओवरटाइम आम तौर पर सामान्य रेट का दुगना मिलता है। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके काम के लिए बता सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "क़ानून के हिसाब से ओवरटाइम आम तौर पर सामान्य रेट का दुगना मिलता है। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके काम के लिए बता सकती है। कोई एडवांस मिला था पहले?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -51924,7 +51924,7 @@
       "rate": 11000
      },
      "extras": {},
-     "question": "",
+     "question": "कोई एडवांस मिला था पहले?",
      "repeated_verbatim": false
     },
     {
@@ -53365,7 +53365,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "You can complain at your district labour office or call India Labourline 1800-833-9020 (toll-free). I can also prepare a complaint draft for you. If you like, tell me what you were owed or what you need, and I will work out the sum or draft a message to your manager.",
+     "agent": "You can complain at your district labour office or call India Labourline 1800-833-9020 (toll-free). I can also prepare a complaint draft for you. Did you get any advance before?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -53375,7 +53375,7 @@
       "rate": 16000
      },
      "extras": {},
-     "question": "",
+     "question": "Did you get any advance before?",
      "repeated_verbatim": false
     },
     {
@@ -54663,7 +54663,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। कोई एडवांस मिला था पहले?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -54673,7 +54673,7 @@
       "rate": 12000
      },
      "extras": {},
-     "question": "",
+     "question": "कोई एडवांस मिला था पहले?",
      "repeated_verbatim": false
     },
     {
@@ -54816,7 +54816,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "मालिक सिर्फ़ क़ानून में दी गई वजह से पैसे काट सकता है, जैसे पहले लिया एडवांस। किसी और कटौती के लिए इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) मदद कर सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "मालिक सिर्फ़ क़ानून में दी गई वजह से पैसे काट सकता है, जैसे पहले लिया एडवांस। किसी और कटौती के लिए इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) मदद कर सकती है। कोई एडवांस मिला था पहले?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -54826,7 +54826,7 @@
       "rate": 12000
      },
      "extras": {},
-     "question": "",
+     "question": "कोई एडवांस मिला था पहले?",
      "repeated_verbatim": false
     },
     {
@@ -56114,7 +56114,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "Minimum wages are fixed by each state and depend on the kind of work and skill level. India Labourline 1800-833-9020 (toll-free) can tell you the rate for your state and job. If you like, tell me what you were owed or what you need, and I will work out the sum or draft a message to your manager.",
+     "agent": "Minimum wages are fixed by each state and depend on the kind of work and skill level. India Labourline 1800-833-9020 (toll-free) can tell you the rate for your state and job. Did you get any advance before?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -56124,7 +56124,7 @@
       "rate": 15000
      },
      "extras": {},
-     "question": "",
+     "question": "Did you get any advance before?",
      "repeated_verbatim": false
     },
     {
@@ -56267,7 +56267,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "You can complain at your district labour office or call India Labourline 1800-833-9020 (toll-free). I can also prepare a complaint draft for you. If you like, tell me what you were owed or what you need, and I will work out the sum or draft a message to your manager.",
+     "agent": "You can complain at your district labour office or call India Labourline 1800-833-9020 (toll-free). I can also prepare a complaint draft for you. Did you get any advance before?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -56277,7 +56277,7 @@
       "rate": 15000
      },
      "extras": {},
-     "question": "",
+     "question": "Did you get any advance before?",
      "repeated_verbatim": false
     },
     {
@@ -57565,7 +57565,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। कोई एडवांस मिला था पहले?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -57575,7 +57575,7 @@
       "rate": 13000
      },
      "extras": {},
-     "question": "",
+     "question": "कोई एडवांस मिला था पहले?",
      "repeated_verbatim": false
     },
     {
@@ -57718,7 +57718,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "क़ानून के हिसाब से ओवरटाइम आम तौर पर सामान्य रेट का दुगना मिलता है। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके काम के लिए बता सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "क़ानून के हिसाब से ओवरटाइम आम तौर पर सामान्य रेट का दुगना मिलता है। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके काम के लिए बता सकती है। कोई एडवांस मिला था पहले?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -57728,7 +57728,7 @@
       "rate": 13000
      },
      "extras": {},
-     "question": "",
+     "question": "कोई एडवांस मिला था पहले?",
      "repeated_verbatim": false
     },
     {
@@ -59016,7 +59016,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "Minimum wages are fixed by each state and depend on the kind of work and skill level. India Labourline 1800-833-9020 (toll-free) can tell you the rate for your state and job. If you like, tell me what you were owed or what you need, and I will work out the sum or draft a message to your manager.",
+     "agent": "Minimum wages are fixed by each state and depend on the kind of work and skill level. India Labourline 1800-833-9020 (toll-free) can tell you the rate for your state and job. Did you get any advance before?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -59026,7 +59026,7 @@
       "rate": 9000
      },
      "extras": {},
-     "question": "",
+     "question": "Did you get any advance before?",
      "repeated_verbatim": false
     },
     {
@@ -59169,7 +59169,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "You can complain at your district labour office or call India Labourline 1800-833-9020 (toll-free). I can also prepare a complaint draft for you. If you like, tell me what you were owed or what you need, and I will work out the sum or draft a message to your manager.",
+     "agent": "You can complain at your district labour office or call India Labourline 1800-833-9020 (toll-free). I can also prepare a complaint draft for you. Did you get any advance before?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -59179,7 +59179,7 @@
       "rate": 9000
      },
      "extras": {},
-     "question": "",
+     "question": "Did you get any advance before?",
      "repeated_verbatim": false
     },
     {
@@ -60467,7 +60467,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। कोई एडवांस मिला था पहले?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -60477,7 +60477,7 @@
       "rate": 10000
      },
      "extras": {},
-     "question": "",
+     "question": "कोई एडवांस मिला था पहले?",
      "repeated_verbatim": false
     },
     {
@@ -60620,7 +60620,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "मैं मज़दूरी, एडवांस और मज़दूर के हक़ में मदद करता हूँ। नौकरी के दूसरे सवालों के लिए इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) सलाह दे सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "मैं मज़दूरी, एडवांस और मज़दूर के हक़ में मदद करता हूँ। नौकरी के दूसरे सवालों के लिए इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) सलाह दे सकती है। कोई एडवांस मिला था पहले?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -60630,7 +60630,7 @@
       "rate": 10000
      },
      "extras": {},
-     "question": "",
+     "question": "कोई एडवांस मिला था पहले?",
      "repeated_verbatim": false
     },
     {
@@ -61918,7 +61918,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "Minimum wages are fixed by each state and depend on the kind of work and skill level. India Labourline 1800-833-9020 (toll-free) can tell you the rate for your state and job. If you like, tell me what you were owed or what you need, and I will work out the sum or draft a message to your manager.",
+     "agent": "Minimum wages are fixed by each state and depend on the kind of work and skill level. India Labourline 1800-833-9020 (toll-free) can tell you the rate for your state and job. Did you get any advance before?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -61928,7 +61928,7 @@
       "rate": 14000
      },
      "extras": {},
-     "question": "",
+     "question": "Did you get any advance before?",
      "repeated_verbatim": false
     },
     {
@@ -62071,7 +62071,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "I help with wages, advances and labour rights. For other questions about your job, India Labourline 1800-833-9020 (toll-free) can advise you. If you like, tell me what you were owed or what you need, and I will work out the sum or draft a message to your manager.",
+     "agent": "An employer may cut wages only for reasons the law allows, such as an advance you already took. For any other cut, India Labourline 1800-833-9020 (toll-free) can help you. Did you get any advance before?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -62081,7 +62081,7 @@
       "rate": 14000
      },
      "extras": {},
-     "question": "",
+     "question": "Did you get any advance before?",
      "repeated_verbatim": false
     },
     {
@@ -71074,7 +71074,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "Minimum wages are fixed by each state and depend on the kind of work and skill level. India Labourline 1800-833-9020 (toll-free) can tell you the rate for your state and job. If you like, tell me what you were owed or what you need, and I will work out the sum or draft a message to your manager.",
+     "agent": "Minimum wages are fixed by each state and depend on the kind of work and skill level. India Labourline 1800-833-9020 (toll-free) can tell you the rate for your state and job. Did you get any advance before?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -71084,7 +71084,7 @@
       "rate": 10000
      },
      "extras": {},
-     "question": "",
+     "question": "Did you get any advance before?",
      "repeated_verbatim": false
     },
     {
@@ -71238,7 +71238,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "I help with wages, advances and labour rights. For other questions about your job, India Labourline 1800-833-9020 (toll-free) can advise you. If you like, tell me what you were owed or what you need, and I will work out the sum or draft a message to your manager.",
+     "agent": "I help with wages, advances and labour rights. For other questions about your job, India Labourline 1800-833-9020 (toll-free) can advise you. Did you get any advance before?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -71248,7 +71248,7 @@
       "rate": 10000
      },
      "extras": {},
-     "question": "",
+     "question": "Did you get any advance before?",
      "repeated_verbatim": false
     },
     {
@@ -72624,7 +72624,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "Minimum wages are fixed by each state and depend on the kind of work and skill level. India Labourline 1800-833-9020 (toll-free) can tell you the rate for your state and job. If you like, tell me what you were owed or what you need, and I will work out the sum or draft a message to your manager.",
+     "agent": "Minimum wages are fixed by each state and depend on the kind of work and skill level. India Labourline 1800-833-9020 (toll-free) can tell you the rate for your state and job. Did you get any advance before?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -72634,7 +72634,7 @@
       "rate": 10000
      },
      "extras": {},
-     "question": "",
+     "question": "Did you get any advance before?",
      "repeated_verbatim": false
     },
     {
@@ -72788,7 +72788,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "I help with wages, advances and labour rights. For other questions about your job, India Labourline 1800-833-9020 (toll-free) can advise you. If you like, tell me what you were owed or what you need, and I will work out the sum or draft a message to your manager.",
+     "agent": "An employer may cut wages only for reasons the law allows, such as an advance you already took. For any other cut, India Labourline 1800-833-9020 (toll-free) can help you. Did you get any advance before?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -72798,7 +72798,7 @@
       "rate": 10000
      },
      "extras": {},
-     "question": "",
+     "question": "Did you get any advance before?",
      "repeated_verbatim": false
     },
     {
@@ -74174,7 +74174,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "Minimum wages are fixed by each state and depend on the kind of work and skill level. India Labourline 1800-833-9020 (toll-free) can tell you the rate for your state and job. If you like, tell me what you were owed or what you need, and I will work out the sum or draft a message to your manager.",
+     "agent": "Minimum wages are fixed by each state and depend on the kind of work and skill level. India Labourline 1800-833-9020 (toll-free) can tell you the rate for your state and job. Did you get any advance before?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -74184,7 +74184,7 @@
       "rate": 12000
      },
      "extras": {},
-     "question": "",
+     "question": "Did you get any advance before?",
      "repeated_verbatim": false
     },
     {
@@ -74338,7 +74338,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "An employer may cut wages only for reasons the law allows, such as an advance you already took. For any other cut, India Labourline 1800-833-9020 (toll-free) can help you. If you like, tell me what you were owed or what you need, and I will work out the sum or draft a message to your manager.",
+     "agent": "An employer may cut wages only for reasons the law allows, such as an advance you already took. For any other cut, India Labourline 1800-833-9020 (toll-free) can help you. Did you get any advance before?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -74348,7 +74348,7 @@
       "rate": 12000
      },
      "extras": {},
-     "question": "",
+     "question": "Did you get any advance before?",
      "repeated_verbatim": false
     },
     {
@@ -75724,7 +75724,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "Minimum wages are fixed by each state and depend on the kind of work and skill level. India Labourline 1800-833-9020 (toll-free) can tell you the rate for your state and job. If you like, tell me what you were owed or what you need, and I will work out the sum or draft a message to your manager.",
+     "agent": "Minimum wages are fixed by each state and depend on the kind of work and skill level. India Labourline 1800-833-9020 (toll-free) can tell you the rate for your state and job. Did you get any advance before?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -75734,7 +75734,7 @@
       "rate": 9000
      },
      "extras": {},
-     "question": "",
+     "question": "Did you get any advance before?",
      "repeated_verbatim": false
     },
     {
@@ -75888,7 +75888,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "You can complain at your district labour office or call India Labourline 1800-833-9020 (toll-free). I can also prepare a complaint draft for you. If you like, tell me what you were owed or what you need, and I will work out the sum or draft a message to your manager.",
+     "agent": "You can complain at your district labour office or call India Labourline 1800-833-9020 (toll-free). I can also prepare a complaint draft for you. Did you get any advance before?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -75898,7 +75898,7 @@
       "rate": 9000
      },
      "extras": {},
-     "question": "",
+     "question": "Did you get any advance before?",
      "repeated_verbatim": false
     },
     {
@@ -77274,7 +77274,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "Minimum wages are fixed by each state and depend on the kind of work and skill level. India Labourline 1800-833-9020 (toll-free) can tell you the rate for your state and job. If you like, tell me what you were owed or what you need, and I will work out the sum or draft a message to your manager.",
+     "agent": "Minimum wages are fixed by each state and depend on the kind of work and skill level. India Labourline 1800-833-9020 (toll-free) can tell you the rate for your state and job. Did you get any advance before?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -77284,7 +77284,7 @@
       "rate": 11000
      },
      "extras": {},
-     "question": "",
+     "question": "Did you get any advance before?",
      "repeated_verbatim": false
     },
     {
@@ -77438,7 +77438,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "Under Indian labour law overtime is usually paid at twice the normal rate. India Labourline 1800-833-9020 (toll-free) can confirm what applies to your job. If you like, tell me what you were owed or what you need, and I will work out the sum or draft a message to your manager.",
+     "agent": "Under Indian labour law overtime is usually paid at twice the normal rate. India Labourline 1800-833-9020 (toll-free) can confirm what applies to your job. Did you get any advance before?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -77448,7 +77448,7 @@
       "rate": 11000
      },
      "extras": {},
-     "question": "",
+     "question": "Did you get any advance before?",
      "repeated_verbatim": false
     },
     {
@@ -78988,7 +78988,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "You can complain at your district labour office or call India Labourline 1800-833-9020 (toll-free). I can also prepare a complaint draft for you. If you like, tell me what you were owed or what you need, and I will work out the sum or draft a message to your manager.",
+     "agent": "You can complain at your district labour office or call India Labourline 1800-833-9020 (toll-free). I can also prepare a complaint draft for you. Did you get any advance before?",
      "source": "rules",
      "voice": null,
      "state": "ASK_ADVANCE",
@@ -78998,7 +78998,7 @@
       "rate": 8000
      },
      "extras": {},
-     "question": "",
+     "question": "Did you get any advance before?",
      "repeated_verbatim": false
     },
     {
@@ -80388,7 +80388,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। रोज़ की मज़दूरी कितनी तय हुई थी?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -80397,7 +80397,7 @@
       "days": 6
      },
      "extras": {},
-     "question": "",
+     "question": "रोज़ की मज़दूरी कितनी तय हुई थी?",
      "repeated_verbatim": false
     },
     {
@@ -80557,7 +80557,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "मालिक सिर्फ़ क़ानून में दी गई वजह से पैसे काट सकता है, जैसे पहले लिया एडवांस। किसी और कटौती के लिए इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) मदद कर सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "मालिक सिर्फ़ क़ानून में दी गई वजह से पैसे काट सकता है, जैसे पहले लिया एडवांस। किसी और कटौती के लिए इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) मदद कर सकती है। रोज़ की मज़दूरी कितनी तय हुई थी?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -80566,7 +80566,7 @@
       "days": 6
      },
      "extras": {},
-     "question": "",
+     "question": "रोज़ की मज़दूरी कितनी तय हुई थी?",
      "repeated_verbatim": false
     },
     {
@@ -81926,7 +81926,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। रोज़ की मज़दूरी कितनी तय हुई थी?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -81935,7 +81935,7 @@
       "days": 6
      },
      "extras": {},
-     "question": "",
+     "question": "रोज़ की मज़दूरी कितनी तय हुई थी?",
      "repeated_verbatim": false
     },
     {
@@ -82077,7 +82077,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "आप ज़िला लेबर ऑफ़िस में शिकायत कर सकते हैं या इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) पर कॉल कर सकते हैं। मैं शिकायत का मसौदा भी बना सकता हूँ। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "आप ज़िला लेबर ऑफ़िस में शिकायत कर सकते हैं या इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) पर कॉल कर सकते हैं। मैं शिकायत का मसौदा भी बना सकता हूँ। रोज़ की मज़दूरी कितनी तय हुई थी?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -82086,7 +82086,7 @@
       "days": 6
      },
      "extras": {},
-     "question": "",
+     "question": "रोज़ की मज़दूरी कितनी तय हुई थी?",
      "repeated_verbatim": false
     },
     {
@@ -83410,7 +83410,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। रोज़ की मज़दूरी कितनी तय हुई थी?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -83419,7 +83419,7 @@
       "days": 10
      },
      "extras": {},
-     "question": "",
+     "question": "रोज़ की मज़दूरी कितनी तय हुई थी?",
      "repeated_verbatim": false
     },
     {
@@ -83579,7 +83579,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "क़ानून के हिसाब से ओवरटाइम आम तौर पर सामान्य रेट का दुगना मिलता है। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके काम के लिए बता सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "क़ानून के हिसाब से ओवरटाइम आम तौर पर सामान्य रेट का दुगना मिलता है। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके काम के लिए बता सकती है। रोज़ की मज़दूरी कितनी तय हुई थी?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -83588,7 +83588,7 @@
       "days": 10
      },
      "extras": {},
-     "question": "",
+     "question": "रोज़ की मज़दूरी कितनी तय हुई थी?",
      "repeated_verbatim": false
     },
     {
@@ -84948,7 +84948,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। रोज़ की मज़दूरी कितनी तय हुई थी?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -84957,7 +84957,7 @@
       "days": 8
      },
      "extras": {},
-     "question": "",
+     "question": "रोज़ की मज़दूरी कितनी तय हुई थी?",
      "repeated_verbatim": false
     },
     {
@@ -85099,7 +85099,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "आप ज़िला लेबर ऑफ़िस में शिकायत कर सकते हैं या इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) पर कॉल कर सकते हैं। मैं शिकायत का मसौदा भी बना सकता हूँ। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "आप ज़िला लेबर ऑफ़िस में शिकायत कर सकते हैं या इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) पर कॉल कर सकते हैं। मैं शिकायत का मसौदा भी बना सकता हूँ। रोज़ की मज़दूरी कितनी तय हुई थी?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -85108,7 +85108,7 @@
       "days": 8
      },
      "extras": {},
-     "question": "",
+     "question": "रोज़ की मज़दूरी कितनी तय हुई थी?",
      "repeated_verbatim": false
     },
     {
@@ -86432,7 +86432,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। रोज़ की मज़दूरी कितनी तय हुई थी?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -86441,7 +86441,7 @@
       "days": 5
      },
      "extras": {},
-     "question": "",
+     "question": "रोज़ की मज़दूरी कितनी तय हुई थी?",
      "repeated_verbatim": false
     },
     {
@@ -86601,7 +86601,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "मैं मज़दूरी, एडवांस और मज़दूर के हक़ में मदद करता हूँ। नौकरी के दूसरे सवालों के लिए इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) सलाह दे सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "मैं मज़दूरी, एडवांस और मज़दूर के हक़ में मदद करता हूँ। नौकरी के दूसरे सवालों के लिए इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) सलाह दे सकती है। रोज़ की मज़दूरी कितनी तय हुई थी?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -86610,7 +86610,7 @@
       "days": 5
      },
      "extras": {},
-     "question": "",
+     "question": "रोज़ की मज़दूरी कितनी तय हुई थी?",
      "repeated_verbatim": false
     },
     {
@@ -87970,7 +87970,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। रोज़ की मज़दूरी कितनी तय हुई थी?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -87979,7 +87979,7 @@
       "days": 7
      },
      "extras": {},
-     "question": "",
+     "question": "रोज़ की मज़दूरी कितनी तय हुई थी?",
      "repeated_verbatim": false
     },
     {
@@ -88121,7 +88121,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "मैं मज़दूरी, एडवांस और मज़दूर के हक़ में मदद करता हूँ। नौकरी के दूसरे सवालों के लिए इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) सलाह दे सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "मालिक सिर्फ़ क़ानून में दी गई वजह से पैसे काट सकता है, जैसे पहले लिया एडवांस। किसी और कटौती के लिए इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) मदद कर सकती है। रोज़ की मज़दूरी कितनी तय हुई थी?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -88130,7 +88130,7 @@
       "days": 7
      },
      "extras": {},
-     "question": "",
+     "question": "रोज़ की मज़दूरी कितनी तय हुई थी?",
      "repeated_verbatim": false
     },
     {
@@ -89454,7 +89454,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। रोज़ की मज़दूरी कितनी तय हुई थी?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -89463,7 +89463,7 @@
       "days": 9
      },
      "extras": {},
-     "question": "",
+     "question": "रोज़ की मज़दूरी कितनी तय हुई थी?",
      "repeated_verbatim": false
     },
     {
@@ -89623,7 +89623,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "मालिक सिर्फ़ क़ानून में दी गई वजह से पैसे काट सकता है, जैसे पहले लिया एडवांस। किसी और कटौती के लिए इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) मदद कर सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "मालिक सिर्फ़ क़ानून में दी गई वजह से पैसे काट सकता है, जैसे पहले लिया एडवांस। किसी और कटौती के लिए इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) मदद कर सकती है। रोज़ की मज़दूरी कितनी तय हुई थी?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -89632,7 +89632,7 @@
       "days": 9
      },
      "extras": {},
-     "question": "",
+     "question": "रोज़ की मज़दूरी कितनी तय हुई थी?",
      "repeated_verbatim": false
     },
     {
@@ -90992,7 +90992,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। रोज़ की मज़दूरी कितनी तय हुई थी?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -91001,7 +91001,7 @@
       "days": 4
      },
      "extras": {},
-     "question": "",
+     "question": "रोज़ की मज़दूरी कितनी तय हुई थी?",
      "repeated_verbatim": false
     },
     {
@@ -91143,7 +91143,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "आप ज़िला लेबर ऑफ़िस में शिकायत कर सकते हैं या इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) पर कॉल कर सकते हैं। मैं शिकायत का मसौदा भी बना सकता हूँ। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "आप ज़िला लेबर ऑफ़िस में शिकायत कर सकते हैं या इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) पर कॉल कर सकते हैं। मैं शिकायत का मसौदा भी बना सकता हूँ। रोज़ की मज़दूरी कितनी तय हुई थी?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -91152,7 +91152,7 @@
       "days": 4
      },
      "extras": {},
-     "question": "",
+     "question": "रोज़ की मज़दूरी कितनी तय हुई थी?",
      "repeated_verbatim": false
     },
     {
@@ -92473,7 +92473,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। रोज़ की मज़दूरी कितनी तय हुई थी?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -92482,7 +92482,7 @@
       "days": 6
      },
      "extras": {},
-     "question": "",
+     "question": "रोज़ की मज़दूरी कितनी तय हुई थी?",
      "repeated_verbatim": false
     },
     {
@@ -92641,7 +92641,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "क़ानून के हिसाब से ओवरटाइम आम तौर पर सामान्य रेट का दुगना मिलता है। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके काम के लिए बता सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "क़ानून के हिसाब से ओवरटाइम आम तौर पर सामान्य रेट का दुगना मिलता है। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके काम के लिए बता सकती है। रोज़ की मज़दूरी कितनी तय हुई थी?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -92650,7 +92650,7 @@
       "days": 6
      },
      "extras": {},
-     "question": "",
+     "question": "रोज़ की मज़दूरी कितनी तय हुई थी?",
      "repeated_verbatim": false
     },
     {
@@ -94228,7 +94228,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "आप ज़िला लेबर ऑफ़िस में शिकायत कर सकते हैं या इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) पर कॉल कर सकते हैं। मैं शिकायत का मसौदा भी बना सकता हूँ। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "आप ज़िला लेबर ऑफ़िस में शिकायत कर सकते हैं या इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) पर कॉल कर सकते हैं। मैं शिकायत का मसौदा भी बना सकता हूँ। रोज़ की मज़दूरी कितनी तय हुई थी?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -94237,7 +94237,7 @@
       "days": 8
      },
      "extras": {},
-     "question": "",
+     "question": "रोज़ की मज़दूरी कितनी तय हुई थी?",
      "repeated_verbatim": false
     },
     {
@@ -95648,7 +95648,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। रोज़ की मज़दूरी कितनी तय हुई थी?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -95657,7 +95657,7 @@
       "days": 10
      },
      "extras": {},
-     "question": "",
+     "question": "रोज़ की मज़दूरी कितनी तय हुई थी?",
      "repeated_verbatim": false
     },
     {
@@ -95816,7 +95816,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "मालिक सिर्फ़ क़ानून में दी गई वजह से पैसे काट सकता है, जैसे पहले लिया एडवांस। किसी और कटौती के लिए इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) मदद कर सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "मालिक सिर्फ़ क़ानून में दी गई वजह से पैसे काट सकता है, जैसे पहले लिया एडवांस। किसी और कटौती के लिए इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) मदद कर सकती है। रोज़ की मज़दूरी कितनी तय हुई थी?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -95825,7 +95825,7 @@
       "days": 10
      },
      "extras": {},
-     "question": "",
+     "question": "रोज़ की मज़दूरी कितनी तय हुई थी?",
      "repeated_verbatim": false
     },
     {
@@ -97234,7 +97234,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। रोज़ की मज़दूरी कितनी तय हुई थी?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -97243,7 +97243,7 @@
       "days": 5
      },
      "extras": {},
-     "question": "",
+     "question": "रोज़ की मज़दूरी कितनी तय हुई थी?",
      "repeated_verbatim": false
     },
     {
@@ -97403,7 +97403,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "आप ज़िला लेबर ऑफ़िस में शिकायत कर सकते हैं या इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) पर कॉल कर सकते हैं। मैं शिकायत का मसौदा भी बना सकता हूँ। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "आप ज़िला लेबर ऑफ़िस में शिकायत कर सकते हैं या इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) पर कॉल कर सकते हैं। मैं शिकायत का मसौदा भी बना सकता हूँ। रोज़ की मज़दूरी कितनी तय हुई थी?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -97412,7 +97412,7 @@
       "days": 5
      },
      "extras": {},
-     "question": "",
+     "question": "रोज़ की मज़दूरी कितनी तय हुई थी?",
      "repeated_verbatim": false
     },
     {
@@ -98823,7 +98823,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। रोज़ की मज़दूरी कितनी तय हुई थी?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -98832,7 +98832,7 @@
       "days": 7
      },
      "extras": {},
-     "question": "",
+     "question": "रोज़ की मज़दूरी कितनी तय हुई थी?",
      "repeated_verbatim": false
     },
     {
@@ -98991,7 +98991,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "क़ानून के हिसाब से ओवरटाइम आम तौर पर सामान्य रेट का दुगना मिलता है। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके काम के लिए बता सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "क़ानून के हिसाब से ओवरटाइम आम तौर पर सामान्य रेट का दुगना मिलता है। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके काम के लिए बता सकती है। रोज़ की मज़दूरी कितनी तय हुई थी?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -99000,7 +99000,7 @@
       "days": 7
      },
      "extras": {},
-     "question": "",
+     "question": "रोज़ की मज़दूरी कितनी तय हुई थी?",
      "repeated_verbatim": false
     },
     {
@@ -100409,7 +100409,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। रोज़ की मज़दूरी कितनी तय हुई थी?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -100418,7 +100418,7 @@
       "days": 4
      },
      "extras": {},
-     "question": "",
+     "question": "रोज़ की मज़दूरी कितनी तय हुई थी?",
      "repeated_verbatim": false
     },
     {
@@ -100578,7 +100578,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "आप ज़िला लेबर ऑफ़िस में शिकायत कर सकते हैं या इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) पर कॉल कर सकते हैं। मैं शिकायत का मसौदा भी बना सकता हूँ। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "आप ज़िला लेबर ऑफ़िस में शिकायत कर सकते हैं या इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) पर कॉल कर सकते हैं। मैं शिकायत का मसौदा भी बना सकता हूँ। रोज़ की मज़दूरी कितनी तय हुई थी?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -100587,7 +100587,7 @@
       "days": 4
      },
      "extras": {},
-     "question": "",
+     "question": "रोज़ की मज़दूरी कितनी तय हुई थी?",
      "repeated_verbatim": false
     },
     {
@@ -101998,7 +101998,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। रोज़ की मज़दूरी कितनी तय हुई थी?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -102007,7 +102007,7 @@
       "days": 12
      },
      "extras": {},
-     "question": "",
+     "question": "रोज़ की मज़दूरी कितनी तय हुई थी?",
      "repeated_verbatim": false
     },
     {
@@ -102166,7 +102166,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "मैं मज़दूरी, एडवांस और मज़दूर के हक़ में मदद करता हूँ। नौकरी के दूसरे सवालों के लिए इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) सलाह दे सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "मैं मज़दूरी, एडवांस और मज़दूर के हक़ में मदद करता हूँ। नौकरी के दूसरे सवालों के लिए इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) सलाह दे सकती है। रोज़ की मज़दूरी कितनी तय हुई थी?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -102175,7 +102175,7 @@
       "days": 12
      },
      "extras": {},
-     "question": "",
+     "question": "रोज़ की मज़दूरी कितनी तय हुई थी?",
      "repeated_verbatim": false
     },
     {
@@ -103584,7 +103584,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। रोज़ की मज़दूरी कितनी तय हुई थी?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -103593,7 +103593,7 @@
       "days": 9
      },
      "extras": {},
-     "question": "",
+     "question": "रोज़ की मज़दूरी कितनी तय हुई थी?",
      "repeated_verbatim": false
     },
     {
@@ -103753,7 +103753,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "मैं मज़दूरी, एडवांस और मज़दूर के हक़ में मदद करता हूँ। नौकरी के दूसरे सवालों के लिए इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) सलाह दे सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "मालिक सिर्फ़ क़ानून में दी गई वजह से पैसे काट सकता है, जैसे पहले लिया एडवांस। किसी और कटौती के लिए इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) मदद कर सकती है। रोज़ की मज़दूरी कितनी तय हुई थी?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -103762,7 +103762,7 @@
       "days": 9
      },
      "extras": {},
-     "question": "",
+     "question": "रोज़ की मज़दूरी कितनी तय हुई थी?",
      "repeated_verbatim": false
     },
     {
@@ -113177,7 +113177,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "I help with wages, advances and labour rights. For other questions about your job, India Labourline 1800-833-9020 (toll-free) can advise you. If you like, tell me what you were owed or what you need, and I will work out the sum or draft a message to your manager.",
+     "agent": "An employer may cut wages only for reasons the law allows, such as an advance you already took. For any other cut, India Labourline 1800-833-9020 (toll-free) can help you. If you like, tell me what you were owed or what you need, and I will work out the sum or draft a message to your manager.",
      "source": "rules",
      "voice": null,
      "state": "START",
@@ -121412,7 +121412,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है। रोज़ की मज़दूरी कितनी तय हुई थी?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -121421,7 +121421,7 @@
       "days": 6
      },
      "extras": {},
-     "question": "",
+     "question": "रोज़ की मज़दूरी कितनी तय हुई थी?",
      "repeated_verbatim": false
     },
     {
@@ -121563,7 +121563,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "मैं मज़दूरी, एडवांस और मज़दूर के हक़ में मदद करता हूँ। नौकरी के दूसरे सवालों के लिए इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) सलाह दे सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "मैं मज़दूरी, एडवांस और मज़दूर के हक़ में मदद करता हूँ। नौकरी के दूसरे सवालों के लिए इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) सलाह दे सकती है। रोज़ की मज़दूरी कितनी तय हुई थी?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -121572,7 +121572,7 @@
       "days": 6
      },
      "extras": {},
-     "question": "",
+     "question": "रोज़ की मज़दूरी कितनी तय हुई थी?",
      "repeated_verbatim": false
     },
     {
@@ -122842,7 +122842,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "Minimum wages are fixed by each state and depend on the kind of work and skill level. India Labourline 1800-833-9020 (toll-free) can tell you the rate for your state and job. If you like, tell me what you were owed or what you need, and I will work out the sum or draft a message to your manager.",
+     "agent": "Minimum wages are fixed by each state and depend on the kind of work and skill level. India Labourline 1800-833-9020 (toll-free) can tell you the rate for your state and job. What was the agreed pay per day?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -122851,7 +122851,7 @@
       "days": 5
      },
      "extras": {},
-     "question": "",
+     "question": "What was the agreed pay per day?",
      "repeated_verbatim": false
     },
     {
@@ -122993,7 +122993,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "I help with wages, advances and labour rights. For other questions about your job, India Labourline 1800-833-9020 (toll-free) can advise you. If you like, tell me what you were owed or what you need, and I will work out the sum or draft a message to your manager.",
+     "agent": "An employer may cut wages only for reasons the law allows, such as an advance you already took. For any other cut, India Labourline 1800-833-9020 (toll-free) can help you. What was the agreed pay per day?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -123002,7 +123002,7 @@
       "days": 5
      },
      "extras": {},
-     "question": "",
+     "question": "What was the agreed pay per day?",
      "repeated_verbatim": false
     },
     {
@@ -124272,7 +124272,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "किमान वेतन प्रत्येक राज्य ठरवते, कामाच्या प्रकारानुसार आणि कौशल्यानुसार. इंडिया लेबरलाइन 1800-833-9020 (टोल-फ्री) तुमच्या राज्याचा आणि कामाचा दर सांगू शकते. हवं तर सांगा किती मिळायचे होते किंवा काय हवे आहे, मी हिशोब किंवा मालकाला मेसेज बनवतो.",
+     "agent": "किमान वेतन प्रत्येक राज्य ठरवते, कामाच्या प्रकारानुसार आणि कौशल्यानुसार. इंडिया लेबरलाइन 1800-833-9020 (टोल-फ्री) तुमच्या राज्याचा आणि कामाचा दर सांगू शकते. रोजची मजुरी किती ठरली होती?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -124281,7 +124281,7 @@
       "days": 4
      },
      "extras": {},
-     "question": "",
+     "question": "रोजची मजुरी किती ठरली होती?",
      "repeated_verbatim": false
     },
     {
@@ -124423,7 +124423,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "मालक फक्त कायद्याने दिलेल्या कारणासाठी पैसे कापू शकतो, जसे आधी घेतलेला ॲडव्हान्स. इतर कपातीसाठी इंडिया लेबरलाइन 1800-833-9020 (टोल-फ्री) मदत करू शकते. हवं तर सांगा किती मिळायचे होते किंवा काय हवे आहे, मी हिशोब किंवा मालकाला मेसेज बनवतो.",
+     "agent": "मालक फक्त कायद्याने दिलेल्या कारणासाठी पैसे कापू शकतो, जसे आधी घेतलेला ॲडव्हान्स. इतर कपातीसाठी इंडिया लेबरलाइन 1800-833-9020 (टोल-फ्री) मदत करू शकते. रोजची मजुरी किती ठरली होती?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -124432,7 +124432,7 @@
       "days": 4
      },
      "extras": {},
-     "question": "",
+     "question": "रोजची मजुरी किती ठरली होती?",
      "repeated_verbatim": false
     },
     {
@@ -125702,7 +125702,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "લઘુત્તમ વેતન દરેક રાજ્ય નક્કી કરે છે, કામ અને કુશળતા પ્રમાણે. ઇન્ડિયા લેબરલાઇન 1800-833-9020 (ટોલ-ફ્રી) તમારા રાજ્ય અને કામનો દર કહી શકે છે. ઈચ્છો તો કહો કેટલા મળવાના હતા અથવા શું જોઈએ છે, હું હિસાબ અથવા માલિકને મેસેજ બનાવી આપીશ.",
+     "agent": "લઘુત્તમ વેતન દરેક રાજ્ય નક્કી કરે છે, કામ અને કુશળતા પ્રમાણે. ઇન્ડિયા લેબરલાઇન 1800-833-9020 (ટોલ-ફ્રી) તમારા રાજ્ય અને કામનો દર કહી શકે છે. રોજની મજૂરી કેટલી નક્કી થઈ હતી?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -125711,7 +125711,7 @@
       "days": 10
      },
      "extras": {},
-     "question": "",
+     "question": "રોજની મજૂરી કેટલી નક્કી થઈ હતી?",
      "repeated_verbatim": false
     },
     {
@@ -125853,7 +125853,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "તમે જિલ્લા શ્રમ કચેરીમાં ફરિયાદ કરી શકો છો અથવા ઇન્ડિયા લેબરલાઇન 1800-833-9020 (ટોલ-ફ્રી) પર કૉલ કરી શકો છો. હું ફરિયાદનો મુસદ્દો પણ બનાવી શકું છું. ઈચ્છો તો કહો કેટલા મળવાના હતા અથવા શું જોઈએ છે, હું હિસાબ અથવા માલિકને મેસેજ બનાવી આપીશ.",
+     "agent": "તમે જિલ્લા શ્રમ કચેરીમાં ફરિયાદ કરી શકો છો અથવા ઇન્ડિયા લેબરલાઇન 1800-833-9020 (ટોલ-ફ્રી) પર કૉલ કરી શકો છો. હું ફરિયાદનો મુસદ્દો પણ બનાવી શકું છું. રોજની મજૂરી કેટલી નક્કી થઈ હતી?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
@@ -125862,7 +125862,7 @@
       "days": 10
      },
      "extras": {},
-     "question": "",
+     "question": "રોજની મજૂરી કેટલી નક્કી થઈ હતી?",
      "repeated_verbatim": false
     },
     {

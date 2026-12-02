@@ -396,7 +396,7 @@ def describe(o):
 # words; this function turns them into the numbers wage_math.calculate_wages() takes.
 
 SINGLE = ("regular_days", "overtime_days", "overtime_hours", "daily_rate", "weekly_rate", "monthly_rate",
-          "overtime_rate_per_hour", "days_per_week", "period_months", "period_weeks", "dispute_month")
+          "overtime_rate_per_hour", "days_per_week", "period_months", "period_weeks", "dispute_month", "agreed_days")
 SUMMED = ("advance", "payment", "deduction", "bonus")
 KINDS = SINGLE + SUMMED
 # Plausible ranges. A value outside one is not stored; the agent is told to check it with the worker
@@ -404,7 +404,7 @@ KINDS = SINGLE + SUMMED
 PLAUSIBLE = {"regular_days": (1, 366), "overtime_days": (1, 366), "overtime_hours": (1, 2000),
              "daily_rate": (50, 20_000), "weekly_rate": (300, 150_000), "monthly_rate": (1_000, 600_000),
              "overtime_rate_per_hour": (10, 5_000), "days_per_week": (1, 7), "period_months": (0.5, 36),
-             "period_weeks": (1, 160), "dispute_month": (1, 12), "advance": (0, 10_000_000), "payment": (0, 10_000_000),
+             "period_weeks": (1, 160), "dispute_month": (1, 12), "agreed_days": (20, 31), "advance": (0, 10_000_000), "payment": (0, 10_000_000),
              "deduction": (0, 1_000_000), "bonus": (0, 1_000_000)}
 
 
@@ -435,7 +435,7 @@ def derive_ledger(ledger):
             val["period_weeks"] is None and months and (val["regular_days"] is None or months == 1):
         plan = monthly_plan(val["monthly_rate"], months, val["days_per_week"],
                             int(val["dispute_month"]) if val["dispute_month"] else None,
-                            days_worked=val["regular_days"])
+                            days_worked=val["regular_days"], agreed_days=val["agreed_days"])
         facts["days"], facts["rate"] = plan["count"], plan["monthly"]
     weeks = 1 if val["period_weeks"] is None else (int(val["period_weeks"])
                                                     if float(val["period_weeks"]).is_integer() else None)

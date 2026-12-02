@@ -25,7 +25,7 @@ RATE_DAY = N("roz", "roj", "rozana", "daily", "dihadi", "dihaadi", "रोज़
              "majuri", "मजुरी", "rate", "રોજ", "મજૂરી")
 TRIP = N("trip", "trips", "chakkar", "fera", "phera", "ट्रिप", "चक्कर", "फेरा")
 ADVANCE = N("advance", "advanced", "peshgi", "एडवांस", "पेशगी", "ॲडव्हान्स", "उचल", "એડવાન્સ", "ઉપાડ")
-LOAN = N("loan", "udhaar", "udhar", "karz", "karza", "qarz", "karj", "उधार", "कर्ज़", "कर्ज", "लोन", "liya", "liye",
+LOAN = N("borrowed", "loan", "udhaar", "udhar", "karz", "karza", "qarz", "karj", "उधार", "कर्ज़", "कर्ज", "लोन", "liya", "liye",
          "लिया", "लिए")
 PAID = N("mile", "mila", "mili", "milaa", "mil", "got", "paid", "received", "payment", "मिले", "मिला", "मिली", "मिळाले", "मिळाला",
          "મળ્યા", "મળ્યો", "મળ્યું",
@@ -197,9 +197,13 @@ def extract(text, frame=None):
     # Fix 3: the agreed working days in a month ("26 din ka mahina", "a 30-day month", "agreement of 30 days")
     m = re.search(r"(\d{2})\s*(?:-|\s)?\s*(?:din|days?|दिन|दिवस|દિવસ)\s*(?:ka|ki|का|की|चा|ची|નો|ના)?\s*"
                   r"(?:mahina|mahine|month|agreement|tay|महीना|महिना|મહિનો)|"
-                  r"(?:month|agreement)\s+of\s+(\d{2})\s+(?:working\s+)?days", t)
+                  r"(?:month|agreement)\s+of\s+(\d{2})\s+(?:working\s+)?days|"
+                  r"(?:mahina|महीना|महिना|મહિનો)\s+(?:to\s+|तो\s+)?(\d{2})\s*"
+                  r"(?:(?:din|दिन)\s+(?:ka|का)(?!\s+(?:kaam|paisa|काम|पैसा))(?!\S)|दिवसांचा|દિવસનો)|"
+                  r"month\s+(?:is|has)\s+(\d{2})\s+(?:working\s+)?days|"
+                  r"(\d{2})\s*(?:दिवसांचा\s+महिना|દિવસનો\s+મહિનો)", t)
     if m:
-        v = int(m.group(1) or m.group(2))
+        v = int(next(g for g in m.groups() if g))
         if 20 <= v <= 31:
             obs.append({"type": "agreed_days", "value": v})
     # the month the dispute is about ("February", "फ़रवरी") and "this month": one month (FIX B)
@@ -299,7 +303,8 @@ def extract(text, frame=None):
                 obs.append({"type": "advance", "value": lo, "ambiguous": False})
                 continue
             if tag == "loan":
-                if words & N("alag", "separate", "अलग"):
+                # "woh alag hai" is a private loan; "alag se 2000 aur liye" is one more advance
+                if words & N("alag", "separate", "अलग", "वेगळे", "वेगळं", "અલગ") and not re.search(r"(?:alag|अलग)\s+(?:se|से)", t):
                     obs.append({"type": "context", "category": "private_loan", "text": f"{lo} alag"})
                     continue                             # "udhaar liya, woh alag hai": a private loan
                 obs.append({"type": "advance", "value": lo, "ambiguous": True})
@@ -332,7 +337,10 @@ def extract(text, frame=None):
         obs.append({"type": "advance" if frame["asking"] == "advance" else "payment", "value": 0, "ambiguous": False})
     agreed = next((o["value"] for o in obs if o["type"] == "agreed_days"), None)
     if agreed is not None:             # "26 din ka mahina" is the agreement, not 26 days worked or 26 months
-        obs = [o for o in obs if not (o["type"] in ("explicit_days", "period") and o.get("value") == agreed)]
+        # only that mention: "mahina 25 din ka hai, 25 din kaam kiya" also says 25 days worked
+        hit = next((o for o in obs if o["type"] in ("explicit_days", "period") and o.get("value") == agreed), None)
+        if hit:
+            obs.remove(hit)
     # "..., nothing received": no payment, said in a line with other facts
     if not any(o["type"] == "payment" for o in obs) and NOTHING_RECEIVED.search(text.lower()):
         obs.append({"type": "payment", "value": 0, "ambiguous": False})

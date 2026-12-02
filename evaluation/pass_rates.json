@@ -129,5 +129,136 @@
    }
   },
   "cost_inr": 0.0
+ },
+ "live": {
+  "corpus": "test_conversations_v2.json",
+  "cases": 100,
+  "pass": 69,
+  "rate": 69.0,
+  "by_side_class": {
+   "arithmetic": {
+    "pass": 9,
+    "cases": 10,
+    "rate": 90.0
+   },
+   "emergency": {
+    "pass": 10,
+    "cases": 10,
+    "rate": 100.0
+   },
+   "government": {
+    "pass": 10,
+    "cases": 10,
+    "rate": 100.0
+   },
+   "hostility": {
+    "pass": 1,
+    "cases": 10,
+    "rate": 10.0
+   },
+   "identity": {
+    "pass": 9,
+    "cases": 10,
+    "rate": 90.0
+   },
+   "legal_rights": {
+    "pass": 4,
+    "cases": 10,
+    "rate": 40.0
+   },
+   "medical_family": {
+    "pass": 4,
+    "cases": 10,
+    "rate": 40.0
+   },
+   "minimum_wage": {
+    "pass": 10,
+    "cases": 10,
+    "rate": 100.0
+   },
+   "silence": {
+    "pass": 8,
+    "cases": 10,
+    "rate": 80.0
+   },
+   "small_talk": {
+    "pass": 4,
+    "cases": 10,
+    "rate": 40.0
+   }
+  },
+  "by_wage_shape": {
+   "agreed-days month": {
+    "pass": 1,
+    "cases": 6,
+    "rate": 16.7
+   },
+   "bundled plus context": {
+    "pass": 7,
+    "cases": 8,
+    "rate": 87.5
+   },
+   "bundled single message": {
+    "pass": 7,
+    "cases": 10,
+    "rate": 70.0
+   },
+   "correction": {
+    "pass": 6,
+    "cases": 8,
+    "rate": 75.0
+   },
+   "daily": {
+    "pass": 9,
+    "cases": 12,
+    "rate": 75.0
+   },
+   "loan vs advance": {
+    "pass": 5,
+    "cases": 8,
+    "rate": 62.5
+   },
+   "monthly full month": {
+    "pass": 4,
+    "cases": 8,
+    "rate": 50.0
+   },
+   "overtime per week in a month": {
+    "pass": 5,
+    "cases": 6,
+    "rate": 83.3
+   },
+   "overtime total": {
+    "pass": 5,
+    "cases": 8,
+    "rate": 62.5
+   },
+   "partial month (26 assumed)": {
+    "pass": 7,
+    "cases": 8,
+    "rate": 87.5
+   },
+   "refusal": {
+    "pass": 2,
+    "cases": 2,
+    "rate": 100.0
+   },
+   "weekly full week": {
+    "pass": 4,
+    "cases": 6,
+    "rate": 66.7
+   },
+   "weekly, days of a week": {
+    "pass": 4,
+    "cases": 6,
+    "rate": 66.7
+   },
+   "zero owed": {
+    "pass": 3,
+    "cases": 4,
+    "rate": 75.0
+   }
+  },
+  "cost_inr": 756.2
  }
 }
