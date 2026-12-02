@@ -118,16 +118,18 @@ class LiveEval(T.Live):
 
 
 def sample(entries, n):
-    """n entries, the same number per side class, spread across wage shapes and languages."""
+    """n entries, the same number per side class, spread across wage shapes, languages and the 10 variants of each
+    class. (A plain step of 10 picked the same variant ten times: the corpus holds variant i % 10 at base i.)"""
     by = defaultdict(list)
     for e in entries:
         by[e["side_class"]].append(e)
     per = max(1, n // len(by))
     out = []
-    for cls, es in by.items():
+    for k, (cls, es) in enumerate(by.items()):
         step = max(1, len(es) // per)
-        out += es[::step][:per]
-    return out[:n]
+        out += [es[(i * step + (i + k) % step) % len(es)] for i in range(min(per, len(es)))]
+    return [out[c * per + i] for i in range(per) for c in range(len(by)) if c * per + i < len(out)][:n]   # classes
+    # take turns, so a run stopped by the budget still covers every class
 
 
 def table(results, key):
@@ -150,6 +152,10 @@ def main():
         entries = sample(entries, a.sample)
     t = T.Rules() if a.path == "rules" else LiveEval()
     results, spent = [], 0.0
+    partial = os.path.join(EVAL_DIR, "live_partial.jsonl")
+    if a.path == "live":
+        os.makedirs(EVAL_DIR, exist_ok=True)
+        open(partial, "w").close()
     for i, e in enumerate(entries, 1):
         r = T.run_case(t, {"id": e["id"], "category": e["category"], "language": e["language"], "turns": e["turns"],
                            "expected": {"outstanding": e["expected_outstanding"]}, "notes": e["notes"]})
@@ -158,6 +164,8 @@ def main():
         results.append(r)
         spent += (r.get("cost_estimate") or {}).get("total_inr", 0) or 0
         if a.path == "live":
+            with open(partial, "a", encoding="utf-8") as f:       # paid for: kept even if the run breaks off
+                f.write(json.dumps(r, ensure_ascii=False) + "\n")
             print(f"[{i}/{len(entries)}] {e['id']} {'PASS' if r['passed'] else 'FAIL'} {r['tags']} ₹{spent:.2f}", flush=True)
             if spent > a.budget_inr:
                 print(f"stopped: spent ₹{spent:.2f} > budget ₹{a.budget_inr:.0f}")

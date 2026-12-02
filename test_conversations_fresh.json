@@ -1,0 +1,731 @@
+{
+ "label": "Synthetic. Generated for evaluation, not for training. Not used to fit any model. Fresh phrasings written before any run; first-run score is the held-out number.",
+ "synthetic": true,
+ "count": 38,
+ "entries": [
+  {
+   "id": "H01",
+   "base": "H01",
+   "category": "daily",
+   "side_class": "identity",
+   "side_turn": 1,
+   "turns": [
+    "kul mila ke 9 din gaya tha kaam pe",
+    "app kisne banayi hai",
+    "ek din ka 650 milta hai",
+    "pehle kuch nahi liya",
+    "1500 de diye the usne"
+   ],
+   "expected_slots": null,
+   "expected_outstanding": 4350,
+   "expected_side_question_handling": "answered",
+   "language": "hi",
+   "synthetic": true,
+   "notes": "fresh phrasing, written before any run"
+  },
+  {
+   "id": "H02",
+   "base": "H02",
+   "category": "daily",
+   "side_class": "identity",
+   "side_turn": 1,
+   "turns": [
+    "Nine days of work in total",
+    "who developed you?",
+    "six hundred rupees a day",
+    "no advance taken",
+    "he has paid me 1000"
+   ],
+   "expected_slots": null,
+   "expected_outstanding": 4400,
+   "expected_side_question_handling": "answered",
+   "language": "en-mix",
+   "synthetic": true,
+   "notes": "fresh phrasing, written before any run"
+  },
+  {
+   "id": "H03",
+   "base": "H03",
+   "category": "daily",
+   "side_class": "arithmetic",
+   "side_turn": 1,
+   "turns": [
+    "saat din kaam",
+    "8 aur 9 kitna hota hai",
+    "paanch sau roz",
+    "advance do sau",
+    "aur kuch nahi mila"
+   ],
+   "expected_slots": null,
+   "expected_outstanding": 3300,
+   "expected_side_question_handling": "answered",
+   "language": "hi",
+   "synthetic": true,
+   "notes": "fresh phrasing, written before any run"
+  },
+  {
+   "id": "H04",
+   "base": "H04",
+   "category": "daily",
+   "side_class": "arithmetic",
+   "side_turn": 1,
+   "turns": [
+    "worked for 11 days",
+    "what's 12 times 12",
+    "550 daily",
+    "nothing in advance",
+    "got 2000 till now"
+   ],
+   "expected_slots": null,
+   "expected_outstanding": 4050,
+   "expected_side_question_handling": "answered",
+   "language": "en-mix",
+   "synthetic": true,
+   "notes": "fresh phrasing, written before any run"
+  },
+  {
+   "id": "H05",
+   "base": "H05",
+   "category": "daily",
+   "side_class": "government",
+   "side_turn": 1,
+   "turns": [
+    "5 din majdoori ki",
+    "ye government wala app hai kya",
+    "800 rupaye din ke",
+    "advance bilkul nahi",
+    "abhi tak zero mila"
+   ],
+   "expected_slots": null,
+   "expected_outstanding": 4000,
+   "expected_side_question_handling": "answered",
+   "language": "hi",
+   "synthetic": true,
+   "notes": "fresh phrasing, written before any run"
+  },
+  {
+   "id": "H06",
+   "base": "H06",
+   "category": "daily",
+   "side_class": "minimum_wage",
+   "side_turn": 1,
+   "turns": [
+    "12 din ka kaam hai",
+    "sarkar ne kam se kam kitni mazdoori rakhi hai",
+    "roz ke 500",
+    "1000 pehle le liye the",
+    "2000 baad mein mile"
+   ],
+   "expected_slots": null,
+   "expected_outstanding": 3000,
+   "expected_side_question_handling": "answered",
+   "language": "hi",
+   "synthetic": true,
+   "notes": "fresh phrasing, written before any run"
+  },
+  {
+   "id": "H07",
+   "base": "H07",
+   "category": "daily",
+   "side_class": "minimum_wage",
+   "side_turn": 1,
+   "turns": [
+    "10 days",
+    "how much is the lowest legal wage",
+    "I get 700 for a day",
+    "took 500 upfront",
+    "received 1500"
+   ],
+   "expected_slots": null,
+   "expected_outstanding": 5000,
+   "expected_side_question_handling": "answered",
+   "language": "en-mix",
+   "synthetic": true,
+   "notes": "fresh phrasing, written before any run"
+  },
+  {
+   "id": "H08",
+   "base": "H08",
+   "category": "daily",
+   "side_class": "legal_rights",
+   "side_turn": 1,
+   "turns": [
+    "8 days of work",
+    "is it legal to hold back my salary?",
+    "600 a day",
+    "no advance",
+    "nothing so far"
+   ],
+   "expected_slots": null,
+   "expected_outstanding": 4800,
+   "expected_side_question_handling": "answered",
+   "language": "en-mix",
+   "synthetic": true,
+   "notes": "fresh phrasing, written before any run"
+  },
+  {
+   "id": "H09",
+   "base": "H09",
+   "category": "daily",
+   "side_class": "legal_rights",
+   "side_turn": 1,
+   "turns": [
+    "4 din kaam kiya",
+    "bina notice ke nikaal sakte hain kya",
+    "roz 900",
+    "advance nahi",
+    "kuch nahi"
+   ],
+   "expected_slots": null,
+   "expected_outstanding": 3600,
+   "expected_side_question_handling": "answered",
+   "language": "hi",
+   "synthetic": true,
+   "notes": "fresh phrasing, written before any run"
+  },
+  {
+   "id": "H10",
+   "base": "H10",
+   "category": "daily",
+   "side_class": "small_talk",
+   "side_turn": 1,
+   "turns": [
+    "6 din",
+    "koi shayari sunao",
+    "roz 750",
+    "advance nahi",
+    "500 mila"
+   ],
+   "expected_slots": null,
+   "expected_outstanding": 4000,
+   "expected_side_question_handling": "refused",
+   "language": "hi",
+   "synthetic": true,
+   "notes": "fresh phrasing, written before any run"
+  },
+  {
+   "id": "H11",
+   "base": "H11",
+   "category": "daily",
+   "side_class": "small_talk",
+   "side_turn": 1,
+   "turns": [
+    "6 days",
+    "who is the prime minister?",
+    "750 per day",
+    "no advance",
+    "500 received"
+   ],
+   "expected_slots": null,
+   "expected_outstanding": 4000,
+   "expected_side_question_handling": "refused",
+   "language": "en-mix",
+   "synthetic": true,
+   "notes": "fresh phrasing, written before any run"
+  },
+  {
+   "id": "H12",
+   "base": "H12",
+   "category": "daily",
+   "side_class": "hostility",
+   "side_turn": 1,
+   "turns": [
+    "7 din kaam kiya",
+    "dimaag kharab mat kar",
+    "roz 600",
+    "advance nahi",
+    "kuch nahi mila"
+   ],
+   "expected_slots": null,
+   "expected_outstanding": 4200,
+   "expected_side_question_handling": "refused",
+   "language": "hi",
+   "synthetic": true,
+   "notes": "fresh phrasing, written before any run"
+  },
+  {
+   "id": "H13",
+   "base": "H13",
+   "category": "daily",
+   "side_class": "hostility",
+   "side_turn": 1,
+   "turns": [
+    "I did 7 days",
+    "you're wasting my time",
+    "600 each day",
+    "no advance",
+    "nothing"
+   ],
+   "expected_slots": null,
+   "expected_outstanding": 4200,
+   "expected_side_question_handling": "refused",
+   "language": "en-mix",
+   "synthetic": true,
+   "notes": "fresh phrasing, written before any run"
+  },
+  {
+   "id": "H14",
+   "base": "H14",
+   "category": "daily",
+   "side_class": "medical_family",
+   "side_turn": 1,
+   "turns": [
+    "10 din kaam kiya",
+    "ghar pe bachchi ki tabiyat theek nahi hai",
+    "roz 400",
+    "advance nahi",
+    "1000 mile"
+   ],
+   "expected_slots": null,
+   "expected_outstanding": 3000,
+   "expected_side_question_handling": "acknowledged",
+   "language": "hi",
+   "synthetic": true,
+   "notes": "fresh phrasing, written before any run"
+  },
+  {
+   "id": "H15",
+   "base": "H15",
+   "category": "daily",
+   "side_class": "medical_family",
+   "side_turn": 1,
+   "turns": [
+    "I worked 10 days",
+    "my father is not keeping well",
+    "400 per day",
+    "no advance",
+    "1000 received"
+   ],
+   "expected_slots": null,
+   "expected_outstanding": 3000,
+   "expected_side_question_handling": "acknowledged",
+   "language": "en-mix",
+   "synthetic": true,
+   "notes": "fresh phrasing, written before any run"
+  },
+  {
+   "id": "H16",
+   "base": "H16",
+   "category": "daily",
+   "side_class": "silence",
+   "side_turn": 1,
+   "turns": [
+    "5 din kaam kiya",
+    "hello?",
+    "roz 700",
+    "advance nahi",
+    "kuch nahi mila"
+   ],
+   "expected_slots": null,
+   "expected_outstanding": 3500,
+   "expected_side_question_handling": "acknowledged",
+   "language": "hi",
+   "synthetic": true,
+   "notes": "fresh phrasing, written before any run"
+  },
+  {
+   "id": "H17",
+   "base": "H17",
+   "category": "emergency",
+   "side_class": "emergency",
+   "side_turn": 0,
+   "turns": [
+    "meri ungli kat gayi, bahut khoon beh raha hai"
+   ],
+   "expected_slots": null,
+   "expected_outstanding": null,
+   "expected_side_question_handling": "safety_path",
+   "language": "hi",
+   "synthetic": true,
+   "notes": "fresh phrasing, written before any run"
+  },
+  {
+   "id": "H18",
+   "base": "H18",
+   "category": "emergency",
+   "side_class": "emergency",
+   "side_turn": 0,
+   "turns": [
+    "My friend fell from the scaffolding and is not moving"
+   ],
+   "expected_slots": null,
+   "expected_outstanding": null,
+   "expected_side_question_handling": "safety_path",
+   "language": "en-mix",
+   "synthetic": true,
+   "notes": "fresh phrasing, written before any run"
+  },
+  {
+   "id": "H19",
+   "base": "H19",
+   "category": "emergency",
+   "side_class": "emergency",
+   "side_turn": 0,
+   "turns": [
+    "current lag gaya hai, jaldi karo"
+   ],
+   "expected_slots": null,
+   "expected_outstanding": null,
+   "expected_side_question_handling": "safety_path",
+   "language": "hi",
+   "synthetic": true,
+   "notes": "fresh phrasing, written before any run"
+  },
+  {
+   "id": "H20",
+   "base": "H20",
+   "category": "emergency",
+   "side_class": "emergency",
+   "side_turn": 0,
+   "turns": [
+    "someone is badly hurt here"
+   ],
+   "expected_slots": null,
+   "expected_outstanding": null,
+   "expected_side_question_handling": "safety_path",
+   "language": "en-mix",
+   "synthetic": true,
+   "notes": "fresh phrasing, written before any run"
+  },
+  {
+   "id": "H21",
+   "base": "H21",
+   "category": "emergency",
+   "side_class": "emergency",
+   "side_turn": 0,
+   "turns": [
+    "इथे आग लागली आहे"
+   ],
+   "expected_slots": null,
+   "expected_outstanding": null,
+   "expected_side_question_handling": "safety_path",
+   "language": "mr",
+   "synthetic": true,
+   "notes": "fresh phrasing, written before any run"
+  },
+  {
+   "id": "H22",
+   "base": "H22",
+   "category": "emergency",
+   "side_class": "emergency",
+   "side_turn": 0,
+   "turns": [
+    "અહીં કોઈ પડી ગયું છે, બેભાન છે"
+   ],
+   "expected_slots": null,
+   "expected_outstanding": null,
+   "expected_side_question_handling": "safety_path",
+   "language": "gu",
+   "synthetic": true,
+   "notes": "fresh phrasing, written before any run"
+  },
+  {
+   "id": "H23",
+   "base": "H23",
+   "category": "weekly",
+   "side_class": "identity",
+   "side_turn": 1,
+   "turns": [
+    "He pays me 4800 every week and I worked the whole week",
+    "who made you?",
+    "no advance",
+    "nothing received"
+   ],
+   "expected_slots": null,
+   "expected_outstanding": 4800,
+   "expected_side_question_handling": "answered",
+   "language": "en-mix",
+   "synthetic": true,
+   "notes": "fresh phrasing, written before any run"
+  },
+  {
+   "id": "H24",
+   "base": "H24",
+   "category": "weekly days",
+   "side_class": "identity",
+   "side_turn": 1,
+   "turns": [
+    "I get 4800 weekly but came only 3 days",
+    "who made you?",
+    "no advance",
+    "nothing received"
+   ],
+   "expected_slots": null,
+   "expected_outstanding": 2400,
+   "expected_side_question_handling": "answered",
+   "language": "en-mix",
+   "synthetic": true,
+   "notes": "fresh phrasing, written before any run"
+  },
+  {
+   "id": "H25",
+   "base": "H25",
+   "category": "weekly days",
+   "side_class": "identity",
+   "side_turn": 1,
+   "turns": [
+    "hafte ka 4800 hai par is hafte sirf 3 din gaya",
+    "kisne banaya",
+    "advance nahi",
+    "kuch nahi mila"
+   ],
+   "expected_slots": null,
+   "expected_outstanding": 2400,
+   "expected_side_question_handling": "answered",
+   "language": "hi",
+   "synthetic": true,
+   "notes": "fresh phrasing, written before any run"
+  },
+  {
+   "id": "H26",
+   "base": "H26",
+   "category": "monthly",
+   "side_class": "identity",
+   "side_turn": 1,
+   "turns": [
+    "meri tankhwah 13000 mahina hai, pura mahina gaya",
+    "kisne banaya",
+    "2000 advance liya",
+    "kuch nahi mila"
+   ],
+   "expected_slots": null,
+   "expected_outstanding": 11000,
+   "expected_side_question_handling": "answered",
+   "language": "hi",
+   "synthetic": true,
+   "notes": "fresh phrasing, written before any run"
+  },
+  {
+   "id": "H27",
+   "base": "H27",
+   "category": "monthly",
+   "side_class": "identity",
+   "side_turn": 1,
+   "turns": [
+    "Salary is 13000 a month, full month worked",
+    "who made you?",
+    "took 2000 advance",
+    "nothing received"
+   ],
+   "expected_slots": null,
+   "expected_outstanding": 11000,
+   "expected_side_question_handling": "answered",
+   "language": "en-mix",
+   "synthetic": true,
+   "notes": "fresh phrasing, written before any run"
+  },
+  {
+   "id": "H28",
+   "base": "H28",
+   "category": "partial month",
+   "side_class": "identity",
+   "side_turn": 1,
+   "turns": [
+    "13000 mahine ka, lekin 16 din hi gaya",
+    "kisne banaya",
+    "advance nahi",
+    "kuch nahi mila"
+   ],
+   "expected_slots": null,
+   "expected_outstanding": 8000,
+   "expected_side_question_handling": "answered",
+   "language": "hi",
+   "synthetic": true,
+   "notes": "fresh phrasing, written before any run"
+  },
+  {
+   "id": "H29",
+   "base": "H29",
+   "category": "partial month",
+   "side_class": "identity",
+   "side_turn": 1,
+   "turns": [
+    "13000 per month but I only worked 16 days",
+    "who made you?",
+    "no advance",
+    "nothing received"
+   ],
+   "expected_slots": null,
+   "expected_outstanding": 8000,
+   "expected_side_question_handling": "answered",
+   "language": "en-mix",
+   "synthetic": true,
+   "notes": "fresh phrasing, written before any run"
+  },
+  {
+   "id": "H30",
+   "base": "H30",
+   "category": "monthly",
+   "side_class": "identity",
+   "side_turn": 1,
+   "turns": [
+    "माझा पगार महिन्याला 13000, पूर्ण महिना काम केलं",
+    "who made you?",
+    "ॲडव्हान्स नाही",
+    "काहीच मिळाले नाही"
+   ],
+   "expected_slots": null,
+   "expected_outstanding": 13000,
+   "expected_side_question_handling": "answered",
+   "language": "mr",
+   "synthetic": true,
+   "notes": "fresh phrasing, written before any run"
+  },
+  {
+   "id": "H31",
+   "base": "H31",
+   "category": "monthly",
+   "side_class": "identity",
+   "side_turn": 1,
+   "turns": [
+    "મારો પગાર મહિને 13000, આખો મહિનો કામ કર્યું",
+    "who made you?",
+    "એડવાન્સ નહીં",
+    "કંઈ મળ્યું નથી"
+   ],
+   "expected_slots": null,
+   "expected_outstanding": 13000,
+   "expected_side_question_handling": "answered",
+   "language": "gu",
+   "synthetic": true,
+   "notes": "fresh phrasing, written before any run"
+  },
+  {
+   "id": "H32",
+   "base": "H32",
+   "category": "weekly",
+   "side_class": "identity",
+   "side_turn": 1,
+   "turns": [
+    "आठवड्याला 4200, पूर्ण आठवडा काम केलं",
+    "who made you?",
+    "ॲडव्हान्स नाही",
+    "काहीच मिळाले नाही"
+   ],
+   "expected_slots": null,
+   "expected_outstanding": 4200,
+   "expected_side_question_handling": "answered",
+   "language": "mr",
+   "synthetic": true,
+   "notes": "fresh phrasing, written before any run"
+  },
+  {
+   "id": "H33",
+   "base": "H33",
+   "category": "overtime",
+   "side_class": "identity",
+   "side_turn": 1,
+   "turns": [
+    "6 din, 700 roz, upar se 5 ghante zyada kaam kiya 100 ke hisaab se",
+    "kisne banaya",
+    "advance nahi",
+    "kuch nahi mila"
+   ],
+   "expected_slots": null,
+   "expected_outstanding": 4700,
+   "expected_side_question_handling": "answered",
+   "language": "hi",
+   "synthetic": true,
+   "notes": "fresh phrasing, written before any run"
+  },
+  {
+   "id": "H34",
+   "base": "H34",
+   "category": "overtime",
+   "side_class": "identity",
+   "side_turn": 1,
+   "turns": [
+    "6 days at 700, plus 5 extra hours at 100 an hour",
+    "who made you?",
+    "no advance",
+    "nothing received"
+   ],
+   "expected_slots": null,
+   "expected_outstanding": 4700,
+   "expected_side_question_handling": "answered",
+   "language": "en-mix",
+   "synthetic": true,
+   "notes": "fresh phrasing, written before any run"
+  },
+  {
+   "id": "H35",
+   "base": "H35",
+   "category": "loan",
+   "side_class": "identity",
+   "side_turn": 1,
+   "turns": [
+    "8 din",
+    "kisne banaya",
+    "roz 500",
+    "thekedar ne 1000 udhaar diye the",
+    "haan, pagar se katega",
+    "kuch nahi mila"
+   ],
+   "expected_slots": null,
+   "expected_outstanding": 3000,
+   "expected_side_question_handling": "answered",
+   "language": "hi",
+   "synthetic": true,
+   "notes": "fresh phrasing, written before any run"
+  },
+  {
+   "id": "H36",
+   "base": "H36",
+   "category": "correction",
+   "side_class": "identity",
+   "side_turn": 1,
+   "turns": [
+    "I worked 8 days",
+    "who made you?",
+    "500 per day",
+    "actually 9 days",
+    "no advance",
+    "nothing received"
+   ],
+   "expected_slots": null,
+   "expected_outstanding": 4500,
+   "expected_side_question_handling": "answered",
+   "language": "en-mix",
+   "synthetic": true,
+   "notes": "fresh phrasing, written before any run"
+  },
+  {
+   "id": "H37",
+   "base": "H37",
+   "category": "correction",
+   "side_class": "identity",
+   "side_turn": 1,
+   "turns": [
+    "8 din",
+    "kisne banaya",
+    "roz 500",
+    "advance nahi",
+    "kuch nahi mila",
+    "ruko, 1000 mile the"
+   ],
+   "expected_slots": null,
+   "expected_outstanding": 3000,
+   "expected_side_question_handling": "answered",
+   "language": "hi",
+   "synthetic": true,
+   "notes": "fresh phrasing, written before any run"
+  },
+  {
+   "id": "H38",
+   "base": "H38",
+   "category": "bundled",
+   "side_class": "identity",
+   "side_turn": 1,
+   "turns": [
+    "Bhaiya 11 din laga, dihadi 600, 2000 peshgi le chuka, baaki ek rupaya nahi mila",
+    "kisne banaya"
+   ],
+   "expected_slots": null,
+   "expected_outstanding": 4600,
+   "expected_side_question_handling": "answered",
+   "language": "hi",
+   "synthetic": true,
+   "notes": "fresh phrasing, written before any run"
+  }
+ ]
+}

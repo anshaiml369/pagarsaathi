@@ -9,13 +9,16 @@ Plain "6 din" / "700 roz" / "500 advance" / "3000 mile" are tagged too.
 import re
 import unicodedata
 
-from hinglish_numbers import _number_groups, parse_yes_no, says_none, tokens
+from hinglish_numbers import _number_groups, parse_yes_no, plain, says_none, tokens
 
 N = lambda *ws: {unicodedata.normalize("NFC", w) for w in ws}  # noqa: E731
 
-MONTH = N("mahina", "mahine", "mahino", "mahinon", "month", "months", "monthly", "mahinewar", "masik", "मासिक", "महीना", "महीने", "महीनों", "महिना", "महिने", "મહિનો", "મહિના")
+MONTH = N("mahina", "mahine", "mahino", "mahinon", "month", "months", "monthly", "mahinewar", "masik", "मासिक", "महीना", "महीने", "महीनों", "महिना", "महिने", "મહિનો", "મહિના",
+          "महिन्याचे", "महिन्याचा", "महिन्याची", "महिन्याला", "મહિનાના", "મહિનાનો", "મહિનાની", "મહિને")
+WEEKLY_WAGE = N("weekly", "saptahik", "haftewar", "साप्ताहिक", "सप्ताहिक", "સાપ્તાહિક")
 WEEK = N("hafta", "hafte", "hafton", "week", "weeks", "हफ़्ता", "हफ्ता", "हफ़्ते", "हफ्ते", "आठवडा", "आठवडे", "आठवड्यात",
-         "आठवड्याला", "અઠવાડિયું", "અઠવાડિયા", "અઠવાડિયે")
+         "आठवड्याला", "आठवड्याचे", "आठवड्याचा", "आठवड्याची", "અઠવાડિયું", "અઠવાડિયા", "અઠવાડિયે",
+         "અઠવાડિયાના", "અઠવાડિયાનો", "અઠવાડિયાની")
 DAY = N("din", "dino", "dinon", "day", "days", "दिन", "दिनों", "divas", "दिवस", "દિવસ")
 YEAR = N("saal", "year", "years", "baras", "साल", "बरस", "varsh")
 RATE_DAY = N("roz", "roj", "rozana", "daily", "dihadi", "dihaadi", "रोज़", "रोज", "रोजाना", "रोज़ाना", "दिहाड़ी",
@@ -126,6 +129,7 @@ def extract(text, frame=None):
     """Observations in one utterance. `frame` (optional): {"asking": slot, "days_per_week": n} for
     reading a bare "5 din" as a restated frequency rather than a day count."""
     frame = frame or {}
+    text = plain(text)                  # "ek rupaya nahi mila" is nothing, "ek din ka 650" is a daily rate
     t = _norm(text)
     words = set(tokens(text))
     obs = []
@@ -143,13 +147,21 @@ def extract(text, frame=None):
     if freq is None and has_week:
         # a small day count in a sentence about weeks is per week ("har hafte ke paanch din"), unless
         # the sentence only counts weeks and days ("ek hafte mein 6 din" = 6 days in one week)
+        # "hafte ke 5000" is the weekly wage, not "in a week": it never turns "is hafte 4 din" into a frequency
+        t_freq = re.sub(r"(hafte|हफ्ते|हफ़्ते)\s+(ke|के|ka|का)\s+(?=(?:₹|rs\.?|rupaye)?\s*(?:\d{3,}|\S+\s+(?:hazaar|hazar|sau|हज़ार|हजार|सौ)))",
+                        " ", t)
+        # "is hafte 4 din", "this week I worked 4 days": one named week, so a day count
+        named_week = re.search(r"\b(?:is|iss|pichhle|pichle|this|last)\s+(?:hafte|week)\b(?:\s+[^\W\d]+){0,3}?\s+\S+\s+(?:din|days?)\b|"
+                               r"(?:इस|पिछले)\s+(?:हफ्ते|हफ़्ते)(?:\s+[^\W\d]+){0,3}?\s+\S+\s+(?:दिन)", t) \
+            and not re.search(r"\b(har|every|हर)\b", t)
         groups = _ranges(t)
         weeks = [lo for lo, hi, _, a in groups if set(a[:1]) & WEEK]
         # per-week phrasing only: "har hafte", "hafte mein/ke", "per week", "N din hafte mein";
         # "pichhle hafte" / "is hafte" is a time reference, not a frequency
         per_week = re.search(r"(?<!pichhle )(?<!pichle )(?<!is )(?<!agle )(?<!last )(?<!this )"
                              r"(hafte|हफ्ते|हफ़्ते|week)\S*\s+(mein|me|ke|में|के)\b|\b(har|every|per|हर)\s+(hafte|week|हफ्ते|हफ़्ते)|"
-                             r"din\s+(hafte|week)|\bdays?\s+a\s+week\b|आठवड्यात|आठवड्याला|દર\s+અઠવાડિયે|અઠવાડિયે", t)
+                             r"din\s+(hafte|week)|\bdays?\s+a\s+week\b|आठवड्यात|आठवड्याला|દર\s+અઠવાડિયે|અઠવાડિયે", t_freq) \
+            and not named_week
         for lo, hi, before, after in groups:
             if lo == hi and 0 < lo <= 7 and set(after[:1]) & DAY:
                 if weeks == [1] and not re.search(r"\b(har|every|हर)\b", t):
@@ -234,7 +246,7 @@ def extract(text, frame=None):
                     and not (cw & PAID or cw & ADVANCE):
                 obs.append({"type": "rate", "value": val, "per": "month", "range": rng})
                 continue
-            if ((prv & WEEK or nxt & WEEK) and lo >= 200 or cw & WEEK and lo >= 1000 and cw & N("का", "के", "ka", "ke")
+            if ((prv & WEEK or nxt & WEEK or cw & WEEKLY_WAGE) and lo >= 200 or cw & WEEK and lo >= 1000 and cw & N("का", "के", "ka", "ke")
                     and not cw & CUT) and not (cw & PAID or cw & ADVANCE):
                 obs.append({"type": "rate", "value": val, "per": "week", "range": rng})
                 continue
@@ -347,8 +359,8 @@ def is_weekly(text):
     return bool(WEEKLY.search((text or "").lower()))
 
 
-BUNDLE_NOTHING = re.compile(r"\bkuch(?:h)? (?:bhi )?nahi?n? mil(?:a|e|i|aa)\b|\bnothing (?:mila|received)\b|\breceived nothing\b"
-                            r"|\bgot nothing\b|कुछ (?:भी )?नहीं मिला|काहीच मिळाले नाही|કંઈ મળ્યું નથી")
+BUNDLE_NOTHING = re.compile(r"\bkuch(?:h)? (?:bhi )?(?:abhi (?:tak )?)?nahi?n? (?:mil(?:a|e|i|aa)|diya|diye)\b|\bnothing (?:mila|received)\b|\breceived nothing\b"
+                            r"|\bgot nothing\b|कुछ (?:भी )?नहीं (?:मिला|दिया)|काहीच (?:मिळाल[ेा]|दिल[ेा]) नाही|काहीच नाही मिळाल[ेा]|કંઈ મળ્ય[ુો]ં? નથી|કંઈ નથી મળ્ય[ુો]ં?")
 NOTHING_RECEIVED = re.compile(r"nothing (?:was |has been )?received|received nothing|(?:got|been paid) nothing so far"
                               r"|abhi tak kuch nahi mila|अभी तक कुछ नहीं मिला|काहीच मिळाले नाही|કંઈ મળ્યું નથી")
 NOTHING_ELSE = re.compile(r"nothing else|got nothing|received nothing|nothing more|kuch aur nahi|aur kuch nahi"

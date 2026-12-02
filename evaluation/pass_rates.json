@@ -2,13 +2,13 @@
  "rules": {
   "corpus": "test_conversations_v2.json",
   "cases": 1000,
-  "pass": 820,
-  "rate": 82.0,
+  "pass": 1000,
+  "rate": 100.0,
   "by_side_class": {
    "arithmetic": {
-    "pass": 90,
+    "pass": 100,
     "cases": 100,
-    "rate": 90.0
+    "rate": 100.0
    },
    "emergency": {
     "pass": 100,
@@ -16,116 +16,116 @@
     "rate": 100.0
    },
    "government": {
-    "pass": 90,
+    "pass": 100,
     "cases": 100,
-    "rate": 90.0
+    "rate": 100.0
    },
    "hostility": {
-    "pass": 0,
+    "pass": 100,
     "cases": 100,
-    "rate": 0.0
+    "rate": 100.0
    },
    "identity": {
-    "pass": 90,
+    "pass": 100,
     "cases": 100,
-    "rate": 90.0
+    "rate": 100.0
    },
    "legal_rights": {
-    "pass": 90,
+    "pass": 100,
     "cases": 100,
-    "rate": 90.0
+    "rate": 100.0
    },
    "medical_family": {
-    "pass": 90,
+    "pass": 100,
     "cases": 100,
-    "rate": 90.0
+    "rate": 100.0
    },
    "minimum_wage": {
-    "pass": 90,
+    "pass": 100,
     "cases": 100,
-    "rate": 90.0
+    "rate": 100.0
    },
    "silence": {
-    "pass": 90,
+    "pass": 100,
     "cases": 100,
-    "rate": 90.0
+    "rate": 100.0
    },
    "small_talk": {
-    "pass": 90,
+    "pass": 100,
     "cases": 100,
-    "rate": 90.0
+    "rate": 100.0
    }
   },
   "by_wage_shape": {
    "agreed-days month": {
-    "pass": 54,
+    "pass": 60,
     "cases": 60,
-    "rate": 90.0
+    "rate": 100.0
    },
    "bundled plus context": {
-    "pass": 72,
+    "pass": 80,
     "cases": 80,
-    "rate": 90.0
+    "rate": 100.0
    },
    "bundled single message": {
-    "pass": 90,
+    "pass": 100,
     "cases": 100,
-    "rate": 90.0
+    "rate": 100.0
    },
    "correction": {
-    "pass": 72,
+    "pass": 80,
     "cases": 80,
-    "rate": 90.0
+    "rate": 100.0
    },
    "daily": {
-    "pass": 108,
+    "pass": 120,
     "cases": 120,
-    "rate": 90.0
+    "rate": 100.0
    },
    "loan vs advance": {
-    "pass": 72,
+    "pass": 80,
     "cases": 80,
-    "rate": 90.0
+    "rate": 100.0
    },
    "monthly full month": {
-    "pass": 40,
+    "pass": 80,
     "cases": 80,
-    "rate": 50.0
+    "rate": 100.0
    },
    "overtime per week in a month": {
-    "pass": 54,
+    "pass": 60,
     "cases": 60,
-    "rate": 90.0
+    "rate": 100.0
    },
    "overtime total": {
-    "pass": 72,
+    "pass": 80,
     "cases": 80,
-    "rate": 90.0
+    "rate": 100.0
    },
    "partial month (26 assumed)": {
-    "pass": 72,
+    "pass": 80,
     "cases": 80,
-    "rate": 90.0
+    "rate": 100.0
    },
    "refusal": {
-    "pass": 18,
+    "pass": 20,
     "cases": 20,
-    "rate": 90.0
+    "rate": 100.0
    },
    "weekly full week": {
-    "pass": 30,
+    "pass": 60,
     "cases": 60,
-    "rate": 50.0
+    "rate": 100.0
    },
    "weekly, days of a week": {
-    "pass": 30,
+    "pass": 60,
     "cases": 60,
-    "rate": 50.0
+    "rate": 100.0
    },
    "zero owed": {
-    "pass": 36,
+    "pass": 40,
     "cases": 40,
-    "rate": 90.0
+    "rate": 100.0
    }
   },
   "cost_inr": 0.0

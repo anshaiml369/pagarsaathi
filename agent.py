@@ -401,6 +401,8 @@ REGISTRY = {
                      "reply_devanagari": {"type": "string", "description": "Devanagari for Hindi; same as reply "
                                           "for other languages"},
                      "ready_for_readback": {"type": "boolean"},
+                     "danger": {"type": "boolean", "description": "true only when someone is hurt or in danger RIGHT NOW: "
+                                "Python then says the emergency line. Never for a past injury in a wage story."},
                      "note": {"type": "string", "description": "a non-number fact worth keeping, or empty"},
                      "summary": {"type": "string", "description": "one short line: what you decided this turn and "
                                  "why (stored for audit; not shown)"}},
@@ -652,6 +654,12 @@ def _check_reply(session, text, args, last=False):
     call (last=True) style problems no longer reject the reply: Python fixes them, so the turn ends.
     Invented numbers are still refused (the rules path takes the turn)."""
     reply = str(args.get("reply") or "").strip()
+    if args.get("danger") is True:
+        import danger
+        if danger.past_story(text):
+            args["danger"] = False                 # "hospital tha, 4 din kaam kiya": context for the wage case
+        else:
+            return {"ok": True}                    # Python says the checked 112 / 108 line; this reply is not shown
     if not reply:
         return {"ok": False, "error": "empty reply"}
     allowed = _allowed_numbers(session, text)
@@ -844,6 +852,9 @@ def turn(session, text, chat=None, log=None):
                         error="; ".join(f"{x['tool']}: {x['error']}" for x in session["agent_failure"]))
         c._undo_turn(session)              # the rules path records this turn itself
         return None
+    if final.get("danger") is True:
+        c._undo_turn(session)              # danger_reply records the turn
+        return c.danger_reply(session, text)
     memory(session)["decisions"].append({"turn": len(session["turns"]), "summary": str(final.get("summary") or "")[:200],
                                          "tools": [t["tool"] for t in trace]})
     session["turns"][-1]["decision"] = str(final.get("summary") or "")[:200]

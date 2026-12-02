@@ -131,23 +131,37 @@ _OFF_TOPIC = re.compile(r"\bjoke\b|\bfunny\b|hasao|hansao|mazaak|majak|chutkula|
                         r"gaana|recipe|"
                         r"मौसम|मज़ाक|मजाक|चुटकुला|हवामान|विनोद|હવામાન|જોક|મજાક", re.I)
 
+# an insult aimed at the app ("tum bekaar ho", "you are useless"): a calm line, then the pending question. About the
+# contractor ("thekedar pagal hai") or the money it is part of the story, never this.
+_INSULT = re.compile(r"\b(?:bekaar|bekar|bakwaas|bakwas|faltu|faaltu|ghatiya|nikamm[ae]|pagal|gadh[ae]|stupid|useless|idiot|"
+                     r"dumb|rubbish|garbage|shut up|i hate (?:this|you)|chup (?:kar|raho|ho ja)|kaam ka nahi|kaam ke nahi)\b|"
+                     r"बेकार|बकवास|फ़ालतू|फालतू|घटिया|पागल|चुप कर|निकम्म|काम का नहीं|निरुपयोगी|मूर्ख|भंगार|નકામ|મૂર્ખ|બકવાસ", re.I)
+_OTHERS = re.compile(r"thekedar|thekedaar|contractor|malik|maalik|boss|manager|supervisor|seth|employer|\b(?:he|she|they|him|woh|usne|"
+                     r"unhone)\b|paisa|paise|money|ठेकेदार|मालिक|मैनेजर|सेठ|पैसे|पैसा|मालक|ઠેકેદાર|માલિક|પૈસા", re.I)
+
 SIDE = {
-    "en-mix": {"identity": "I am PagarSaathi, a student project built for the Scaler × Wispr Flow hackathon. I am not a "
+    "en-mix": {"hostile": "I understand you are upset. I am here to help with your wages. Let's get back to your pay.",
+               "identity": "I am PagarSaathi, a student project built for the Scaler × Wispr Flow hackathon. I am not a "
                            "government app.",
                "empathy": "I am sorry to hear that. I hope they get well soon.",
                "offtopic": "I only help with wages, advances and workers' rights. Let's get back to your pay."},
-    "hi-roman": {"identity": "Main PagarSaathi hoon, Scaler × Wispr Flow hackathon ke liye students ka banaya project. "
+    "hi-roman": {"hostile": "Samajh sakta hoon, aap pareshan hain. Main aapke paison ka hisaab nikalne ke liye hoon. Chaliye, "
+                            "hisaab par lautte hain.",
+                 "identity": "Main PagarSaathi hoon, Scaler × Wispr Flow hackathon ke liye students ka banaya project. "
                              "Main sarkari app nahi hoon.",
                  "empathy": "Sun kar dukh hua. Unka dhyan rakhiye.",
                  "offtopic": "Main sirf mazdoori, advance aur mazdoor ke haq mein madad karta hoon. Chaliye, aapke paison "
                              "par lautte hain."},
-    "hi": {"identity": "मैं पगार साथी हूँ, स्केलर × Wispr Flow हैकाथॉन के लिए छात्रों का बनाया प्रोजेक्ट। मैं सरकारी ऐप नहीं हूँ।",
+    "hi": {"hostile": "समझ सकता हूँ, आप परेशान हैं। मैं आपके पैसों का हिसाब निकालने के लिए हूँ। चलिए, हिसाब पर लौटते हैं।",
+           "identity": "मैं पगार साथी हूँ, स्केलर × Wispr Flow हैकाथॉन के लिए छात्रों का बनाया प्रोजेक्ट। मैं सरकारी ऐप नहीं हूँ।",
            "empathy": "सुनकर दुख हुआ। उनका ध्यान रखिए।",
            "offtopic": "मैं सिर्फ़ मज़दूरी, एडवांस और मज़दूर के हक़ में मदद करता हूँ। चलिए, आपके पैसों पर लौटते हैं।"},
-    "mr": {"identity": "मी पगार साथी, स्केलर × Wispr Flow हॅकाथॉनसाठी विद्यार्थ्यांनी बनवलेला प्रकल्प. मी सरकारी ॲप नाही.",
+    "mr": {"hostile": "मी समजू शकतो, तुम्ही त्रस्त आहात. मी तुमच्या पैशांचा हिशोब काढण्यासाठी आहे. चला, हिशोबाकडे परत येऊ.",
+           "identity": "मी पगार साथी, स्केलर × Wispr Flow हॅकाथॉनसाठी विद्यार्थ्यांनी बनवलेला प्रकल्प. मी सरकारी ॲप नाही.",
            "empathy": "ऐकून वाईट वाटले. त्यांची काळजी घ्या.",
            "offtopic": "मी फक्त मजुरी, ॲडव्हान्स आणि कामगारांच्या हक्कांसाठी मदत करतो. चला, तुमच्या पैशांकडे परत येऊ."},
-    "gu": {"identity": "હું પગાર સાથી છું, સ્કેલર × Wispr Flow હેકાથોન માટે વિદ્યાર્થીઓએ બનાવેલો પ્રોજેક્ટ. હું સરકારી એપ નથી.",
+    "gu": {"hostile": "હું સમજી શકું છું, તમે પરેશાન છો. હું તમારા પૈસાનો હિસાબ કાઢવા માટે છું. ચાલો, હિસાબ પર પાછા આવીએ.",
+           "identity": "હું પગાર સાથી છું, સ્કેલર × Wispr Flow હેકાથોન માટે વિદ્યાર્થીઓએ બનાવેલો પ્રોજેક્ટ. હું સરકારી એપ નથી.",
            "empathy": "સાંભળીને દુઃખ થયું. તેમની કાળજી લો.",
            "offtopic": "હું ફક્ત મજૂરી, એડવાન્સ અને કામદારના હક્કો માટે મદદ કરું છું. ચાલો, તમારા પૈસા પર પાછા આવીએ."},
 }
@@ -167,6 +181,8 @@ def side_topic(text):
         return ("empathy",)
     if _OFF_TOPIC.search(t) and not _WAGE_WORDS.search(t):
         return ("offtopic",)
+    if _INSULT.search(t) and len(t) <= 80 and not re.search(r"\d", t) and not _OTHERS.search(t) and not _WAGE_WORDS.search(t):
+        return ("hostile",)
     return None
 
 

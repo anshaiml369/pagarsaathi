@@ -292,6 +292,52 @@ def _ask(session, state, prefix=None):
     return _join(prefix, line) if prefix else line
 
 
+def _correct_at_readback(session, text, fixed):
+    """Apply the numbers corrected at the read-back. Under a monthly or weekly wage the facts hold (count, wage),
+    so a new day count or rate goes through derive ("nahi, 20 din" of a 10,000 month is 10,000 / 26 x 20), never
+    straight into days x a monthly wage."""
+    plan = current_plan(session)
+    session["facts"].update(fixed)
+    if not plan or not {"days", "rate"} & set(fixed):
+        return
+    new = [o for o in observe.extract(text) if o["type"] in ("explicit_days", "rate", "period") and o.get("per") != "hour"]
+    if "days" in fixed and not any(o["type"] == "explicit_days" for o in new):
+        new.append({"type": "explicit_days", "value": fixed["days"]})
+    kinds = {o["type"] for o in new}
+    session["observations"][:] = [o for o in session["observations"]
+                                  if o.get("type") not in kinds or o.get("per") == "hour"] + new
+    if session.get("ledger"):                 # the agent's memory is superseded by what the worker just said
+        dead = {"days": ("regular_days",), "rate": ("daily_rate", "weekly_rate", "monthly_rate")}
+        for e in session["ledger"]:
+            if "rate" in fixed and e.get("kind") in dead["rate"]:
+                e["status"] = "superseded"
+    session["wage_plan"] = None
+    canon = _refresh(session)["canonical"]
+    if session.get("ledger") and "days" in fixed and not canon.get("wage_plan"):
+        canon = {**canon, "wage_plan": _ledger_plan(plan, fixed["days"])}
+    p = canon.get("wage_plan")
+    if p:
+        session["wage_plan"], session["facts"]["days"], session["facts"]["rate"] = p, p["count"], p["amount"]
+        session["plan_facts"] = [p["count"], p["amount"]]
+    else:
+        # no plan any more ("mahine ke 10000", then "roz 800 tha"): the plan's count was months or weeks, never days;
+        # a number the worker has not said is asked, not assumed
+        session["plan_facts"] = None
+        for slot in ("days", "rate"):
+            if canon.get(slot):
+                session["facts"][slot] = canon[slot]
+            elif slot not in fixed:
+                session["facts"].pop(slot, None)
+
+
+def _ledger_plan(plan, days):
+    """The plan of an agent session with a corrected day count."""
+    if plan["unit"] == "month":
+        return derive.monthly_plan(plan["monthly"], 1, None, plan.get("month"), days_worked=days,
+                                   agreed_days=None if plan.get("agreed_assumed", True) else plan.get("agreed_days"))
+    return None
+
+
 def _step_core(session, text, extract):
     """One worker turn. `extract(field, question, text)` -> {"field", "value", "confidence"[, "parts"]}."""
     state = session["state"]
@@ -364,17 +410,19 @@ def _step_core(session, text, extract):
         if mentions_extras(text):                     # "haan, aur overtime bhi tha"
             return extras_step(session, text, first=True)
         ok = _accept_bool(extract("confirm", session["last_agent_text"], text))
-        if ok is None:
+        # "nahi, din 5 the", but also "500 mile" or "haan, 500 mile": a different number is a correction whether or
+        # not the worker says "nahi"; confirming over it would keep a wrong number (corpus W015)
+        fixed = {f: v for f, v in tagged_facts(text).items() if LIMITS[f][0] <= v <= LIMITS[f][1]
+                 and session["facts"].get(f) != v}
+        if ok is None and not fixed:
             session["failures"] += 1
             return _reply(session, STATES[CONFIRM]["simpler"], reasked=True)
-        fixed = {f: v for f, v in tagged_facts(text).items() if LIMITS[f][0] <= v <= LIMITS[f][1]
-                 and session["facts"].get(f) != v} if ok is not True else {}
-        if len(fixed) == 1:               # "nahi, din 5 the": fix that one number, read back again
-            (f, v), = fixed.items()
-            session["facts"][f] = v
+        if fixed:                         # a number that differs from what was read back: fix it, read back again
+            f, v = next(iter(fixed.items()))
+            _correct_at_readback(session, text, fixed)
             session["turns"][-1]["corrected_at_readback"] = {"field": f, "value": v}
             said = (f"Theek hai, {SLOT_HI[f][0]} {to_words(v)} kar diya. ", f"ठीक है, {v} {SLOT_HI[f][1]} कर दिया। ")
-            return _reply(session, _ask(session, CONFIRM, prefix=said), corrected=True,
+            return _reply(session, _ask(session, _next_missing(session), prefix=said), corrected=True,
                           parsed={"field": f, "value": v}, facts=dict(session["facts"]))
         if not ok:                        # "nahi" / "no" / "नाही" / "ના": the edit panel, not a restart
             return _reply(session, EDIT_OPEN, edit_open=True, facts=dict(session["facts"]))
@@ -2306,18 +2354,21 @@ def general_step(session, text):
     worker can carry on with the sum at any time; nothing is asked twice."""
     import worker_help
     state = session["state"]
-    if state not in (START, ASK_DAYS, ASK_RATE, ASK_ADVANCE, ASK_PAYMENTS) or session.get("intent") == "advance_request":
+    if state not in (START, ASK_DAYS, ASK_RATE, ASK_ADVANCE, ASK_PAYMENTS, CONFIRM) or session.get("intent") == "advance_request":
         return None
     lang = session.get("language", "hi")
     side = worker_help.side_topic(text)
+    if state == CONFIRM and not side:
+        return None                    # at the read-back only a side question is answered here; the rest is yes, no or a fix
     if side:
         # not about labour ("2+2", "who built you", "mera beta bimar hai", a joke): answer or decline in one line,
         # then the question that was pending, so the side question never lands in the wage flow
         line = worker_help.side_answer(lang, side)
         if line is None:
             return None
-        if state != START and state in STATES and STATES[state].get("question_hi"):
-            q = localise(session, STATES[state]["question_hi"])[0]
+        ask = STATES.get(state, {}).get("question_hi") or (STATES[CONFIRM]["simpler"] if state == CONFIRM else None)
+        if state != START and ask:
+            q = localise(session, ask)[0]
             line = (f"{line[0]} {q[0]}", f"{line[1]} {q[1]}")
         text = (text or "").strip()
         record_turn(session, text, state, action="side_question")
@@ -2336,8 +2387,13 @@ def danger_step(session, text):
     """Someone is hurt or in danger now (danger.py): stop the wage flow, name 112 / 108, offer to save the case.
     No number is calculated. The state stays where it was, so the case can be finished later."""
     import danger
-    if not danger.detect(text):
-        return None
+    return danger_reply(session, text) if danger.detect(text) else None
+
+
+def danger_reply(session, text):
+    """The checked 112 / 108 line in the session language. Also used when the live agent flags danger in words the
+    patterns do not know (respond danger=true): the agent never writes an emergency line itself."""
+    import danger
     state, text = session["state"], (text or "").strip()
     record_turn(session, text, state, action="danger")
     session["danger"] = True

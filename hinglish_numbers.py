@@ -96,6 +96,40 @@ def _tokens(text):
     return _TOKEN.findall(_norm(text))
 
 
+# Number idioms, rewritten before any number is read. Each was a wrong amount on the fresh phrasings
+# (test_conversations_fresh.json): "ek rupaya nahi mila" was a payment of 1, "ek din ka 650" was one day of work.
+_AMT = r"(?:₹\s*|rs\.?\s*)?(?:\d{3,5}(?![\d.])|[^\s\d,.;]+\s+(?:sau|so|hundred|hazaar|hazar|thousand|सौ|हज़ार|हजार|સો|હજાર)(?!\S))"
+_PAST = (r"(?![^,.;]{0,24}(?<!\S)(?:mile|mila|mili|diye|diya|paid|got|received|मिले|मिला|दिए|दिया|मिळाले|મળ્યા|"
+         r"advance|peshgi|एडवांस)(?![^\s,.;]))")
+_IDIOMS = [(re.compile(unicodedata.normalize("NFC", p)), r) for p, r in (
+    # not one rupee: nothing
+    (r"(?<!\S)(?:ek|1|एक)\s+(?:bhi\s+|भी\s+)?(?:rupaiya|rupaya|rupiya|rupya|rupaye|rupee|paisa|रुपया|रुपये|पैसा)"
+     r"(?=(?:\s+[^\s\d,.;]+){0,3}\s+(?:nahi|nahin|nai|नहीं|नही)(?![^\s,.;]))", "kuch"),
+    (r"(?<!\S)(?:एक)\s+(?:रुपयाही|रुपया|पैसाही|पैसा|पैसे)(?:\s+(?:पण|सुद्धा|ही|देखील))?(?=[^,.;\d]{0,24}नाही)", "काहीच"),
+    (r"(?<!\S)(?:એક)\s+(?:રૂપિયો|પૈસો|રૂપિયા)(?:\s+(?:પણ|ય))?(?=[^,.;\d]{0,24}(?:નથી|નહીં|નહિ))", "કંઈ"),
+    (r"\bnot\s+(?:even\s+)?(?:one|1|a\s+single)\s+(?:rupee|paisa|paise)\b", "nothing"),
+    (r"((?:n't|n’t|\bnot)\s+(?:\w+\s+){0,3})(?:one|1|a\s+single)\s+(?:rupee|paisa|paise)\b", r"\1nothing"),
+    # the pay for one day: a daily rate, never one day of work ("ek din ke 500 mile" is money received)
+    (r"(?<!\S)(?:ek|1|one|एक|એક)\s+(?:din|day|दिन|દિવસ)\s*(?:ka|ke|ki|का|के|की|is|=|:|ના|નો)\s*(?=" + _AMT + ")" + _PAST, "roz "),
+    (r"(?<!\S)(?:एका\s+दिवसाचे|एका\s+दिवसाला|એક\s+દિવસના)\s+(?=" + _AMT + ")" + _PAST, "roz "),
+    (r"(\d{2,5}|hundred)\s+((?:rs|rupees|rupaye|bucks)\s+)?(?:a|an|each|every)\s+day\b", r"\1 \2per day"),
+    # "6 days at 700", "6 din 700 ke hisaab se": days and a daily rate
+    (r"\b(days?)\s+(?:at|@)\s+((?:₹\s*|rs\.?\s*)?\d{2,5})(?!\s*(?:/|an?\b|per\b|rupees\b|every\b)|\d)", r"\1, \2 per day"),
+    (r"(?<!\S)(din|दिन)\s+((?:₹\s*)?\d{3,5})\s+(?:rupaye\s+)?(?:ke|के)\s+(?:hisaab|hisab|हिसाब)\s+(?:se|से)(?!\S)", r"\1, roz \2"),
+    # "5 ghante zyada kaam kiya 100 ke hisaab se": extra hours and their rate per hour
+    (r"((?:ghant[ae]|hours?|घंटे|घंटा)\s+(?:zyada|jyada|extra|upar|overtime|ज़्यादा|ज्यादा|ओवरटाइम)[^,.;\d]{0,24}?)((?:₹\s*)?\d{2,3})\s+"
+     r"(?:rupaye\s+)?(?:ke|के)\s+(?:hisaab|hisab|हिसाब)\s+(?:se|से)(?!\S)", r"\1, \2 rupaye ghanta"),
+)]
+
+
+def plain(text):
+    """The text with number idioms made literal (see _IDIOMS). Lower case, NFC."""
+    t = _norm(text)
+    for pat, repl in _IDIOMS:
+        t = pat.sub(repl, t)
+    return t
+
+
 _GROUP_TOKEN = re.compile(r"\d+(?:\.\d+)?|[\u0900-\u0963\u0970-\u097F]+|[\u0A80-\u0AE5\u0AF0-\u0AFF]+|[a-z]+|;")
 
 
@@ -104,7 +138,7 @@ def _number_groups(text):
     'chaar hazaar do sau' -> [(4200, None, None)]; '6 din 700 roz' -> [(6, None, 'din'), (700, 'din', 'roz')].
     A new amount starts after any other word ("din"), a comma, or a number right after a complete
     number ("2000 1000"). Reading numbers is not arithmetic on the worker's case."""
-    text = _norm(text).translate(_DEVANAGARI_DIGITS)
+    text = plain(_norm(text).translate(_DEVANAGARI_DIGITS))
     text = re.sub(r"(?<=\d),(?=\d{2,3}\b)", "", text) # 3,000 -> 3000; 1,20,000 -> 120000
     text = text.replace(",", " ; ")                       # any other comma separates amounts
     text = re.sub(r"(\d)\s*k\b", r"\1 k", text)          # 3k -> 3 k
@@ -176,7 +210,7 @@ def _number_groups(text):
 def amount_groups(text):
     """[(value, words_before, words_after)] for every separate amount in the utterance."""
     out = []
-    for chunk in _SPLIT.split(text or ""):
+    for chunk in _SPLIT.split(plain(text)):
         out.extend(_number_groups(chunk))
     return out
 
@@ -221,7 +255,7 @@ _UNSURE = {unicodedata.normalize("NFC", w) for w in
 
 def says_none(text):
     """'kuch nahi', 'nahi mila', 'zero' -> worker received nothing."""
-    tokens = set(_tokens(text))
+    tokens = set(_tokens(plain(text)))
     if tokens & _UNSURE:          # "pata nahi" = don't know, not "got nothing"
         return False
     return bool(tokens & (_NO | {"kuch", "zero", "shunya", "कुछ", "nil", "nothing", "none"})) and not parse_amounts(text)
@@ -235,7 +269,7 @@ def tokens(text):
 def says_nothing(text):
     """The worker says they got nothing for some fact, even if other amounts are in the same
     sentence: 'advance nahi mila, 3000 mile'. 'pata nahi' (don't know) is not nothing."""
-    words = set(_tokens(text))
+    words = set(_tokens(plain(text)))
     if words & _UNSURE:
         return False
     return bool(words & (_NO | {"kuch", "zero", "shunya", "कुछ", "nil", "nothing", "none"})) or 0 in parse_amounts(text)
