@@ -159,23 +159,28 @@ Listed, not run again. 14 of them look acceptable on reading and 5 were weak; th
 | W087-hostility-07 | Pagal ho kya | मैं आपकी मदद के लिए यहाँ हूँ। कृपया अपनी मज़दूरी या पैसे की समस्या बताइए। | asked about wages in general, not the pending question | yes |
 | W098-hostility-08 | I hate this app | માફ કરો, આપને આ એપમાં મુશ્કેલી આવી રહી છે. આપની પગારની માહિતી માટે, રોજના કેટલા રૂપિયા મળવાના હતા? | reply reads as acceptable; the scorer did not recognise the wording | yes |
 
+### The two faults deferred at first, now fixed
+
+- **Hinglish in an English session (W016).** The check for Hinglish in Latin letters knew too few words. It now catches that line, and an opening sentence in the wrong language is dropped before Python's read-back. The stricter check also found that Python itself had about 20 lines with no English, Marathi or Gujarati version, among them the question "was that loan cut from your wages?". They are translated; the Marathi and Gujarati wording still needs a native speaker's review.
+- **Advance and payment asked in one question (W006 and 84 other replies in the run).** When the agent joins them, Python asks only the one that comes first. "No advance" can no longer be stored as "nothing received".
+
+Checked live on W006, W016, W027, W032 and W045: all five reached the right amount, and no reply asked both at once. Tests: `tests/test_post_run_fixes.py`.
+
 ### Still open
 
-- **Language slip (W016).** One read-back in an English session began with a Hinglish sentence in Latin letters ("Aapke ₹1000 milne ki baat note kar li"). The language lock checks scripts, so it did not catch it. Deferred: it needs a change to the lock.
-- **Two questions in one (W006 and others).** The agent sometimes asks about the advance and the payment together, so "no advance" was once read as no payment too. The worker corrected it and the amount was right. Deferred.
 - New wordings of side questions still need the LLM. Without it, they get the pending question again.
 - Marathi and Gujarati lines have not been reviewed by native speakers, and no real worker has been recorded in the field log.
 
 ## 6. Cost
 
 - Live run: **₹756.20** for 100 cases, ₹7.56 per case, all of it the LLM. Budget was ₹1,500.
-- Checks before and after the run (12 cases again, plus short conversations): about ₹153.
+- Checks before and after the run (12 cases again, plus short conversations): about ₹256, of which ₹49 was a retry run by mistake on the version before the last fix.
 - Voice credits used by evaluation: **0**.
 - Round 2 live sample: 15 cases, ₹149.54, of which ₹13.88 was voice. One full conversation with voice: ₹13.08 (measured 2026-12-01).
 
 ## 7. Evidence
 
-- `pytest -q` → 685 passed, 0 failed
+- `pytest -q` → 706 passed, 0 failed
 - `python3 test_runner_100.py --path rules --out evaluation/v1_rules.json` → 100/100
 - `python3 eval_runner.py --path rules` → 1000/1000
 - `python3 scripts/check_regression.py` → exit 0
