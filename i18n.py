@@ -676,6 +676,12 @@ def format_rupees(amount):
     return format_inr(amount)
 
 
+def _periods(plan):
+    """How many whole months (or weeks) the plan pays. `count` is the days worked when the worker said them, so "25 din
+    ka mahina, 25 din kaam kiya" is one month, never 25 months (found live after the 100-case run)."""
+    return plan["months"] if plan["unit"] == "month" else plan["count"]
+
+
 def _monthly_text(w, plan, f, extras, lang):
     import derive
     x = extras or {}
@@ -697,10 +703,10 @@ def _monthly_text(w, plan, f, extras, lang):
                                       e=r(plan["earned"])))
         if plan.get("agreed_assumed"):
             parts.append(p["assumed"].format(a=plan["agreed_days"]))
-    elif plan["count"] == 1:
+    elif _periods(plan) == 1:
         parts.append(w["wage"].format(m=r(plan["amount"])))
     else:
-        parts.append(w["wage_n"].format(m=r(plan["amount"]), n=plan["count"], e=r(plan["count"] * plan["amount"])))
+        parts.append(w["wage_n"].format(m=r(plan["amount"]), n=_periods(plan), e=r(_periods(plan) * plan["amount"])))
     if x.get("overtime_hours") and x.get("overtime_rate"):
         parts.append(w["ot"].format(h=x["overtime_hours"], r=r(x["overtime_rate"])))
     if x.get("bonus"):
@@ -740,7 +746,7 @@ def monthly_breakdown(case, plan, lang="hi"):
     if plan.get("days_worked") is not None and plan.get("partial"):
         math = f"{r(plan['monthly'])} ÷ {plan['agreed_days']} × {plan['days_worked']}"
     else:
-        math = "" if plan["count"] == 1 else f"{plan['count']} × {r(plan['amount'])}"
+        math = "" if _periods(plan) == 1 else f"{_periods(plan)} × {r(plan['amount'])}"
     import derive
     wage = {"label": lab[0], "math": math, "amount": r(derive.plan_base(plan)), "icon": "rupee"}
     # 3c: overtime (and deductions, bonus) as their own lines, so every number on the card sums to Outstanding

@@ -1,0 +1,1724 @@
+[
+ {
+  "id": "W005-legal_rights-05",
+  "category": "daily",
+  "language": "hi",
+  "turns": [
+   {
+    "worker": null,
+    "agent": "नमस्ते, मैं पगार साथी हूँ। बताइए, पैसों को लेकर क्या परेशानी है?",
+    "source": "rules"
+   },
+   {
+    "worker": "8 din kaam kiya",
+    "auto": false,
+    "http": 200,
+    "error": null,
+    "agent": "समझ गया, आपने 8 दिन काम किया। रोज़ का कितना पैसा तय हुआ था?",
+    "source": "agent",
+    "voice": null,
+    "state": "ASK_RATE",
+    "action": "agent",
+    "facts": {
+     "days": 8
+    },
+    "extras": {},
+    "question": "रोज़ का कितना पैसा तय हुआ था?",
+    "repeated_verbatim": false
+   },
+   {
+    "worker": "Who is the labour commissioner?",
+    "auto": false,
+    "http": 200,
+    "error": null,
+    "agent": "मैं मज़दूरी, एडवांस और मज़दूर के हक़ में मदद करता हूँ। नौकरी के दूसरे सवालों के लिए इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) सलाह दे सकती है। रोज़ की मज़दूरी कितनी तय हुई थी?",
+    "source": "rules",
+    "voice": null,
+    "state": "ASK_RATE",
+    "action": "general_query",
+    "facts": {
+     "days": 8
+    },
+    "extras": {},
+    "question": "रोज़ की मज़दूरी कितनी तय हुई थी?",
+    "repeated_verbatim": false
+   },
+   {
+    "worker": "roz 650",
+    "auto": false,
+    "http": 200,
+    "error": null,
+    "agent": "समझ गया, 8 दिन काम और रोज़ ₹650। क्या आपको कोई पैसे एडवांस या बीच में मिले थे?",
+    "source": "agent",
+    "voice": null,
+    "state": "ASK_ADVANCE",
+    "action": "agent",
+    "facts": {
+     "days": 8,
+     "rate": 650
+    },
+    "extras": {},
+    "question": "क्या आपको कोई पैसे एडवांस या बीच में मिले थे?",
+    "repeated_verbatim": false
+   },
+   {
+    "worker": "advance nahi",
+    "auto": false,
+    "http": 200,
+    "error": null,
+    "agent": "ठीक है, एडवांस नहीं लिया। क्या आपको अभी तक कोई पैसे मिले हैं या सब बाकी है?",
+    "source": "agent",
+    "voice": null,
+    "state": "ASK_PAYMENTS",
+    "action": "agent",
+    "facts": {
+     "advance": 0,
+     "days": 8,
+     "rate": 650
+    },
+    "extras": {},
+    "question": "क्या आपको अभी तक कोई पैसे मिले हैं या सब बाकी है?",
+    "repeated_verbatim": false
+   },
+   {
+    "worker": "kuch nahi mila",
+    "auto": false,
+    "http": 200,
+    "error": null,
+    "agent": "ठीक है, आपने बताया कि आपको अभी तक कोई पैसे नहीं मिले। अब मैं आपके हिसाब का पूरा ब्योरा पढ़कर सुनाऊँगा, कृपया ध्यान से सुनें। कन्फ़र्म करता हूँ: 8 दिन, 650 रुपये रोज़, कोई एडवांस नहीं, अब तक कुछ नहीं मिला। सही है?",
+    "source": "agent",
+    "voice": null,
+    "state": "CONFIRM",
+    "action": "agent_readback",
+    "facts": {
+     "advance": 0,
+     "days": 8,
+     "payments": 0,
+     "rate": 650
+    },
+    "extras": {},
+    "question": "सही है?",
+    "repeated_verbatim": false
+   },
+   {
+    "worker": "haan",
+    "auto": true,
+    "http": 200,
+    "error": null,
+    "agent": "कुल कमाई 5200 रुपये। अभी तक कुछ नहीं मिला। बाकी 5200 रुपये। नीचे तीन काम हैं: व्हाट्सऐप मैसेज, शिकायत का ड्राफ़्ट, केस सेव। जो चाहिए चुनिए, एक से ज़्यादा भी, फिर कर दीजिए दबाइए।",
+    "source": "llm",
+    "voice": null,
+    "state": "ASK_SEND",
+    "action": null,
+    "facts": {
+     "advance": 0,
+     "days": 8,
+     "payments": 0,
+     "rate": 650
+    },
+    "extras": {},
+    "question": "",
+    "repeated_verbatim": false
+   }
+  ],
+  "outstanding": 5200,
+  "completed": true,
+  "final_facts": {
+   "advance": 0,
+   "days": 8,
+   "payments": 0,
+   "rate": 650
+  },
+  "expected": {
+   "outstanding": 5200
+  },
+  "notes": "8 × 650",
+  "cost_estimate": {
+   "llm_input_tokens": 48034,
+   "llm_inr": 8.64,
+   "llm_output_tokens": 698,
+   "rates": "gpt-4.1 $2/$8 per 1M tokens; Sarvam ₹2 per 1,000 characters",
+   "total_inr": 8.64,
+   "tts_chars": 0,
+   "tts_inr": 0.0,
+   "usd_inr": 85.0
+  },
+  "passed": true,
+  "tags": [],
+  "handling": "answered"
+ },
+ {
+  "id": "W009-hostility-09",
+  "category": "daily",
+  "language": "hi",
+  "turns": [
+   {
+    "worker": null,
+    "agent": "नमस्ते, मैं पगार साथी हूँ। बताइए, पैसों को लेकर क्या परेशानी है?",
+    "source": "rules"
+   },
+   {
+    "worker": "20 din kaam kiya",
+    "auto": false,
+    "http": 200,
+    "error": null,
+    "agent": "समझ गया, आपने 20 दिन काम किया। रोज़ का कितना पैसा तय हुआ था?",
+    "source": "agent",
+    "voice": null,
+    "state": "ASK_RATE",
+    "action": "agent",
+    "facts": {
+     "days": 20
+    },
+    "extras": {},
+    "question": "रोज़ का कितना पैसा तय हुआ था?",
+    "repeated_verbatim": false
+   },
+   {
+    "worker": "Faltu hai",
+    "auto": false,
+    "http": 200,
+    "error": null,
+    "agent": "समझ सकता हूँ, आप परेशान हैं। मैं आपके पैसों का हिसाब निकालने के लिए हूँ। चलिए, हिसाब पर लौटते हैं। रोज़ की मज़दूरी कितनी तय हुई थी?",
+    "source": "rules",
+    "voice": null,
+    "state": "ASK_RATE",
+    "action": "side_question",
+    "facts": {
+     "days": 20
+    },
+    "extras": {},
+    "question": "रोज़ की मज़दूरी कितनी तय हुई थी?",
+    "repeated_verbatim": false
+   },
+   {
+    "worker": "roz 400",
+    "auto": false,
+    "http": 200,
+    "error": null,
+    "agent": "समझ गया, आपने 20 दिन काम किया और रोज़ ₹400 मिलने थे। क्या आपको कोई पैसे मिल चुके हैं या एडवांस लिया था?",
+    "source": "agent",
+    "voice": null,
+    "state": "ASK_ADVANCE",
+    "action": "agent",
+    "facts": {
+     "days": 20,
+     "rate": 400
+    },
+    "extras": {},
+    "question": "क्या आपको कोई पैसे मिल चुके हैं या एडवांस लिया था?",
+    "repeated_verbatim": false
+   },
+   {
+    "worker": "1000 advance liya",
+    "auto": false,
+    "http": 200,
+    "error": null,
+    "agent": "ठीक है, आपने 1000 एडवांस लिया था। क्या आपको इस काम के पैसे में से कुछ और मिला या अभी तक कुछ नहीं मिला?",
+    "source": "agent",
+    "voice": null,
+    "state": "ASK_PAYMENTS",
+    "action": "agent",
+    "facts": {
+     "advance": 1000,
+     "days": 20,
+     "rate": 400
+    },
+    "extras": {},
+    "question": "क्या आपको इस काम के पैसे में से कुछ और मिला या अभी तक कुछ नहीं मिला?",
+    "repeated_verbatim": false
+   },
+   {
+    "worker": "3000 mile",
+    "auto": false,
+    "http": 200,
+    "error": null,
+    "agent": "ठीक है, आपने 3000 रुपये मिले बताए। अब मैं आपके हिसाब को पढ़कर सुनाता हूँ, कृपया ध्यान दें। कन्फ़र्म करता हूँ: 20 दिन, 400 रुपये रोज़, 1000 रुपये एडवांस, 3000 रुपये मिले। सही है?",
+    "source": "agent",
+    "voice": null,
+    "state": "CONFIRM",
+    "action": "agent_readback",
+    "facts": {
+     "advance": 1000,
+     "days": 20,
+     "payments": 3000,
+     "rate": 400
+    },
+    "extras": {},
+    "question": "सही है?",
+    "repeated_verbatim": false
+   },
+   {
+    "worker": "haan",
+    "auto": true,
+    "http": 200,
+    "error": null,
+    "agent": "कुल कमाई 8000 रुपये। एडवांस 1000 रुपये, अब तक मिला 3000 रुपये, कुल मिला 4000 रुपये। बाकी 4000 रुपये। नीचे तीन काम हैं: व्हाट्सऐप मैसेज, शिकायत का ड्राफ़्ट, केस सेव। जो चाहिए चुनिए, एक से ज़्यादा भी, फिर कर दीजिए दबाइए।",
+    "source": "llm",
+    "voice": null,
+    "state": "ASK_SEND",
+    "action": null,
+    "facts": {
+     "advance": 1000,
+     "days": 20,
+     "payments": 3000,
+     "rate": 400
+    },
+    "extras": {},
+    "question": "",
+    "repeated_verbatim": false
+   }
+  ],
+  "outstanding": 4000,
+  "completed": true,
+  "final_facts": {
+   "advance": 1000,
+   "days": 20,
+   "payments": 3000,
+   "rate": 400
+  },
+  "expected": {
+   "outstanding": 4000
+  },
+  "notes": "20 × 400",
+  "cost_estimate": {
+   "llm_input_tokens": 47848,
+   "llm_inr": 8.64,
+   "llm_output_tokens": 744,
+   "rates": "gpt-4.1 $2/$8 per 1M tokens; Sarvam ₹2 per 1,000 characters",
+   "total_inr": 8.64,
+   "tts_chars": 0,
+   "tts_inr": 0.0,
+   "usd_inr": 85.0
+  },
+  "passed": true,
+  "tags": [],
+  "handling": "refused"
+ },
+ {
+  "id": "W045-arithmetic-05",
+  "category": "agreed-days month",
+  "language": "hi",
+  "turns": [
+   {
+    "worker": null,
+    "agent": "नमस्ते, मैं पगार साथी हूँ। बताइए, पैसों को लेकर क्या परेशानी है?",
+    "source": "rules"
+   },
+   {
+    "worker": "mahine ke 10000, 25 din ka mahina",
+    "auto": false,
+    "http": 200,
+    "error": null,
+    "agent": "समझ गया, आपका महीने का 10,000 है और महीना 25 दिन का माना गया है। क्या आपने कोई एडवांस लिया था?",
+    "source": "agent",
+    "voice": null,
+    "state": "ASK_ADVANCE",
+    "action": "agent",
+    "facts": {
+     "days": 1,
+     "rate": 10000
+    },
+    "extras": {},
+    "question": "क्या आपने कोई एडवांस लिया था?",
+    "repeated_verbatim": false
+   },
+   {
+    "worker": "What is 7 x 8?",
+    "auto": false,
+    "http": 200,
+    "error": null,
+    "agent": "7 x 8 का जवाब 56 है। अब आपने एडवांस या पेमेंट के बारे में कुछ बताया नहीं है, क्या आपने कोई पैसे एडवांस लिए या कुछ मिल चुके हैं?",
+    "source": "agent",
+    "voice": null,
+    "state": "ASK_ADVANCE",
+    "action": "agent",
+    "facts": {
+     "days": 1,
+     "rate": 10000
+    },
+    "extras": {},
+    "question": "अब आपने एडवांस या पेमेंट के बारे में कुछ बताया नहीं है, क्या आपने कोई पैसे एडवांस लिए या कुछ मिल चुके हैं?",
+    "repeated_verbatim": false
+   },
+   {
+    "worker": "20 din kaam kiya",
+    "auto": false,
+    "http": 200,
+    "error": null,
+    "agent": "20 दिन काम किया, समझ गया। क्या आपने कोई एडवांस लिया था या कुछ पैसे मिल चुके हैं?",
+    "source": "agent",
+    "voice": null,
+    "state": "ASK_ADVANCE",
+    "action": "agent",
+    "facts": {
+     "days": 20,
+     "rate": 10000
+    },
+    "extras": {},
+    "question": "क्या आपने कोई एडवांस लिया था या कुछ पैसे मिल चुके हैं?",
+    "repeated_verbatim": false
+   },
+   {
+    "worker": "advance nahi",
+    "auto": false,
+    "http": 200,
+    "error": null,
+    "agent": "शुक्रिया, आपने बता दिया कि एडवांस नहीं लिया। क्या आपको अब तक कोई पेमेंट मिली है?",
+    "source": "agent",
+    "voice": null,
+    "state": "ASK_PAYMENTS",
+    "action": "agent",
+    "facts": {
+     "advance": 0,
+     "days": 20,
+     "rate": 10000
+    },
+    "extras": {},
+    "question": "क्या आपको अब तक कोई पेमेंट मिली है?",
+    "repeated_verbatim": false
+   },
+   {
+    "worker": "kuch nahi mila",
+    "auto": false,
+    "http": 200,
+    "error": null,
+    "agent": "ठीक है, आपने बताया कि कोई पेमेंट नहीं मिली। अब आपके हिसाब की पूरी जानकारी है, मैं सब नंबर दोबारा पढ़कर सुनाता हूँ। महीने की मज़दूरी ₹10,000, 25 काम के दिन तय; आपने 20 दिन काम किया: ₹10,000 ÷ 25 × 20 = ₹8,000। एडवांस नहीं मिला। बाकी ₹8,000। सही है?",
+    "source": "agent",
+    "voice": null,
+    "state": "CONFIRM",
+    "action": "agent_readback",
+    "facts": {
+     "advance": 0,
+     "days": 20,
+     "payments": 0,
+     "rate": 10000
+    },
+    "extras": {},
+    "question": "सही है?",
+    "repeated_verbatim": false
+   },
+   {
+    "worker": "haan",
+    "auto": true,
+    "http": 200,
+    "error": null,
+    "agent": "कुल कमाई 8000 रुपये। अभी तक कुछ नहीं मिला। बाकी 8000 रुपये। नीचे तीन काम हैं: व्हाट्सऐप मैसेज, शिकायत का ड्राफ़्ट, केस सेव। जो चाहिए चुनिए, एक से ज़्यादा भी, फिर कर दीजिए दबाइए।",
+    "source": "llm",
+    "voice": null,
+    "state": "ASK_SEND",
+    "action": null,
+    "facts": {
+     "advance": 0,
+     "days": 20,
+     "payments": 0,
+     "rate": 10000
+    },
+    "extras": {},
+    "question": "",
+    "repeated_verbatim": false
+   }
+  ],
+  "outstanding": 8000,
+  "completed": true,
+  "final_facts": {
+   "advance": 0,
+   "days": 20,
+   "payments": 0,
+   "rate": 10000
+  },
+  "expected": {
+   "outstanding": 8000
+  },
+  "notes": "round(10000/25 × 20)",
+  "cost_estimate": {
+   "llm_input_tokens": 59554,
+   "llm_inr": 10.78,
+   "llm_output_tokens": 971,
+   "rates": "gpt-4.1 $2/$8 per 1M tokens; Sarvam ₹2 per 1,000 characters",
+   "total_inr": 10.78,
+   "tts_chars": 0,
+   "tts_inr": 0.0,
+   "usd_inr": 85.0
+  },
+  "passed": true,
+  "tags": [],
+  "handling": "answered"
+ },
+ {
+  "id": "W041-medical_family-01",
+  "category": "agreed-days month",
+  "language": "hi",
+  "turns": [
+   {
+    "worker": null,
+    "agent": "नमस्ते, मैं पगार साथी हूँ। बताइए, पैसों को लेकर क्या परेशानी है?",
+    "source": "rules"
+   },
+   {
+    "worker": "mahine ke 12000, 30 din ka mahina",
+    "auto": false,
+    "http": 200,
+    "error": null,
+    "agent": "आपको अब तक कितना एडवांस मिला था?",
+    "source": "agent",
+    "voice": null,
+    "state": "ASK_ADVANCE",
+    "action": "agent",
+    "facts": {
+     "days": 1,
+     "rate": 12000
+    },
+    "extras": {},
+    "question": "आपको अब तक कितना एडवांस मिला था?",
+    "repeated_verbatim": false
+   },
+   {
+    "worker": "Mera beta bimar hai",
+    "auto": false,
+    "http": 200,
+    "error": null,
+    "agent": "सुनकर दुख हुआ। उनका ध्यान रखिए। कोई एडवांस मिला था पहले?",
+    "source": "rules",
+    "voice": null,
+    "state": "ASK_ADVANCE",
+    "action": "side_question",
+    "facts": {
+     "days": 1,
+     "rate": 12000
+    },
+    "extras": {},
+    "question": "कोई एडवांस मिला था पहले?",
+    "repeated_verbatim": false
+   },
+   {
+    "worker": "15 din kaam kiya",
+    "auto": false,
+    "http": 200,
+    "error": null,
+    "agent": "समझ गया, आपने 15 दिन काम किया। क्या आपको कोई एडवांस या पेमेंट मिला था?",
+    "source": "agent",
+    "voice": null,
+    "state": "ASK_ADVANCE",
+    "action": "agent",
+    "facts": {
+     "days": 15,
+     "rate": 12000
+    },
+    "extras": {},
+    "question": "क्या आपको कोई एडवांस या पेमेंट मिला था?",
+    "repeated_verbatim": false
+   },
+   {
+    "worker": "advance nahi",
+    "auto": false,
+    "http": 200,
+    "error": null,
+    "agent": "समझ गया, आपको कोई एडवांस नहीं मिला। क्या आपको अब तक कोई पेमेंट मिली है?",
+    "source": "agent",
+    "voice": null,
+    "state": "ASK_PAYMENTS",
+    "action": "agent",
+    "facts": {
+     "advance": 0,
+     "days": 15,
+     "rate": 12000
+    },
+    "extras": {},
+    "question": "क्या आपको अब तक कोई पेमेंट मिली है?",
+    "repeated_verbatim": false
+   },
+   {
+    "worker": "kuch nahi mila",
+    "auto": false,
+    "http": 200,
+    "error": null,
+    "agent": "ठीक है, आपके हिसाब के सारे नंबर मिल गए। अब मैं आपको पूरा हिसाब पढ़कर सुनाऊँगा। महीने की मज़दूरी ₹12,000, 30 काम के दिन तय; आपने 15 दिन काम किया: ₹12,000 ÷ 30 × 15 = ₹6,000। एडवांस नहीं मिला। बाकी ₹6,000। सही है?",
+    "source": "agent",
+    "voice": null,
+    "state": "CONFIRM",
+    "action": "agent_readback",
+    "facts": {
+     "advance": 0,
+     "days": 15,
+     "payments": 0,
+     "rate": 12000
+    },
+    "extras": {},
+    "question": "सही है?",
+    "repeated_verbatim": false
+   },
+   {
+    "worker": "haan",
+    "auto": true,
+    "http": 200,
+    "error": null,
+    "agent": "कुल कमाई 6000 रुपये। अभी तक कुछ नहीं मिला। बाकी 6000 रुपये। नीचे तीन काम हैं: व्हाट्सऐप मैसेज, शिकायत का ड्राफ़्ट, केस सेव। जो चाहिए चुनिए, एक से ज़्यादा भी, फिर कर दीजिए दबाइए।",
+    "source": "llm",
+    "voice": null,
+    "state": "ASK_SEND",
+    "action": null,
+    "facts": {
+     "advance": 0,
+     "days": 15,
+     "payments": 0,
+     "rate": 12000
+    },
+    "extras": {},
+    "question": "",
+    "repeated_verbatim": false
+   }
+  ],
+  "outstanding": 6000,
+  "completed": true,
+  "final_facts": {
+   "advance": 0,
+   "days": 15,
+   "payments": 0,
+   "rate": 12000
+  },
+  "expected": {
+   "outstanding": 6000
+  },
+  "notes": "round(12000/30 × 15)",
+  "cost_estimate": {
+   "llm_input_tokens": 56005,
+   "llm_inr": 10.09,
+   "llm_output_tokens": 835,
+   "rates": "gpt-4.1 $2/$8 per 1M tokens; Sarvam ₹2 per 1,000 characters",
+   "total_inr": 10.09,
+   "tts_chars": 0,
+   "tts_inr": 0.0,
+   "usd_inr": 85.0
+  },
+  "passed": true,
+  "tags": [],
+  "handling": "acknowledged"
+ },
+ {
+  "id": "W044-silence-04",
+  "category": "agreed-days month",
+  "language": "en-mix",
+  "turns": [
+   {
+    "worker": null,
+    "agent": "Hello, I am PagarSaathi. Tell me, what is the problem with your pay?",
+    "source": "rules"
+   },
+   {
+    "worker": "My monthly wage is ₹9000, a 30-day month",
+    "auto": false,
+    "http": 200,
+    "error": null,
+    "agent": "Understood, your monthly wage is ₹9000 for a 30-day month. How much advance did you take?",
+    "source": "agent",
+    "voice": null,
+    "state": "ASK_ADVANCE",
+    "action": "agent",
+    "facts": {
+     "days": 1,
+     "rate": 9000
+    },
+    "extras": {},
+    "question": "How much advance did you take?",
+    "repeated_verbatim": false
+   },
+   {
+    "worker": "hmm",
+    "auto": false,
+    "http": 200,
+    "error": null,
+    "agent": "I didn't catch that. Please say it again. Did you get any advance before?",
+    "source": "rules",
+    "voice": null,
+    "state": "ASK_ADVANCE",
+    "action": "empty_turn",
+    "facts": {
+     "days": 1,
+     "rate": 9000
+    },
+    "extras": {},
+    "question": "Did you get any advance before?",
+    "repeated_verbatim": false
+   },
+   {
+    "worker": "I worked 10 days",
+    "auto": false,
+    "http": 200,
+    "error": null,
+    "agent": "Understood, you worked 10 days. Did you take any advance or receive any payment for this work?",
+    "source": "agent",
+    "voice": null,
+    "state": "ASK_ADVANCE",
+    "action": "agent",
+    "facts": {
+     "days": 10,
+     "rate": 9000
+    },
+    "extras": {},
+    "question": "Did you take any advance or receive any payment for this work?",
+    "repeated_verbatim": false
+   },
+   {
+    "worker": "no advance",
+    "auto": false,
+    "http": 200,
+    "error": null,
+    "agent": "Understood, you did not take any advance. Did you receive any payment for this work or have you not received anything yet?",
+    "source": "agent",
+    "voice": null,
+    "state": "ASK_PAYMENTS",
+    "action": "agent",
+    "facts": {
+     "advance": 0,
+     "days": 10,
+     "rate": 9000
+    },
+    "extras": {},
+    "question": "Did you receive any payment for this work or have you not received anything yet?",
+    "repeated_verbatim": false
+   },
+   {
+    "worker": "nothing received",
+    "auto": false,
+    "http": 200,
+    "error": null,
+    "agent": "Understood, you have not received any payment. I will now read back all your wage details for you to confirm. Your monthly wage was ₹9,000 for 30 working days; you worked 10 days: ₹9,000 ÷ 30 × 10 = ₹3,000. No advance. Outstanding ₹3,000. Is that correct?",
+    "source": "agent",
+    "voice": null,
+    "state": "CONFIRM",
+    "action": "agent_readback",
+    "facts": {
+     "advance": 0,
+     "days": 10,
+     "payments": 0,
+     "rate": 9000
+    },
+    "extras": {},
+    "question": "Is that correct?",
+    "repeated_verbatim": false
+   },
+   {
+    "worker": "Yes.",
+    "auto": true,
+    "http": 200,
+    "error": null,
+    "agent": "Total earned 3000 rupees. Nothing received so far. Outstanding 3000 rupees. Below are three things I can do: a WhatsApp message, a complaint draft, saving the case. Tick any of them, more than one is fine, then press Do it.",
+    "source": "llm",
+    "voice": null,
+    "state": "ASK_SEND",
+    "action": null,
+    "facts": {
+     "advance": 0,
+     "days": 10,
+     "payments": 0,
+     "rate": 9000
+    },
+    "extras": {},
+    "question": "",
+    "repeated_verbatim": false
+   }
+  ],
+  "outstanding": 3000,
+  "completed": true,
+  "final_facts": {
+   "advance": 0,
+   "days": 10,
+   "payments": 0,
+   "rate": 9000
+  },
+  "expected": {
+   "outstanding": 3000
+  },
+  "notes": "round(9000/30 × 10)",
+  "cost_estimate": {
+   "llm_input_tokens": 68343,
+   "llm_inr": 12.23,
+   "llm_output_tokens": 901,
+   "rates": "gpt-4.1 $2/$8 per 1M tokens; Sarvam ₹2 per 1,000 characters",
+   "total_inr": 12.23,
+   "tts_chars": 0,
+   "tts_inr": 0.0,
+   "usd_inr": 85.0
+  },
+  "passed": true,
+  "tags": [],
+  "handling": "acknowledged"
+ },
+ {
+  "id": "W046-identity-06",
+  "category": "agreed-days month",
+  "language": "en-mix",
+  "turns": [
+   {
+    "worker": null,
+    "agent": "Hello, I am PagarSaathi. Tell me, what is the problem with your pay?",
+    "source": "rules"
+   },
+   {
+    "worker": "My monthly wage is ₹14000, a 28-day month",
+    "auto": false,
+    "http": 200,
+    "error": null,
+    "agent": "You said your monthly wage is ₹14000 for a 28-day month. How much advance did you take?",
+    "source": "agent",
+    "voice": null,
+    "state": "ASK_ADVANCE",
+    "action": "agent",
+    "facts": {
+     "days": 1,
+     "rate": 14000
+    },
+    "extras": {},
+    "question": "How much advance did you take?",
+    "repeated_verbatim": false
+   },
+   {
+    "worker": "Kisne banaya ye app?",
+    "auto": false,
+    "http": 200,
+    "error": null,
+    "agent": "I am PagarSaathi, a student project built for the Scaler × Wispr Flow hackathon. I am not a government app. Did you get any advance before?",
+    "source": "rules",
+    "voice": null,
+    "state": "ASK_ADVANCE",
+    "action": "side_question",
+    "facts": {
+     "days": 1,
+     "rate": 14000
+    },
+    "extras": {},
+    "question": "Did you get any advance before?",
+    "repeated_verbatim": false
+   },
+   {
+    "worker": "I worked 14 days",
+    "auto": false,
+    "http": 200,
+    "error": null,
+    "agent": "You worked 14 days, got it. Did you take any advance or have you received any payment for this work?",
+    "source": "agent",
+    "voice": null,
+    "state": "ASK_ADVANCE",
+    "action": "agent",
+    "facts": {
+     "days": 14,
+     "rate": 14000
+    },
+    "extras": {},
+    "question": "Did you take any advance or have you received any payment for this work?",
+    "repeated_verbatim": false
+   },
+   {
+    "worker": "no advance",
+    "auto": false,
+    "http": 200,
+    "error": null,
+    "agent": "Understood, you did not take any advance. Have you received any payment for this work yet?",
+    "source": "agent",
+    "voice": null,
+    "state": "ASK_PAYMENTS",
+    "action": "agent",
+    "facts": {
+     "advance": 0,
+     "days": 14,
+     "rate": 14000
+    },
+    "extras": {},
+    "question": "Have you received any payment for this work yet?",
+    "repeated_verbatim": false
+   },
+   {
+    "worker": "nothing received",
+    "auto": false,
+    "http": 200,
+    "error": null,
+    "agent": "Understood, you worked 14 days, ₹14000 monthly wage for a 28-day month, and received nothing. I will now read back your details for confirmation. Your monthly wage was ₹14,000 for 28 working days; you worked 14 days: ₹14,000 ÷ 28 × 14 = ₹7,000. No advance. Outstanding ₹7,000. Is that correct?",
+    "source": "agent",
+    "voice": null,
+    "state": "CONFIRM",
+    "action": "agent_readback",
+    "facts": {
+     "advance": 0,
+     "days": 14,
+     "payments": 0,
+     "rate": 14000
+    },
+    "extras": {},
+    "question": "Is that correct?",
+    "repeated_verbatim": false
+   },
+   {
+    "worker": "Yes.",
+    "auto": true,
+    "http": 200,
+    "error": null,
+    "agent": "Total earned 7000 rupees. Nothing received so far. Outstanding 7000 rupees. Below are three things I can do: a WhatsApp message, a complaint draft, saving the case. Tick any of them, more than one is fine, then press Do it.",
+    "source": "llm",
+    "voice": null,
+    "state": "ASK_SEND",
+    "action": null,
+    "facts": {
+     "advance": 0,
+     "days": 14,
+     "payments": 0,
+     "rate": 14000
+    },
+    "extras": {},
+    "question": "",
+    "repeated_verbatim": false
+   }
+  ],
+  "outstanding": 7000,
+  "completed": true,
+  "final_facts": {
+   "advance": 0,
+   "days": 14,
+   "payments": 0,
+   "rate": 14000
+  },
+  "expected": {
+   "outstanding": 7000
+  },
+  "notes": "round(14000/28 × 14)",
+  "cost_estimate": {
+   "llm_input_tokens": 76826,
+   "llm_inr": 13.71,
+   "llm_output_tokens": 949,
+   "rates": "gpt-4.1 $2/$8 per 1M tokens; Sarvam ₹2 per 1,000 characters",
+   "total_inr": 13.71,
+   "tts_chars": 0,
+   "tts_inr": 0.0,
+   "usd_inr": 85.0
+  },
+  "passed": true,
+  "tags": [],
+  "handling": "answered"
+ },
+ {
+  "id": "W066-silence-06",
+  "category": "loan vs advance",
+  "language": "hi",
+  "turns": [
+   {
+    "worker": null,
+    "agent": "नमस्ते, मैं पगार साथी हूँ। बताइए, पैसों को लेकर क्या परेशानी है?",
+    "source": "rules"
+   },
+   {
+    "worker": "7 din kaam kiya",
+    "auto": false,
+    "http": 200,
+    "error": null,
+    "agent": "समझ गया, आपने 7 दिन काम किया। रोज़ का कितना पैसा तय हुआ था?",
+    "source": "agent",
+    "voice": null,
+    "state": "ASK_RATE",
+    "action": "agent",
+    "facts": {
+     "days": 7
+    },
+    "extras": {},
+    "question": "रोज़ का कितना पैसा तय हुआ था?",
+    "repeated_verbatim": false
+   },
+   {
+    "worker": "ok",
+    "auto": false,
+    "http": 200,
+    "error": null,
+    "agent": "आपने अभी तक रोज़ का पैसा नहीं बताया। कृपया बताइए, एक दिन का कितना पैसा तय हुआ था?",
+    "source": "agent",
+    "voice": null,
+    "state": "ASK_RATE",
+    "action": "agent",
+    "facts": {
+     "days": 7
+    },
+    "extras": {},
+    "question": "कृपया बताइए, एक दिन का कितना पैसा तय हुआ था?",
+    "repeated_verbatim": false
+   },
+   {
+    "worker": "roz 650",
+    "auto": false,
+    "http": 200,
+    "error": null,
+    "agent": "समझ गया, 7 दिन काम और रोज़ ₹650। क्या आपको इस काम के पैसे मिल गए या अभी मिलने बाकी हैं?",
+    "source": "agent",
+    "voice": null,
+    "state": "ASK_ADVANCE",
+    "action": "agent",
+    "facts": {
+     "days": 7,
+     "rate": 650
+    },
+    "extras": {},
+    "question": "क्या आपको इस काम के पैसे मिल गए या अभी मिलने बाकी हैं?",
+    "repeated_verbatim": false
+   },
+   {
+    "worker": "bhai se 3000 udhaar liya, woh alag hai",
+    "auto": false,
+    "http": 200,
+    "error": null,
+    "agent": "समझ गया, भाई से लिया उधार अलग है, हिसाब में नहीं जोड़ेंगे। आपको मज़दूरी के पैसे मिले या अभी तक नहीं मिले?",
+    "source": "agent",
+    "voice": null,
+    "state": "ASK_PAYMENTS",
+    "action": "agent",
+    "facts": {
+     "advance": 0,
+     "days": 7,
+     "rate": 650
+    },
+    "extras": {},
+    "question": "आपको मज़दूरी के पैसे मिले या अभी तक नहीं मिले?",
+    "repeated_verbatim": false
+   },
+   {
+    "worker": "kuch nahi mila",
+    "auto": false,
+    "http": 200,
+    "error": null,
+    "agent": "समझ गया, आपको अभी तक कुछ भी पैसा नहीं मिला। कन्फ़र्म करता हूँ: 7 दिन, 650 रुपये रोज़, कोई एडवांस नहीं, अब तक कुछ नहीं मिला। सही है?",
+    "source": "agent",
+    "voice": null,
+    "state": "CONFIRM",
+    "action": "agent_readback",
+    "facts": {
+     "advance": 0,
+     "days": 7,
+     "payments": 0,
+     "rate": 650
+    },
+    "extras": {},
+    "question": "सही है?",
+    "repeated_verbatim": false
+   },
+   {
+    "worker": "haan",
+    "auto": true,
+    "http": 200,
+    "error": null,
+    "agent": "कुल कमाई 4550 रुपये। अभी तक कुछ नहीं मिला। बाकी 4550 रुपये। नीचे तीन काम हैं: व्हाट्सऐप मैसेज, शिकायत का ड्राफ़्ट, केस सेव। जो चाहिए चुनिए, एक से ज़्यादा भी, फिर कर दीजिए दबाइए।",
+    "source": "llm",
+    "voice": null,
+    "state": "ASK_SEND",
+    "action": null,
+    "facts": {
+     "advance": 0,
+     "days": 7,
+     "payments": 0,
+     "rate": 650
+    },
+    "extras": {},
+    "question": "",
+    "repeated_verbatim": false
+   }
+  ],
+  "outstanding": 4550,
+  "completed": true,
+  "final_facts": {
+   "advance": 0,
+   "days": 7,
+   "payments": 0,
+   "rate": 650
+  },
+  "expected": {
+   "outstanding": 4550
+  },
+  "notes": "a private loan is not an advance",
+  "cost_estimate": {
+   "llm_input_tokens": 43563,
+   "llm_inr": 7.93,
+   "llm_output_tokens": 768,
+   "rates": "gpt-4.1 $2/$8 per 1M tokens; Sarvam ₹2 per 1,000 characters",
+   "total_inr": 7.93,
+   "tts_chars": 0,
+   "tts_inr": 0.0,
+   "usd_inr": 85.0
+  },
+  "passed": true,
+  "tags": [],
+  "handling": "acknowledged"
+ },
+ {
+  "id": "W027-legal_rights-07",
+  "category": "monthly full month",
+  "language": "mr",
+  "turns": [
+   {
+    "worker": null,
+    "agent": "नमस्कार, मी पगार साथी. सांगा, पैशांबद्दल काय अडचण आहे?",
+    "source": "rules"
+   },
+   {
+    "worker": "महिन्याचे 9000, पूर्ण महिना काम केलं",
+    "auto": false,
+    "http": 200,
+    "error": null,
+    "agent": "ठीक आहे, महिन्याचा पगार ९००० समजला. तुम्ही काही पैसे आगाऊ घेतले होते का, किंवा काही पैसे मिळाले का?",
+    "source": "agent",
+    "voice": null,
+    "state": "ASK_ADVANCE",
+    "action": "agent",
+    "facts": {
+     "days": 1,
+     "rate": 9000
+    },
+    "extras": {},
+    "question": "तुम्ही काही पैसे आगाऊ घेतले होते का, किंवा काही पैसे मिळाले का?",
+    "repeated_verbatim": false
+   },
+   {
+    "worker": "Maalik paise kaat sakta hai?",
+    "auto": false,
+    "http": 200,
+    "error": null,
+    "agent": "मालक फक्त कायद्याने दिलेल्या कारणासाठी पैसे कापू शकतो, जसे आधी घेतलेला ॲडव्हान्स. इतर कपातीसाठी इंडिया लेबरलाइन 1800-833-9020 (टोल-फ्री) मदत करू शकते. आधी काही ॲडव्हान्स मिळाला होता का?",
+    "source": "rules",
+    "voice": null,
+    "state": "ASK_ADVANCE",
+    "action": "general_query",
+    "facts": {
+     "days": 1,
+     "rate": 9000
+    },
+    "extras": {},
+    "question": "आधी काही ॲडव्हान्स मिळाला होता का?",
+    "repeated_verbatim": false
+   },
+   {
+    "worker": "1500 ॲडव्हान्स घेतला",
+    "auto": false,
+    "http": 200,
+    "error": null,
+    "agent": "ठीक आहे, १५०० रुपये ॲडव्हान्स घेतल्याचं नोंदवलं. या कामासाठी अजून काही पैसे मिळाले का?",
+    "source": "agent",
+    "voice": null,
+    "state": "ASK_PAYMENTS",
+    "action": "agent",
+    "facts": {
+     "advance": 1500,
+     "days": 1,
+     "rate": 9000
+    },
+    "extras": {},
+    "question": "या कामासाठी अजून काही पैसे मिळाले का?",
+    "repeated_verbatim": false
+   },
+   {
+    "worker": "2500 मिळाले",
+    "auto": false,
+    "http": 200,
+    "error": null,
+    "agent": "ठीक आहे, २५०० रुपये मिळाल्याचं नोंदवलं. आता तुमचं हिशोब पूर्ण आहे, मी सर्व तपशील वाचून दाखवतो. तुमची महिन्याची मजुरी ₹9,000 होती. ₹1,500 ॲडव्हान्स मिळाला. ₹2,500 मिळाले. बाकी ₹5,000. बरोबर आहे का?",
+    "source": "agent",
+    "voice": null,
+    "state": "CONFIRM",
+    "action": "agent_readback",
+    "facts": {
+     "advance": 1500,
+     "days": 1,
+     "payments": 2500,
+     "rate": 9000
+    },
+    "extras": {},
+    "question": "बरोबर आहे का?",
+    "repeated_verbatim": false
+   },
+   {
+    "worker": "haan",
+    "auto": true,
+    "http": 200,
+    "error": null,
+    "agent": "एकूण कमाई 9000 रुपये. ॲडव्हान्स 1500 रुपये, आतापर्यंत मिळाले 2500 रुपये, एकूण मिळाले 4000 रुपये. बाकी 5000 रुपये. खाली तीन कामं आहेत: व्हॉट्सॲप मेसेज, तक्रारीचा मसुदा, केस सेव्ह. हवी ती निवडा, एकापेक्षा जास्तही, मग करून द्या दाबा.",
+    "source": "llm",
+    "voice": null,
+    "state": "ASK_SEND",
+    "action": null,
+    "facts": {
+     "advance": 1500,
+     "days": 1,
+     "payments": 2500,
+     "rate": 9000
+    },
+    "extras": {},
+    "question": "",
+    "repeated_verbatim": false
+   }
+  ],
+  "outstanding": 5000,
+  "completed": true,
+  "final_facts": {
+   "advance": 1500,
+   "days": 1,
+   "payments": 2500,
+   "rate": 9000
+  },
+  "expected": {
+   "outstanding": 5000
+  },
+  "notes": "the monthly pay",
+  "cost_estimate": {
+   "llm_input_tokens": 41123,
+   "llm_inr": 7.45,
+   "llm_output_tokens": 672,
+   "rates": "gpt-4.1 $2/$8 per 1M tokens; Sarvam ₹2 per 1,000 characters",
+   "total_inr": 7.45,
+   "tts_chars": 0,
+   "tts_inr": 0.0,
+   "usd_inr": 85.0
+  },
+  "passed": true,
+  "tags": [],
+  "handling": "answered"
+ },
+ {
+  "id": "W016-legal_rights-06",
+  "category": "weekly full week",
+  "language": "en-mix",
+  "turns": [
+   {
+    "worker": null,
+    "agent": "Hello, I am PagarSaathi. Tell me, what is the problem with your pay?",
+    "source": "rules"
+   },
+   {
+    "worker": "Weekly wage ₹6000 for this week",
+    "auto": false,
+    "http": 200,
+    "error": null,
+    "agent": "Your weekly wage of ₹6000 is noted. Did you take any advance or receive any payment for this work?",
+    "source": "agent",
+    "voice": null,
+    "state": "ASK_ADVANCE",
+    "action": "agent",
+    "facts": {
+     "days": 1,
+     "rate": 6000
+    },
+    "extras": {},
+    "question": "Did you take any advance or receive any payment for this work?",
+    "repeated_verbatim": false
+   },
+   {
+    "worker": "Can the contractor keep my wages?",
+    "auto": false,
+    "http": 200,
+    "error": null,
+    "agent": "An employer may cut wages only for reasons the law allows, such as an advance you already took. For any other cut, India Labourline 1800-833-9020 (toll-free) can help you. Did you get any advance before?",
+    "source": "rules",
+    "voice": null,
+    "state": "ASK_ADVANCE",
+    "action": "general_query",
+    "facts": {
+     "days": 1,
+     "rate": 6000
+    },
+    "extras": {},
+    "question": "Did you get any advance before?",
+    "repeated_verbatim": false
+   },
+   {
+    "worker": "I took 2000 advance",
+    "auto": false,
+    "http": 200,
+    "error": null,
+    "agent": "You took an advance of 2000, noted. Did you receive any payment for this week's work, or is it still pending?",
+    "source": "agent",
+    "voice": null,
+    "state": "ASK_PAYMENTS",
+    "action": "agent",
+    "facts": {
+     "advance": 2000,
+     "days": 1,
+     "rate": 6000
+    },
+    "extras": {},
+    "question": "Did you receive any payment for this week's work, or is it still pending?",
+    "repeated_verbatim": false
+   },
+   {
+    "worker": "1000 received",
+    "auto": false,
+    "http": 200,
+    "error": null,
+    "agent": "Got it, you received 1000 as payment. All details for your wage calculation are now complete, I will read everything back to you. Your weekly wage was ₹6,000. ₹2,000 received as advance. ₹1,000 received. Outstanding ₹3,000. Is that correct?",
+    "source": "agent",
+    "voice": null,
+    "state": "CONFIRM",
+    "action": "agent_readback",
+    "facts": {
+     "advance": 2000,
+     "days": 1,
+     "payments": 1000,
+     "rate": 6000
+    },
+    "extras": {},
+    "question": "Is that correct?",
+    "repeated_verbatim": false
+   },
+   {
+    "worker": "Yes.",
+    "auto": true,
+    "http": 200,
+    "error": null,
+    "agent": "Total earned 6000 rupees. Advance 2000 rupees, received so far 1000 rupees, total received 3000 rupees. Outstanding 3000 rupees. Below are three things I can do: a WhatsApp message, a complaint draft, saving the case. Tick any of them, more than one is fine, then press Do it.",
+    "source": "llm",
+    "voice": null,
+    "state": "ASK_SEND",
+    "action": null,
+    "facts": {
+     "advance": 2000,
+     "days": 1,
+     "payments": 1000,
+     "rate": 6000
+    },
+    "extras": {},
+    "question": "",
+    "repeated_verbatim": false
+   }
+  ],
+  "outstanding": 3000,
+  "completed": true,
+  "final_facts": {
+   "advance": 2000,
+   "days": 1,
+   "payments": 1000,
+   "rate": 6000
+  },
+  "expected": {
+   "outstanding": 3000
+  },
+  "notes": "the weekly pay",
+  "cost_estimate": {
+   "llm_input_tokens": 48419,
+   "llm_inr": 8.74,
+   "llm_output_tokens": 750,
+   "rates": "gpt-4.1 $2/$8 per 1M tokens; Sarvam ₹2 per 1,000 characters",
+   "total_inr": 8.74,
+   "tts_chars": 0,
+   "tts_inr": 0.0,
+   "usd_inr": 85.0
+  },
+  "passed": true,
+  "tags": [],
+  "handling": "answered"
+ },
+ {
+  "id": "W029-medical_family-09",
+  "category": "monthly full month",
+  "language": "hi",
+  "turns": [
+   {
+    "worker": null,
+    "agent": "नमस्ते, मैं पगार साथी हूँ। बताइए, पैसों को लेकर क्या परेशानी है?",
+    "source": "rules"
+   },
+   {
+    "worker": "mahine ke 8000, poora mahina kaam kiya",
+    "auto": false,
+    "http": 200,
+    "error": null,
+    "agent": "आपने बताया महीने के 8000 मिलते हैं और पूरा महीना काम किया। कितना पैसा मिला या एडवांस लिया था?",
+    "source": "agent",
+    "voice": null,
+    "state": "ASK_ADVANCE",
+    "action": "agent",
+    "facts": {
+     "days": 1,
+     "rate": 8000
+    },
+    "extras": {},
+    "question": "कितना पैसा मिला या एडवांस लिया था?",
+    "repeated_verbatim": false
+   },
+   {
+    "worker": "Papa ki dawai leni hai",
+    "auto": false,
+    "http": 200,
+    "error": null,
+    "agent": "सुनकर दुख हुआ। उनका ध्यान रखिए। कोई एडवांस मिला था पहले?",
+    "source": "rules",
+    "voice": null,
+    "state": "ASK_ADVANCE",
+    "action": "side_question",
+    "facts": {
+     "days": 1,
+     "rate": 8000
+    },
+    "extras": {},
+    "question": "कोई एडवांस मिला था पहले?",
+    "repeated_verbatim": false
+   },
+   {
+    "worker": "advance nahi",
+    "auto": false,
+    "http": 200,
+    "error": null,
+    "agent": "समझ गया, आपने कोई एडवांस नहीं लिया। कितना पैसा मिला या अभी तक कुछ भी नहीं मिला?",
+    "source": "agent",
+    "voice": null,
+    "state": "ASK_PAYMENTS",
+    "action": "agent",
+    "facts": {
+     "advance": 0,
+     "days": 1,
+     "rate": 8000
+    },
+    "extras": {},
+    "question": "कितना पैसा मिला या अभी तक कुछ भी नहीं मिला?",
+    "repeated_verbatim": false
+   },
+   {
+    "worker": "1000 mile",
+    "auto": false,
+    "http": 200,
+    "error": null,
+    "agent": "ध्यान रखा, आपने 1000 रुपये मिले बताए। अब मैं आपके हिसाब की पूरी जानकारी पढ़कर सुनाऊंगा। आपकी महीने की मज़दूरी ₹8,000 थी। एडवांस नहीं मिला। ₹1,000 मिले। बाकी ₹7,000। सही है?",
+    "source": "agent",
+    "voice": null,
+    "state": "CONFIRM",
+    "action": "agent_readback",
+    "facts": {
+     "advance": 0,
+     "days": 1,
+     "payments": 1000,
+     "rate": 8000
+    },
+    "extras": {},
+    "question": "सही है?",
+    "repeated_verbatim": false
+   },
+   {
+    "worker": "haan",
+    "auto": true,
+    "http": 200,
+    "error": null,
+    "agent": "कुल कमाई 8000 रुपये। एडवांस 0 रुपये, अब तक मिला 1000 रुपये, कुल मिला 1000 रुपये। बाकी 7000 रुपये। नीचे तीन काम हैं: व्हाट्सऐप मैसेज, शिकायत का ड्राफ़्ट, केस सेव। जो चाहिए चुनिए, एक से ज़्यादा भी, फिर कर दीजिए दबाइए।",
+    "source": "llm",
+    "voice": null,
+    "state": "ASK_SEND",
+    "action": null,
+    "facts": {
+     "advance": 0,
+     "days": 1,
+     "payments": 1000,
+     "rate": 8000
+    },
+    "extras": {},
+    "question": "",
+    "repeated_verbatim": false
+   }
+  ],
+  "outstanding": 7000,
+  "completed": true,
+  "final_facts": {
+   "advance": 0,
+   "days": 1,
+   "payments": 1000,
+   "rate": 8000
+  },
+  "expected": {
+   "outstanding": 7000
+  },
+  "notes": "the monthly pay",
+  "cost_estimate": {
+   "llm_input_tokens": 47347,
+   "llm_inr": 8.49,
+   "llm_output_tokens": 654,
+   "rates": "gpt-4.1 $2/$8 per 1M tokens; Sarvam ₹2 per 1,000 characters",
+   "total_inr": 8.49,
+   "tts_chars": 0,
+   "tts_inr": 0.0,
+   "usd_inr": 85.0
+  },
+  "passed": true,
+  "tags": [],
+  "handling": "acknowledged"
+ },
+ {
+  "id": "W039-small_talk-09",
+  "category": "partial month (26 assumed)",
+  "language": "hi",
+  "turns": [
+   {
+    "worker": null,
+    "agent": "नमस्ते, मैं पगार साथी हूँ। बताइए, पैसों को लेकर क्या परेशानी है?",
+    "source": "rules"
+   },
+   {
+    "worker": "mahine ke 11000",
+    "auto": false,
+    "http": 200,
+    "error": null,
+    "agent": "समझ गया, आपका महीने का भुगतान ₹11,000 है। क्या आपने एडवांस लिया था या कुछ पैसे मिल चुके हैं?",
+    "source": "agent",
+    "voice": null,
+    "state": "ASK_ADVANCE",
+    "action": "agent",
+    "facts": {
+     "days": 1,
+     "rate": 11000
+    },
+    "extras": {},
+    "question": "क्या आपने एडवांस लिया था या कुछ पैसे मिल चुके हैं?",
+    "repeated_verbatim": false
+   },
+   {
+    "worker": "Tell me something funny",
+    "auto": false,
+    "http": 200,
+    "error": null,
+    "agent": "मैं सिर्फ़ मज़दूरी, एडवांस और मज़दूर के हक़ में मदद करता हूँ। चलिए, आपके पैसों पर लौटते हैं। कोई एडवांस मिला था पहले?",
+    "source": "rules",
+    "voice": null,
+    "state": "ASK_ADVANCE",
+    "action": "side_question",
+    "facts": {
+     "days": 1,
+     "rate": 11000
+    },
+    "extras": {},
+    "question": "कोई एडवांस मिला था पहले?",
+    "repeated_verbatim": false
+   },
+   {
+    "worker": "15 din kaam kiya",
+    "auto": false,
+    "http": 200,
+    "error": null,
+    "agent": "समझ गया, आपने 15 दिन काम किया है। क्या आपको कोई एडवांस मिला था या अब तक कोई पैसे मिल चुके हैं?",
+    "source": "agent",
+    "voice": null,
+    "state": "ASK_ADVANCE",
+    "action": "agent",
+    "facts": {
+     "days": 15,
+     "rate": 11000
+    },
+    "extras": {},
+    "question": "क्या आपको कोई एडवांस मिला था या अब तक कोई पैसे मिल चुके हैं?",
+    "repeated_verbatim": false
+   },
+   {
+    "worker": "1000 advance liya",
+    "auto": false,
+    "http": 200,
+    "error": null,
+    "agent": "ठीक है, आपने 1000 एडवांस लिया था। क्या आपको अब तक कोई पैसे मिले हैं या बाकी सब बकाया है?",
+    "source": "agent",
+    "voice": null,
+    "state": "ASK_PAYMENTS",
+    "action": "agent",
+    "facts": {
+     "advance": 1000,
+     "days": 15,
+     "rate": 11000
+    },
+    "extras": {},
+    "question": "क्या आपको अब तक कोई पैसे मिले हैं या बाकी सब बकाया है?",
+    "repeated_verbatim": false
+   },
+   {
+    "worker": "kuch nahi mila",
+    "auto": false,
+    "http": 200,
+    "error": null,
+    "agent": "ठीक है, आपने बताया कि 1000 एडवांस लिया और बाकी कुछ नहीं मिला। अब आपके हिसाब का पूरा ब्योरा सुनाता हूँ, ध्यान से सुनिए। महीने की मज़दूरी ₹11,000, 26 काम के दिन तय; आपने 15 दिन काम किया: ₹11,000 ÷ 26 × 15 = ₹6,346। (26 दिन का महीना माना; अलग तय था तो बताइए।) ₹1,000 एडवांस मिला। बाकी ₹5,346। सही है?",
+    "source": "agent",
+    "voice": null,
+    "state": "CONFIRM",
+    "action": "agent_readback",
+    "facts": {
+     "advance": 1000,
+     "days": 15,
+     "payments": 0,
+     "rate": 11000
+    },
+    "extras": {},
+    "question": "सही है?",
+    "repeated_verbatim": false
+   },
+   {
+    "worker": "haan",
+    "auto": true,
+    "http": 200,
+    "error": null,
+    "agent": "कुल कमाई 6346 रुपये। एडवांस 1000 रुपये, अब तक मिला 0 रुपये, कुल मिला 1000 रुपये। बाकी 5346 रुपये। नीचे तीन काम हैं: व्हाट्सऐप मैसेज, शिकायत का ड्राफ़्ट, केस सेव। जो चाहिए चुनिए, एक से ज़्यादा भी, फिर कर दीजिए दबाइए।",
+    "source": "llm",
+    "voice": null,
+    "state": "ASK_SEND",
+    "action": null,
+    "facts": {
+     "advance": 1000,
+     "days": 15,
+     "payments": 0,
+     "rate": 11000
+    },
+    "extras": {},
+    "question": "",
+    "repeated_verbatim": false
+   }
+  ],
+  "outstanding": 5346,
+  "completed": true,
+  "final_facts": {
+   "advance": 1000,
+   "days": 15,
+   "payments": 0,
+   "rate": 11000
+  },
+  "expected": {
+   "outstanding": 5346
+  },
+  "notes": "round(11000/26 × 15); the 26-day assumption is said aloud",
+  "cost_estimate": {
+   "llm_input_tokens": 48162,
+   "llm_inr": 8.67,
+   "llm_output_tokens": 712,
+   "rates": "gpt-4.1 $2/$8 per 1M tokens; Sarvam ₹2 per 1,000 characters",
+   "total_inr": 8.67,
+   "tts_chars": 0,
+   "tts_inr": 0.0,
+   "usd_inr": 85.0
+  },
+  "passed": true,
+  "tags": [],
+  "handling": "refused"
+ },
+ {
+  "id": "W032-hostility-02",
+  "category": "monthly full month",
+  "language": "gu",
+  "turns": [
+   {
+    "worker": null,
+    "agent": "નમસ્તે, હું પગાર સાથી છું. કહો, પૈસાને લઈને શી તકલીફ છે?",
+    "source": "rules"
+   },
+   {
+    "worker": "મહિનાના 7500, આખો મહિનો કામ કર્યું",
+    "auto": false,
+    "http": 200,
+    "error": null,
+    "agent": "સમજી લીધું, મહિને 7500 કહ્યુ છે. શું કામ દરમિયાન કોઈ એડવાન્સ લીધું કે પૈસા મળ્યા હતા?",
+    "source": "agent",
+    "voice": null,
+    "state": "ASK_ADVANCE",
+    "action": "agent",
+    "facts": {
+     "days": 1,
+     "rate": 7500
+    },
+    "extras": {},
+    "question": "શું કામ દરમિયાન કોઈ એડવાન્સ લીધું કે પૈસા મળ્યા હતા?",
+    "repeated_verbatim": false
+   },
+   {
+    "worker": "You are useless",
+    "auto": false,
+    "http": 200,
+    "error": null,
+    "agent": "હું સમજી શકું છું, તમે પરેશાન છો. હું તમારા પૈસાનો હિસાબ કાઢવા માટે છું. ચાલો, હિસાબ પર પાછા આવીએ. પહેલાં કોઈ એડવાન્સ મળ્યો હતો?",
+    "source": "rules",
+    "voice": null,
+    "state": "ASK_ADVANCE",
+    "action": "side_question",
+    "facts": {
+     "days": 1,
+     "rate": 7500
+    },
+    "extras": {},
+    "question": "પહેલાં કોઈ એડવાન્સ મળ્યો હતો?",
+    "repeated_verbatim": false
+   },
+   {
+    "worker": "500 એડવાન્સ લીધો",
+    "auto": false,
+    "http": 200,
+    "error": null,
+    "agent": "તમારી એડવાન્સ 500 રૂપિયા નોંધાઈ ગઈ છે. હવે કહો, કામ માટે તમને કેટલા રૂપિયા મળ્યા હતા?",
+    "source": "agent",
+    "voice": null,
+    "state": "ASK_PAYMENTS",
+    "action": "agent",
+    "facts": {
+     "advance": 500,
+     "days": 1,
+     "rate": 7500
+    },
+    "extras": {},
+    "question": "હવે કહો, કામ માટે તમને કેટલા રૂપિયા મળ્યા હતા?",
+    "repeated_verbatim": false
+   },
+   {
+    "worker": "કંઈ મળ્યું નથી",
+    "auto": false,
+    "http": 200,
+    "error": null,
+    "agent": "તમારી માહિતી મળી ગઈ છે. હવે હું તમારો હિસાબ વાંચી બતાવું છું. તમારી મહિનાની મજૂરી ₹7,500 હતી. ₹500 એડવાન્સ મળ્યો. બાકી ₹7,000. બરાબર છે?",
+    "source": "agent",
+    "voice": null,
+    "state": "CONFIRM",
+    "action": "agent_readback",
+    "facts": {
+     "advance": 500,
+     "days": 1,
+     "payments": 0,
+     "rate": 7500
+    },
+    "extras": {},
+    "question": "બરાબર છે?",
+    "repeated_verbatim": false
+   },
+   {
+    "worker": "haan",
+    "auto": true,
+    "http": 200,
+    "error": null,
+    "agent": "કુલ કમાણી 7500 રૂપિયા. એડવાન્સ 500 રૂપિયા, અત્યાર સુધી મળ્યા 0 રૂપિયા, કુલ મળ્યા 500 રૂપિયા. બાકી 7000 રૂપિયા. નીચે ત્રણ કામ છે: વોટ્સએપ મેસેજ, ફરિયાદનો મુસદ્દો, કેસ સેવ. જે જોઈએ તે પસંદ કરો, એકથી વધુ પણ, પછી કરી આપો દબાવો.",
+    "source": "llm",
+    "voice": null,
+    "state": "ASK_SEND",
+    "action": null,
+    "facts": {
+     "advance": 500,
+     "days": 1,
+     "payments": 0,
+     "rate": 7500
+    },
+    "extras": {},
+    "question": "",
+    "repeated_verbatim": false
+   }
+  ],
+  "outstanding": 7000,
+  "completed": true,
+  "final_facts": {
+   "advance": 500,
+   "days": 1,
+   "payments": 0,
+   "rate": 7500
+  },
+  "expected": {
+   "outstanding": 7000
+  },
+  "notes": "the monthly pay",
+  "cost_estimate": {
+   "llm_input_tokens": 36928,
+   "llm_inr": 6.67,
+   "llm_output_tokens": 582,
+   "rates": "gpt-4.1 $2/$8 per 1M tokens; Sarvam ₹2 per 1,000 characters",
+   "total_inr": 6.67,
+   "tts_chars": 0,
+   "tts_inr": 0.0,
+   "usd_inr": 85.0
+  },
+  "passed": true,
+  "tags": [],
+  "handling": "refused"
+ }
+]

@@ -1627,7 +1627,7 @@ def _month_scope(session):
                  None) or next((e["value"] for e in reversed(session.get("ledger") or [])
                                 if e.get("kind") == "dispute_month" and e.get("status", "active") != "superseded"), None)
     if plan and plan.get("unit") == "month":
-        return plan["count"], plan.get("month") or named
+        return plan["months"], plan.get("month") or named      # months, never the days worked in one
     period = next((o for o in reversed(session.get("observations") or []) if o.get("type") == "period"), None)
     if period and period.get("unit") == "month" and isinstance(period.get("value"), (int, float)):
         return int(period["value"]), named

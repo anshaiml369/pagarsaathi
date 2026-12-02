@@ -160,3 +160,37 @@ def test_the_agent_names_it_and_python_says_the_line(lang, key, side):
     r = agent.turn(s, "xyz abc", chat=ScriptedModel([[[respond(fixed_answer=key)]]]))
     text = shown(r, lang)
     assert text.startswith(worker_help.SIDE[lang][side]) and text.count("?") == 1 and not lock.violates(text, lang)
+
+
+# ---------- found on the live retry of these fixes ----------
+
+@pytest.mark.parametrize("lang,lines", [
+    ("hi", ["Mahina 25 din ka hai. Mahine ka 8,000 milta hai. 25 din kaam kiya. Kuch nahi mila.", "advance nahi", "haan"]),
+    ("en-mix", ["My monthly wage is ₹8000, a 25-day month, I worked 25 days", "no advance", "nothing received", "yes"]),
+])
+def test_a_full_agreed_month_is_one_month_everywhere(cl, lang, lines, monkeypatch, tmp_path):
+    import database
+    import drafts
+    out = play(cl, lang, lines)
+    assert out[-1]["case_data"]["outstanding"] == 8000
+    said = " ".join(x["agent_text"] for x in out) + str(out[-1]["case_data"]["breakdown"])
+    row = {**out[-1]["case_data"], "wage_unit": "month", "dispute_scope": "month"}
+    row.pop("months")                                             # a saved row has no months column
+    for lg in ("en-mix", "hi", "mr", "gu"):
+        said += str(drafts.case_lines(row, lg)) + str(drafts._monthly(row))
+    assert "2,00,000" not in said and "25 months" not in said and "25 महीने" not in said and "× 25" not in said
+
+
+def test_weekly_overtime_in_a_part_month_is_per_month_not_per_day_worked(cl):
+    s = started("en-mix")
+    c.step(s, "My monthly wage is ₹12000, a 30-day month, I worked 15 days", c.local_extract)
+    assert c._month_scope(s)[0] == 1
+
+
+def test_two_side_questions_in_a_row_both_get_their_answer(cl, monkeypatch):
+    s = started("hi")
+    c.step(s, "8 din kaam kiya", c.local_extract)
+    for key, side in (("upset", "hostile"), ("off_topic", "offtopic")):
+        r = agent.turn(s, "xyz abc", chat=ScriptedModel([[[respond(fixed_answer=key)]]]))
+        r = c.guard_repeat(s, r, "agent")
+        assert r["speak_text"].startswith(worker_help.SIDE["hi"][side])

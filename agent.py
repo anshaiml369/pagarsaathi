@@ -955,4 +955,6 @@ def turn(session, text, chat=None, log=None):
         return c._reply(session, out, line_lang=rb_lang, action="agent_readback", **extra)
     # still talking (or clarifying after the read-back): the next message comes back to the agent
     session["state"] = next((st for f, st in c.ORDER if f not in session["facts"]), c.ASK_PAYMENTS)
+    if final.get("fixed_answer") in FIXED:
+        extra["intentional_repeat"] = True         # the answer, then the pending question again: not a loop
     return c._reply(session, line, line_lang=lang, action="agent", **extra)

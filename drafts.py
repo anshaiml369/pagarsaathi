@@ -19,10 +19,16 @@ def _monthly(case):
         return None
     if unit == "week" and case["rate"] != (case.get("wage_amount") or case["rate"]):
         return None              # a weekly wage split over the days stated ("4 days this week"): a daily case
-    if _part_month(case):
+    if _part_month(case) or _one_month(case):
         return 1, case.get("monthly_wage") or case.get("wage_amount") or case["rate"]
     return (case.get("months") or case.get("weeks") or case["days"],
             case.get("monthly_wage") or case.get("weekly_wage") or case.get("wage_amount") or case["rate"])
+
+
+def _one_month(case):
+    """A monthly wage with the days worked said: one month, and `days` holds the days worked, never a count of months
+    ("25 din ka mahina, 25 din kaam kiya" showed as 25 months)."""
+    return case.get("wage_unit") == "month" and bool(case.get("agreed_days")) and case.get("days_worked") is not None
 
 
 def _part_month(case):
@@ -281,6 +287,8 @@ def case_lines(case, lang):
                      L["months"].format(n=1, r=format_inr(amount)))
             head = f"{L['monthly']} {format_inr(part[0])} ÷ {part[1]} × {part[2]} = {format_inr(part[3])}"
             return basis, " ".join([head, *extras, *tail])
+        if _one_month(case):
+            days = 1
         basis = L["month"].format(m=names[m - 1], r=format_inr(amount)) if m and days == 1 \
             else L["months"].format(n=days, r=format_inr(amount))
         head = f"{L['monthly']} {format_inr(amount)}" + (f" × {days} = {format_inr(days * rate)}" if days != 1 else "")
