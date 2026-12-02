@@ -1,6 +1,6 @@
 # ROUND3_SPEC: what Round 3 must fix, add, test and prove
 
-**No model was trained. The corpus is synthetic test data for evaluation, not training data.** There is no fine-tuning access and no labelled real data. PagarSaathi uses a pretrained LLM to tag what a worker said; Python does every sum.
+**No model was trained in Round 3. The corpus is synthetic test data for evaluation, not training data.** There is no fine-tuning access and no labelled real data. The app does already contain one small classifier from an earlier phase (`models/amount_role.json`: logistic regression fitted offline on 2,720 synthetic template sentences, no user data). It only hints to the agent that a number may be filed under the wrong kind; it never stores or changes a fact. Its limits are in `models/amount_role_eval.md` (38% on unseen synthetic templates). PagarSaathi uses a pretrained LLM to tag what a worker said; Python does every sum.
 
 Round 2 baseline, from [TEST_REPORT_100.md](TEST_REPORT_100.md): **rules path 80% (80/100), live LLM sample 67% (10/15)**. Since then fixes 1, 2, 3, 6 and 7 below have landed (each with its test); the rules path now passes the same 100 conversations 100/100. Round 3 measures every change against the Round 2 numbers, never against itself.
 
@@ -60,12 +60,12 @@ Phone numbers to verify before the finale by calling or from an official page: *
 
 ## 6. What Round 3 will NOT do
 
-- No fine-tuning. No trained model. No claim of learning from users.
+- No fine-tuning. No new trained model. No claim of learning from users. (The existing amount-role classifier is disclosed at the top of this spec.)
 - No real worker data without consent; no names, faces or phone numbers in any log or corpus.
 - The LLM is pretrained (OpenAI `gpt-4.1`); it is prompted and guarded, not trained by us.
 - If, by the finale, fine-tuning access **and** consented, labelled real conversations exist, the schema in section 5 is the dataset format to fill. That is the only honest path to training, and it is not part of Round 3.
 
-If a judge asks: *the LLM is pretrained, the arithmetic is Python, and the evaluation is a regression suite.*
+If a judge asks: *the LLM is pretrained, the arithmetic is Python, and the evaluation is a regression suite. One small classifier, fitted on synthetic sentences, gives the agent a second opinion on what a number means; it never sets a fact or an amount.*
 
 ## 7. Investor one-pager
 
