@@ -403,6 +403,10 @@ REGISTRY = {
                      "ready_for_readback": {"type": "boolean"},
                      "danger": {"type": "boolean", "description": "true only when someone is hurt or in danger RIGHT NOW: "
                                 "Python then says the emergency line. Never for a past injury in a wage story."},
+                     "fixed_answer": {"type": "string", "enum": ["none", "identity", "minimum_wage"], "description":
+                                      "identity: the worker asks who built / made / owns you, or if you are government or "
+                                      "human. minimum_wage: asks the legal minimum pay. Python then says the checked "
+                                      "answer and the pending question. Otherwise none."},
                      "note": {"type": "string", "description": "a non-number fact worth keeping, or empty"},
                      "summary": {"type": "string", "description": "one short line: what you decided this turn and "
                                  "why (stored for audit; not shown)"}},
@@ -649,6 +653,30 @@ def one_question(line):
     return " ".join(k for k in kept if k).strip()
 
 
+FIXED = ("identity", "minimum_wage")
+
+
+def _fixed_line(session, key, complete):
+    """(shown, spoken) for a side question the agent recognised in any words: Python's checked answer in the session
+    language, then the question that is pending (live: "app kisne develop kiya" fell to the 'say that again' line)."""
+    import worker_help
+    lang = session.get("language", "hi")
+    if key == "identity":
+        line = worker_help.side_answer(lang, ("identity",))
+    elif lang == "hi":
+        line = worker_help.ANSWERS["hi-roman"]["minimum"], worker_help.ANSWERS["hi"]["minimum"]
+    else:
+        line = (worker_help.ANSWERS.get(lang, worker_help.ANSWERS["en-mix"])["minimum"],) * 2
+    if session["state"] == c.CONFIRM:
+        ask = c.STATES[c.CONFIRM]["simpler"]
+    elif complete:
+        return line
+    else:
+        ask = c.STATES[next((st for f, st in c.ORDER if f not in session["facts"]), c.ASK_PAYMENTS)]["question_hi"]
+    q = c.localise(session, ask)[0]
+    return f"{line[0]} {q[0]}", f"{line[1]} {q[1]}"
+
+
 def _check_reply(session, text, args, last=False):
     """A reply may only use numbers the worker said, Python derived, or a tool returned. On the last
     call (last=True) style problems no longer reject the reply: Python fixes them, so the turn ends.
@@ -660,6 +688,8 @@ def _check_reply(session, text, args, last=False):
             args["danger"] = False                 # "hospital tha, 4 din kaam kiya": context for the wage case
         else:
             return {"ok": True}                    # Python says the checked 112 / 108 line; this reply is not shown
+    if args.get("fixed_answer") in FIXED:
+        return {"ok": True}                        # Python says the checked answer; this reply is not shown
     if not reply:
         return {"ok": False, "error": "empty reply"}
     allowed = _allowed_numbers(session, text)
@@ -864,7 +894,16 @@ def turn(session, text, chat=None, log=None):
     lang = session.get("language", "hi")
     reply = str(final["reply"]).strip()
     deva = str(final.get("reply_devanagari") or reply).strip()
-    if final.get("_trim"):
+    if final.get("fixed_answer") in FIXED:
+        at_readback = state == c.CONFIRM and not any(t["tool"] not in ("respond",) and t["result"].get("ok", True) and
+                                                     t["tool"].startswith(("record", "remove")) for t in trace)
+        reply, deva = _fixed_line(session, final["fixed_answer"], d["complete"])
+        if at_readback:                    # nothing changed: the worker can still just say yes
+            return c._reply(session, (reply, deva if lang == "hi" else reply), line_lang=lang, action="side_question",
+                            facts=dict(session["facts"]))
+        if d["complete"]:
+            final["ready_for_readback"] = True
+    elif final.get("_trim"):
         reply, deva = one_question(reply), one_question(deva)
         session["turns"][-1]["guarded"] = "one question (trimmed)"
     line = (reply, deva if lang == "hi" else reply)
@@ -872,7 +911,7 @@ def turn(session, text, chat=None, log=None):
              "decision": session["turns"][-1]["decision"]}
     if final.get("ready_for_readback") and d["complete"]:
         c._advance_to(session, c.CONFIRM)
-        intro = c._statements(line)
+        intro = (line[0] + " ", line[1] + " ") if final.get("fixed_answer") in FIXED else c._statements(line)
         ex = _assumption_line(d, lang) if not d.get("wage_plan") else ("", "")
         rb, rb_lang = c.localise(session, c.readback(session["facts"], lang, extras=session["extras"],
                                                      plan=c.current_plan(session)))

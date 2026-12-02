@@ -97,3 +97,30 @@ def test_the_agent_cannot_turn_a_past_injury_into_danger():
           [("respond", {"reply": "Dukh hua. Roz ki mazdoori kitni thi?", "reply_devanagari": "दुख हुआ। रोज़ की मज़दूरी कितनी थी?",
                         "ready_for_readback": False, "summary": "ask rate", "danger": True})]]]))
     assert r["action"] == "agent" and s["facts"]["days"] == 4
+
+
+def respond(**kw):
+    return ("respond", {"reply": "x", "reply_devanagari": "x", "ready_for_readback": False, "summary": "side", **kw})
+
+
+@pytest.mark.parametrize("lang,key,expect", [
+    ("hi", "identity", "छात्रों"), ("en-mix", "identity", "student project"), ("mr", "identity", "सरकारी"),
+    ("gu", "identity", "સરકારી"), ("hi", "minimum_wage", "1800-833-9020"), ("en-mix", "minimum_wage", "each state"),
+])
+def test_the_agent_names_the_side_question_and_python_answers(lang, key, expect):
+    s = started(lang)
+    r = agent.turn(s, "app kisne develop kiya, 6 din kaam kiya", chat=ScriptedModel(
+        [[[fact("regular_days", 6, "6 din kaam kiya")], [respond(fixed_answer=key)]]]))
+    text = r["speak_text"] if lang == "hi" else r["agent_text"]
+    assert expect in text and text.strip().endswith("?") and s["facts"]["days"] == 6
+    assert not lock.violates(text, lang)
+
+
+def test_a_side_question_at_the_agents_read_back_keeps_the_read_back_open():
+    s = started("en-mix")
+    for line in ("I worked 6 days, 700 per day, no advance, nothing received",):
+        c.step(s, line, c.local_extract)
+    assert s["state"] == c.CONFIRM
+    r = agent.turn(s, "which company developed this?", chat=ScriptedModel([[[respond(fixed_answer="identity")]]]))
+    assert "student project" in r["agent_text"] and s["state"] == c.CONFIRM
+    assert "Outstanding 4200" in c.step(s, "yes", c.local_extract)["agent_text"]
