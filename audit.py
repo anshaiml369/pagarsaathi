@@ -29,7 +29,10 @@ def case_record(session, policy_source):
         # an edit on the result card is logged as its own transcript entry (only when there is one,
         # so the record of an unedited case is unchanged)
         "transcript": [{**{k: t.get(k) for k in ("at", "state", "agent", "worker")},
-                        **({"edit": t["edit"]} if t.get("edit") else {})} for t in session["turns"]],
+                        **({"edit": t["edit"]} if t.get("edit") else {}),
+                        # a spoken answer: the fingerprint of its recording (the recording itself is not kept)
+                        **({"audio_sha256": t["audio_sha256"]} if t.get("audio_sha256") else {})}
+                       for t in session["turns"]],
         "context_notes": list(session.get("context_notes", [])),
         "language": session.get("language", "hi"),
         "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),

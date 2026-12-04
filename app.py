@@ -1,11 +1,14 @@
-"""PagarSaathi: a Hinglish wage-reconciliation agent. Voice input is Wispr Flow.
+"""PagarSaathi: a Hinglish wage-reconciliation agent, spoken both ways.
 
-The worker dictates with Wispr Flow (an OS-level dictation layer), so the app receives TEXT.
-No API key is needed for the core flow. Optional extras, only if keys are set:
+The worker taps one button and talks: POST /voice turns the audio into text (providers.py) and runs the same
+turn as POST /turn, which takes text from Wispr Flow dictation or typing. Both need no key for the core flow
+except /voice, which needs SARVAM_API_KEY. Optional extras, only if keys are set:
 - OPENAI_API_KEY or OPENROUTER_API_KEY: an LLM dialogue policy decides each next move (ask, follow up,
   clarify, respond to context) from the frame and transcript (agent_llm.py). It never calculates.
 - SARVAM_API_KEY: Sarvam Bulbul, a natural Hindi voice for the agent
 """
+import base64
+import hashlib
 import json
 import logging
 import os
@@ -17,7 +20,7 @@ from dotenv import load_dotenv
 import secrets
 from urllib.parse import quote
 
-from flask import Flask, g, jsonify, render_template, request
+from flask import Flask, abort, g, jsonify, render_template, request
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 import agent
@@ -32,6 +35,7 @@ import language
 import i18n
 import lock
 import languages
+import providers
 import sarvam_tts
 
 load_dotenv()
@@ -46,7 +50,8 @@ RATE_LIMIT, RATE_WINDOW_S = 120, 10 * 60   # turns per visitor per 10 minutes
 
 app = Flask(__name__)
 app.logger.setLevel(logging.INFO)   # per-turn timing lines show in Railway logs
-app.config["MAX_CONTENT_LENGTH"] = 64 * 1024
+MAX_JSON, MAX_AUDIO = 64 * 1024, 4 * 1024 * 1024        # every route takes 64 KB; only /voice takes audio
+app.config["MAX_CONTENT_LENGTH"] = MAX_AUDIO
 app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1)  # real client IP behind Railway's proxy
 database.init_db()
 os.makedirs(TTS_DIR, exist_ok=True)
@@ -59,6 +64,14 @@ RATE_HITS, RATE_LOCK = {}, threading.Lock()
 # ---------- the owner token: which browser saved a case (so /cases shows only this browser's) ----------
 
 OWNER_COOKIE = "ps_owner"
+
+
+@app.before_request
+def _small_bodies():
+    if request.path != "/voice":
+        request.max_content_length = MAX_JSON
+        if (request.content_length or 0) > MAX_JSON:
+            abort(413)
 
 
 @app.before_request
@@ -102,7 +115,7 @@ def agent_audio(agent_text, speak_text, scripted, lang="hi", session=None):
         return None, None
     started = time.time()
     cached = os.path.exists(os.path.join(TTS_DIR, sarvam_tts.audio_name(speak_text, lang)))
-    name = sarvam_tts.synthesize(speak_text, env_key("SARVAM_API_KEY"), TTS_DIR, app.logger, lang)
+    name = providers.tts_for(lang).synthesize(speak_text, env_key("SARVAM_API_KEY"), TTS_DIR, app.logger, lang)
     if name and not cached and session is not None:
         cost.add_tts(session, len(speak_text))        # Sarvam bills the characters of a new clip only
     app.logger.info("tts sarvam %s in %.2fs", "ok" if name else "FAILED", time.time() - started)
@@ -242,6 +255,14 @@ def respond(session, reply, scripted, heard=None, text_source="rules"):
     built-in state machine. Shown in the UI as a provenance badge."""
     policy_source = "llm" if text_source in ("llm", "agent") else "fallback"
     reply = conversation.guard_repeat(session, reply, text_source)   # one repeat guard for every path
+    spoke = getattr(g, "voice_in", None)           # {"sha256", "bytes"} when this turn came in as audio
+    if spoke and session["turns"] and session["turns"][-1].get("worker") == heard:
+        session["turns"][-1]["audio_sha256"] = spoke["sha256"]      # before the seal, so the sealed record has it
+    if spoke and reply.get("edit_open"):           # "no" at the read-back: nothing to type into, so ask by voice
+        reply["edit_open"] = False
+        shown, spoken = VOICE_FIX.get(session.get("language", "hi"), VOICE_FIX["hi"])
+        reply["agent_text"], reply["speak_text"] = shown, spoken
+        session["last_agent_text"] = shown
     confirmed = reply.pop("confirmed", False)      # a calculation: the read-back yes, or an edit
     if confirmed and session.get("ledger"):
         agent.confirm_all(session)                 # the worker said yes to the read-back
@@ -307,7 +328,7 @@ def respond(session, reply, scripted, heard=None, text_source="rules"):
         "language": session.get("language", "hi"),
         "language_beta": session.get("language", "hi") in language.BETA,
         "text_source": text_source,
-        "input_source": None if heard is None else ("scripted" if scripted else "typed"),
+        "input_source": None if heard is None else ("scripted" if scripted else "voice" if spoke else "typed"),
         "state": reply["state"],
         "done": reply["done"],
         "case_data": reply["case"],
@@ -342,6 +363,13 @@ def respond(session, reply, scripted, heard=None, text_source="rules"):
     })
 
 
+# "no" at the read-back, in the voice flow: the worker says the right number (the confirm step reads it back again)
+VOICE_FIX = {"hi": ("Koi baat nahi. Kaunsa number galat hai? Sahi number boliye.",
+                    "कोई बात नहीं। कौन सा नंबर ग़लत है? सही नंबर बोलिए।"),
+             "en-mix": ("No problem. Which number is wrong? Please say the right one.",) * 2,
+             "mr": ("काही हरकत नाही. कोणता आकडा चुकीचा आहे? बरोबर आकडा सांगा.",) * 2,
+             "gu": ("કોઈ વાંધો નહીં. કયો આંકડો ખોટો છે? સાચો આંકડો કહો.",) * 2}
+
 # Hinglish errors, never a raw traceback or an English error page.
 ERRORS = {404: "Yeh page nahi mila.", 405: "Yeh tareeka yahan nahi chalta.",
           413: "Jawab bahut lamba hai. Chhota karke boliye.", 500: "Kuch gadbad ho gayi. Phir se koshish kijiye."}
@@ -354,7 +382,7 @@ ERRORS = {404: "Yeh page nahi mila.", 405: "Yeh tareeka yahan nahi chalta.",
 def error_page(e):
     code = getattr(e, "code", 500) or 500
     message = ERRORS.get(code, ERRORS[500])
-    if request.path.startswith(("/turn", "/health", "/state", "/mark-sent", "/escalate", "/language", "/actions")) or request.is_json:
+    if request.path.startswith(("/turn", "/voice", "/health", "/state", "/mark-sent", "/escalate", "/language", "/actions")) or request.is_json:
         return jsonify({"error": message}), code
     html = (f'<!doctype html><html lang="hi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>PagarSaathi</title><body style="font:18px system-ui;background:#1e1b4b;color:#f1f5f9;display:grid;place-items:center;'
@@ -371,14 +399,15 @@ OFFERED_CODES = {code for code, _ in OFFERED}
 E2E_CODES = OFFERED_CODES | languages.awaiting_e2e()
 
 
-# The first screen's four buttons, in this order, only for languages that are offered.
+# The first screen's buttons: these first, in this order, then any language that passes the gate later.
 CHOOSER = (("hi", "हिन्दी"), ("en-mix", "English"), ("mr", "मराठी"), ("gu", "ગુજરાતી"))
 
 
 @app.route("/")
 def index():
     return render_template("index.html", languages=OFFERED,
-                           chooser=[(code, label) for code, label in CHOOSER if code in OFFERED_CODES])
+                           chooser=[(code, label) for code, label in CHOOSER if code in OFFERED_CODES]
+                           + [(code, label) for code, label in OFFERED if code not in dict(CHOOSER)])
 
 
 @app.route("/voice-check/<code>")
@@ -422,7 +451,10 @@ def health():
                     # the deployed commit (Railway sets RAILWAY_GIT_COMMIT_SHA), so a check can compare it with main
                     "commit": (os.getenv("RAILWAY_GIT_COMMIT_SHA") or "")[:7] or None,
                     "voice": voice,
-                    "stt": False,        # by design: Wispr Flow does speech-to-text on the device
+                    # the old field, kept for old checks: /turn takes text and needs no speech-to-text.
+                    # Whether the in-app microphone works is "stt_providers".
+                    "stt": False,
+                    **providers.summary(has_key=voice),
                     "mode": "live" if (llm or voice) else "keyless",
                     "languages": [code for code, _ in OFFERED],
                     "missing": [k for k, ok in (("OPENAI_API_KEY or OPENROUTER_API_KEY", llm),
@@ -434,10 +466,70 @@ def turn():
     """{session_id, text} -> {agent_text, state, done, case_data}. `text` is what the worker
     dictated with Wispr Flow. No session_id starts a new conversation (the agent speaks first)."""
     data = request.get_json(silent=True) or request.form
-    scripted = data.get("mode", "") == "scripted"
-    if not scripted and rate_limited():
-        return jsonify({"error": "Bahut zyada koshish ho gayi. Thodi der baad phir try kijiye."}), 429
+    if data.get("mode", "") != "scripted" and rate_limited():
+        return jsonify({"error": TOO_MANY}), 429
+    return run_turn(data)
 
+
+TOO_MANY = "Bahut zyada koshish ho gayi. Thodi der baad phir try kijiye."
+# why a spoken answer could not be read, in the session language: "off" sends the page to its typing link
+VOICE_ERRORS = {
+    "off": {"hi": "अभी यहाँ आवाज़ से जवाब नहीं लिया जा रहा।", "en-mix": "Voice answers are not working here right now.",
+            "mr": "आत्ता इथे आवाजाने उत्तर घेता येत नाही.", "gu": "હમણાં અહીં અવાજથી જવાબ લઈ શકાતો નથી."},
+    "again": {"hi": "आवाज़ नहीं पहुँची। फिर से बोलिए।", "en-mix": "Your voice did not reach me. Please say it again.",
+              "mr": "आवाज पोहोचला नाही. पुन्हा बोला.", "gu": "અવાજ પહોંચ્યો નહીં. ફરી બોલો."},
+}
+
+
+@app.route("/voice", methods=["POST"])
+def voice_turn():
+    """multipart {audio, session_id, language?} -> the /turn reply plus {transcript, agent_audio_b64, case}.
+    The audio goes to the language's STT provider and is not kept: only its sha256 is, with the turn."""
+    if rate_limited():
+        return jsonify({"error": TOO_MANY}), 429
+    session = get_session(request.form.get("session_id"))
+    lang = (session or {}).get("language") or request.form.get("language") or "hi"
+
+    def fail(kind, code):
+        words = VOICE_ERRORS["off" if kind == "off" else "again"]
+        return jsonify({"error": words.get(lang, words["hi"]), "voice_error": kind}), code
+
+    upload = request.files.get("audio")
+    audio = upload.read() if upload else b""
+    if len(audio) < 200:                              # an empty recording: nothing to send anywhere
+        return fail("empty", 400)
+    stt, code = providers.stt_for(lang)
+    if stt is None or not env_key("SARVAM_API_KEY"):
+        return fail("off", 503)
+    started = time.time()
+    try:
+        transcript = stt.transcribe(audio, upload.mimetype, code)
+    except providers.STTError as e:
+        app.logger.warning("stt %s FAILED (%s: %s)", stt.name, e.kind, e)
+        return fail(e.kind, 503)
+    app.logger.info("stt %s %s bytes in %.2fs", stt.name, len(audio), time.time() - started)
+    if session is None:                               # no greeting heard yet (or the server restarted): start one
+        opened = run_turn({"language": lang, "mode": request.form.get("mode", "")}).get_json()
+        session = get_session(opened["session_id"])
+    g.voice_in = {"sha256": hashlib.sha256(audio).hexdigest(), "bytes": len(audio)}
+    cost.add_stt(session, request.form.get("seconds"))
+    session.setdefault("audio_log", []).append({"at": database.now_iso(), **g.voice_in, "transcript": transcript})
+    # mode=scripted: real speech-to-text, then the built-in rules and no new voice clip (a check that costs almost nothing)
+    out = run_turn({"session_id": session["id"], "text": transcript, "mode": request.form.get("mode", "")})
+    if isinstance(out, tuple):                        # an error reply with its status
+        return out
+    data = out.get_json()
+    url, clip = data.get("agent_audio_url") or "", None
+    if url:
+        with open(os.path.join(BASE_DIR, url.lstrip("/")), "rb") as f:
+            clip = base64.b64encode(f.read()).decode()
+    return jsonify({**data, "transcript": transcript, "audio_sha256": g.voice_in["sha256"],
+                    "agent_audio_b64": clip, "case": data["case_data"]})
+
+
+def run_turn(data):
+    """One turn from text, whoever made the text: Wispr Flow, typing, or /voice."""
+    scripted = data.get("mode", "") == "scripted"
     session = get_session(data.get("session_id"))
     if session is None:
         session = conversation.new_session()
@@ -780,7 +872,7 @@ def state_route():
                    language=session.get("language"), node_path=list(session.get("node_path", [])),
                    context_notes=list(session.get("context_notes", [])), unresolved=list(session["unresolved"]),
                    choice=session.get("choice"), followup_of=session.get("followup_of"),
-                   turns=[{k: t.get(k) for k in ("at", "state", "worker", "agent", "conflict", "conflict_asked")}
+                   turns=[{k: t.get(k) for k in ("at", "state", "worker", "agent", "conflict", "conflict_asked", "audio_sha256")}
                           for t in session["turns"]])
     if row is not None:
         out["case"] = {k: row[k] for k in ("days", "rate", "advance", "payments", "expected", "received", "outstanding")}
