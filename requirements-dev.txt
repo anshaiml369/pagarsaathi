@@ -1,3 +1,2 @@
 pytest
-scikit-learn  # offline only: scripts/train_amount_model.py (the app scores the exported model in plain Python)
-numpy
+# scikit-learn and numpy are in requirements.txt (also used offline by scripts/train_amount_model.py)

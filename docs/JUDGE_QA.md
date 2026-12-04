@@ -1,6 +1,6 @@
 # Judge Q&A
 
-Ten questions a judge is likely to ask, each with a short answer. Every claim here comes from the repo. Labels follow the pitch deck: [SOURCED], [UNVERIFIED], [TARGET].
+Twelve questions a judge is likely to ask, each with a short answer. Every claim here comes from the repo. Labels follow the pitch deck: [SOURCED], [UNVERIFIED], [TARGET].
 
 **1. How is this different from a calculator?**
 A calculator needs four clean numbers. A worker has "kuch 5-6 mahine, hafte mein paanch din", a contractor who ran away, and an advance they aren't sure counts. PagarSaathi turns that talk into numbers: it states each assumption ("mahine ke 26 kaam ke din"), asks one question at a time, catches contradictions, and reads everything back before it calculates. The arithmetic is the easy part. Then the case is sealed, and the message and complaint draft are written.
@@ -51,3 +51,9 @@ See [LIMITATIONS.md](../LIMITATIONS.md).
 **10. What happens in month two?**
 - **For the worker:** after a message is sent, the next visit opens with a follow-up ("Pichhle case ke baare mein: manager ne kya kaha?"), by default after 24 hours. A promise like "kal dega" becomes a dated reminder. If nothing happens, the worker can escalate to a complaint draft or a share page for a union volunteer.
 - **For us:** month one of a pilot is 20 workers with one partner **[TARGET]**. Month two is fixing the top failure phrases from that pilot, re-running the corpus after each fix, and measuring how many sent messages actually led to payment.
+
+**11. Do you cite the law?**
+Yes, for five subjects: minimum wage (Section 5 of the Code on Wages 2019), overtime (14), cuts and advances (18), filing a claim (45) and proof (59). A chip opens the official text. Python says the sentence, only when that section was retrieved, and removes any act or section the model names on its own. We cite today's law: the 1936, 1948 and 1970 acts were repealed on 21 November 2025. No lawyer has reviewed our plain-language sentences yet **[SOURCED: RAG.md]**.
+
+**12. It is only the worker's word. Why would the contractor pay?**
+Because of who has to prove what. Under Section 59 of the Code on Wages 2019, once a claim is filed for unpaid or short-paid wages, the burden of proving that the dues were paid is on the employer **[SOURCED: India Code]**. The worker still has to file the claim and show that they worked there; our sealed record helps them state it clearly and early.

@@ -373,6 +373,31 @@
   const VOICE_LABEL = { recorded: 'Voice: Recorded', sarvam: 'Voice: Sarvam', browser: 'Voice: Browser', none: 'Voice: off' };
   const INPUT_LABEL = { typed: 'Wispr Flow / typed', voice: 'Spoken · Sarvam Saaras', scripted: 'Scripted demo' };
 
+  // Small grey chips under the agent's line: the section of law the line names. Only ones the server marked as cited.
+  function chips(after, citations) {
+    $('q-cites').replaceChildren();
+    show($('q-cites'), false);
+    const named = (citations || []).filter((c) => c.cited && /^https:\/\/indiacode\.gov\.in\//.test(c.source_url));
+    if (!named.length) return;
+    const li = document.createElement('li');
+    li.className = 'cites';
+    li.setAttribute('role', 'note');
+    for (const c of named) {
+      const a = document.createElement('a');
+      a.href = c.source_url;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.className = 'cite';
+      a.title = c.title;
+      a.textContent = `${c.act} §${c.section}`;
+      li.append(a);
+    }
+    $('q-cites').append(...[...li.children].map((a) => a.cloneNode(true)));      // and under the line on top, in view
+    show($('q-cites'), true);
+    after.after(li);
+    el.log.scrollTop = el.log.scrollHeight;
+  }
+
   // Small grey provenance line under a bubble: where this line came from.
   function badge(li, text) {
     const b = document.createElement('li');
@@ -620,6 +645,7 @@
     last = data;
     setQuestion(data.agent_text);
     const prov = badge(bubble(data.agent_text, 'agent'), TEXT_LABEL[data.text_source] || 'Text: Rules');
+    chips(prov, data.citations);
     if (debug) derivedNote(prov, data);
     dlog('reply', data.state, data.text_source, data.audio_source, JSON.stringify(data.agent_text));
     show(el.replay, true);

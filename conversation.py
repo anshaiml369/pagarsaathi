@@ -2348,6 +2348,13 @@ def empty_turn(session):
     return _reply(session, line, action="empty_turn", intentional_repeat=True)
 
 
+def attach_citations(session, text):
+    """Before the reply: a message with a wage-dispute signal (unpaid, overtime, a cut, an advance, the minimum wage, a
+    complaint, proof) gets the three closest sections of law on the frame. Other messages get none, and no search."""
+    import rag
+    session["citations"] = rag.for_message(text)
+
+
 def with_pending_question(session, line):
     """The line, then the question the worker has not answered yet, once and unchanged (none at the start)."""
     state = session["state"]

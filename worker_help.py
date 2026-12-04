@@ -12,8 +12,9 @@ _QUESTION = re.compile(r"\?|^\s*(?:what|which|how|can|could|is|are|do|does|shoul
 TOPICS = (
     ("minimum", r"minimum wage|minimum pay|nyuntam|न्यूनतम|किमान वेतन|किमान मजुरी|લઘુત્તમ"),
     ("deduction", r"\bkeep (?:my|the|our|back)\b|\bhold(?:ing)? (?:back )?(?:my|the|our)\b|withhold|(?:paise|paisa|pagar|mazdoori) (?:rok|rakh)|"
-                  r"\bcut\b|deduct|\bfine\b|\blate\b|katauti|kaat|kaata|कटौती|काट|जुर्माना|देर|कपात|दंड|उशीर|"
+                  r"\bcut\b|\bkat(?:a|e|i|ega)\b|deduct|\bfine\b|\blate\b|katauti|kaat|kaata|कटौती|काट|जुर्माना|देर|कपात|दंड|उशीर|"
                   r"કપાત|દંડ|મોડું"),
+    ("proof", r"\bproof\b|saboot|sabut|सबूत|पुरावा|પુરાવ"),
     ("overtime", r"overtime|ओवरटाइम|ओव्हरटाइम|ઓવરટાઇમ"),
     ("complaint", r"complain|complaint|shikayat|शिकायत|तक्रार|ફરિયાદ|labour office|labor office"),
 )
@@ -32,6 +33,8 @@ ANSWERS = {
                     f"India Labourline {LINE} (toll-free) can confirm what applies to your job.",
         "complaint": f"You can complain at your district labour office or call India Labourline {LINE} "
                      "(toll-free). I can also prepare a complaint draft for you.",
+        "proof": "Keep any messages, payment screenshots and the names of people who saw you work. "
+                 f"India Labourline {LINE} (toll-free) can help you with the claim.",
         "other": "I help with wages, advances and labour rights. For other questions about your job, "
                  f"India Labourline {LINE} (toll-free) can advise you.",
         "offer": "If you like, tell me what you were owed or what you need, and I will work out the sum or "
@@ -46,6 +49,8 @@ ANSWERS = {
                     f"India Labourline {LINE} (toll-free) aapke kaam ke liye bata sakti hai.",
         "complaint": f"Aap zila labour office mein shikayat kar sakte hain ya India Labourline {LINE} (toll-free) "
                      "par call kar sakte hain. Main shikayat ka draft bhi bana sakta hoon.",
+        "proof": "Message, payment ke screenshot aur saath kaam karne walon ke naam sambhal kar rakhiye. "
+                 f"India Labourline {LINE} (toll-free) daave mein madad kar sakti hai.",
         "other": "Main mazdoori, advance aur mazdoor ke haq mein madad karta hoon. Naukri ke dusre sawaalon ke "
                  f"liye India Labourline {LINE} (toll-free) salah de sakti hai.",
         "offer": "Chahein to bataiye kitna milna tha ya kya chahiye, main hisaab ya maalik ko message bana doonga.",
@@ -59,6 +64,8 @@ ANSWERS = {
                     f"इंडिया लेबरलाइन {LINE} (टोल-फ़्री) आपके काम के लिए बता सकती है।",
         "complaint": f"आप ज़िला लेबर ऑफ़िस में शिकायत कर सकते हैं या इंडिया लेबरलाइन {LINE} (टोल-फ़्री) पर "
                      "कॉल कर सकते हैं। मैं शिकायत का मसौदा भी बना सकता हूँ।",
+        "proof": "मैसेज, पेमेंट के स्क्रीनशॉट और साथ काम करने वालों के नाम संभाल कर रखिए। "
+                 f"इंडिया लेबरलाइन {LINE} (टोल-फ़्री) दावे में मदद कर सकती है।",
         "other": "मैं मज़दूरी, एडवांस और मज़दूर के हक़ में मदद करता हूँ। नौकरी के दूसरे सवालों के लिए "
                  f"इंडिया लेबरलाइन {LINE} (टोल-फ़्री) सलाह दे सकती है।",
         "offer": "चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
@@ -72,6 +79,8 @@ ANSWERS = {
                     f"इंडिया लेबरलाइन {LINE} (टोल-फ्री) तुमच्या कामासाठी सांगू शकते.",
         "complaint": f"तुम्ही जिल्हा कामगार कार्यालयात तक्रार करू शकता किंवा इंडिया लेबरलाइन {LINE} (टोल-फ्री) "
                      "वर कॉल करू शकता. मी तक्रारीचा मसुदाही बनवू शकतो.",
+        "proof": "मेसेज, पेमेंटचे स्क्रीनशॉट आणि सोबत काम करणाऱ्यांची नावे जपून ठेवा. "
+                 f"इंडिया लेबरलाइन {LINE} (टोल-फ्री) दाव्यासाठी मदत करू शकते.",
         "other": "मी मजुरी, ॲडव्हान्स आणि कामगारांच्या हक्कांसाठी मदत करतो. नोकरीच्या इतर प्रश्नांसाठी "
                  f"इंडिया लेबरलाइन {LINE} (टोल-फ्री) सल्ला देऊ शकते.",
         "offer": "हवं तर सांगा किती मिळायचे होते किंवा काय हवे आहे, मी हिशोब किंवा मालकाला मेसेज बनवतो.",
@@ -85,6 +94,8 @@ ANSWERS = {
                     f"ઇન્ડિયા લેબરલાઇન {LINE} (ટોલ-ફ્રી) તમારા કામ માટે કહી શકે છે.",
         "complaint": f"તમે જિલ્લા શ્રમ કચેરીમાં ફરિયાદ કરી શકો છો અથવા ઇન્ડિયા લેબરલાઇન {LINE} (ટોલ-ફ્રી) પર "
                      "કૉલ કરી શકો છો. હું ફરિયાદનો મુસદ્દો પણ બનાવી શકું છું.",
+        "proof": "મેસેજ, પેમેન્ટના સ્ક્રીનશૉટ અને સાથે કામ કરનારાઓનાં નામ સાચવી રાખો. "
+                 f"ઇન્ડિયા લેબરલાઇન {LINE} (ટોલ-ફ્રી) દાવામાં મદદ કરી શકે છે.",
         "other": "હું મજૂરી, એડવાન્સ અને કામદારના હક્કો માટે મદદ કરું છું. નોકરીના બીજા પ્રશ્નો માટે "
                  f"ઇન્ડિયા લેબરલાઇન {LINE} (ટોલ-ફ્રી) સલાહ આપી શકે છે.",
         "offer": "ઈચ્છો તો કહો કેટલા મળવાના હતા અથવા શું જોઈએ છે, હું હિસાબ અથવા માલિકને મેસેજ બનાવી આપીશ.",
@@ -101,20 +112,33 @@ def topic(text):
     return next((k for k, rx in TOPICS if re.search(rx, low)), "other")
 
 
+def _with_law(lang, key):
+    """The checked answer, opened by the sentence that names its section (rag.SAYS) when that section was found.
+    For deduction and overtime that sentence says the same thing as the first one here, so it replaces it."""
+    import rag
+    base = ANSWERS.get(lang, ANSWERS["en-mix"])[key]
+    law = rag.sentence(key, lang) if key in rag.TOPIC_QUERY else None
+    if not law:
+        return base
+    if key in ("deduction", "overtime"):
+        base = re.split(r"(?<=[.।])\s+", base, maxsplit=1)[-1]
+    return f"{law} {base}"
+
+
 def plain_answer(lang, key):
     """(shown, spoken): the checked answer alone, for a question asked in the middle of a hisaab."""
     if lang == "hi":
-        return ANSWERS["hi-roman"][key], ANSWERS["hi"][key]
-    return (ANSWERS.get(lang, ANSWERS["en-mix"])[key],) * 2
+        return _with_law("hi-roman", key), _with_law("hi", key)
+    return (_with_law(lang, key),) * 2
 
 
 def answer(lang, key):
     """(shown, spoken): the answer, then the offer to calculate or draft a message."""
     if lang == "hi":
         a, b = ANSWERS["hi-roman"], ANSWERS["hi"]
-        return f"{a[key]} {a['offer']}", f"{b[key]} {b['offer']}"
+        return f"{_with_law('hi-roman', key)} {a['offer']}", f"{_with_law('hi', key)} {b['offer']}"
     w = ANSWERS.get(lang, ANSWERS["en-mix"])
-    text = f"{w[key]} {w['offer']}"
+    text = f"{_with_law(lang, key)} {w['offer']}"
     return text, text
 
 
@@ -211,7 +235,7 @@ def labour_question(text):
         key = "other"                          # "labour commissioner" without a question word
     if key is None or any(o["type"] not in ("context",) for o in observe.extract(text)):
         return None
-    if key in ("minimum", "deduction", "complaint"):
+    if key in ("minimum", "deduction", "complaint", "proof"):
         return key
     if key == "overtime":
         return key if re.search(r"doubl|twice|dugn|dogun|दुगु?न|डबल|दुप्पट|બમણ|ડબલ", text.lower()) else None

@@ -191,6 +191,15 @@ The language sentence and the translation note at the top of this README are gen
 - **The spoken flow** has been run live with recorded clips in Hindi and English. Marathi and Gujarati were verified with text input; their speech-to-text has not been checked with a native speaker.
 - **Towards all 22 scheduled languages.** The planned route is Bhashini (Government of India). It is **not connected**: `providers.py` has an empty slot for it. Adding it means registering, writing one adapter class, and translating and testing each language; the conversation and the maths stay as they are.
 
+## The law behind an answer
+
+Ask "overtime ka double milta hai kya?" and the reply names the section: "Code on Wages 2019, Section 14…", with a small chip that opens the official text on India Code.
+
+- **200 sections** from five acts, cut from the official PDFs, each with a page link ([`legal_corpus.json`](legal_corpus.json)).
+- **Only today's law is cited.** The Minimum Wages Act 1948, the Payment of Wages Act 1936 and the Contract Labour Act 1970 were repealed on 21 November 2025. They are in the corpus, marked repealed, and never quoted as current.
+- **No invented sections.** Python says the cited sentence. Every reply is checked, and a sentence naming an act or section that was not retrieved is removed before the worker sees it.
+- It is information, not legal advice, and no lawyer has reviewed the plain-language sentences. Details and limits: [`RAG.md`](RAG.md). Costs at scale: [`SCALING.md`](SCALING.md).
+
 ## Helpline
 
 India Labourline: **1800-833-9020** (`tel:18008339020`). The number 1800 1800 999 is Aajeevika Bureau's own Labour Line, not India Labourline.
@@ -220,7 +229,7 @@ Everything in the core flow works:
 
 ## API
 
-`POST /turn` with JSON `{session_id, text}` returns `{agent_text, speak_text, state, done, case_data, facts, context_notes, action, policy_source, node_path, language, voice_lang, case_hash, case_hash_short, sent_at, choice, conflict, prior_case}`.
+`POST /turn` with JSON `{session_id, text}` returns `{agent_text, speak_text, state, done, case_data, facts, context_notes, citations, action, policy_source, node_path, language, voice_lang, case_hash, case_hash_short, sent_at, choice, conflict, prior_case}`.
 - Leave out `session_id` to start a conversation; the agent speaks first. Add `prior_session` to get the follow-up question when that case was sent more than 24 hours ago, and `language` to fix the language.
 - `POST /voice` (multipart `audio`, `session_id`, `language`): one spoken answer, at most 30 seconds. Returns the `/turn` reply plus `{transcript, audio_sha256, agent_audio_b64, case}`.
 - `POST /mark-sent {session_id}`: the worker tapped Send; stores `sent_at` (`{session_id, event: "sent"}` on `/turn` still works).
@@ -321,6 +330,8 @@ The **Hugging Face Inference API** is a documented alternative LLM provider: any
 | `legacy/` | v1 (tag `v1-original`) and v2 (tag `v2-current`) conversation logic, frozen for the evaluation only |
 | `wage_math.py` | All arithmetic, as pure functions |
 | `hinglish_numbers.py` | Number words, both ways (4200 ⇄ "chaar hazaar do sau") |
+| `rag.py`, `legal_corpus.json`, `RAG.md` | Finding the section of law, the official text, and the check on every citation |
+| `SCALING.md` | Measured cost per turn and the projection for lakhs of users |
 | `providers.py` | Speech providers: which service listens and speaks for each language, and which languages are verified |
 | `sarvam_tts.py` | Sarvam voice |
 | `database.py` | SQLite `wage_cases`: `save_case()`, `get_case()`, `mark_sent()`, `add_followup()`, `delete_case()` |
@@ -328,7 +339,7 @@ The **Hugging Face Inference API** is a documented alternative LLM provider: any
 | `docs/WISPR_FLOW_SETUP.md` | Mac and iPhone setup |
 | `PITCH_DECK.md`, `docs/DEMO_SCRIPT.md` | Pitch and demo |
 | `docs/TESTING_REPORT.md` | Every test run, with commands to reproduce, raw outputs and live transcripts |
-| `docs/JUDGE_QA.md` | Ten likely judge questions, answered |
+| `docs/JUDGE_QA.md` | Twelve likely judge questions, answered |
 | `docs/DESIGN_PAPER.md` | The product, the demo path and the three engineering decisions, in two pages |
 | `ARCHITECTURE.md` ("Visual design spec") | Visual design spec: tokens, components, touch targets |
 

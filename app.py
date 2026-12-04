@@ -36,6 +36,7 @@ import i18n
 import lock
 import languages
 import providers
+import rag
 import sarvam_tts
 
 load_dotenv()
@@ -55,6 +56,7 @@ app.config["MAX_CONTENT_LENGTH"] = MAX_AUDIO
 app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1)  # real client IP behind Railway's proxy
 database.init_db()
 os.makedirs(TTS_DIR, exist_ok=True)
+rag.warm()                                           # the law index, built or loaded in the background
 
 # Conversations in progress live in memory (one gunicorn worker); finished cases go to SQLite.
 SESSIONS, SESSIONS_LOCK = {}, threading.Lock()
@@ -250,6 +252,28 @@ def save_sealed(session, source):
     return session["reference_id"]
 
 
+def cite(session, reply, confirmed):
+    """The turn's citations, after checking the finished line: a sentence that names a section or an act which was not
+    retrieved is taken out, whoever wrote it. If nothing is left, the checked India Labourline answer is said instead."""
+    found = session.pop("citations", None)
+    (shown, spoken), citations, removed = rag.ground(found, reply["agent_text"], reply["speak_text"])
+    if removed:
+        app.logger.warning("citation rejected: %s sentence(s) named law that was not retrieved", len(removed))
+        feedback.record("citation_rejected", reason="named law that was not retrieved", state=reply.get("state"))
+        session["citations_rejected"] = session.get("citations_rejected", 0) + 1
+        import worker_help
+        plain = worker_help.plain_answer(session.get("language", "hi"), "other")
+        if reply["agent_text"] == reply["speak_text"]:       # Devanagari is shown: never bring back Roman letters
+            plain = (plain[1], plain[1])
+        reply["agent_text"], reply["speak_text"] = shown or plain[0], spoken or plain[1]
+        session["last_agent_text"] = reply["agent_text"]
+    owed = (session.get("case") or {}).get("outstanding") if confirmed and session.get("intent") == "wage_dispute" else 0
+    if owed and not any(c["cited"] for c in citations):
+        law = rag.owed()
+        citations = ([law] if law else []) + [c for c in citations if not law or c["section"] != law["section"]][:2]
+    return citations
+
+
 def respond(session, reply, scripted, heard=None, text_source="rules"):
     """text_source: "llm" when the LLM read the message and wrote the reply, "rules" for the
     built-in state machine. Shown in the UI as a provenance badge."""
@@ -301,6 +325,7 @@ def respond(session, reply, scripted, heard=None, text_source="rules"):
         app.logger.warning("language lock: %s reply replaced with the template line", text_source)
         session["lock_fallbacks"] = session.get("lock_fallbacks", 0) + 1
         reply["agent_text"] = reply["speak_text"] = lock.template_line(held)
+    citations = cite(session, reply, confirmed)
     # evaluation runs carry X-PagarSaathi-Eval: <EVAL_TOKEN>: no voice, so a regression run spends no Sarvam credits
     audio_url, audio_source = agent_audio(reply["agent_text"], reply["speak_text"], scripted or is_eval_request(), lang,
                                           session)
@@ -345,6 +370,7 @@ def respond(session, reply, scripted, heard=None, text_source="rules"):
                       if k in ("unit", "count", "amount", "month")} or None,
         "extras": dict(session.get("extras") or {}),
         "context_notes": list(session.get("context_notes", [])),
+        "citations": citations,                    # sections of law found for this message; "cited": the reply names it
         "policy_source": policy_source,
         "action": reply.get("action"),
         "edit_open": bool(reply.get("edit_open")),  # a "no" at the read-back: show the edit panel
@@ -558,6 +584,7 @@ def run_turn(data):
         return respond(session, conversation.empty_turn(session), scripted, heard="", text_source="rules")
 
     hold_language(session, text)
+    conversation.attach_citations(session, text)
 
     has_case = bool(database.get_case(session["id"]) or
                     (session.get("followup_of") and database.get_case(session["followup_of"])))

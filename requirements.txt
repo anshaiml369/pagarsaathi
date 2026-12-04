@@ -2,3 +2,5 @@ flask
 httpx
 python-dotenv
 gunicorn
+scikit-learn==1.9.1  # the law index (rag.py): TF-IDF, offline
+numpy==2.4.1

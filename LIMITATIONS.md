@@ -6,6 +6,7 @@ PagarSaathi works out a number and helps the worker act on it. This page lists w
 
 - **We do not guarantee payment.** The WhatsApp message is a request. The contractor can ignore it.
 - **The complaint draft is only a draft.** Nothing is filed for the worker. There is no SAMADHAN or labour-office API behind the Escalate button; the worker or a volunteer copies the text and files it.
+- **The law it cites is a pointer.** It names one section of the Code on Wages 2019 in plain words, with a link. No lawyer has reviewed those words, and state rules and judgments are not covered ([RAG.md](RAG.md)).
 - **It is not legal advice.** The figure is arithmetic on what the worker said. Whether the agreed rate was legal (for example, below the minimum wage) is not checked.
 
 ## The hash shows changes; it does not prevent them

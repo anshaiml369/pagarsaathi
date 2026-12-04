@@ -26,3 +26,4 @@ data/amount_roles/learned_pending.jsonl
 
 # Claude Code project notes: kept locally, not part of the public repo
 CLAUDE.md
+rag_index.pkl*
