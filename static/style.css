@@ -163,6 +163,8 @@ body:not(.voice) .flow-open, body:not(.voice) .flow-in, body:not(.voice) .act-pr
 @keyframes pulse-listen { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
 @keyframes spin { to { transform: rotate(360deg); } }
 
+#cal-add { align-self: flex-start; width: auto; }
+
 /* ---------- answer form ---------- */
 .answer-form { display: flex; flex-direction: column; gap: 10px; }
 .answer-label { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 16px; font-weight: 600; }

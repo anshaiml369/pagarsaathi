@@ -113,6 +113,11 @@ _IDIOMS = [(re.compile(unicodedata.normalize("NFC", p)), r) for p, r in (
     (r"(?<!\S)(?:ek|1|one|एक|એક)\s+(?:din|day|दिन|દિવસ)\s*(?:ka|ke|ki|का|के|की|is|=|:|ના|નો)\s*(?=" + _AMT + ")" + _PAST, "roz "),
     (r"(?<!\S)(?:एका\s+दिवसाचे|एका\s+दिवसाला|એક\s+દિવસના)\s+(?=" + _AMT + ")" + _PAST, "roz "),
     (r"(\d{2,5}|hundred)\s+((?:rs|rupees|rupaye|bucks)\s+)?(?:a|an|each|every)\s+day\b", r"\1 \2per day"),
+    # "100 rupees an hour", "500 for each hour": an hourly rate, as "₹100 an hour" already was
+    (r"(\d[\d,]*|hundred|thousand)\s+(?:(?:rs\.?|rupees?|bucks)\s+)?(?:for\s+)?(?:per|an?|each|every)\s+hour\b", r"\1 per hour"),
+    # "20000 rupees a month" is read as "20000 a month"
+    (r"(\d[\d,]*)\s+(?:rs\.?|rupees?|bucks)\s+(?=(?:per|an?|each|every)\s+(?:week|month)\b)", r"\1 "),
+    (r"(\d[\d,]*)\s+(?:(?:rs\.?|rupees?)\s+)?hourly\b", r"\1 per hour"),
     # "6 days at 700", "6 din 700 ke hisaab se": days and a daily rate
     (r"\b(days?)\s+(?:at|@)\s+((?:₹\s*|rs\.?\s*)?\d{2,5})(?!\s*(?:/|an?\b|per\b|rupees\b|every\b)|\d)", r"\1, \2 per day"),
     (r"(?<!\S)(din|दिन)\s+((?:₹\s*)?\d{3,5})\s+(?:rupaye\s+)?(?:ke|के)\s+(?:hisaab|hisab|हिसाब)\s+(?:se|से)(?!\S)", r"\1, roz \2"),

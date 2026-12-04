@@ -25,6 +25,9 @@
     <div class="acts">
       <a href="{{ whatsapp }}" target="_blank" rel="noopener">{{ w.send }}</a>
       <a href="tel:{{ labourline | replace(' ', '') | replace('-', '') }}">{{ helpline }} {{ labourline }}</a>
+      <a href="/case/{{ row.reference_id }}/portfolio.pdf" id="portfolio">{{ w.pdf }}</a>
+      {% if draft_ready %}<a href="/case/{{ row.reference_id }}/complaint-draft.pdf" id="complaint-pdf">{{ w.cd_pdf }}</a>{% endif %}
+      {% if row.reminder_date or row.commitment_date %}<a href="/reminder/{{ row.session_id }}.ics" id="calendar">{{ w.cal }} · {{ row.reminder_date or row.commitment_date }}</a>{% endif %}
       <a href="/case/{{ row.session_id }}/share" target="_blank" rel="noopener">{{ w.share }}</a>
       <a href="/" id="followup-demo" data-sid="{{ row.session_id }}">{{ w.followup_demo }}</a>
     </div>

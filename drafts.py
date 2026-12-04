@@ -187,7 +187,9 @@ HELPLINE = {"hi": "इंडिया लेबरलाइन (टोल-फ़
 
 # /cases and /case/<ref>, in the case's language
 PAGE = {
-    "en-mix": {"my_cases": "My cases", "intro": "Cases saved on this phone or browser. Nobody else sees this list.",
+    "en-mix": {"pdf": "Full case PDF for the labour office", "cd_pdf": "Complaint draft for the labour office", "cal": "Add to calendar",
+               "unfinished": "Unfinished", "unfinished_note": "Not confirmed, so not sealed. Removed after 7 days.",
+               "my_cases": "My cases", "intro": "Cases saved on this phone or browser. Nobody else sees this list.",
                "none": "No case saved yet. After the calculation, tick \"Save the case\".", "earned": "Total earned",
                "received": "Received", "owed": "Outstanding", "open": "See the full case →", "saved": "Saved",
                "did": {"save": "Saved", "message": "WhatsApp", "complaint": "Complaint draft"},
@@ -196,7 +198,9 @@ PAGE = {
                "kept": "The case is saved ✓", "msg": "WhatsApp message", "draft": "Complaint draft",
                "talk": "Conversation", "you": "You", "case_hash": "Case hash", "back": "Home",
                "followup_demo": "Simulate 24h Follow-Up (Demo)"},
-    "hi": {"my_cases": "मेरे केस", "intro": "इस फ़ोन या ब्राउज़र पर सेव किए गए केस। यह सूची किसी और को नहीं दिखती।",
+    "hi": {"pdf": "लेबर ऑफ़िस के लिए पूरा केस", "cd_pdf": "लेबर ऑफ़िस के लिए शिकायत का मसौदा", "cal": "कैलेंडर में जोड़िए",
+               "unfinished": "अधूरे केस", "unfinished_note": "पक्का नहीं हुआ, इसलिए सील नहीं है। 7 दिन बाद हट जाएगा।",
+               "my_cases": "मेरे केस", "intro": "इस फ़ोन या ब्राउज़र पर सेव किए गए केस। यह सूची किसी और को नहीं दिखती।",
            "none": "अभी कोई केस सेव नहीं हुआ। हिसाब के बाद \"केस सेव करना है\" चुनिए।", "earned": "कुल कमाई",
            "received": "मिला", "owed": "बाकी", "open": "पूरा केस देखिए →", "saved": "सेव हुआ",
            "did": {"save": "सेव हुआ", "message": "WhatsApp", "complaint": "शिकायत का मसौदा"},
@@ -205,7 +209,9 @@ PAGE = {
            "kept": "केस सेव हो चुका है ✓", "msg": "WhatsApp मैसेज", "draft": "शिकायत का मसौदा",
            "talk": "बातचीत", "you": "आप", "case_hash": "केस हैश", "back": "होम",
            "followup_demo": "24 घंटे बाद का फ़ॉलो-अप चलाइए (डेमो)"},
-    "mr": {"my_cases": "माझ्या केस", "intro": "या फोन किंवा ब्राउझरवर सेव्ह केलेल्या केस. ही यादी इतर कोणाला दिसत नाही.",
+    "mr": {"pdf": "कामगार कार्यालयासाठी पूर्ण केस", "cd_pdf": "कामगार कार्यालयासाठी तक्रारीचा मसुदा", "cal": "कॅलेंडरमध्ये जोडा",
+               "unfinished": "अपूर्ण केस", "unfinished_note": "नक्की झाली नाही, म्हणून सील नाही. 7 दिवसांनी काढली जाईल.",
+               "my_cases": "माझ्या केस", "intro": "या फोन किंवा ब्राउझरवर सेव्ह केलेल्या केस. ही यादी इतर कोणाला दिसत नाही.",
            "none": "अजून कोणतीही केस सेव्ह झाली नाही. हिशोबानंतर \"केस सेव्ह करायची आहे\" निवडा.",
            "earned": "एकूण कमाई", "received": "मिळाले", "owed": "बाकी", "open": "पूर्ण केस बघा →", "saved": "सेव्ह झाली",
            "did": {"save": "सेव्ह झाली", "message": "WhatsApp", "complaint": "तक्रारीचा मसुदा"},
@@ -214,7 +220,9 @@ PAGE = {
            "kept": "केस सेव्ह झाली आहे ✓", "msg": "WhatsApp मेसेज", "draft": "तक्रारीचा मसुदा",
            "talk": "संवाद", "you": "तुम्ही", "case_hash": "केस हॅश", "back": "मुख्य पान",
            "followup_demo": "24 तासांनंतरचा फॉलो-अप चालवा (डेमो)"},
-    "gu": {"my_cases": "મારા કેસ", "intro": "આ ફોન કે બ્રાઉઝર પર સેવ કરેલા કેસ. આ યાદી બીજા કોઈને દેખાતી નથી.",
+    "gu": {"pdf": "શ્રમ કચેરી માટે આખો કેસ", "cd_pdf": "શ્રમ કચેરી માટે ફરિયાદનો મુસદ્દો", "cal": "કૅલેન્ડરમાં ઉમેરો",
+               "unfinished": "અધૂરા કેસ", "unfinished_note": "પાકો થયો નથી, તેથી સીલ નથી. 7 દિવસ પછી હટી જશે.",
+               "my_cases": "મારા કેસ", "intro": "આ ફોન કે બ્રાઉઝર પર સેવ કરેલા કેસ. આ યાદી બીજા કોઈને દેખાતી નથી.",
            "none": "હજી કોઈ કેસ સેવ થયો નથી. હિસાબ પછી \"કેસ સેવ કરવો છે\" પસંદ કરો.", "earned": "કુલ કમાણી",
            "received": "મળ્યા", "owed": "બાકી", "open": "આખો કેસ જુઓ →", "saved": "સેવ થયો",
            "did": {"save": "સેવ થયો", "message": "WhatsApp", "complaint": "ફરિયાદનો મુસદ્દો"},
@@ -310,3 +318,72 @@ def case_lines(case, lang):
     if extras:                 # overtime or deductions: the sum, line by line, down to Outstanding
         return basis, " ".join([f"{days} × {format_inr(rate)} = {format_inr(days * rate)}", *extras, *tail])
     return basis, None
+
+
+# ---------- the complaint draft for the labour office (gated) ----------
+
+DRAFT_HEADER = "DRAFT — not legal advice. Have a union organiser or legal aid volunteer review before filing."
+
+
+class NotReady(ValueError):
+    """The gate for labour_complaint is not met: `missing` lists what is not there."""
+    def __init__(self, missing):
+        super().__init__(", ".join(missing))
+        self.missing = missing
+
+
+def draft_gate(row):
+    """What is missing before a labour-office draft may be made: [] when the worker confirmed the numbers, at least one
+    section of law is in the sealed record, and the record still matches its hash."""
+    import json
+    import audit
+    record = json.loads(row["case_json"]) if row.get("case_json") else {}
+    missing = []
+    path = record.get("node_path") or []             # Python calculates, and the path goes past CONFIRM, only after the worker's yes
+    if "CONFIRM" not in path or not {"ASK_SEND", "SHOW_PREVIEW", "DONE"} & set(path):
+        missing.append("the worker has not confirmed the calculation")
+    if not record.get("citations"):
+        missing.append("no section of law is attached")
+    if not (row.get("case_hash") and row.get("case_json") and audit.verify(row["case_json"], row["case_hash"])):
+        missing.append("the record is not sealed")
+    return missing
+
+
+OFFICE = {
+    "en-mix": ("To: The Office of the Labour Commissioner", "Subject: Unpaid wages", "Calculation", "Law referred to", "Record",
+               "I request that the unpaid wages be recovered for me.", "Case ID", "Case hash (SHA-256)", "Name, address and signature of the worker:",
+               "Name and address of the employer or contractor:"),
+    "hi": ("सेवा में: श्रम आयुक्त कार्यालय", "विषय: बाकी मज़दूरी", "हिसाब", "क़ानून का हवाला", "रिकॉर्ड",
+           "निवेदन है कि मेरी बाकी मज़दूरी दिलवाई जाए।", "केस आईडी", "केस हैश (SHA-256)", "मज़दूर का नाम, पता और हस्ताक्षर:", "नियोक्ता या ठेकेदार का नाम और पता:"),
+    "mr": ("प्रति: कामगार आयुक्त कार्यालय", "विषय: थकलेली मजुरी", "हिशोब", "कायद्याचा संदर्भ", "नोंद",
+           "माझी थकलेली मजुरी मिळवून द्यावी ही विनंती.", "केस आयडी", "केस हॅश (SHA-256)", "कामगाराचे नाव, पत्ता आणि सही:", "मालक किंवा ठेकेदाराचे नाव आणि पत्ता:"),
+    "gu": ("પ્રતિ: શ્રમ કમિશનરની કચેરી", "વિષય: બાકી મજૂરી", "હિસાબ", "કાયદાનો સંદર્ભ", "રેકોર્ડ",
+           "મારી બાકી મજૂરી અપાવવા વિનંતી છે.", "કેસ આઈડી", "કેસ હેશ (SHA-256)", "મજૂરનું નામ, સરનામું અને સહી:", "માલિક અથવા કોન્ટ્રાક્ટરનું નામ અને સરનામું:"),
+}
+
+
+def labour_complaint(row):
+    """[(kind, text)] for the draft addressed to the Labour Commissioner's office. Raises NotReady unless the gate is met."""
+    import json
+    import audit
+    missing = draft_gate(row)
+    if missing:
+        raise NotReady(missing)
+    record, case = json.loads(row["case_json"]), audit.case_from_row(row)
+    lang = _lang(row.get("language") or "hi")
+    to, subject, calc_h, law_h, rec_h, ask, id_l, hash_l, who, employer = OFFICE[lang]
+    facts = complaint(case, lang, row["case_hash"], saved=True).split("\n")
+    basis, calc = case_lines(case, lang)
+    out = [("b", DRAFT_HEADER), ("p", to), ("b", f"{subject}: {format_inr(row['outstanding'])}"), ("p", facts[1]), ("p", facts[4]),
+           ("h", calc_h), ("p", basis)]
+    if calc:
+        out.append(("p", calc))
+    out.append(("h", law_h))
+    out += [("link", (f"{c['act']}, Section {c['section']}: {c['title']}", c["source_url"])) for c in record["citations"]]
+    out += [("h", rec_h), ("p", f"{id_l}: {row['reference_id']}"), ("p", f"{hash_l}:"), ("p", row["case_hash"]), ("p", ask), ("p", employer + " ____________________"),
+            ("p", who + " ____________________"), ("p", facts[6]), ("b", DRAFT_HEADER)]
+    return out
+
+
+def labour_complaint_text(row):
+    return "\n".join(f"{t[0]}\n{t[1]}" if k == "link" else ("\n" + t if k == "h" else t) for k, t in labour_complaint(row))

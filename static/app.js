@@ -119,7 +119,7 @@
       beta: 'Beta: Bhojpuri mein jawab, lekin read-back aur nateeja Hindi mein, Hindi aawaz se.' },
   };
   // the chooser, the header links and the three-action checklist
-  Object.assign(UI.hi, { ptt_tap: 'दबाइए और बोलिए', ptt_rec: 'सुन रहा हूँ… बोलकर रुक जाइए', mic_blocked: 'माइक बंद है। नीचे के लिंक से लिखकर जवाब दे सकते हैं।', voice_off: 'अभी यहाँ आवाज़ से जवाब नहीं लिया जा रहा। नीचे के लिंक से लिखकर जवाब दे सकते हैं।', type_link: 'लिखकर जवाब दें', flow_or: 'या Wispr Flow से बोलें',
+  Object.assign(UI.hi, { cal_add: 'कैलेंडर में जोड़िए', whats_new: 'नया क्या है', ptt_tap: 'दबाइए और बोलिए', ptt_rec: 'सुन रहा हूँ… बोलकर रुक जाइए', mic_blocked: 'माइक बंद है। नीचे के लिंक से लिखकर जवाब दे सकते हैं।', voice_off: 'अभी यहाँ आवाज़ से जवाब नहीं लिया जा रहा। नीचे के लिंक से लिखकर जवाब दे सकते हैं।', type_link: 'लिखकर जवाब दें', flow_or: 'या Wispr Flow से बोलें',
     lang_link: 'भाषा', my_cases: 'मेरे केस', act_title: 'अब क्या करना है?',
     act_message: 'WhatsApp मैसेज भेजना है', act_complaint: 'शिकायत का मसौदा बनाना है (श्रम आयुक्त / लेबरलाइन)',
     act_save: 'केस सेव करना है', do_it: 'कर दीजिए', act_hint: 'एक से ज़्यादा चुन सकते हैं।',
@@ -129,7 +129,7 @@
     wa_copied: 'मैसेज कॉपी हो गया — ज़रूरत हो तो WhatsApp में पेस्ट कर सकते हैं।',
     sent_q: 'क्या आपने WhatsApp पर मैसेज भेज दिया?', sent_yes: 'हाँ, भेज दिया', sent_no: 'नहीं, कॉपी करो',
     sent_marked: 'भेजा गया: {time}. केस नंबर: {ref}.' });
-  Object.assign(UI.mr, { ptt_tap: 'दाबा आणि बोला', ptt_rec: 'ऐकतोय… बोलून झाल्यावर थांबा', mic_blocked: 'माइक बंद आहे. खालच्या लिंकवरून लिहून उत्तर देऊ शकता.', voice_off: 'आत्ता इथे आवाजाने उत्तर घेता येत नाही. खालच्या लिंकवरून लिहून उत्तर देऊ शकता.', type_link: 'लिहून उत्तर द्या', flow_or: 'किंवा Wispr Flow ने बोला',
+  Object.assign(UI.mr, { cal_add: 'कॅलेंडरमध्ये जोडा', whats_new: 'नवीन काय आहे', ptt_tap: 'दाबा आणि बोला', ptt_rec: 'ऐकतोय… बोलून झाल्यावर थांबा', mic_blocked: 'माइक बंद आहे. खालच्या लिंकवरून लिहून उत्तर देऊ शकता.', voice_off: 'आत्ता इथे आवाजाने उत्तर घेता येत नाही. खालच्या लिंकवरून लिहून उत्तर देऊ शकता.', type_link: 'लिहून उत्तर द्या', flow_or: 'किंवा Wispr Flow ने बोला',
     lang_link: 'भाषा', my_cases: 'माझ्या केस', act_title: 'आता काय करायचं?',
     act_message: 'व्हॉट्सॲप मेसेज पाठवायचा आहे', act_complaint: 'तक्रारीचा मसुदा बनवायचा आहे (कामगार आयुक्त / लेबरलाइन)',
     act_save: 'केस सेव्ह करायची आहे', do_it: 'करून द्या', act_hint: 'एकापेक्षा जास्त निवडू शकता.',
@@ -139,7 +139,7 @@
     wa_copied: 'मेसेज कॉपी झाला — गरज असेल तर WhatsApp मध्ये पेस्ट करू शकता.',
     sent_q: 'तुम्ही WhatsApp वर मेसेज पाठवला का?', sent_yes: 'हो, पाठवला', sent_no: 'नाही, पुन्हा कॉपी करा',
     sent_marked: 'पाठवला: {time}. केस नंबर: {ref}.' });
-  Object.assign(UI.gu, { ptt_tap: 'દબાવો અને બોલો', ptt_rec: 'સાંભળું છું… બોલીને અટકો', mic_blocked: 'માઇક બંધ છે. નીચેની લિંકથી લખીને જવાબ આપી શકો.', voice_off: 'હમણાં અહીં અવાજથી જવાબ લઈ શકાતો નથી. નીચેની લિંકથી લખીને જવાબ આપી શકો.', type_link: 'લખીને જવાબ આપો', flow_or: 'અથવા Wispr Flow થી બોલો',
+  Object.assign(UI.gu, { cal_add: 'કૅલેન્ડરમાં ઉમેરો', whats_new: 'નવું શું છે', ptt_tap: 'દબાવો અને બોલો', ptt_rec: 'સાંભળું છું… બોલીને અટકો', mic_blocked: 'માઇક બંધ છે. નીચેની લિંકથી લખીને જવાબ આપી શકો.', voice_off: 'હમણાં અહીં અવાજથી જવાબ લઈ શકાતો નથી. નીચેની લિંકથી લખીને જવાબ આપી શકો.', type_link: 'લખીને જવાબ આપો', flow_or: 'અથવા Wispr Flow થી બોલો',
     lang_link: 'ભાષા', my_cases: 'મારા કેસ', act_title: 'હવે શું કરવું છે?',
     act_message: 'વોટ્સએપ મેસેજ મોકલવો છે', act_complaint: 'ફરિયાદનો મુસદ્દો બનાવવો છે (શ્રમ કમિશનર / લેબરલાઇન)',
     act_save: 'કેસ સેવ કરવો છે', do_it: 'કરી આપો', act_hint: 'એકથી વધુ પસંદ કરી શકો.',
@@ -149,7 +149,7 @@
     wa_copied: 'મેસેજ કૉપી થઈ ગયો — જરૂર હોય તો WhatsApp માં પેસ્ટ કરી શકો.',
     sent_q: 'તમે WhatsApp પર મેસેજ મોકલ્યો?', sent_yes: 'હા, મોકલ્યો', sent_no: 'ના, ફરી કૉપી કરો',
     sent_marked: 'મોકલ્યો: {time}. કેસ નંબર: {ref}.' });
-  Object.assign(UI.en, { ptt_tap: 'Tap and speak', ptt_rec: 'Listening… stop when you are done', mic_blocked: 'The microphone is off. You can type your answer with the link below.', voice_off: 'Voice answers are not working here right now. You can type your answer with the link below.', type_link: 'Type your answer', flow_or: 'Or speak with Wispr Flow',
+  Object.assign(UI.en, { cal_add: 'Add to calendar', whats_new: 'What is new', ptt_tap: 'Tap and speak', ptt_rec: 'Listening… stop when you are done', mic_blocked: 'The microphone is off. You can type your answer with the link below.', voice_off: 'Voice answers are not working here right now. You can type your answer with the link below.', type_link: 'Type your answer', flow_or: 'Or speak with Wispr Flow',
     lang_link: 'Language', my_cases: 'My cases', act_title: 'What do you want done?',
     act_message: 'Send a WhatsApp message', act_complaint: 'Make a complaint draft (labour commissioner / India Labourline)',
     act_save: 'Save the case', do_it: 'Do it', act_hint: 'You can pick more than one.',
@@ -372,6 +372,14 @@
   const TEXT_LABEL = { agent: 'Text: Agent', llm: 'Text: LLM', rules: 'Text: Rules' };
   const VOICE_LABEL = { recorded: 'Voice: Recorded', sarvam: 'Voice: Sarvam', browser: 'Voice: Browser', none: 'Voice: off' };
   const INPUT_LABEL = { typed: 'Wispr Flow / typed', voice: 'Spoken · Sarvam Saaras', scripted: 'Scripted demo' };
+
+  // "manager kal dega": one tap puts the promised date in the phone's own calendar (an .ics file from the server)
+  function showCalendar(cal) {
+    show($('cal-add'), !!cal);
+    if (!cal) return;
+    $('cal-add').href = cal.url;
+    $('cal-date').textContent = new Date(cal.date + 'T00:00:00').toLocaleDateString(VOICE_BCP[lang] || 'hi-IN', { day: 'numeric', month: 'short' });
+  }
 
   // Small grey chips under the agent's line: the section of law the line names. Only ones the server marked as cited.
   function chips(after, citations) {
@@ -646,6 +654,7 @@
     setQuestion(data.agent_text);
     const prov = badge(bubble(data.agent_text, 'agent'), TEXT_LABEL[data.text_source] || 'Text: Rules');
     chips(prov, data.citations);
+    showCalendar(data.calendar);
     if (debug) derivedNote(prov, data);
     dlog('reply', data.state, data.text_source, data.audio_source, JSON.stringify(data.agent_text));
     show(el.replay, true);
@@ -670,6 +679,7 @@
     else if (!finished && !preview && !scripted) el.answer.focus({ preventScroll: true });   // Wispr Flow types into the focused field
 
     const spoken = speak(data).then((voice) => {
+      askAgainIfQuiet(data);
       // never silent without a reason: a voice-off turn says why, in the badge and the debug log
       const why = voice === 'none' ? ((data.voice && data.voice.note) || 'no voice in this browser') : '';
       if (why) dlog('voice_off', why);
@@ -729,7 +739,8 @@
   const desktop = window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches;   // no on-screen keyboard
   const flowIn = $('flow-in');
   const QUIET_MS = 2000;       // silence after speech that ends the answer
-  const NO_SPEECH_MS = 8000;   // nothing said at all: stop, and send nothing
+  const NO_SPEECH_MS = 10000;  // nothing said at all: stop, send nothing, and say the question again
+  const IDLE_MS = 10000;       // no tap this long after the question ends: say it once more
   const MAX_MS = 28000;        // Sarvam takes at most 30 seconds
   let opening = false;         // the permission prompt is up
   let stopRecording = () => {};
@@ -740,7 +751,17 @@
     show($('mic-help'), true);
   }
 
+  let idleTimer = null;
+  function askAgainIfQuiet(turn) {           // one gentle repeat per question; a worker who cannot read has only the voice
+    clearTimeout(idleTimer);
+    if (!voiceMode || !last || last.done || last.case_data) return;
+    idleTimer = setTimeout(() => {
+      if (last === turn && !recorder && !busy && !opening && !flowIn.value && !document.hidden) speak(last, { force: true });
+    }, IDLE_MS);
+  }
+
   async function record() {
+    clearTimeout(idleTimer);
     if (busy || opening) return;
     stopSpeaking();
     clearError();
@@ -786,7 +807,11 @@
       const seconds = (performance.now() - begun) / 1000;
       dlog('recorded', seconds.toFixed(1) + 's', 'heard', heard, 'tap', byTap);
       const clip = new Blob(chunks, { type: rec.mimeType || 'audio/webm' });
-      if ((!heard && !byTap) || clip.size < 500) { showError(t('err_heard')); return; }      // silence is never sent
+      if ((!heard && !byTap) || clip.size < 500) {         // silence is never sent: the worker hears the question again
+        showError(t('err_heard'));
+        if (last) speak(last, { force: true });
+        return;
+      }
       sendVoice(clip, seconds);
     };
     stopRecording = (why = 'tap') => {

@@ -177,6 +177,7 @@ A finished case is a **tamper-evident record** that a union volunteer or a labou
 
 ## Privacy
 
+- **Unfinished conversations:** the numbers heard so far (no transcript, no hash) are kept as a draft for 7 days, shown only in the same browser, and removed when the case is confirmed or deleted.
 - **Local SQLite only.** Finished cases are in one SQLite file on the server (`pagarsaathi.db`). There are no accounts, no analytics, no tracking scripts and no third-party logging of cases.
 - **Outside calls, only with keys:** the worker's recording goes to Sarvam to be turned into text (PagarSaathi does not keep it, only its hash), the text goes to the LLM provider (OpenAI or OpenRouter) to decide the next line, and the agent's line goes to Sarvam to be spoken. The scripted demo sends no case data anywhere. The page itself loads two fonts from Google Fonts and the Motion animation library from jsDelivr; if either fails, it falls back to system fonts and no animation and still works.
 - **The worker can delete the case.** Say "mera case delete karo" (or tap "Case delete"). The agent asks "Pakka case delete karun? Yeh wapas nahi aayega." and deletes only after a spoken "haan". The row is removed from SQLite (a hard `DELETE`, not a flag).
@@ -190,6 +191,17 @@ The language sentence and the translation note at the top of this README are gen
 - **Evidence, not a setting.** Verified end to end today: 4 languages (Hindi, English, Marathi, Gujarati). These are the ones in the picker. For 9 languages the agent's voice has been checked live; Bengali, Kannada, Punjabi, Tamil and Telugu are not offered because the app's own lines are not translated yet. Malayalam and Odia have no speaker on Bulbul v4-flash. `GET /health` reports the three counts.
 - **The spoken flow** has been run live with recorded clips in Hindi and English. Marathi and Gujarati were verified with text input; their speech-to-text has not been checked with a native speaker.
 - **Towards all 22 scheduled languages.** The planned route is Bhashini (Government of India). It is **not connected**: `providers.py` has an empty slot for it. Adding it means registering, writing one adapter class, and translating and testing each language; the conversation and the maths stay as they are.
+
+## The compliance view, and documents to take along
+
+**`/compliance`** is a demo of the checking side, for a Chartered Accountant or a union organiser. Sign in with `ca@example.com` / `demo1234`. It lists sample cases and the cases saved **in the same browser**: wage, amount outstanding, hash, citations, actions and date. Each case opens with its calculation, transcript, citations and full hash, and an audit PDF. The password is public, so the page never shows any other worker's case. Real use would need real accounts and the worker's consent for each case.
+
+**The business idea (a plan; nobody pays today).** The CA view is the B2B compliance layer. The worker never pays. Unions would pay per case, CAs for a verification seat, and ethical contractors for compliance protection. The same record serves all sides of the dispute.
+
+From a saved case the worker can download:
+- **The portfolio PDF**: case ID, hash, calculation, conversation, citations, actions, dates and the helpline, for a union volunteer to take to the labour office.
+- **A complaint draft** for the Labour Commissioner's office. Complaint drafts are gated behind confirmation, citation, and seal. They are templates, not legal advice, and each one says so at the top.
+- **A calendar file**, when the contractor has promised a date ("manager kal dega") or the worker asks to be reminded ("mujhe yaad dilana": a week later). It opens in the phone's own calendar.
 
 ## The law behind an answer
 
@@ -229,9 +241,10 @@ Everything in the core flow works:
 
 ## API
 
-`POST /turn` with JSON `{session_id, text}` returns `{agent_text, speak_text, state, done, case_data, facts, context_notes, citations, action, policy_source, node_path, language, voice_lang, case_hash, case_hash_short, sent_at, choice, conflict, prior_case}`.
+`POST /turn` with JSON `{session_id, text}` returns `{agent_text, speak_text, state, done, case_data, facts, context_notes, citations, calendar, action, policy_source, node_path, language, voice_lang, case_hash, case_hash_short, sent_at, choice, conflict, prior_case}`.
 - Leave out `session_id` to start a conversation; the agent speaks first. Add `prior_session` to get the follow-up question when that case was sent more than 24 hours ago, and `language` to fix the language.
 - `POST /voice` (multipart `audio`, `session_id`, `language`): one spoken answer, at most 30 seconds. Returns the `/turn` reply plus `{transcript, audio_sha256, agent_audio_b64, case}`.
+- `GET /case/<ref>/portfolio.pdf`, `GET /case/<ref>/complaint-draft.pdf` (or `.txt`; 409 with what is missing until the gate is met): only for the browser that saved the case. `GET /reminder/<session_id>.ics`: the calendar file.
 - `POST /mark-sent {session_id}`: the worker tapped Send; stores `sent_at` (`{session_id, event: "sent"}` on `/turn` still works).
 - `GET /state?session_id=`: live state, `node_path`, the transcript, and the sealed case with `hash_verified`.
 - `POST /escalate {session_id}`: the complaint draft. `GET /case/<session_id>/share`: the one-page share sheet.
@@ -331,6 +344,9 @@ The **Hugging Face Inference API** is a documented alternative LLM provider: any
 | `wage_math.py` | All arithmetic, as pure functions |
 | `hinglish_numbers.py` | Number words, both ways (4200 ⇄ "chaar hazaar do sau") |
 | `rag.py`, `legal_corpus.json`, `RAG.md` | Finding the section of law, the official text, and the check on every citation |
+| `compliance.py`, `templates/compliance.html` | The CA / union demo view |
+| `case_pdf.py`, `static/fonts/` | Portfolio, audit and complaint-draft PDFs (Mukta and Noto Sans fonts, SIL Open Font License) |
+| `reminders.py` | Promised dates and the calendar file |
 | `SCALING.md` | Measured cost per turn and the projection for lakhs of users |
 | `providers.py` | Speech providers: which service listens and speaks for each language, and which languages are verified |
 | `sarvam_tts.py` | Sarvam voice |
@@ -339,7 +355,7 @@ The **Hugging Face Inference API** is a documented alternative LLM provider: any
 | `docs/WISPR_FLOW_SETUP.md` | Mac and iPhone setup |
 | `PITCH_DECK.md`, `docs/DEMO_SCRIPT.md` | Pitch and demo |
 | `docs/TESTING_REPORT.md` | Every test run, with commands to reproduce, raw outputs and live transcripts |
-| `docs/JUDGE_QA.md` | Twelve likely judge questions, answered |
+| `docs/JUDGE_QA.md` | Thirteen likely judge questions, answered |
 | `docs/DESIGN_PAPER.md` | The product, the demo path and the three engineering decisions, in two pages |
 | `ARCHITECTURE.md` ("Visual design spec") | Visual design spec: tokens, components, touch targets |
 

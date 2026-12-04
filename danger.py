@@ -58,9 +58,17 @@ def past_story(text):
     return bool(_PAST_STORY.search(text or "") and _WAGE.search(text or ""))
 
 
+# "emergency!" on its own: no story and no money asked for ("emergency advance chahiye" is emergency.py's)
+_BARE = re.compile(unicodedata.normalize("NFC", r"^\W*(?:(?:it'?s|this is|yeh|ye|यह|ये|ही|આ)\s+)?(?:an?\s+|bahut\s+)?(?:medical\s+)?"
+                   r"(?:emergency|imergency|emergancy|इमरजेंसी|इमर्जेंसी|आपातकाल|आणीबाणी|इमर्जन्सी|ઇમરજન્સી|કટોકટી)"
+                   r"(?:\s+(?:hai|h|he|please|plz|help|ho gayi|ho gaya|है|हो गई|आहे|છે))*\W*$"), re.I)
+
+
 def detect(text):
     """True when the line says someone is hurt or in danger now."""
     t = unicodedata.normalize("NFC", text or "")
+    if _BARE.match(t):
+        return True
     if not _TRIGGERS.search(t) and not _HURT.search(t):
         return bool(_HOSPITAL_NOW.search(t)) and not _MONEY.search(t) and not (_PAST_STORY.search(t) and _WAGE.search(t))
     if _PAST_STORY.search(t) and _WAGE.search(t):

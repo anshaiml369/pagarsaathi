@@ -38,6 +38,8 @@ def case_record(session, policy_source):
         "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "policy_source": policy_source,
         "node_path": list(session.get("node_path", [])),
+        # the sections of law the reply or the result pointed to (none: no key, record unchanged)
+        **({"citations": [dict(c) for c in session["case_citations"]]} if session.get("case_citations") else {}),
         # an emergency advance request: what was asked for and why (wage cases: no key, record unchanged)
         **({"request": {k: case.get(k) for k in ("intent", "requested_amount", "emergency_reason", "manager_name")}}
            if case.get("intent") == "advance_request" else {}),
@@ -61,11 +63,16 @@ _WHEN = {"kal": 1, "parson": 2, "parso": 2, "tomorrow": 1, "aaj": 0, "today": 0}
 
 
 def commitment_from(text, today=None):
-    """"kal dega" -> tomorrow's date (ISO); "agle hafte" -> in 7 days; otherwise None."""
+    """"kal dega" -> tomorrow's date (ISO); "agle hafte" -> in 7 days; otherwise None. reminders.py reads the date in
+    all four languages; the word list below is the older reader for short follow-up replies ("kal de dega bola")."""
+    import reminders
+    when = reminders.promised(text, today)
+    if when:
+        return when.isoformat()
     words = set(text.lower().replace(",", " ").replace(".", " ").split())
     if not words & _GIVE:
         return None
-    today = today or date.today()
+    today = today or reminders.today()
     if {"agle", "hafte"} <= words or "week" in words:
         return (today + timedelta(days=7)).isoformat()
     for w, d in _WHEN.items():

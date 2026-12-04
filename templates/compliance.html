@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<title>Compliance view · PagarSaathi</title>
+<meta name="robots" content="noindex">
+{% include "_case_head.html" %}
+<style>
+  .page.wide { max-width: 1100px; }
+  .scroll { overflow-x: auto; }
+  table.cases { width: 100%; border-collapse: collapse; background: #fff; font-size: 14px; }
+  .cases th, .cases td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #ccc; vertical-align: top; }
+  .cases th { font-size: 13px; color: var(--muted); } .cases td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .mono { font-family: var(--mono); font-size: 13px; word-break: break-all; }
+  .tag { border: 1px solid var(--muted); border-radius: 999px; padding: 1px 8px; font-size: 12px; color: var(--muted); }
+  .sign { display: grid; gap: 12px; max-width: 340px; } .sign input { font-size: 16px; min-height: 48px; padding: 0 12px; border: var(--line); border-radius: 12px; width: 100%; }
+  .sign button, .plain { min-height: 48px; border: var(--line); border-radius: 12px; background: var(--lavender); font-weight: 700; cursor: pointer; padding: 0 16px; }
+</style>
+</head>
+<body>
+<main class="page wide">
+  <nav class="crumbs"><a href="/">← PagarSaathi</a>{% if view %}<a href="/compliance">All cases</a>{% endif %}</nav>
+  <h1>{% if view %}{{ view.row.reference_id }}{% else %}Compliance view{% endif %}</h1>
+  {% if not signed_in %}
+  <p class="meta">For a Chartered Accountant or a union organiser. This is a demo: it shows sample cases and the cases saved in this browser, never another worker's.</p>
+  {% if error %}<p class="err" role="alert">{{ error }}</p>{% endif %}
+  <form class="sign" method="post" action="/compliance/login">
+    <label>Email <input name="email" type="email" autocomplete="off" required></label>
+    <label>Password <input name="password" type="password" autocomplete="off" required></label>
+    <button>Sign in</button>
+  </form>
+  {% elif not view %}
+  <p class="meta">{{ statement }}</p>
+  <div class="scroll"><table class="cases" id="case-list">
+    <thead><tr><th>Case</th><th>Worker</th><th>Wage</th><th>Outstanding</th><th>Hash</th><th>Citations</th><th>Actions</th><th>Created</th></tr></thead>
+    <tbody>
+    {% for c in rows %}
+      <tr><td><a href="/compliance/case/{{ c.ref }}">{{ c.ref }}</a>{% if c.sample %} <span class="tag">Sample</span>{% endif %}</td>
+        <td>Name not collected</td><td class="num">{{ c.wage }}</td><td class="num">{{ c.owed }}</td><td class="mono">{{ c.hash }}</td>
+        <td class="num">{{ c.citations }}</td><td>{{ c.actions }}</td><td class="num">{{ c.created }}</td></tr>
+    {% endfor %}
+    </tbody></table></div>
+  <form method="post" action="/compliance/logout"><button class="plain">Sign out</button></form>
+  {% else %}
+  <p class="meta">{{ statement }}</p>
+  <div class="acts"><a href="/compliance/case/{{ view.row.reference_id }}/audit.pdf" id="audit-pdf">Download audit PDF</a></div>
+  <section class="case-row"><h2>Calculation</h2>
+    <p class="basis">{{ view.basis }}</p>{% if view.calc %}<p class="calc">{{ view.calc }}</p>{% endif %}
+    <dl class="nums">
+      <dt>Total earned</dt><dd>{{ view.row.expected | inr }}</dd><dt>Advance</dt><dd>{{ view.row.advance | inr }}</dd>
+      <dt>Received</dt><dd>{{ view.row.payments | inr }}</dd><dt>Outstanding</dt><dd>{{ view.row.outstanding | inr }}</dd>
+    </dl></section>
+  <section class="case-row"><h2>Citations</h2>
+    {% for c in view.citations %}<p><a href="{{ c.source_url }}" target="_blank" rel="noopener">{{ c.act }} §{{ c.section }}</a>: {{ c.title }}</p>{% else %}<p>None recorded.</p>{% endfor %}</section>
+  <section class="case-row"><h2>Case hash (SHA-256)</h2><p class="mono" id="full-hash">{{ view.hash }}</p>
+    <p class="meta">{{ "The stored record matches this hash." if view.verified else "WARNING: the stored record does not match this hash." }}</p></section>
+  <section class="case-row"><h2>Actions</h2><p>{{ actions or "None recorded" }}</p></section>
+  <section class="case-row transcript"><h2>Transcript</h2>
+    {% for t in view.transcript %}{% if t.agent %}<p><b>PagarSaathi:</b> {{ t.agent }}</p>{% endif %}{% if t.worker %}<p><b>Worker:</b> {{ t.worker }}</p>{% endif %}{% endfor %}</section>
+  {% endif %}
+</main>
+</body>
+</html>

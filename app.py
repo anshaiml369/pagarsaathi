@@ -20,13 +20,15 @@ from dotenv import load_dotenv
 import secrets
 from urllib.parse import quote
 
-from flask import Flask, abort, g, jsonify, render_template, request
+from flask import Flask, Response, abort, g, jsonify, redirect, render_template, request
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 import agent
 import feedback
 import agent_llm
 import audit
+import case_pdf
+import compliance
 import conversation
 import cost
 import database
@@ -37,11 +39,14 @@ import lock
 import languages
 import providers
 import rag
+import reminders
 import sarvam_tts
 
 load_dotenv()
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+VERSION = "v3.0"                                     # the tag of this build; docs/CHANGELOG.md says what is in it
+WHATS_NEW = "https://github.com/anshaiml369/pagarsaathi/blob/main/docs/CHANGELOG.md"
 TTS_DIR = os.path.join(BASE_DIR, "static", "tts")      # generated, git-ignored
 DEMO_DIR = os.path.join(BASE_DIR, "static", "demo")    # pre-recorded agent lines (free fallback voice)
 PLACEHOLDER_KEYS = {"", "your_key_here"}
@@ -249,7 +254,35 @@ def save_sealed(session, source):
     session["case_id"] = database.save_case(session["id"], session["case"], case_json, case_hash,
                                             session.get("language", "hi"))
     session["reference_id"] = database.claim_case(session["id"], session.get("owner") or g.owner)
+    database.set_dates(session["id"], session.get("reminder_date"), session.get("promise_date"))
+    database.delete_draft(session["id"])
     return session["reference_id"]
+
+
+def keep_draft(session):
+    """A conversation that stops before the read-back is confirmed leaves a draft: the numbers so far, not sealed, for a
+    week. It goes away when the case is calculated or deleted."""
+    if session.get("case") or session.get("deleted") or session["state"] == conversation.FOLLOWUP:
+        if session.get("_draft"):
+            database.delete_draft(session["id"])
+            session["_draft"] = None
+        return
+    known = {**session["facts"], **{k: v for k, v in (session.get("extras") or {}).items() if v}}
+    if known and known != session.get("_draft"):
+        database.save_draft(session["id"], session.get("owner"), session.get("language", "hi"), known)
+        session["_draft"] = known
+
+
+def calendar_link(session, reply):
+    """The .ics link once there is a case to remind about: a promised date, or "mujhe yaad dilana"."""
+    if reply.get("commitment_date") and session.get("followup_of"):
+        return {"date": reply["commitment_date"], "url": f"/reminder/{session['followup_of']}.ics"}
+    day = session.get("reminder_date")
+    if not day or not session.get("case"):
+        return None
+    if session.get("case_id"):
+        database.set_dates(session["id"], day, session.get("promise_date"))
+    return {"date": day, "url": f"/reminder/{session['id']}.ics"}
 
 
 def cite(session, reply, confirmed):
@@ -267,6 +300,7 @@ def cite(session, reply, confirmed):
             plain = (plain[1], plain[1])
         reply["agent_text"], reply["speak_text"] = shown or plain[0], spoken or plain[1]
         session["last_agent_text"] = reply["agent_text"]
+    session.setdefault("cited_so_far", []).extend(c for c in citations if c["cited"])
     owed = (session.get("case") or {}).get("outstanding") if confirmed and session.get("intent") == "wage_dispute" else 0
     if owed and not any(c["cited"] for c in citations):
         law = rag.owed()
@@ -292,6 +326,7 @@ def respond(session, reply, scripted, heard=None, text_source="rules"):
         agent.confirm_all(session)                 # the worker said yes to the read-back
     if confirmed and session["case"]:
         session["seal"] = None                     # a new or edited calculation: seal it again
+        session["case_citations"] = rag.for_case(session)
         current_seal(session, policy_source)
         if reply.get("message_draft"):
             reply["message_draft"] = drafts.whatsapp_message(session["case"], session.get("language", "hi"),
@@ -301,10 +336,13 @@ def respond(session, reply, scripted, heard=None, text_source="rules"):
         save_sealed(session, policy_source)
     if reply.get("delete"):
         target = session["id"] if database.get_case(session["id"]) else session.get("followup_of")
-        session["deleted"] = bool(target and database.delete_case(target))
+        gone = bool(target and database.delete_case(target))
+        session["deleted"] = database.delete_draft(session["id"]) or gone
         session["case_hash"] = session["case_id"] = None
+        session.update(facts={}, extras={}, reminder_date=None, promise_date=None)
     if reply.get("followup") and session.get("followup_of"):
         database.add_followup(session["followup_of"], reply["followup"], reply.get("commitment_date"))
+        database.set_dates(session["followup_of"], reply.get("commitment_date"))
         if reply.get("followup_draft"):            # still unpaid after the follow-up: the draft is kept on the case
             database.set_escalation(session["followup_of"], reply["followup_draft"])
     lang = reply.get("line_lang") or "hi"
@@ -329,6 +367,7 @@ def respond(session, reply, scripted, heard=None, text_source="rules"):
     # evaluation runs carry X-PagarSaathi-Eval: <EVAL_TOKEN>: no voice, so a regression run spends no Sarvam credits
     audio_url, audio_source = agent_audio(reply["agent_text"], reply["speak_text"], scripted or is_eval_request(), lang,
                                           session)
+    keep_draft(session)
     notice = session.pop("_mismatch_notice", None)  # shown once, in the worker's language (not spoken)
     voice = voice_plan(reply, audio_url, audio_source, session)
     row = database.get_case(session["id"]) if session.get("case_id") else None
@@ -370,6 +409,7 @@ def respond(session, reply, scripted, heard=None, text_source="rules"):
                       if k in ("unit", "count", "amount", "month")} or None,
         "extras": dict(session.get("extras") or {}),
         "context_notes": list(session.get("context_notes", [])),
+        "calendar": calendar_link(session, reply),  # {"date", "url"} when a payment date or a reminder is known
         "citations": citations,                    # sections of law found for this message; "cited": the reply names it
         "policy_source": policy_source,
         "action": reply.get("action"),
@@ -431,7 +471,7 @@ CHOOSER = (("hi", "हिन्दी"), ("en-mix", "English"), ("mr", "मर�
 
 @app.route("/")
 def index():
-    return render_template("index.html", languages=OFFERED,
+    return render_template("index.html", languages=OFFERED, version=VERSION, whats_new=WHATS_NEW,
                            chooser=[(code, label) for code, label in CHOOSER if code in OFFERED_CODES]
                            + [(code, label) for code, label in OFFERED if code not in dict(CHOOSER)])
 
@@ -476,6 +516,7 @@ def health():
                     "llm_provider": agent_llm.provider_name(),
                     # the deployed commit (Railway sets RAILWAY_GIT_COMMIT_SHA), so a check can compare it with main
                     "commit": (os.getenv("RAILWAY_GIT_COMMIT_SHA") or "")[:7] or None,
+                    "version": VERSION,
                     "voice": voice,
                     # the old field, kept for old checks: /turn takes text and needs no speech-to-text.
                     # Whether the in-app microphone works is "stt_providers".
@@ -586,7 +627,7 @@ def run_turn(data):
     hold_language(session, text)
     conversation.attach_citations(session, text)
 
-    has_case = bool(database.get_case(session["id"]) or
+    has_case = bool(database.get_case(session["id"]) or (session.get("_draft") and conversation.wants_delete(text)) or
                     (session.get("followup_of") and database.get_case(session["followup_of"])))
     command = conversation.handle_command(session, text, has_case)
     if command:
@@ -865,7 +906,7 @@ def cases_page():
     language of the newest case (or ?lang=)."""
     cases = _owned_cases()
     lang = request.args.get("lang") or (cases[0].get("language") if cases else None) or "hi"
-    return render_template("cases.html", cases=cases, w=drafts.page_words(lang), lang=lang)
+    return render_template("cases.html", cases=cases, w=drafts.page_words(lang), lang=lang, unfinished=database.list_drafts(g.owner))
 
 
 @app.route("/case/<reference_id>")
@@ -883,7 +924,115 @@ def case_page(reference_id):
                            basis_line=basis_line, calc_line=calc_line,
                            whatsapp=whatsapp_link(msg), message=msg, draft=draft, labourline=audit.LABOURLINE,
                            w=drafts.page_words(lang), helpline=drafts.HELPLINE.get(lang, drafts.HELPLINE["hi"]),
-                           lang=lang)
+                           lang=lang, draft_ready=not drafts.draft_gate(row))
+
+
+# ---------- documents a worker can take along ----------
+
+def _file(data, mimetype, name):
+    return Response(data, mimetype=mimetype, headers={"Content-Disposition": f'attachment; filename="{name}"', "Cache-Control": "private, no-store",
+                                                      "X-Content-Type-Options": "nosniff"})
+
+
+def _not_found():
+    return error_page(type("E", (), {"code": 404})())
+
+
+@app.route("/case/<reference_id>/portfolio.pdf")
+def portfolio_pdf(reference_id):
+    """Everything about one saved case in one PDF, for a union volunteer or the labour office. Only for the browser that saved it."""
+    row = database.get_by_reference(reference_id[:20], g.owner)
+    return _file(case_pdf.case_record(row), "application/pdf", f"{row['reference_id']}-portfolio.pdf") if row else _not_found()
+
+
+@app.route("/case/<reference_id>/complaint-draft.<kind>")
+def complaint_draft_file(reference_id, kind):
+    """The draft for the Labour Commissioner's office. Gated (drafts.draft_gate): confirmed, cited and sealed, or 409 with what is missing."""
+    row = database.get_by_reference(reference_id[:20], g.owner)
+    if not row or kind not in ("pdf", "txt"):
+        return _not_found()
+    try:
+        if kind == "pdf":
+            return _file(case_pdf.complaint_draft(row), "application/pdf", f"{row['reference_id']}-complaint-draft.pdf")
+        return _file(drafts.labour_complaint_text(row), "text/plain; charset=utf-8", f"{row['reference_id']}-complaint-draft.txt")
+    except drafts.NotReady as e:
+        return jsonify({"error": "The complaint draft is not ready.", "missing": e.missing}), 409
+
+
+@app.route("/reminder/<session_id>.ics")
+def reminder_ics(session_id):
+    """The calendar file for a promised date or a reminder. The session id is the key, as on the share page."""
+    session, row = get_session(session_id[:64]), database.get_case(session_id[:64])
+    day = (session or {}).get("reminder_date") or (row or {}).get("reminder_date") or (row or {}).get("commitment_date")
+    if not day or not ((session or {}).get("case") or row):
+        return _not_found()
+    case_id = (row or {}).get("reference_id") or ((session or {}).get("seal") or ("", ""))[1][:12] or "case"
+    owed = (row or (session or {}).get("case") or {}).get("outstanding")
+    note = f"PagarSaathi case {case_id}. Outstanding {drafts.format_inr(owed or 0)}. India Labourline (toll-free): {audit.LABOURLINE}"
+    return _file(reminders.ics(case_id, day, note), "text/calendar; charset=utf-8", f"pagarsaathi-{case_id}.ics")
+
+
+# ---------- the CA / union view (compliance.py) ----------
+
+app.jinja_env.filters["inr"] = lambda n: drafts.format_inr(n or 0)
+_PER = {"day": "Daily", "week": "Weekly", "month": "Monthly"}
+
+
+def _ca():
+    return compliance.signed_in(request.cookies.get(compliance.COOKIE))
+
+
+@app.route("/compliance")
+def compliance_page():
+    if not _ca():
+        return render_template("compliance.html", signed_in=False, error=None, view=None)
+    compliance.make_samples(wage_basis)
+    rows = []
+    for row, sample in compliance.cases(g.owner):
+        v = case_pdf.view(row)
+        rows.append({"ref": row["reference_id"], "sample": sample, "owed": drafts.format_inr(row["outstanding"]), "hash": v["hash"][:16],
+                     "wage": f"{_PER[row['wage_unit']]} {drafts.format_inr(row['wage_amount'] or 0)}" if row.get("intent") != "advance_request" else "Advance request",
+                     "citations": len(v["citations"]), "actions": ", ".join(case_pdf.ACTION_WORDS.get(a, a) for a in v["actions"]) or "None",
+                     "created": row["created_at"][:16].replace("T", " ")})
+    return render_template("compliance.html", signed_in=True, view=None, rows=rows, statement=compliance.STATEMENT)
+
+
+@app.route("/compliance/login", methods=["POST"])
+def compliance_login():
+    if rate_limited():
+        return render_template("compliance.html", signed_in=False, view=None, error="Too many tries. Please wait a few minutes."), 429
+    if not compliance.check(request.form.get("email"), request.form.get("password")):
+        return render_template("compliance.html", signed_in=False, view=None, error="That email or password is not right."), 401
+    resp = redirect("/compliance", 303)
+    resp.set_cookie(compliance.COOKIE, compliance.token(), max_age=8 * 3600, httponly=True, samesite="Lax", secure=request.is_secure)
+    return resp
+
+
+@app.route("/compliance/logout", methods=["POST"])
+def compliance_logout():
+    resp = redirect("/compliance", 303)
+    resp.delete_cookie(compliance.COOKIE)
+    return resp
+
+
+@app.route("/compliance/case/<reference_id>")
+def compliance_case(reference_id):
+    if not _ca():
+        return redirect("/compliance", 303)
+    row = compliance.case(reference_id[:20], g.owner)
+    if not row:
+        return _not_found()
+    v = case_pdf.view(row)
+    return render_template("compliance.html", signed_in=True, view=v, statement=compliance.STATEMENT,
+                           actions=", ".join(case_pdf.ACTION_WORDS.get(a, a) for a in v["actions"]))
+
+
+@app.route("/compliance/case/<reference_id>/audit.pdf")
+def compliance_pdf(reference_id):
+    if not _ca():
+        return redirect("/compliance", 303)
+    row = compliance.case(reference_id[:20], g.owner)
+    return _file(case_pdf.case_record(row, audit_copy=True), "application/pdf", f"{row['reference_id']}-audit.pdf") if row else _not_found()
 
 
 @app.route("/state")

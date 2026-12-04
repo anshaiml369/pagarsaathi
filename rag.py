@@ -256,6 +256,17 @@ def ground(found, *replies):
                   "score": c["score"], "cited": (c["act"], c["section"]) in cited} for c in found], removed
 
 
+def for_case(session):
+    """The citations sealed with a case: the time limit for paying wages when money is owed, then every section a
+    reply named during the conversation. Without the search score, which is not a fact about the case."""
+    out = []
+    owing = (session.get("case") or {}).get("outstanding") and session.get("intent", "wage_dispute") == "wage_dispute"
+    for c in ([owed()] if owing else []) + list(session.get("cited_so_far") or []):
+        if c and not any((c["act"], c["section"]) == (o["act"], o["section"]) for o in out):
+            out.append({k: c[k] for k in ("act", "section", "title", "source_url")})
+    return out
+
+
 def owed():
     """The section behind a result with money still owed: when wages must be paid. Shown as a chip on the result."""
     hit = next((h for h in _safe(retrieve, "unpaid", default=[]) or [] if (h["act"], h["section"]) == (COW, "17")), None)

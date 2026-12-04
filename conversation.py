@@ -12,7 +12,7 @@ import difflib
 import re
 import unicodedata
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import audit
 import derive
@@ -424,6 +424,11 @@ def _step_core(session, text, extract):
             said = (f"Theek hai, {SLOT_HI[f][0]} {to_words(v)} kar diya. ", f"ठीक है, {v} {SLOT_HI[f][1]} कर दिया। ")
             return _reply(session, _ask(session, _next_missing(session), prefix=said), corrected=True,
                           parsed={"field": f, "value": v}, facts=dict(session["facts"]))
+        said_again = [(_OBS_SLOT[o["type"]], o.get("value")) for o in observe.extract(text) if o["type"] in _OBS_SLOT and not o.get("range")]
+        if not ok and not said_again and says_none(text) and session["facts"].get("payments") == 0 and set(tokens(text)) & observe.PAID:
+            said_again = [("payments", 0)]             # "kuch nahi mila"
+        if not ok and said_again and all(session["facts"].get(k) == v for k, v in said_again):
+            return _reply(session, _ask(session, CONFIRM))     # "kuch nahi mila" again: the number already read back, not a "no"
         if not ok:                        # "nahi" / "no" / "नाही" / "ના": the edit panel, not a restart
             return _reply(session, EDIT_OPEN, edit_open=True, facts=dict(session["facts"]))
         return calculate(session)
@@ -1221,6 +1226,36 @@ def wants_delete(text):
     return bool(words & _DELETE_WORDS) and bool(words & {"case", "kes", "data", "hisaab", "record", "केस", "हिसाब"})
 
 
+def promise_step(session, text, has_case):
+    """"manager kal dega": the promised date is kept and a calendar button is offered as soon as there is a case.
+    "mujhe yaad dilana" on a saved case: the same button, a week from today. None when neither was said."""
+    import reminders
+    lang, state = session.get("language", "hi"), session["state"]
+    if state in (FOLLOWUP, CONFIRM_DELETE):
+        return None                                     # the follow-up reads its own promise (followup_reply)
+    if reminders.wants_reminder(text):
+        day = reminders.today() + timedelta(days=reminders.REMIND_DAYS)
+        record_turn(session, text, state, action="reminder")
+        if has_case:
+            session["reminder_date"] = day.isoformat()
+            return _reply(session, reminders.line("remind", lang, day), action="reminder")
+        if session.get("case"):
+            return _reply(session, reminders.line("save_first", lang), action="reminder", actions_checked=["save"])
+        session["reminder_date"] = day.isoformat()      # offered with the result
+        return _reply(session, with_pending_question(session, reminders.line("remind", lang, day)), action="reminder")
+    day = reminders.promised(text)
+    if not day:
+        return None
+    session["reminder_date"] = session["promise_date"] = day.isoformat()
+    if session.get("case"):
+        record_turn(session, text, state, action="promise")
+        return _reply(session, reminders.line("promise", lang, day), action="promise", commitment=day.isoformat())
+    if parse_amounts(text) or any(o["type"] != "context" for o in observe.extract(text)):
+        return None                                     # it also tells a number: the normal turn reads that
+    record_turn(session, text, state, action="promise")
+    return _reply(session, with_pending_question(session, reminders.line("early", lang, day)), action="promise")
+
+
 def handle_command(session, text, has_case):
     """Commands that work in any state. Returns a reply, or None for a normal turn.
     `has_case`: a saved case exists for this session (or the earlier one being followed up)."""
@@ -1242,7 +1277,7 @@ def handle_command(session, text, has_case):
         session["before_delete"] = session["state"]
         session["state"] = CONFIRM_DELETE
         return _reply(session, DELETE_ASK)
-    return None
+    return promise_step(session, text, has_case)
 
 
 def mark_sent(session):
@@ -2422,6 +2457,50 @@ def danger_reply(session, text):
     return _reply(session, danger.line(session.get("language", "hi")), action="danger", intentional_repeat=True)
 
 
+BARE_RATE = {"hi": ("{n} rupaye: yeh ek din ki mazdoori hai? Haan ya nahi boliye.", "{n} रुपये: यह एक दिन की मज़दूरी है? हाँ या नहीं बोलिए।"),
+             "en-mix": ("{n} rupees: is that the pay for one day? Please say yes or no.",) * 2,
+             "mr": ("{n} रुपये: ही एका दिवसाची मजुरी आहे का? हो किंवा नाही सांगा.",) * 2,
+             "gu": ("{n} રૂપિયા: આ એક દિવસની મજૂરી છે? હા કે ના કહો.",) * 2}
+GUESS_DAYS = 6                                          # one working week
+DAYS_GUESS = {"hi": ("Theek hai. Andaaze se ek hafte ke {n} din maan loon? Yeh sirf andaaza hai, baad mein badal sakte hain. Haan ya nahi boliye.",
+                     "ठीक है। अंदाज़े से एक हफ़्ते के {n} दिन मान लूँ? यह सिर्फ़ अंदाज़ा है, बाद में बदल सकते हैं। हाँ या नहीं बोलिए।"),
+              "en-mix": ("All right. Shall I assume {n} days, one working week? It is only an estimate and you can change it later. Please say yes or no.",) * 2,
+              "mr": ("ठीक आहे. अंदाजे एका आठवड्याचे {n} दिवस धरू का? हा फक्त अंदाज आहे, नंतर बदलू शकता. हो किंवा नाही सांगा.",) * 2,
+              "gu": ("ઠીક છે. અંદાજે એક અઠવાડિયાના {n} દિવસ ગણું? આ ફક્ત અંદાજ છે, પછી બદલી શકો. હા કે ના કહો.",) * 2}
+_WONT_SAY = re.compile(unicodedata.normalize("NFC",
+    r"\b(?:pata|yaad|maloom) (?:nahi|nahin|nai)\b|\bnahi (?:pata|yaad|maloom|bata\w*|bol\w*)\b|\bdon'?t (?:know|remember|want to (?:say|tell))\b|"
+    r"\bno idea\b|\bnot sure\b|\bwon'?t (?:say|tell)\b|\bwill not (?:say|tell)\b|\b(?:can't|cannot) remember\b|"
+    r"(?:पता|याद|मालूम) (?:नहीं|नही)|नहीं (?:पता|याद|बता)|माहीत नाही|माहित नाही|आठवत नाही|सांगणार नाही|ખબર નથી|યાદ નથી|નહીં કહું"), re.I)
+
+
+def offer_guess(session, text):
+    """Two dead ends at the start, answered with a number to say yes or no to; never stored without the yes.
+    A bare "700" as the first answer: is it one day's pay? Days refused or forgotten three times: one working week,
+    said to be an estimate."""
+    lang, state, t = session.get("language", "hi"), session["state"], (text or "").strip()
+    if state == START and not session["facts"] and not session.get("pending_derived"):
+        m = re.fullmatch(r"(?:₹|rs\.?)?\s*(\d{3,4})\s*(?:rs\.?|rupees?|rupaye|रुपये|રૂપિયા)?\s*[.!।]?", t, re.I)
+        if m and 100 <= int(m.group(1)) <= 5000:
+            n = int(m.group(1))
+            record_turn(session, t, state)
+            session["pending_derived"] = {"slot": "rate", "value": n, "formula": "a bare first number"}
+            session["state"] = ASK_RATE
+            return _reply(session, tuple(x.format(n=n) for x in BARE_RATE.get(lang, BARE_RATE["en-mix"])), action="python_derived",
+                          qtype="confirm_derived:rate")
+    if state in (START, ASK_DAYS) and "days" not in session["facts"] and not session.get("pending_derived") and _WONT_SAY.search(t) \
+            and not parse_amounts(t):
+        session["days_refused"] = session.get("days_refused", 0) + 1
+        if session["days_refused"] >= 3 and not session.get("days_guessed"):
+            session["days_guessed"] = True              # offered once
+            record_turn(session, t, state)
+            session["pending_derived"] = {"slot": "days", "value": GUESS_DAYS, "formula": "an estimate: one working week"}
+            session["state"] = ASK_DAYS
+            _note(session, f"Days are an estimate ({GUESS_DAYS}, one working week); the worker did not give a number")
+            return _reply(session, tuple(x.format(n=GUESS_DAYS) for x in DAYS_GUESS.get(lang, DAYS_GUESS["en-mix"])), action="python_derived",
+                          qtype="confirm_derived:days")
+    return None
+
+
 def step(session, text, extract):
     """One worker turn on the rules path. `extract(field, question, text)` -> {"field", "value", "confidence"}."""
     dg = danger_step(session, text)              # safety first, before any number is read
@@ -2433,6 +2512,9 @@ def step(session, text, extract):
     gq = general_step(session, text)
     if gq is not None:
         return gq
+    guess = offer_guess(session, text)
+    if guess is not None:
+        return guess
     reply, state = _pre(session, text, None, policy=False)
     if reply is not None:
         return reply

@@ -1,6 +1,6 @@
 # Judge Q&A
 
-Twelve questions a judge is likely to ask, each with a short answer. Every claim here comes from the repo. Labels follow the pitch deck: [SOURCED], [UNVERIFIED], [TARGET].
+Thirteen questions a judge is likely to ask, each with a short answer. Every claim here comes from the repo. Labels follow the pitch deck: [SOURCED], [UNVERIFIED], [TARGET].
 
 **1. How is this different from a calculator?**
 A calculator needs four clean numbers. A worker has "kuch 5-6 mahine, hafte mein paanch din", a contractor who ran away, and an advance they aren't sure counts. PagarSaathi turns that talk into numbers: it states each assumption ("mahine ke 26 kaam ke din"), asks one question at a time, catches contradictions, and reads everything back before it calculates. The arithmetic is the easy part. Then the case is sealed, and the message and complaint draft are written.
@@ -57,3 +57,6 @@ Yes, for five subjects: minimum wage (Section 5 of the Code on Wages 2019), over
 
 **12. It is only the worker's word. Why would the contractor pay?**
 Because of who has to prove what. Under Section 59 of the Code on Wages 2019, once a claim is filed for unpaid or short-paid wages, the burden of proving that the dues were paid is on the employer **[SOURCED: India Code]**. The worker still has to file the claim and show that they worked there; our sealed record helps them state it clearly and early.
+
+**13. Who is the compliance view for, and does anyone use it?**
+For a Chartered Accountant or a union organiser who has to check a wage record. It is a demo with sample cases. Nobody uses it or pays for it yet **[TARGET]**. Its strongest legal point is Section 55(3) of the OSH Code 2020: when a contractor does not pay, the principal employer must. That part of the Code covers places with 50 or more contract workers, so it does not reach every small site **[SOURCED: India Code]**.

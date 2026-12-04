@@ -50,7 +50,20 @@ EXTRA_COLUMNS = {
     "intent": "TEXT", "requested_amount": "INTEGER", "emergency_reason": "TEXT", "manager_name": "TEXT",
     # Fix 3: a monthly wage for part of a month (monthly ÷ agreed days × days worked)
     "agreed_days": "INTEGER", "days_worked": "INTEGER",
+    # "mujhe yaad dilana" or a promised date: the day in the calendar file
+    "reminder_date": "TEXT",
 }
+# An unfinished conversation: only the numbers heard so far, never sealed, kept DRAFT_DAYS days.
+DRAFTS_SCHEMA = """
+CREATE TABLE IF NOT EXISTS draft_cases (
+    session_id TEXT PRIMARY KEY,
+    owner TEXT,
+    language TEXT,
+    facts TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+)
+"""
+DRAFT_DAYS = 7
 # The language each conversation was held in, written when the worker chooses it.
 SESSIONS_SCHEMA = """
 CREATE TABLE IF NOT EXISTS conversations (
@@ -76,6 +89,7 @@ def init_db():
     with connect() as conn:
         conn.execute(SCHEMA)
         conn.execute(SESSIONS_SCHEMA)
+        conn.execute(DRAFTS_SCHEMA)
         have = {r["name"] for r in conn.execute("PRAGMA table_info(wage_cases)")}
         for name, kind in EXTRA_COLUMNS.items():
             if name not in have:                      # the guard: a column that already exists is skipped
@@ -135,6 +149,47 @@ def claim_case(session_id, owner):
         conn.execute("UPDATE wage_cases SET reference_id = ?, owner = COALESCE(owner, ?) WHERE session_id = ?",
                      (ref, owner, session_id))
     return ref
+
+
+def set_reference(session_id, reference_id):
+    """Only for the compliance samples ("SAMPLE-1")."""
+    with connect() as conn:
+        conn.execute("UPDATE wage_cases SET reference_id = ? WHERE session_id = ?", (reference_id, session_id))
+
+
+def set_dates(session_id, reminder_date=None, commitment_date=None):
+    with connect() as conn:
+        conn.execute("UPDATE wage_cases SET reminder_date = COALESCE(?, reminder_date), commitment_date = COALESCE(?, commitment_date) "
+                     "WHERE session_id = ?", (reminder_date, commitment_date, session_id))
+
+
+def save_draft(session_id, owner, language, facts):
+    """The numbers of a conversation that has not been confirmed. No hash, no transcript. Old drafts are removed here."""
+    cutoff = datetime.fromtimestamp(datetime.now(timezone.utc).timestamp() - DRAFT_DAYS * 86400, timezone.utc).isoformat(timespec="seconds")
+    with connect() as conn:
+        conn.execute("DELETE FROM draft_cases WHERE updated_at < ?", (cutoff,))
+        conn.execute("""INSERT INTO draft_cases (session_id, owner, language, facts, updated_at) VALUES (?, ?, ?, ?, ?)
+                        ON CONFLICT(session_id) DO UPDATE SET language = excluded.language, facts = excluded.facts,
+                        updated_at = excluded.updated_at""", (session_id, owner, language, json.dumps(facts), now_iso()))
+
+
+def get_draft(session_id):
+    with connect() as conn:
+        row = conn.execute("SELECT * FROM draft_cases WHERE session_id = ?", (session_id,)).fetchone()
+    return {**dict(row), "facts": json.loads(row["facts"])} if row else None
+
+
+def list_drafts(owner):
+    if not owner:
+        return []
+    with connect() as conn:
+        rows = conn.execute("SELECT * FROM draft_cases WHERE owner = ? ORDER BY updated_at DESC", (owner,)).fetchall()
+    return [{**dict(r), "facts": json.loads(r["facts"])} for r in rows]
+
+
+def delete_draft(session_id):
+    with connect() as conn:
+        return conn.execute("DELETE FROM draft_cases WHERE session_id = ?", (session_id,)).rowcount > 0
 
 
 def record_actions(session_id, actions, payment_request=None, escalation_draft=None):
