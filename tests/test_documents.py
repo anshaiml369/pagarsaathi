@@ -103,7 +103,7 @@ def test_manager_ne_kal_dega_gives_a_calendar_file_for_tomorrow(cl):
     assert r["calendar"] == {"date": tomorrow.isoformat(), "url": f"/reminder/{sid}.ics"} and "कैलेंडर" in r["agent_text"]
     f = cl.get(r["calendar"]["url"])
     lines = unfold(f.data)
-    assert f.mimetype == "text/calendar" and lines[0] == "BEGIN:VCALENDAR" and lines[-2] == "END:VCALENDAR"
+    assert f.headers["Content-Type"] == "text/calendar; charset=utf-8" and lines[0] == "BEGIN:VCALENDAR" and lines[-2] == "END:VCALENDAR"
     assert f"DTSTART;VALUE=DATE:{tomorrow:%Y%m%d}" in lines and f"DTEND;VALUE=DATE:{tomorrow + timedelta(days=1):%Y%m%d}" in lines
     assert f"SUMMARY:PagarSaathi {ref}" in lines and any(x.startswith("UID:") for x in lines) and any(x.startswith("DTSTAMP:") for x in lines)
     assert database.get_case(sid)["commitment_date"] == tomorrow.isoformat()

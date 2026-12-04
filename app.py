@@ -954,7 +954,7 @@ def complaint_draft_file(reference_id, kind):
     try:
         if kind == "pdf":
             return _file(case_pdf.complaint_draft(row), "application/pdf", f"{row['reference_id']}-complaint-draft.pdf")
-        return _file(drafts.labour_complaint_text(row), "text/plain; charset=utf-8", f"{row['reference_id']}-complaint-draft.txt")
+        return _file(drafts.labour_complaint_text(row), "text/plain", f"{row['reference_id']}-complaint-draft.txt")
     except drafts.NotReady as e:
         return jsonify({"error": "The complaint draft is not ready.", "missing": e.missing}), 409
 
@@ -969,7 +969,7 @@ def reminder_ics(session_id):
     case_id = (row or {}).get("reference_id") or ((session or {}).get("seal") or ("", ""))[1][:12] or "case"
     owed = (row or (session or {}).get("case") or {}).get("outstanding")
     note = f"PagarSaathi case {case_id}. Outstanding {drafts.format_inr(owed or 0)}. India Labourline (toll-free): {audit.LABOURLINE}"
-    return _file(reminders.ics(case_id, day, note), "text/calendar; charset=utf-8", f"pagarsaathi-{case_id}.ics")
+    return _file(reminders.ics(case_id, day, note), "text/calendar", f"pagarsaathi-{case_id}.ics")
 
 
 # ---------- the CA / union view (compliance.py) ----------
