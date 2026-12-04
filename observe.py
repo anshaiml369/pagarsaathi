@@ -158,8 +158,8 @@ def extract(text, frame=None):
         weeks = [lo for lo, hi, _, a in groups if set(a[:1]) & WEEK]
         # per-week phrasing only: "har hafte", "hafte mein/ke", "per week", "N din hafte mein";
         # "pichhle hafte" / "is hafte" is a time reference, not a frequency
-        per_week = re.search(r"(?<!pichhle )(?<!pichle )(?<!is )(?<!agle )(?<!last )(?<!this )"
-                             r"(hafte|हफ्ते|हफ़्ते|week)\S*\s+(mein|me|ke|में|के)\b|\b(har|every|per|हर)\s+(hafte|week|हफ्ते|हफ़्ते)|"
+        per_week = re.search(r"(?<!pichhle )(?<!pichle )(?<!is )(?<!agle )(?<!last )(?<!this )(?<!इस )(?<!इसी )(?<!पिछले )(?<!अगले )"
+                             r"(hafte|हफ्ते|हफ़्ते|week)\S*\s+(mein|me|ke|में|के)(?!\w)|\b(har|every|per|हर)\s+(hafte|week|हफ्ते|हफ़्ते)|"
                              r"din\s+(hafte|week)|\bdays?\s+a\s+week\b|आठवड्यात|आठवड्याला|દર\s+અઠવાડિયે|અઠવાડિયે", t_freq) \
             and not named_week
         for lo, hi, before, after in groups:
