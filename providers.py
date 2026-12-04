@@ -10,6 +10,7 @@ amount. So a language turns on when its evidence is recorded, and not before.
 """
 import json
 import os
+import re
 
 import httpx
 
@@ -83,6 +84,37 @@ class SarvamTTS(_Sarvam):
 
 STT_PROVIDERS = {"sarvam": SarvamSTT(), "bhashini": None, "whisper": None}
 TTS_PROVIDERS = {"sarvam": SarvamTTS(), "bhashini": None}
+
+
+_ONES = {w: i for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen "
+                                    "fifteen sixteen seventeen eighteen nineteen".split())}
+_TENS = {w: 10 * i for i, w in enumerate("twenty thirty forty fifty sixty seventy eighty ninety".split(), 2)}
+_BIG = {"thousand": 1000, "lakh": 100000, "lakhs": 100000}
+_NUM = "|".join([*_ONES, *_TENS, "hundred", *_BIG])
+_SPOKEN = re.compile(rf"\b(?:an?\s+(?=hundred|thousand|lakh))?(?:{_NUM})(?:(?:[\s-]+(?:and\s+)?)(?:{_NUM}))*\b", re.I)
+
+
+def digits(text):
+    """English amounts said in words, as digits: "five thousand rupees a week" -> "₹5000 a week". Saaras
+    writes Hindi amounts in digits but English ones often in words, which the built-in reader misses. Only
+    amounts with hundred, thousand or lakh change; "six days" is read correctly as it is."""
+    def one(m):
+        words = re.findall(r"[a-z]+", m.group(0).lower())
+        if not any(w == "hundred" or w in _BIG for w in words):
+            return m.group(0)
+        if re.search(rf"\b(?:{_NUM})\s+(?:to|or)\s+$", text[:m.start()], re.I):
+            return m.group(0)                     # "five to six thousand": a range, left for the reader
+        total = part = 0
+        for w in words:
+            if w in _ONES or w in _TENS:
+                part += _ONES.get(w, 0) + _TENS.get(w, 0)
+            elif w == "hundred":
+                part = (part or 1) * 100
+            elif w in _BIG:
+                total, part = total + (part or 1) * _BIG[w], 0
+        return str(total + part)
+    # "₹5000 a week" is read as a weekly wage; "5000 rupees a week" is not
+    return re.sub(r"(?<![\d₹])(\d[\d,]*)\s+rupees?\b", r"₹\1", _SPOKEN.sub(one, text), flags=re.I)
 
 
 def _reason(code, lang, result):

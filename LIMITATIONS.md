@@ -33,13 +33,13 @@ PagarSaathi works out a number and helps the worker act on it. This page lists w
 
 ## Voice
 
-- **No speech-to-text in the app.** Speech-to-text is Wispr Flow's job on the worker's device. If Wispr Flow mishears, the worker sees the text and can fix it before pressing Continue.
+- **Speech-to-text can mishear,** more so with noise or a strong accent. On the main page the worker sees and hears what was understood at the read-back and corrects it by speaking. It has been tested with computer-made voices in Hindi and English, not with real workers or a noisy site. The microphone button needs a Sarvam key and the internet.
 - The agent's voice needs a Sarvam key for anything beyond the recorded demo clips; without it the browser's own voice speaks, and some browsers have no Hindi or Marathi voice.
 
 ## Privacy and storage
 
 - Cases are stored in one SQLite file on the server, with no accounts and no analytics. That also means **no backup**: on Railway, a redeploy without a volume starts a new file.
-- With keys set, the worker's words go to the LLM provider (OpenAI or OpenRouter) and the agent's lines go to Sarvam. The scripted demo makes no outside call.
+- With keys set, the worker's recording goes to Sarvam (we keep only its hash), the words go to the LLM provider (OpenAI or OpenRouter) and the agent's lines go to Sarvam. The scripted demo makes no outside call.
 - The follow-up works only in the same browser: the case id is kept in that browser's storage.
 - Delete removes the row from our database. It cannot remove a WhatsApp message the worker already sent, or text a volunteer already copied.
 

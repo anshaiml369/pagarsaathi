@@ -30,7 +30,7 @@ That's exactly where the conversation ends: the Send button opens WhatsApp with 
 
 **7. Is this Wispr Flow or Sarvam?**
 Both, in different places:
-- **Wispr Flow is the only voice input.** It runs on the device (double-tap Fn on a Mac, the Wispr keyboard on an iPhone) and types into the answer box. The app has no microphone code and no speech-to-text.
+- **Voice in:** one button on the page (Sarvam Saaras v4 speech-to-text), so a worker needs nothing installed. Wispr Flow dictation works on the same page for anyone who has it.
 - **Sarvam Bulbul is the agent's voice out.**
 
 **8. What did you not build?**
@@ -38,7 +38,7 @@ Both, in different places:
 - No contractor-side app.
 - No eKYC.
 - No filing: the complaint is a draft for the worker or a volunteer to submit, and there is no SAMADHAN API behind the button.
-- No speech-to-text of our own.
+- No speech-to-text model of our own: Sarvam's service does it.
 - Full read-backs for Bengali, Tamil and Telugu: these are still beta and read the result in Hindi.
 See [LIMITATIONS.md](../LIMITATIONS.md).
 

@@ -1,7 +1,7 @@
 // PagarSaathi front end.
-// Voice IN is Wispr Flow: the worker dictates into the text box (double-tap Fn on Mac, the
-// Wispr Flow keyboard on iPhone). This page has no microphone code by design: the round "Bolo"
-// button only focuses the box, so Wispr Flow's words land there, and shows what the input is doing.
+// Voice IN: one big button. Tap, speak, then tap again or stay quiet for 2 seconds; the recording goes to
+// POST /voice, which turns it into text and answers. Wispr Flow still works: it dictates into a field that is
+// never shown. Typing lives only at /?mode=text, and /?mode=scripted is the demo that types for itself.
 // Voice OUT is Sarvam Bulbul (natural Hindi) when the server has a key, or a pre-recorded clip;
 // otherwise the browser's own SpeechSynthesis (free). No arithmetic happens here: every number on the
 // card comes from the server (wage_math.py). The count-up only animates the server's final value.
@@ -9,6 +9,8 @@
   const params = new URLSearchParams(location.search);
   const scripted = params.get('mode') === 'scripted';
   const textMode = params.get('mode') === 'text';
+  const voiceMode = !scripted && !textMode;
+  document.body.classList.toggle('voice', voiceMode);
   const debug = params.get('debug') === '1';
   const dlog = (...a) => { if (debug) console.log('[PagarSaathi]', new Date().toISOString().slice(11, 23), ...a); };
 
@@ -117,7 +119,8 @@
       beta: 'Beta: Bhojpuri mein jawab, lekin read-back aur nateeja Hindi mein, Hindi aawaz se.' },
   };
   // the chooser, the header links and the three-action checklist
-  Object.assign(UI.hi, { lang_link: 'भाषा', my_cases: 'मेरे केस', act_title: 'अब क्या करना है?',
+  Object.assign(UI.hi, { ptt_tap: 'दबाइए और बोलिए', ptt_rec: 'सुन रहा हूँ… बोलकर रुक जाइए', mic_blocked: 'माइक बंद है। नीचे के लिंक से लिखकर जवाब दे सकते हैं।', voice_off: 'अभी यहाँ आवाज़ से जवाब नहीं लिया जा रहा। नीचे के लिंक से लिखकर जवाब दे सकते हैं।', type_link: 'लिखकर जवाब दें', flow_or: 'या Wispr Flow से बोलें',
+    lang_link: 'भाषा', my_cases: 'मेरे केस', act_title: 'अब क्या करना है?',
     act_message: 'WhatsApp मैसेज भेजना है', act_complaint: 'शिकायत का मसौदा बनाना है (श्रम आयुक्त / लेबरलाइन)',
     act_save: 'केस सेव करना है', do_it: 'कर दीजिए', act_hint: 'एक से ज़्यादा चुन सकते हैं।',
     act_none: 'कम से कम एक काम चुनिए।', wa_opened: 'WhatsApp खुल गया', wa_blocked: 'WhatsApp नहीं खुला: ब्राउज़र ने नया टैब रोका। मैसेज कॉपी करके भेजिए।',
@@ -126,7 +129,8 @@
     wa_copied: 'मैसेज कॉपी हो गया — ज़रूरत हो तो WhatsApp में पेस्ट कर सकते हैं।',
     sent_q: 'क्या आपने WhatsApp पर मैसेज भेज दिया?', sent_yes: 'हाँ, भेज दिया', sent_no: 'नहीं, कॉपी करो',
     sent_marked: 'भेजा गया: {time}. केस नंबर: {ref}.' });
-  Object.assign(UI.mr, { lang_link: 'भाषा', my_cases: 'माझ्या केस', act_title: 'आता काय करायचं?',
+  Object.assign(UI.mr, { ptt_tap: 'दाबा आणि बोला', ptt_rec: 'ऐकतोय… बोलून झाल्यावर थांबा', mic_blocked: 'माइक बंद आहे. खालच्या लिंकवरून लिहून उत्तर देऊ शकता.', voice_off: 'आत्ता इथे आवाजाने उत्तर घेता येत नाही. खालच्या लिंकवरून लिहून उत्तर देऊ शकता.', type_link: 'लिहून उत्तर द्या', flow_or: 'किंवा Wispr Flow ने बोला',
+    lang_link: 'भाषा', my_cases: 'माझ्या केस', act_title: 'आता काय करायचं?',
     act_message: 'व्हॉट्सॲप मेसेज पाठवायचा आहे', act_complaint: 'तक्रारीचा मसुदा बनवायचा आहे (कामगार आयुक्त / लेबरलाइन)',
     act_save: 'केस सेव्ह करायची आहे', do_it: 'करून द्या', act_hint: 'एकापेक्षा जास्त निवडू शकता.',
     act_none: 'किमान एक काम निवडा.', wa_opened: 'व्हॉट्सॲप उघडलं', wa_blocked: 'व्हॉट्सॲप उघडलं नाही: ब्राउझरने नवीन टॅब थांबवला. मेसेज कॉपी करून पाठवा.',
@@ -135,7 +139,8 @@
     wa_copied: 'मेसेज कॉपी झाला — गरज असेल तर WhatsApp मध्ये पेस्ट करू शकता.',
     sent_q: 'तुम्ही WhatsApp वर मेसेज पाठवला का?', sent_yes: 'हो, पाठवला', sent_no: 'नाही, पुन्हा कॉपी करा',
     sent_marked: 'पाठवला: {time}. केस नंबर: {ref}.' });
-  Object.assign(UI.gu, { lang_link: 'ભાષા', my_cases: 'મારા કેસ', act_title: 'હવે શું કરવું છે?',
+  Object.assign(UI.gu, { ptt_tap: 'દબાવો અને બોલો', ptt_rec: 'સાંભળું છું… બોલીને અટકો', mic_blocked: 'માઇક બંધ છે. નીચેની લિંકથી લખીને જવાબ આપી શકો.', voice_off: 'હમણાં અહીં અવાજથી જવાબ લઈ શકાતો નથી. નીચેની લિંકથી લખીને જવાબ આપી શકો.', type_link: 'લખીને જવાબ આપો', flow_or: 'અથવા Wispr Flow થી બોલો',
+    lang_link: 'ભાષા', my_cases: 'મારા કેસ', act_title: 'હવે શું કરવું છે?',
     act_message: 'વોટ્સએપ મેસેજ મોકલવો છે', act_complaint: 'ફરિયાદનો મુસદ્દો બનાવવો છે (શ્રમ કમિશનર / લેબરલાઇન)',
     act_save: 'કેસ સેવ કરવો છે', do_it: 'કરી આપો', act_hint: 'એકથી વધુ પસંદ કરી શકો.',
     act_none: 'ઓછામાં ઓછું એક કામ પસંદ કરો.', wa_opened: 'વોટ્સએપ ખૂલ્યું', wa_blocked: 'વોટ્સએપ ન ખૂલ્યું: બ્રાઉઝરે નવું ટેબ રોક્યું. મેસેજ કૉપી કરીને મોકલો.',
@@ -144,7 +149,8 @@
     wa_copied: 'મેસેજ કૉપી થઈ ગયો — જરૂર હોય તો WhatsApp માં પેસ્ટ કરી શકો.',
     sent_q: 'તમે WhatsApp પર મેસેજ મોકલ્યો?', sent_yes: 'હા, મોકલ્યો', sent_no: 'ના, ફરી કૉપી કરો',
     sent_marked: 'મોકલ્યો: {time}. કેસ નંબર: {ref}.' });
-  Object.assign(UI.en, { lang_link: 'Language', my_cases: 'My cases', act_title: 'What do you want done?',
+  Object.assign(UI.en, { ptt_tap: 'Tap and speak', ptt_rec: 'Listening… stop when you are done', mic_blocked: 'The microphone is off. You can type your answer with the link below.', voice_off: 'Voice answers are not working here right now. You can type your answer with the link below.', type_link: 'Type your answer', flow_or: 'Or speak with Wispr Flow',
+    lang_link: 'Language', my_cases: 'My cases', act_title: 'What do you want done?',
     act_message: 'Send a WhatsApp message', act_complaint: 'Make a complaint draft (labour commissioner / India Labourline)',
     act_save: 'Save the case', do_it: 'Do it', act_hint: 'You can pick more than one.',
     act_none: 'Pick at least one.', wa_opened: 'WhatsApp opened', wa_blocked: 'WhatsApp did not open: the browser blocked the new tab. Copy the message and send it.',
@@ -185,10 +191,11 @@
     // Our own constant strings with <b> markup (never user or server text).
     document.querySelectorAll('[data-i18n-html]').forEach((n) => { const v = t(n.dataset.i18nHtml); if (v) n.innerHTML = v; });
     document.querySelectorAll('[data-i18n-ph]').forEach((n) => { const v = t(n.dataset.i18nPh); if (v) n.placeholder = v; });
+    if ($('mic-help').dataset.key) $('mic-help-text').textContent = t($('mic-help').dataset.key);
     const note = $('beta-note');
     note.textContent = BETA.has(lang) ? (UI[lang].beta || BETA_NOTE) : '';
     show(note, BETA.has(lang));
-    el.caption.textContent = started ? t('bolo') : t('start');
+    el.caption.textContent = voiceMode ? t(recorder ? 'ptt_rec' : 'ptt_tap') : started ? t('bolo') : t('start');
   }
 
   // ---------- motion (motion.dev, vanilla). One guard for reduced motion: opacity only. ----------
@@ -227,6 +234,7 @@
 
   // ---------- the Bolo button's states ----------
   let started = false;
+  let recorder = null;         // the MediaRecorder while the worker is speaking
   let listenTimer = null;
   function setBolo(state) {
     el.bolo.dataset.state = state;
@@ -327,7 +335,8 @@
     // Browser voices can read "?" aloud as "question mark": speak a danda instead.
     const clean = (s) => s.replace(/\s*[?？]+/g, '।').replace(/।\s*।/g, '।');
     try {
-      if (reply.agent_audio_url && await playClip(reply.agent_audio_url)) return reply.audio_source || 'recorded';
+      const clip = reply.agent_audio_b64 ? 'data:audio/mpeg;base64,' + reply.agent_audio_b64 : reply.agent_audio_url;
+      if (clip && await playClip(clip)) return reply.audio_source || 'recorded';
       const bcp = VOICE_BCP[reply.voice_lang] || 'hi-IN';
       // the line's own language voice; Marathi (Devanagari) can fall back to a Hindi voice
       const own = window.speechSynthesis && (voiceFor(bcp.slice(0, 2)) || (['hi-IN', 'mr-IN'].includes(bcp) && hindiVoice()));
@@ -362,7 +371,7 @@
 
   const TEXT_LABEL = { agent: 'Text: Agent', llm: 'Text: LLM', rules: 'Text: Rules' };
   const VOICE_LABEL = { recorded: 'Voice: Recorded', sarvam: 'Voice: Sarvam', browser: 'Voice: Browser', none: 'Voice: off' };
-  const INPUT_LABEL = { typed: 'Wispr Flow / typed', scripted: 'Scripted demo' };
+  const INPUT_LABEL = { typed: 'Wispr Flow / typed', voice: 'Spoken · Sarvam Saaras', scripted: 'Scripted demo' };
 
   // Small grey provenance line under a bubble: where this line came from.
   function badge(li, text) {
@@ -631,6 +640,7 @@
     if (finished || preview) { show(el.form, false); setBolo('disabled'); } else setBolo('idle');
     if (finished) show(el.again, true);
     if (data.edit_open) openEdit(data.facts);
+    else if (!finished && !preview && voiceMode) { if (desktop) flowIn.focus({ preventScroll: true }); }
     else if (!finished && !preview && !scripted) el.answer.focus({ preventScroll: true });   // Wispr Flow types into the focused field
 
     const spoken = speak(data).then((voice) => {
@@ -689,6 +699,118 @@
     }
   }
 
+  // ---------- push to talk: tap, speak, tap again or stay quiet for 2 seconds ----------
+  const desktop = window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches;   // no on-screen keyboard
+  const flowIn = $('flow-in');
+  const QUIET_MS = 2000;       // silence after speech that ends the answer
+  const NO_SPEECH_MS = 8000;   // nothing said at all: stop, and send nothing
+  const MAX_MS = 28000;        // Sarvam takes at most 30 seconds
+  let opening = false;         // the permission prompt is up
+  let stopRecording = () => {};
+
+  function micHelp(key) {      // one line and the link to /?mode=text: the only way to a keyboard
+    $('mic-help-text').textContent = t(key);
+    $('mic-help').dataset.key = key;
+    show($('mic-help'), true);
+  }
+
+  async function record() {
+    if (busy || opening) return;
+    stopSpeaking();
+    clearError();
+    show($('mic-help'), false);
+    opening = true;
+    setBolo('processing');       // the microphone can take a second to open: show that the tap worked
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+    } catch (e) { dlog('mic', e && e.name); setBolo('idle'); micHelp('mic_blocked'); return; } finally { opening = false; }
+    const type = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'].find((m) => MediaRecorder.isTypeSupported(m));
+    const rec = new MediaRecorder(stream, { ...(type ? { mimeType: type } : {}), audioBitsPerSecond: 32000 });
+    const chunks = [];
+    const begun = performance.now();
+    let heard = false;         // has the worker said anything yet?
+    let lastLoud = begun;
+    let byTap = false;
+    rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+    // silence detection: louder than the room's own noise counts as speech
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    const meter = ctx.createAnalyser();
+    meter.fftSize = 2048;
+    ctx.createMediaStreamSource(stream).connect(meter);
+    const wave = new Float32Array(meter.fftSize);
+    let floor = 0.01;
+    const tick = setInterval(() => {
+      meter.getFloatTimeDomainData(wave);
+      const level = Math.sqrt(wave.reduce((sum, x) => sum + x * x, 0) / wave.length);
+      const now = performance.now();
+      if (level > Math.max(0.012, floor * 2.5)) { heard = true; lastLoud = now; }
+      else floor = floor * 0.95 + level * 0.05;
+      if (heard && now - lastLoud > QUIET_MS) stopRecording('quiet');
+      else if (!heard && now - begun > NO_SPEECH_MS) stopRecording('nothing');
+      else if (now - begun > MAX_MS) stopRecording('limit');
+    }, 100);
+    rec.onstop = () => {
+      clearInterval(tick);
+      stream.getTracks().forEach((track) => track.stop());
+      ctx.close().catch(() => {});
+      recorder = null;
+      applyLang();
+      const seconds = (performance.now() - begun) / 1000;
+      dlog('recorded', seconds.toFixed(1) + 's', 'heard', heard, 'tap', byTap);
+      const clip = new Blob(chunks, { type: rec.mimeType || 'audio/webm' });
+      if ((!heard && !byTap) || clip.size < 500) { showError(t('err_heard')); return; }      // silence is never sent
+      sendVoice(clip, seconds);
+    };
+    stopRecording = (why = 'tap') => {
+      if (rec.state === 'inactive' || performance.now() - begun < 500) return;    // a second tap too soon is not a stop
+      byTap = why === 'tap';
+      window.__pttStop = why;                                  // read by the browser check
+      rec.stop();
+    };
+    recorder = rec;
+    rec.start(250);
+    setBolo('recording');
+    applyLang();
+  }
+
+  async function sendVoice(blob, seconds) {
+    busy = true;
+    setBolo('processing');
+    setStatus(t('thinking'));
+    const pending = thinking('…');
+    const body = new FormData();
+    body.append('audio', blob, 'answer');
+    body.append('session_id', sessionId || '');
+    body.append('language', lang);
+    body.append('seconds', seconds.toFixed(1));
+    let data;
+    try {
+      data = await (await fetch('/voice', { method: 'POST', body })).json();
+    } catch { data = { error: t('err_server') }; }
+    pending.remove();
+    busy = false;
+    setStatus('');
+    if (data.voice_error === 'off') { setBolo('idle'); micHelp('voice_off'); return; }
+    if (data.error) { showError(data.voice_error ? t('err_heard') : data.error); return; }
+    await handle(data, data.transcript || '…');
+  }
+
+  // Wispr Flow types into the focused field, all at once: send it when it stops arriving.
+  let flowTimer = null;
+  const sendFlow = () => {
+    clearTimeout(flowTimer);
+    const text = flowIn.value.trim();
+    flowIn.value = '';
+    if (text && started && !recorder) submit(text);
+  };
+  flowIn.addEventListener('input', () => { stopSpeaking(); clearTimeout(flowTimer); flowTimer = setTimeout(sendFlow, 1200); });
+  flowIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); sendFlow(); } });
+  flowIn.addEventListener('focus', () => $('flow-open').classList.add('ready'));
+  flowIn.addEventListener('blur', () => $('flow-open').classList.remove('ready'));
+  $('flow-open').addEventListener('click', () => flowIn.focus({ preventScroll: true }));
+
   // ---------- scripted demo: fills the box as Wispr Flow would, presses Continue ----------
   async function runScript() {
     for (const line of SCRIPT) {
@@ -741,6 +863,7 @@
     anim(el.bolo, { scale: [1, 0.97, 1] }, { duration: 0.12 });
     if (!started) { start(); return; }
     if (el.bolo.dataset.state === 'disabled') return;
+    if (voiceMode) { if (recorder) stopRecording(); else record(); return; }
     el.answer.focus({ preventScroll: true });
     el.form.scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', block: 'nearest' });
   });
@@ -878,7 +1001,7 @@
       $('act-status').textContent = '';
       show(box, true);
     }
-    if (data.message_draft) $('act-text').value = data.message_draft;
+    if (data.message_draft) { $('act-text').value = data.message_draft; $('act-preview').textContent = data.message_draft; }
     for (const a of data.actions_checked || []) if (acts[a]) acts[a].checked = true;   // ticked by voice
     show($('send'), false); show(el.previewWrap, false);
   }
@@ -1000,6 +1123,7 @@
   // Tell a judge up front when the server runs without keys (rules + recorded voice).
   fetch('/health').then((r) => r.json()).then((h) => {
     dlog('health', JSON.stringify(h));
+    if (voiceMode && !(h.stt_providers || []).length) micHelp('voice_off');    // no speech-to-text here: say so at once
     if (h.mode === 'keyless' && !scripted) {
       el.keyless.textContent = t('keyless');
       el.keyless.title = 'LLM aur Sarvam voice ke liye server par ' + h.missing.join(' aur ') + ' set kijiye.';

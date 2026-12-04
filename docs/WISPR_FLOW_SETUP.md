@@ -1,8 +1,8 @@
 # Wispr Flow setup
 
-PagarSaathi has **no microphone button, by design**. Its voice layer is **Wispr Flow**, which works at the operating-system level. You speak, Wispr Flow writes the words into whatever text box has focus, and PagarSaathi reads that text.
+The main page has its own microphone button, so **Wispr Flow is optional**. It works at the operating-system level: you speak, and Wispr Flow writes the words into the field that has focus. On the main page that field is not shown: after each reply on a Mac it already has focus; on a phone, tap "Ya Wispr Flow se bolein" first. At `/?mode=text` it is the visible answer box; the steps below that press **Continue** are for that page.
 
-Because the app only receives text, it needs no Wispr Flow API key and no speech-to-text key.
+This path gives the app text, so it needs no Wispr Flow API key and no speech-to-text key.
 
 ## Mac
 

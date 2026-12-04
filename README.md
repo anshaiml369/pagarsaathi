@@ -5,7 +5,7 @@ Note: files in this repo name tags, not commit hashes. The `v2.1-submission` tag
 **Bolo, hisaab pao.** PagarSaathi works out how much a daily-wage worker is still owed, and helps them ask for it.
 
 - **Who it is for:** daily-wage workers (construction, loading, domestic and farm work) whose rate was agreed by word of mouth and never written down.
-- **Voice:** the worker speaks through Wispr Flow dictation in Hindi, Marathi, Gujarati or English; the agent answers by voice in the same language.
+- **Voice:** the worker taps one button and speaks (or dictates with Wispr Flow) in Hindi, Marathi, Gujarati or English; the agent answers by voice in the same language.
 - **The rule:** the LLM only tags what the worker said; Python does every sum, so the amount owed is never a guess.
 - **Then:** the case is sealed with a sha256 hash, and the worker picks any of three actions: a WhatsApp payment request, a complaint draft for the labour office, or saving the case.
 
@@ -15,7 +15,7 @@ What PagarSaathi does not claim is in [`LIMITATIONS.md`](LIMITATIONS.md).
 >
 > **Open http://localhost:5050** after `docker compose up`. The port is 5050 (declared in docker-compose.yml), not 3000. It is not 5000 because macOS AirPlay Receiver already listens on port 5000.
 >
-> **Voice input is Wispr Flow dictation on the device** — Mac: double-tap Fn; iPhone: Wispr Flow keyboard. The app receives text. It has no microphone button and no speech-to-text, with or without keys, so a broken mic is never shown; a caption above the answer box, in the chosen language, says how to speak (Mac: Fn twice; iPhone: the keyboard mic), and `/health` shows `"stt": false`. Sarvam provides only the agent's spoken output; without `SARVAM_API_KEY` the agent speaks with recorded clips or the browser's voice.
+> **Speaking needs no keyboard.** The main page has one large button: tap, speak, stop. The recording goes to Sarvam Saaras v4 speech-to-text (`POST /voice`, needs `SARVAM_API_KEY`) and the agent answers aloud. **Wispr Flow works there too:** it dictates into a field that is never shown (Mac: double-tap Fn; iPhone: tap "Ya Wispr Flow se bolein", then the Wispr keyboard). Typing is only at `/?mode=text`, which the page links to when the microphone is blocked or the server has no speech-to-text key. Without `SARVAM_API_KEY` the agent speaks with recorded clips or the browser's voice.
 >
 > <!-- lang-line -->Languages: Hindi, Marathi, Gujarati and English. Not offered, voice verified but the app's fixed lines are not translated: Bengali, Kannada, Punjabi, Tamil and Telugu. Not offered: Malayalam and Odia — no voice on the TTS model we use (Sarvam Bulbul `v4-flash`). The worker picks the language on the first screen; it is held for the whole session and changes only when the worker asks for another one.<!-- /lang-line -->
 >
@@ -38,7 +38,7 @@ A daily-wage worker who speaks Hinglish or another offered language (see Languag
 ## The solution: one flow
 
 ```
-Worker speaks (Wispr Flow) → text box → agent asks: days? rate? advance? paid so far?
+Worker taps and speaks (or uses Wispr Flow) → text → agent asks: days? rate? advance? paid so far?
 → agent reads all four back: "Sahi hai? Overtime ya katauti thi to woh bhi bataiye." → "Haan"
 → Python calculates and seals the case (sha256) → agent reads every line, then:
   "Message bhejun, escalate karun, ya sirf case save karun?"
@@ -60,25 +60,27 @@ Worker speaks (Wispr Flow) → text box → agent asks: days? rate? advance? pai
 - **Nothing owed:** the agent says *"Hisaab ke hisaab se koi paisa baaki nahi hai"*, and no send button appears.
 - **WhatsApp is a plain link** (`https://wa.me/?text=…`), with no WhatsApp API. The worker picks the contractor's chat and presses send.
 
-## How Wispr Flow is used (the architectural rule)
+## How the worker's voice gets in
 
-**Wispr Flow is the product's voice layer.** It is OS-level dictation:
+**The main way: one button.** Tap and speak; 2 seconds of silence, or a second tap, ends the answer. The audio is turned into text by the language's provider in [`providers.py`](providers.py) (Sarvam Saaras v4 today). The recording is not kept; its sha256 is stored with the turn and sealed in the case record. A recording with no speech in it is never sent.
+
+**The other way: Wispr Flow.** It is OS-level dictation, for workers or volunteers who have it:
 - **Mac:** double-tap Fn.
 - **iPhone:** the Wispr Flow keyboard.
 
-The worker speaks, and the words land in PagarSaathi's text box. **The app receives text, and needs no Wispr Flow API key and no speech-to-text service.** The page has no microphone button by design.
+The words land in a field on the page and are sent when they stop arriving. This path gives the app text, so it needs no Wispr Flow API key and no speech-to-text service.
 
 Setup steps are in [`docs/WISPR_FLOW_SETUP.md`](docs/WISPR_FLOW_SETUP.md).
 
 **How voice works.**
-- **Voice in** is Wispr Flow dictation on the device: double-tap Fn on a Mac, or the Wispr Flow keyboard on an iPhone. The app receives text.
+- **Voice in** is the big "Bolo" button (Sarvam Saaras v4), or Wispr Flow dictation on the device.
 - **Voice out** is Sarvam, which speaks the agent's lines.
-- **The app has no microphone or recording code of its own,** so `/health` always shows `"stt": false`. The big "Bolo" button (a chat icon, not a mic) starts the conversation, then puts the cursor in the answer box. Under the box it says "Wispr Flow se bolein (Mac: Fn do baar · iPhone: keyboard mein mic)". A button that pretends to record is never shown.
+- **With no speech-to-text key, or a blocked microphone,** the page says so in the worker's language and links to `/?mode=text`. The button never pretends to listen.
 - **Without `SARVAM_API_KEY`,** only voice out changes: recorded clips play, then the browser's own voice.
 
 | Part | With keys | With no keys |
 |---|---|---|
-| Voice in | Wispr Flow (OS-level dictation) | Same: Wispr Flow needs no key |
+| Voice in | The "Bolo" button (Sarvam Saaras v4) or Wispr Flow | Wispr Flow, or typing at `/?mode=text`: the button needs `SARVAM_API_KEY` |
 | Deciding what to say next | A tool-using LLM agent (OpenAI `gpt-4.1`, or OpenRouter) reads the whole conversation and chooses each move: ask, follow up, clarify, respond to what the worker volunteered (hospital, a loan, "3 saal"), answer an off-topic question, rephrase | Built-in Hinglish rules: digits, Roman, Devanagari, "nahi mila", plus answers for hospital, loan, years, "ek hafta" |
 | Maths | `wage_math.py` (Python) | Same |
 | Voice out | Sarvam Bulbul, a natural voice per language | Pre-recorded Sarvam clips for fixed lines, then the browser's own voice |
@@ -176,7 +178,7 @@ A finished case is a **tamper-evident record** that a union volunteer or a labou
 ## Privacy
 
 - **Local SQLite only.** Finished cases are in one SQLite file on the server (`pagarsaathi.db`). There are no accounts, no analytics, no tracking scripts and no third-party logging of cases.
-- **Outside calls, only with keys:** the worker's text goes to the LLM provider (OpenAI or OpenRouter) to decide the next line, and the agent's line goes to Sarvam to be spoken. The scripted demo sends no case data anywhere. The page itself loads two fonts from Google Fonts and the Motion animation library from jsDelivr; if either fails, it falls back to system fonts and no animation and still works.
+- **Outside calls, only with keys:** the worker's recording goes to Sarvam to be turned into text (PagarSaathi does not keep it, only its hash), the text goes to the LLM provider (OpenAI or OpenRouter) to decide the next line, and the agent's line goes to Sarvam to be spoken. The scripted demo sends no case data anywhere. The page itself loads two fonts from Google Fonts and the Motion animation library from jsDelivr; if either fails, it falls back to system fonts and no animation and still works.
 - **The worker can delete the case.** Say "mera case delete karo" (or tap "Case delete"). The agent asks "Pakka case delete karun? Yeh wapas nahi aayega." and deletes only after a spoken "haan". The row is removed from SQLite (a hard `DELETE`, not a flag).
 - On Railway the SQLite file lives on the service's disk. A redeploy without a volume starts a new file.
 
@@ -185,7 +187,9 @@ A finished case is a **tamper-evident record** that a union volunteer or a labou
 The language sentence and the translation note at the top of this README are generated, not written: `generate_lang_line.py` builds both from [`language_status.json`](language_status.json).
 
 - **The gate.** A language is offered only if (a) `verify_languages.py` got more than 2000 bytes of audio from the live `GET /voice-check/<code>`, (b) every fixed line, the read-back and the result are in that language's own script, and (c) one full live conversation reached ₹700 (`live_e2e`). [`languages.py`](languages.py) lists each speaker and its doc source.
-- **The app never uses speech-to-text**: the worker's words always come from Wispr Flow.
+- **Evidence, not a setting.** Verified end to end today: 4 languages (Hindi, English, Marathi, Gujarati). These are the ones in the picker. For 9 languages the agent's voice has been checked live; Bengali, Kannada, Punjabi, Tamil and Telugu are not offered because the app's own lines are not translated yet. Malayalam and Odia have no speaker on Bulbul v4-flash. `GET /health` reports the three counts.
+- **The spoken flow** has been run live with recorded clips in Hindi and English. Marathi and Gujarati were verified with text input; their speech-to-text has not been checked with a native speaker.
+- **Towards all 22 scheduled languages.** The planned route is Bhashini (Government of India). It is **not connected**: `providers.py` has an empty slot for it. Adding it means registering, writing one adapter class, and translating and testing each language; the conversation and the maths stay as they are.
 
 ## Helpline
 
@@ -205,12 +209,12 @@ Everything in the core flow works:
 - the WhatsApp message,
 - the scripted demo.
 
-`GET /health` returns `{"status": "ok", "llm": false, "voice": false, "stt": false, "mode": "keyless", "missing": [...]}`, and the page shows a banner naming the missing keys. Keys in `.env` (see `.env.example`) or in Railway → web → Variables switch on the LLM conversation and the Sarvam voice.
+`GET /health` returns `{"status": "ok", "llm": false, "voice": false, "stt": false, "stt_providers": [], "tts_providers": [], "languages_verified": 4, "mode": "keyless", "missing": [...]}`, and the page shows a banner naming the missing keys. (`stt` is an old field that stays false: `/turn` takes text. `stt_providers` says whether the microphone button works.) Keys in `.env` (see `.env.example`) or in Railway → web → Variables switch on the LLM conversation and the Sarvam voice.
 
 ## Modes
 
-- `/`: normal use. Dictate with Wispr Flow, or type, then press **Continue**.
-- `/?mode=text`: the same flow, labelled "Text mode", for a judge who will type rather than dictate.
+- `/`: normal use. Tap **Bolo** and speak, or dictate with Wispr Flow. No text field is shown; a wrong number is corrected by saying the right one.
+- `/?mode=text`: the same flow with a text box, for typing or for a blocked microphone.
 - `?debug=1` (with any mode): shows the `node_path` (the states this conversation went through), the policy source, the language and the full hash under the card, and logs every audio event in the console.
 - `/?mode=scripted`: the backup demo. It types each demo answer into the box as Wispr Flow would and presses Continue by itself: the worker mentions three years at the site and an illness (the agent acknowledges it), then gives three facts in one sentence, and it ends at ₹700. It always uses the built-in rules and pre-recorded voice, so it sends nothing to an LLM or voice service and runs the same every time (the page still loads its fonts and Motion from CDNs).
 
@@ -218,6 +222,7 @@ Everything in the core flow works:
 
 `POST /turn` with JSON `{session_id, text}` returns `{agent_text, speak_text, state, done, case_data, facts, context_notes, action, policy_source, node_path, language, voice_lang, case_hash, case_hash_short, sent_at, choice, conflict, prior_case}`.
 - Leave out `session_id` to start a conversation; the agent speaks first. Add `prior_session` to get the follow-up question when that case was sent more than 24 hours ago, and `language` to fix the language.
+- `POST /voice` (multipart `audio`, `session_id`, `language`): one spoken answer, at most 30 seconds. Returns the `/turn` reply plus `{transcript, audio_sha256, agent_audio_b64, case}`.
 - `POST /mark-sent {session_id}`: the worker tapped Send; stores `sent_at` (`{session_id, event: "sent"}` on `/turn` still works).
 - `GET /state?session_id=`: live state, `node_path`, the transcript, and the sealed case with `hash_verified`.
 - `POST /escalate {session_id}`: the complaint draft. `GET /case/<session_id>/share`: the one-page share sheet.
@@ -257,11 +262,11 @@ There are 114 tests. They need no network or keys (the LLM is faked). They cover
 ## Built with
 
 - **Flask** (Python 3.11) and **gunicorn**
-- **Wispr Flow**: the voice layer (OS-level dictation)
+- **Wispr Flow**: OS-level dictation, the second way to speak
 - **Browser SpeechSynthesis**: the agent's voice
 - **OpenAI `gpt-4.1`**, with **OpenRouter** as backup: the optional conversational layer; it never calculates
 - **Sarvam Bulbul `bulbul:v4-flash`**: the agent's voice, one speaker per language (live, and the 7 recorded clips of the scripted demo)
-- **Sarvam Saaras v3**: used offline only, to check that every recorded clip and every language's voice says the right words. The app has no speech-to-text; Wispr Flow does that on the device.
+- **Sarvam Saaras v4**: speech-to-text for the microphone button. (Saaras v3 was used offline, to check that the recorded clips say the right words.)
 - **Railway**: hosting
 - **SQLite**: finished cases, in the `wage_cases` table, with the sealed JSON and its sha256
 - **The page**: one hand-written `static/style.css` (CSS custom properties, no framework), EB Garamond + Figtree from Google Fonts, and [Motion](https://motion.dev) from jsDelivr for the transitions. Design tokens, contrast table and accessibility checklist: [`ARCHITECTURE.md`, "Visual design spec"](ARCHITECTURE.md#visual-design-spec-merged-from-designmd). UI test matrix and its screenshots: `scripts/ui_matrix.py`, `scripts/contrast.py`, [`screenshots/`](screenshots/)
@@ -316,6 +321,7 @@ The **Hugging Face Inference API** is a documented alternative LLM provider: any
 | `legacy/` | v1 (tag `v1-original`) and v2 (tag `v2-current`) conversation logic, frozen for the evaluation only |
 | `wage_math.py` | All arithmetic, as pure functions |
 | `hinglish_numbers.py` | Number words, both ways (4200 ⇄ "chaar hazaar do sau") |
+| `providers.py` | Speech providers: which service listens and speaks for each language, and which languages are verified |
 | `sarvam_tts.py` | Sarvam voice |
 | `database.py` | SQLite `wage_cases`: `save_case()`, `get_case()`, `mark_sent()`, `add_followup()`, `delete_case()` |
 | `templates/index.html`, `static/app.js` | The one screen |

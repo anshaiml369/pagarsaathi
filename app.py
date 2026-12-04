@@ -507,6 +507,8 @@ def voice_turn():
     except providers.STTError as e:
         app.logger.warning("stt %s FAILED (%s: %s)", stt.name, e.kind, e)
         return fail(e.kind, 503)
+    if code == "en-IN":
+        transcript = providers.digits(transcript)
     app.logger.info("stt %s %s bytes in %.2fs", stt.name, len(audio), time.time() - started)
     if session is None:                               # no greeting heard yet (or the server restarted): start one
         opened = run_turn({"language": lang, "mode": request.form.get("mode", "")}).get_json()

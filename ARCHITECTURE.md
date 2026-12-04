@@ -158,7 +158,7 @@ Note: line-height 0.9 is kept for the number, which is one line of digits. For t
 
 ### Components
 
-The app has no microphone: Wispr Flow is the only voice input. The "Bolo" button (2) is a 160 px round button that focuses the answer box, so Wispr Flow's dictation lands there, and it shows what the input is doing. "Listening" means Wispr Flow text is arriving in the box; it does not record audio.
+On the main page the "Bolo" button (2) is the microphone: 180 px tall, the full width of a phone, with a red ring while it records (`providers.py`, `POST /voice`). Wispr Flow dictates into a field that is never shown. With `?mode=text` and `?mode=scripted` it is the older 160 px round button that only focuses the answer box; there, "Listening" means text is arriving.
 
 | # | Component | Default | Hover | Active | Disabled | Error |
 |---|---|---|---|---|---|---|
@@ -219,7 +219,7 @@ Contrast of the token pairs (computed with the WCAG formula):
 
 ### Constraints carried over from the product
 
-- No microphone and no speech-to-text in the page: Wispr Flow types into the answer box.
+- No typing on the main page: the text box is only at `?mode=text`.
 - Every number on the card comes from the server (`wage_math.py`); the count-up only animates the server's final value.
 - Backend routes, state names and `conversation.py` / `wage_math.py` / `app.py` logic do not change in the redesign. (The brief mentions a LangGraph graph; this app has none, so there is nothing to keep there.)
 - Fonts and Motion come from CDNs (Google Fonts, jsDelivr). If they fail to load, the page falls back to system serif/sans fonts and no animation; it still works.

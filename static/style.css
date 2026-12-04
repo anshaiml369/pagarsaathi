@@ -106,7 +106,7 @@ h1#agent-text.xlong { font-size: 22px; line-height: 1.1; letter-spacing: -0.02em
 }
 .replay:hover { background: var(--lavender); }
 
-/* ---------- Bolo: focuses the answer box so Wispr Flow types there. No microphone. ---------- */
+/* ---------- Bolo: the microphone button on the main page; focuses the answer box in text and scripted mode ---------- */
 .bolo-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; padding-top: 4px; }
 .bolo {
   position: relative; width: 160px; height: 160px; flex: none;
@@ -120,7 +120,7 @@ h1#agent-text.xlong { font-size: 22px; line-height: 1.1; letter-spacing: -0.02em
 .bolo-word { position: absolute; bottom: 26px; left: 0; right: 0; text-align: center; font-size: 18px; font-weight: 700; }
 .bolo .glyph { margin-bottom: 22px; }
 .bolo::after {                  /* the ring: teal while listening, rotating while processing */
-  content: ''; position: absolute; inset: -10px; border-radius: 50%;
+  content: ''; position: absolute; inset: -10px; border-radius: inherit;
   border: 4px solid var(--teal); opacity: 0; pointer-events: none;
   transition: opacity 200ms;
 }
@@ -139,6 +139,26 @@ h1#agent-text.xlong { font-size: 22px; line-height: 1.1; letter-spacing: -0.02em
   width: 24px; height: 24px; flex: none; display: grid; place-items: center;
   border-radius: 6px; background: var(--ink); color: var(--canvas); font-size: 13px; font-weight: 800;
 }
+/* push to talk (body.voice): 180px tall, the full width of a phone; red ring while recording; no text field */
+body.voice .bolo { width: 100%; height: 180px; border-radius: 40px; }
+body.voice .bolo-caption { margin-top: 8px; }
+body:not(.voice) .glyph-mic, body.voice .glyph-chat { display: none; }
+.bolo[data-state='recording'] { animation: none; background: #fde8e8; }
+.bolo[data-state='recording']::after { opacity: 1; border-color: #c81e1e; animation: ring 1s ease-in-out infinite; }
+@keyframes ring { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.04); opacity: 0.45; } }
+body.voice .bolo[data-state='processing']::after { animation: ring 1.2s ease-in-out infinite; border-color: var(--teal); }
+body.voice #wispr-hint, body.voice .answer-label, body.voice #answer-caption, body.voice #answer, body.voice #continue,
+body.voice #act-text, body.voice #edit-open, body.voice #edit-panel { display: none !important; }
+body:not(.voice) .flow-open, body:not(.voice) .flow-in, body:not(.voice) .act-preview { display: none; }
+.flow-open { display: inline-flex; align-items: center; gap: 8px; min-height: var(--tap); padding: 0 14px; background: none;
+  border: 2px solid transparent; border-radius: var(--r-chip); font-size: 14px; color: var(--muted); cursor: pointer; }
+.flow-open.ready { border-color: var(--teal); color: var(--teal); }
+.flow-in { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; overflow: hidden; }
+.bolo-wrap { position: relative; }
+.mic-help { font-size: 16px; font-weight: 600; text-align: center; color: var(--ember-ink); }
+.mic-help a { display: inline-flex; align-items: center; min-height: var(--tap); }
+.chooser-more { margin-top: 16px; font-size: 16px; color: var(--muted); }
+@media (min-width: 768px) { body.voice .bolo { width: 180px; border-radius: 50%; } }
 @keyframes pulse-idle { 0%, 60%, 100% { transform: scale(1); } 30% { transform: scale(1.03); } }
 @keyframes pulse-listen { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -321,7 +341,7 @@ body { padding-bottom: 48px; }
 /* ---------- reduced motion: nothing moves or scales ---------- */
 @media (prefers-reduced-motion: reduce) {
   #log .msg.thinking { animation: none; }
-  .bolo, .bolo[data-state='listening'], .bolo[data-state='processing']::after { animation: none !important; }
+  .bolo, .bolo[data-state='listening'], .bolo[data-state='processing']::after, .bolo[data-state='recording']::after { animation: none !important; }
   .btn:active { transform: none; }
   * { scroll-behavior: auto !important; }
 }

@@ -45,7 +45,7 @@ def main(base, out_path, which="en-overtime", rules=False):
                 route.continue_(post_data=json.dumps({**body, "mode": "scripted"}))
             page.route("**/turn", to_rules)
         log["path"] = "rules (mode=scripted on /turn)" if rules else "live LLM"
-        page.goto(base + "/", wait_until="domcontentloaded")
+        page.goto(base + "/?mode=text", wait_until="domcontentloaded")
         with page.expect_response(lambda r: r.url.endswith("/turn"), timeout=60000) as first:
             page.click('.lang-pick[data-lang="en-mix"]')
         log["opening"] = first.value.json().get("agent_text")

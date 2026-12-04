@@ -9,7 +9,7 @@ This page is written from the code (`app.py`, `agent_llm.py`, `conversation.py`,
 | All modes | **Wispr Flow**, OS-level dictation on the worker's device (Mac: double-tap Fn; iPhone: the Wispr Flow keyboard). The words land in the answer box as text. |
 | `?mode=scripted` | `static/app.js` types each line of `SCRIPT` into the box and presses Continue. |
 
-**There is no microphone, MediaRecorder or speech-to-text in the app, by design.** Wispr Flow does the speech-to-text on the device, so `/health` always reports `"stt": false`. The page can't tell dictated text from typed text, so the worker badge reads `Wispr Flow / typed`. (Sarvam Saaras was used only offline, to check the recorded clips. The app never calls it.)
+**Two ways in.** The "Bolo" button records in the page and sends the audio to `POST /voice`, where Sarvam Saaras v4 (`providers.py`) turns it into text; the worker badge reads `Spoken · Sarvam Saaras`. Wispr Flow dictation and typing send text to `POST /turn`; the page cannot tell them apart, so that badge reads `Wispr Flow / typed`.
 
 ## The agent's text
 
@@ -109,7 +109,7 @@ The browser tries these in order (`speak()` in `static/app.js`):
 - `llm`: an OpenAI or OpenRouter key is set.
 - `llm_provider`: which provider is tried first.
 - `voice`: `SARVAM_API_KEY` is set.
-- `stt`: always false, because Wispr Flow does speech-to-text on the device.
+- `stt`: an old field, always false, because `/turn` takes text. `stt_providers` lists the speech-to-text services that work right now.
 - `mode`: `live` if any key is set, otherwise `keyless`. Scripted mode is chosen per page (`?mode=scripted`), not per server.
 
 ### Live Railway right now

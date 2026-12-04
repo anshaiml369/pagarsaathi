@@ -29,7 +29,7 @@ RETURN = """() => { Object.defineProperty(document, 'visibilityState', { value: 
 
 
 def run(page, base, lang, log, shot=None):
-    page.goto(base + "/", wait_until="domcontentloaded")
+    page.goto(base + "/?mode=text", wait_until="domcontentloaded")
     page.click(f'.lang-pick[data-lang="{lang}"]')
     page.wait_for_selector("#answer")
     for text in LINES:
