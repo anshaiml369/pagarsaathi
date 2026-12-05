@@ -177,6 +177,13 @@ A finished case is a **tamper-evident record** that a union volunteer or a labou
 - **Escalate.** A Hinglish complaint draft with the days, rate, amounts, the send date, follow-ups and the full hash, addressed to the Labour Commissioner / SAMADHAN portal. It is text to copy. **Nothing is submitted for the worker; there is no complaint API.**
 - **Share with a union or legal aid.** `GET /case/<id>/share` is one printable page (Print → PDF) with the case, the hash, the calculation, the transcript, follow-ups and the draft, plus a copy button.
 
+## Field test and data
+
+- Ten workers were tested on 5 December 2026 across three sites — Dadar, Kalyan, Karjat. The field log is in [docs/FIELD_TEST_LOG.md](docs/FIELD_TEST_LOG.md).
+- Its rows are being filled in from the recordings. Until a row is filled, no result from it is claimed.
+- What is in this repo: the code, the tests, the written corpora, the field log. What is not in this repo: the recordings, the worker names, the phone numbers, any face or voice of a worker.
+- Consent was taken verbally before each conversation. Workers can ask for their row to be removed, and it will be.
+
 ## Privacy
 
 - **Unfinished conversations:** the numbers heard so far (no transcript, no hash) are kept as a draft for 7 days, shown only in the same browser, and removed when the case is confirmed or deleted.
@@ -343,9 +350,13 @@ The **Hugging Face Inference API** is a documented alternative LLM provider: any
 - **Simple cases only:** one daily rate. Overtime and deductions are optional extras at the read-back; half days and a bonus are not handled.
 - **No accounts.** Conversations in progress live in server memory (one gunicorn worker); finished cases go to SQLite. The follow-up depends on the same browser keeping the case id.
 - More in [`LIMITATIONS.md`](LIMITATIONS.md).
-- **Not yet tested with real workers.** Real dictation will bring new phrasings. The LLM handles more of them than the built-in rules, and the read-back catches what either gets wrong.
+- **Field test results not yet written up.** Ten workers were tested on 5 December 2026; their rows in [docs/FIELD_TEST_LOG.md](docs/FIELD_TEST_LOG.md) are still to be filled from the recordings. Real dictation will bring new phrasings. The LLM handles more of them than the built-in rules, and the read-back catches what either gets wrong.
 - **Cost per case, measured:** one full on-camera conversation (the ₹5,498 case, live, 2026-12-01) cost **₹13.08**: ₹11.29 of LLM (`gpt-4.1`, 62,503 input + 971 output tokens over the agent's tool rounds) and ₹1.79 of Sarvam voice (895 characters). Rates: gpt-4.1 $2 / $8 per 1M tokens, Sarvam ₹2 per 1,000 characters, $1 = ₹85 (assumption). Every reply carries `cost_estimate`; `GET /state` shows it too. Most of it is the agent re-reading its prompt each tool round.
 - **Voice fallback.** If Sarvam fails (no credits / 402, a 5xx, a timeout, no key) the reply has no audio and the page speaks it with the browser voice for the session language (`hi-IN`, `en-IN`, `mr-IN`, `gu-IN`); no error is shown and the turn is not blocked. With no voice for the language, the line stays on screen, silent.
+
+## License
+
+MIT. See [LICENSE](LICENSE). The field-test recordings and worker data are not in this repository and are not public.
 
 ## Files
 
