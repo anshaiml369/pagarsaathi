@@ -7,12 +7,13 @@ Devanagari and Roman text a few common words separate Marathi and Bhojpuri from 
 import re
 import unicodedata
 
-SUPPORTED = ("hi", "mr", "gu", "bho", "ta", "te", "bn", "en-mix")
+SUPPORTED = ("hi", "mr", "gu", "bho", "ta", "te", "bn", "kn", "pa", "en-mix")
 # Full fixed-line translations exist for hi, mr, gu and en-mix (English). The others are beta.
-BETA = {"bho", "ta", "te", "bn"}
+BETA = {"bho"}                    # bn, kn, pa, ta, te: every fixed line in lang5/ (no native review yet)
 MIN_CONFIDENCE = 0.6
 
-_SCRIPTS = (("gu", "\u0A80", "\u0AFF"), ("ta", "஀", "௿"), ("te", "ఀ", "౿"), ("bn", "ঀ", "৿"))
+_SCRIPTS = (("gu", "\u0A80", "\u0AFF"), ("ta", "஀", "௿"), ("te", "ఀ", "౿"), ("bn", "ঀ", "৿"), ("kn", "\u0C80", "\u0CFF"),
+            ("pa", "\u0A00", "\u0A7F"))
 _N = lambda *ws: {unicodedata.normalize("NFC", w) for w in ws}  # noqa: E731
 _MARKERS = {
     "mr": _N("आहे", "आहेत", "केलं", "केले", "दिवस", "मिळाले", "मिळाला", "मला", "माझे", "माझा", "नाही", "किती",
@@ -130,8 +131,12 @@ _NAMES = {
     "mr": ("marathi", "मराठी", "મરાઠી"),
     "gu": ("gujarati", "gujrati", "गुजराती", "ગુજરાતી"),
 }
+import lang5  # noqa: E402
+
+_NAMES.update({c: tuple(lang5.T[c]["words"]["names"]) for c in lang5.CODES})
 _SPEAK = ("speak", "talk", "reply", "answer", "switch", "bolo", "boliye", "bol", "bolie", "baat", "bolna", "jawab", "vaat",
-          "बोलो", "बोलिए", "बोलिये", "बोल", "बात", "जवाब", "बोला", "બોલો", "બોલ", "વાત", "જવાબ")
+          "बोलो", "बोलिए", "बोलिये", "बोल", "बात", "जवाब", "बोला", "બોલો", "બોલ", "વાત", "જવાબ") + \
+    tuple(w for c in lang5.CODES for w in lang5.T[c]["words"]["speak"])
 
 
 def requested(text):

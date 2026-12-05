@@ -29,7 +29,10 @@ import agent_llm
 import audit
 import case_pdf
 import compliance
+import lang5
 import conversation
+import lang5 as _lang5
+_lang5.install(conversation)
 import cost
 import database
 import drafts
@@ -347,7 +350,7 @@ def respond(session, reply, scripted, heard=None, text_source="rules"):
             database.set_escalation(session["followup_of"], reply["followup_draft"])
     lang = reply.get("line_lang") or "hi"
     held = session.get("language", "hi")
-    if session.get("language_locked") and held in ("en-mix", "mr", "gu"):
+    if session.get("language_locked") and held in ("en-mix", "mr", "gu") + lang5.CODES:
         # BUG 3: a chosen language is shown AND spoken in that language, by that language's voice
         lang = held
         reply["speak_text"] = reply["agent_text"]
@@ -466,14 +469,26 @@ E2E_CODES = OFFERED_CODES | languages.awaiting_e2e()
 
 
 # The first screen's buttons: these first, in this order, then any language that passes the gate later.
-CHOOSER = (("hi", "हिन्दी"), ("en-mix", "English"), ("mr", "मराठी"), ("gu", "ગુજરાતી"))
+COUNT = {"hi": "{n} भाषाएँ", "en-mix": "{n} languages", "mr": "{n} भाषा", "gu": "{n} ભાષાઓ"}
+
+
+def count_line(n):
+    """ "9 भाषाएँ · 9 languages · …": the count under the picker, once in each offered language."""
+    codes = [c for c, _ in CHOOSER if c in OFFERED_CODES]
+    return " · ".join((COUNT.get(c) or lang5.T[c]["count"]).format(n=n) for c in codes)
+
+
+CHOOSER = (("hi", "हिन्दी"), ("en-mix", "English"), ("mr", "मराठी"), ("gu", "ગુજરાતી"), ("bn", "বাংলা"), ("kn", "ಕನ್ನಡ"),
+           ("pa", "ਪੰਜਾਬੀ"), ("ta", "தமிழ்"), ("te", "తెలుగు"))
 
 
 @app.route("/")
 def index():
-    return render_template("index.html", languages=OFFERED, version=VERSION, whats_new=WHATS_NEW,
-                           chooser=[(code, label) for code, label in CHOOSER if code in OFFERED_CODES]
-                           + [(code, label) for code, label in OFFERED if code not in dict(CHOOSER)])
+    chooser = [(code, label) for code, label in CHOOSER if code in OFFERED_CODES] \
+        + [(code, label) for code, label in OFFERED if code not in dict(CHOOSER)]
+    return render_template("index.html", languages=OFFERED, version=VERSION, whats_new=WHATS_NEW, chooser=chooser,
+                           count_line=count_line(len(chooser)),
+                           ui_more={c: lang5.T[c]["ui"] for c in lang5.CODES if c in OFFERED_CODES})
 
 
 @app.route("/voice-check/<code>")
@@ -681,6 +696,14 @@ MISMATCH = {
     "mr": "(तुम्ही {said} मध्ये लिहित आहात; मी {chosen} मध्ये उत्तर देईन. बदलायचं असेल तर '{ask}' म्हणा.)",
     "gu": "(તમે {said}માં લખી રહ્યા છો; હું {chosen}માં જવાબ આપીશ. બદલવું હોય તો '{ask}' કહો.)",
 }
+for _c in lang5.CODES:             # Bengali, Kannada, Punjabi, Tamil, Telugu (lang5/): the same lines
+    _t = lang5.T[_c]
+    VOICE_FIX[_c] = (_t["voice_fix"],) * 2
+    LANGUAGE_ACK[_c] = _t["lang_ack"]
+    for _k in VOICE_ERRORS:
+        VOICE_ERRORS[_k][_c] = _t["voice"][_k]
+    LANG_NAME[_c] = {"hi": _t["name"], "hi-roman": languages.LANGS[_c]["name"], "en-mix": languages.LANGS[_c]["name"],
+                     "mr": _t["name"], "gu": _t["name"]}
 ASK_SWITCH = {"hi": "हिंदी में बोलो", "hi-roman": "Hindi mein bolo", "en-mix": "speak in English", "mr": "मराठीत बोल", "gu": "ગુજરાતીમાં બોલો"}
 
 

@@ -35,7 +35,7 @@
       {% for code, label in chooser %}<button type="button" class="lang-pick" data-lang="{{ code }}">{{ label }}</button>
       {% endfor %}
     </div>
-    <p class="chooser-more">Aur bhashayein jald aa rahi hain. / More languages coming soon.</p>
+    <p class="chooser-more" id="lang-count">{{ count_line }}</p>
   </section>
 
   <div class="chips">
@@ -234,6 +234,7 @@
 
 <!-- Motion (motion.dev), vanilla build. If it fails to load, the page works without animation. -->
 <script src="https://cdn.jsdelivr.net/npm/motion@11.18.2/dist/motion.min.js"></script>
+<script>window.UI_MORE = {{ ui_more|tojson }};</script>
 <script src="{{ url_for('static', filename='app.js') }}"></script>
 </body>
 </html>

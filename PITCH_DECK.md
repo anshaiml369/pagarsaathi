@@ -30,7 +30,7 @@
 | Unskilled pay there | **₹400–500 a day** | [SOURCED: Citizen Matters] |
 | Cases at one national labour helpline | **3,600+ cases**, **₹8 crore** of wage disputes, July 2021 – June 2022; ₹2.1 crore recovered | [SOURCED: Scroll / IndiaSpend, Aug 2022: India Labourline] |
 
-**Why voice now:** low-literacy workers speak naturally. With Wispr Flow they (or a helper) dictate the story in Hindi, Marathi, Gujarati or English instead of filling a form, and hear the numbers read back before anything is calculated.
+**Why voice now:** low-literacy workers speak naturally. With Wispr Flow they (or a helper) dictate the story in one of nine languages instead of filling a form, and hear the numbers read back before anything is calculated.
 
 ---
 

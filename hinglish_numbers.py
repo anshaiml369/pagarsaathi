@@ -83,13 +83,25 @@ _FRACTIONS = {"dedh": 1.5, "डेढ़": 1.5, "dhai": 2.5, "dhaai": 2.5, "ढ�
 _FRACTIONS = {unicodedata.normalize("NFC", k): v for k, v in _FRACTIONS.items()}
 _PLUS_HALF = {unicodedata.normalize("NFC", w) for w in ("saadhe", "sadhe", "साढ़े")}
 _SPLIT = re.compile(r"\s+(?:aur|and|या|और|phir)\s+|\s*\+\s*")
+import lang5  # noqa: E402
+
+_ZW = re.compile(r"(?<=[\u0980-\u0cff])[\u200c\u200d]")
+_INDIC_DIGITS = str.maketrans("০১২৩৪৫৬৭৮৯੦੧੨੩੪੫੬੭੮੯௦௧௨௩௪௫௬௭௮௯౦౧౨౩౪౫౬౭౮౯೦೧೨೩೪೫೬೭೮೯", "0123456789" * 5)
+for _t in lang5.T.values():
+    _UNITS.update({unicodedata.normalize("NFC", k): v for k, v in _t["words"]["units"].items()})
+    _SCALES.update({unicodedata.normalize("NFC", k): v for k, v in _t["words"]["scales"].items()})
 _DEVANAGARI_DIGITS = str.maketrans("०१२३४५६७८९૦૧૨૩૪૫૬૭૮૯", "01234567890123456789")
 # Devanagari letters + combining marks (nukta, chandrabindu), minus the danda; then Latin words.
-_TOKEN = re.compile(r"\d+(?:\.\d+)?|[\u0900-\u0963\u0970-\u097F]+|[\u0A80-\u0AE5\u0AF0-\u0AFF]+|[a-z]+")
+_TOKEN = re.compile(r"(?:\d+(?:\.\d+)?|[\u0900-\u0963\u0970-\u097F]+|[\u0A80-\u0AE5\u0AF0-\u0AFF]+|[a-z]+"
+                    # Bengali, Gurmukhi, Tamil, Telugu, Kannada: letters and signs, never their digits or the danda
+                    r"|[\u0980-\u09E5\u09F0-\u09FF]+|[\u0A00-\u0A65\u0A70-\u0A7F]+|[\u0B80-\u0BE5\u0BF0-\u0BFF]+"
+                    r"|[\u0C00-\u0C65\u0C70-\u0C7F]+|[\u0C80-\u0CE5\u0CF0-\u0CFF]+)")
 
 
 def _norm(text):
-    return unicodedata.normalize("NFC", (text or "").lower())
+    t = unicodedata.normalize("NFC", (text or "").lower())
+    # a zero-width joiner inside a Bengali-to-Kannada word ("ఓవర్‌టైమ్") would split it in two
+    return _ZW.sub("", t.translate(_INDIC_DIGITS))
 
 
 def _tokens(text):
@@ -135,7 +147,7 @@ def plain(text):
     return t
 
 
-_GROUP_TOKEN = re.compile(r"\d+(?:\.\d+)?|[\u0900-\u0963\u0970-\u097F]+|[\u0A80-\u0AE5\u0AF0-\u0AFF]+|[a-z]+|;")
+_GROUP_TOKEN = re.compile(_TOKEN.pattern[:-1] + "|;)")
 
 
 def _number_groups(text):
@@ -240,8 +252,8 @@ _NO = {"nahi", "nahin", "nai", "na", "naa", "no", "nope", "galat", "mat", "न�
 _ONLY_YES = {"हो", "ho"}       # Marathi "yes", but also part of Hindi "हो गया": counts only on its own
 
 
-_YES = {unicodedata.normalize("NFC", w) for w in _YES}
-_NO = {unicodedata.normalize("NFC", w) for w in _NO}
+_YES = {unicodedata.normalize("NFC", w) for w in _YES} | lang5.words("yes")
+_NO = {unicodedata.normalize("NFC", w) for w in _NO} | lang5.words("no")
 
 
 def parse_yes_no(text):
@@ -258,12 +270,15 @@ _UNSURE = {unicodedata.normalize("NFC", w) for w in
            ("pata", "maloom", "malum", "yaad", "shayad", "पता", "मालूम", "याद", "शायद")}
 
 
+_NONE = {"kuch", "zero", "shunya", "कुछ", "nil", "nothing", "none"} | lang5.words("none")
+
+
 def says_none(text):
     """'kuch nahi', 'nahi mila', 'zero' -> worker received nothing."""
     tokens = set(_tokens(plain(text)))
     if tokens & _UNSURE:          # "pata nahi" = don't know, not "got nothing"
         return False
-    return bool(tokens & (_NO | {"kuch", "zero", "shunya", "कुछ", "nil", "nothing", "none"})) and not parse_amounts(text)
+    return bool(tokens & (_NO | _NONE)) and not parse_amounts(text)
 
 
 def tokens(text):
@@ -277,4 +292,4 @@ def says_nothing(text):
     words = set(_tokens(plain(text)))
     if words & _UNSURE:
         return False
-    return bool(words & (_NO | {"kuch", "zero", "shunya", "कुछ", "nil", "nothing", "none"})) or 0 in parse_amounts(text)
+    return bool(words & (_NO | _NONE)) or 0 in parse_amounts(text)

@@ -16,7 +16,9 @@
         "outstanding": 700,
         "script_lines": "7 of 7 Hindi/Hinglish",
         "evidence": "EVALUATION.md, live A1 run (LLM path) to ₹700; EVALUATION.md Appendix A"
-      }
+      },
+      "native_name": "हिन्दी",
+      "verified": true
     },
     "en-IN": {
       "pass": true,
@@ -32,7 +34,9 @@
         "script_lines": "6 of 6 Latin (the brief's English A1 has 5 worker lines)",
         "run": "2026-11-29, commit d907352",
         "evidence": "eval/results/live_en_e2e.txt"
-      }
+      },
+      "native_name": "English",
+      "verified": true
     },
     "mr": {
       "pass": true,
@@ -48,7 +52,9 @@
         "script_lines": "7 of 7 Devanagari",
         "run": "2026-11-29, commit 6189baf",
         "evidence": "eval/results/live_mr_e2e.txt"
-      }
+      },
+      "native_name": "मराठी",
+      "verified": true
     },
     "bn": {
       "pass": true,
@@ -57,7 +63,18 @@
       "speaker": "arnab_bn_conversation",
       "language_code": "bn-IN",
       "error": null,
-      "app_support": "voice_only"
+      "app_support": "full",
+      "native_name": "বাংলা",
+      "verified": true,
+      "rules_e2e": {
+        "pass": true,
+        "outstanding": 5498,
+        "path": "rules (built-in, no LLM)",
+        "run": "2026-12-05",
+        "script_lines": "5 of 5 in the language's script, typed (no recorded speech)",
+        "evidence": "tests/test_lang5.py::test_the_compound_case_on_the_rules_path",
+        "not_checked": "no live LLM conversation, no native-speaker review of the lines"
+      }
     },
     "gu": {
       "pass": true,
@@ -73,7 +90,9 @@
         "script_lines": "7 of 7 Gujarati",
         "run": "2026-11-29, commit 6189baf, second run after one fix (Gujarati number words in the reader; run 1 failed: eval/results/live_gu_e2e_run1_fail.txt)",
         "evidence": "eval/results/live_gu_e2e.txt"
-      }
+      },
+      "native_name": "ગુજરાતી",
+      "verified": true
     },
     "kn": {
       "pass": true,
@@ -82,7 +101,18 @@
       "speaker": "chaitra_kn_conversation",
       "language_code": "kn-IN",
       "error": null,
-      "app_support": "voice_only"
+      "app_support": "full",
+      "native_name": "ಕನ್ನಡ",
+      "verified": true,
+      "rules_e2e": {
+        "pass": true,
+        "outstanding": 5498,
+        "path": "rules (built-in, no LLM)",
+        "run": "2026-12-05",
+        "script_lines": "5 of 5 in the language's script, typed (no recorded speech)",
+        "evidence": "tests/test_lang5.py::test_the_compound_case_on_the_rules_path",
+        "not_checked": "no live LLM conversation, no native-speaker review of the lines"
+      }
     },
     "ml": {
       "pass": false,
@@ -101,7 +131,18 @@
       "speaker": "anand_pa_conversation",
       "language_code": "pa-IN",
       "error": null,
-      "app_support": "voice_only"
+      "app_support": "full",
+      "native_name": "ਪੰਜਾਬੀ",
+      "verified": true,
+      "rules_e2e": {
+        "pass": true,
+        "outstanding": 5498,
+        "path": "rules (built-in, no LLM)",
+        "run": "2026-12-05",
+        "script_lines": "5 of 5 in the language's script, typed (no recorded speech)",
+        "evidence": "tests/test_lang5.py::test_the_compound_case_on_the_rules_path",
+        "not_checked": "no live LLM conversation, no native-speaker review of the lines"
+      }
     },
     "ta": {
       "pass": true,
@@ -110,7 +151,18 @@
       "speaker": "gokul_ta_narration",
       "language_code": "ta-IN",
       "error": null,
-      "app_support": "voice_only"
+      "app_support": "full",
+      "native_name": "தமிழ்",
+      "verified": true,
+      "rules_e2e": {
+        "pass": true,
+        "outstanding": 5498,
+        "path": "rules (built-in, no LLM)",
+        "run": "2026-12-05",
+        "script_lines": "5 of 5 in the language's script, typed (no recorded speech)",
+        "evidence": "tests/test_lang5.py::test_the_compound_case_on_the_rules_path",
+        "not_checked": "no live LLM conversation, no native-speaker review of the lines"
+      }
     },
     "te": {
       "pass": true,
@@ -119,7 +171,19 @@
       "speaker": "kavitha_te_conversation",
       "language_code": "te-IN",
       "error": null,
-      "app_support": "voice_only"
+      "app_support": "full",
+      "native_name": "తెలుగు",
+      "verified": true,
+      "rules_e2e": {
+        "pass": true,
+        "outstanding": 5498,
+        "path": "rules (built-in, no LLM)",
+        "run": "2026-12-05",
+        "script_lines": "5 of 5 in the language's script, typed (no recorded speech)",
+        "evidence": "tests/test_lang5.py::test_the_compound_case_on_the_rules_path",
+        "not_checked": "no live LLM conversation, no native-speaker review of the lines"
+      }
     }
-  }
+  },
+  "note_2026_12_05": "bn, kn, pa, ta, te: translations written by the build (lang5/), not reviewed by native speakers; verified = the voice check passed and the compound case reached 5498 on the built-in rules in that script."
 }

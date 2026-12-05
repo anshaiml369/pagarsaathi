@@ -4,6 +4,10 @@ Note: files in this repo name tags, not commit hashes. The `v2.1-submission` tag
 
 PagarSaathi versions, newest first. Tags are on `main`. Files in this repo name tags, not commit hashes; a hash inside a file trails the commit that writes it.
 
+- **Unreleased (main, after `v3.0`)**: nine languages in the picker.
+  - **Added:** Bengali, Kannada, Punjabi, Tamil and Telugu. Every fixed line (the questions, the read-back, the result, the page, the WhatsApp message, the complaint draft, the calendar lines) is in the language's own script, in `lang5/`. The rules read number words, yes and no, days, weeks, hours, advance and "got nothing" in each.
+  - **How it was checked:** the ₹5,498 test case, typed in each script, on the built-in rules (`tests/test_lang5.py`). No live AI conversation has run in these five, and no native speaker has reviewed the lines. The PDFs have no font for these scripts yet: they say so in English instead of printing the text.
+  - **Fixed:** "hafte mein 5 din" in Hindi script was read as 5 days in all.
 - **v3.0** (`v3.0`): full voice, the law behind an answer, and documents that leave the phone.
   - **Voice:** one push-to-talk button, no text field on the main page. Sarvam Saaras v4 listens, silence ends the answer, and the fingerprint of each recording is sealed with the case. Ten quiet seconds and the question is said once more. Wispr Flow still works; typing is at `/?mode=text`.
   - **Law:** 200 sections from India Code. A reply names a section of the Code on Wages 2019 only when it was found, with a chip to the official text. Repealed acts are never cited as today's law ([RAG.md](../RAG.md)).

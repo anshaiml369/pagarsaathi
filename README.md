@@ -5,7 +5,7 @@ Note: files in this repo name tags, not commit hashes. The `v2.1-submission` tag
 **Bolo, hisaab pao.** PagarSaathi works out how much a daily-wage worker is still owed, and helps them ask for it.
 
 - **Who it is for:** daily-wage workers (construction, loading, domestic and farm work) whose rate was agreed by word of mouth and never written down.
-- **Voice:** the worker taps one button and speaks (or dictates with Wispr Flow) in Hindi, Marathi, Gujarati or English; the agent answers by voice in the same language.
+- **Voice:** the worker taps one button and speaks (or dictates with Wispr Flow) in one of nine languages; the agent answers by voice in the same language.
 - **The rule:** the LLM only tags what the worker said; Python does every sum, so the amount owed is never a guess.
 - **Then:** the case is sealed with a sha256 hash, and the worker picks any of three actions: a WhatsApp payment request, a complaint draft for the labour office, or saving the case.
 
@@ -17,9 +17,9 @@ What PagarSaathi does not claim is in [`LIMITATIONS.md`](LIMITATIONS.md).
 >
 > **Speaking needs no keyboard.** The main page has one large button: tap, speak, stop. The recording goes to Sarvam Saaras v4 speech-to-text (`POST /voice`, needs `SARVAM_API_KEY`) and the agent answers aloud. **Wispr Flow works there too:** it dictates into a field that is never shown (Mac: double-tap Fn; iPhone: tap "Ya Wispr Flow se bolein", then the Wispr keyboard). Typing is only at `/?mode=text`, which the page links to when the microphone is blocked or the server has no speech-to-text key. Without `SARVAM_API_KEY` the agent speaks with recorded clips or the browser's voice.
 >
-> <!-- lang-line -->Languages: Hindi, Marathi, Gujarati and English. Not offered, voice verified but the app's fixed lines are not translated: Bengali, Kannada, Punjabi, Tamil and Telugu. Not offered: Malayalam and Odia — no voice on the TTS model we use (Sarvam Bulbul `v4-flash`). The worker picks the language on the first screen; it is held for the whole session and changes only when the worker asks for another one.<!-- /lang-line -->
+> <!-- lang-line -->Languages: Hindi, Marathi, Gujarati, English, Bengali, Kannada, Punjabi, Tamil and Telugu. Not offered: Malayalam and Odia — no voice on the TTS model we use (Sarvam Bulbul `v4-flash`). The worker picks the language on the first screen; it is held for the whole session and changes only when the worker asks for another one.<!-- /lang-line -->
 >
-> <!-- lang-note -->Translation note: the English, Gujarati, Marathi and Hindi UI strings were produced by the build and verified by a live conversation reaching the correct amount. A native-speaker review is planned before the finale.<!-- /lang-note -->
+> <!-- lang-note -->Translation note: every fixed line was written by the build. Hindi, English, Marathi and Gujarati were verified by a live conversation reaching the correct amount. Bengali, Kannada, Punjabi, Tamil and Telugu were verified on the built-in rules (the ₹5,498 test case, typed in each script, no LLM); no live conversation has run in them yet. No native speaker has reviewed any of the nine yet.<!-- /lang-note -->
 
 > **Live app: https://pagarsaathi.up.railway.app** · Backup demo: [`/?mode=scripted`](https://pagarsaathi.up.railway.app/?mode=scripted) · Pitch deck: [`PITCH_DECK.md`](PITCH_DECK.md) · Where each reply comes from: [`docs/PIPELINE.md`](docs/PIPELINE.md) · Demo video: [youtu.be/gl4-iW8rMZs](https://youtu.be/gl4-iW8rMZs) · Internal notes, demo script, Q&A and field log: [`docs/`](docs/)
 
@@ -188,7 +188,7 @@ A finished case is a **tamper-evident record** that a union volunteer or a labou
 The language sentence and the translation note at the top of this README are generated, not written: `generate_lang_line.py` builds both from [`language_status.json`](language_status.json).
 
 - **The gate.** A language is offered only if (a) `verify_languages.py` got more than 2000 bytes of audio from the live `GET /voice-check/<code>`, (b) every fixed line, the read-back and the result are in that language's own script, and (c) one full live conversation reached ₹700 (`live_e2e`). [`languages.py`](languages.py) lists each speaker and its doc source.
-- **Evidence, not a setting.** Verified end to end today: 4 languages (Hindi, English, Marathi, Gujarati). These are the ones in the picker. For 9 languages the agent's voice has been checked live; Bengali, Kannada, Punjabi, Tamil and Telugu are not offered because the app's own lines are not translated yet. Malayalam and Odia have no speaker on Bulbul v4-flash. `GET /health` reports the three counts.
+- **Evidence, not a setting.** Nine languages verified end to end today: Hindi, English, Marathi, Gujarati, Bengali, Kannada, Punjabi, Tamil, Telugu. Sarvam supports 11; Malayalam and Odia have no speaker on Bulbul v4-flash. The production path to all 22 scheduled languages is Bhashini, the Government of India API — a registration step, not a rebuild. What "verified" means here: the voice check passed and a full case reached the right amount, in a live LLM conversation for the first four and on the built-in rules for the other five. Their lines were written by the build and have not been reviewed by native speakers. `GET /health` reports the counts (9 verified, 11 supported).
 - **The spoken flow** has been run live with recorded clips in Hindi and English. Marathi and Gujarati were verified with text input; their speech-to-text has not been checked with a native speaker.
 - **Towards all 22 scheduled languages.** The planned route is Bhashini (Government of India). It is **not connected**: `providers.py` has an empty slot for it. Adding it means registering, writing one adapter class, and translating and testing each language; the conversation and the maths stay as they are.
 

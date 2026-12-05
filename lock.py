@@ -9,6 +9,9 @@ LIMIT = 0.05                      # more than 5% of a line's letters in another 
 PRODUCT_NAMES = ("PagarSaathi", "Wispr Flow", "WhatsApp", "iPhone", "Mac", "Fn")
 HOME = {"hi": ("ऀ", "ॿ"), "mr": ("ऀ", "ॿ"), "gu": ("઀", "૿"),
         "en-mix": ("a", "z"), "en": ("a", "z")}
+import lang5  # noqa: E402
+
+HOME.update({c: lang5.T[c]["range"] for c in lang5.CODES})
 _NAMES = re.compile(r"\b(?:" + "|".join(re.escape(n) for n in PRODUCT_NAMES) + r")\b")
 _CODES = re.compile(r"\bPS-\d{4}-\d{4}\b|\b[0-9a-f]{8,64}\b|https?://\S+|tel:\S+")
 
@@ -41,5 +44,9 @@ TEMPLATE = {"hi": "माफ़ कीजिए, एक बार फिर स�
             "gu": "માફ કરશો, ફરી એક વાર કહો.", "en-mix": "Sorry, please say that once more."}
 
 
+# Not in TEMPLATE: agent.py re-prompts only for the languages in TEMPLATE, by name, and has no name for these.
+TEMPLATE_MORE = {c: lang5.T[c]["lock"] for c in lang5.CODES}
+
+
 def template_line(lang):
-    return TEMPLATE.get(lang, TEMPLATE["hi"])
+    return TEMPLATE.get(lang) or TEMPLATE_MORE.get(lang) or TEMPLATE["hi"]

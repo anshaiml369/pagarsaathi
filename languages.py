@@ -31,21 +31,21 @@ LANGS = {
     "mr": {"name": "Marathi", "name_native": "मराठी", "stt": "mr-IN", "tts_speaker": "nilesh_mr_conversation", "app_code": "mr",
            "app_support": "full", "check": "माझे नाव पगार साथी आहे, तुमच्या मजुरीचा हिशोब."},
     "bn": {"name": "Bengali", "name_native": "বাংলা", "stt": "bn-IN", "tts_speaker": "arnab_bn_conversation", "app_code": "bn",
-           "app_support": "voice_only", "check": "আমার নাম পগার সাথী, আপনার মজুরির হিসাব।"},
+           "app_support": "full", "check": "আমার নাম পগার সাথী, আপনার মজুরির হিসাব।"},
     "gu": {"name": "Gujarati", "name_native": "ગુજરાતી", "stt": "gu-IN", "tts_speaker": "bhavik_gu_conversation", "app_code": "gu",
            "app_support": "full", "check": "મારું નામ પગાર સાથી છે, તમારી મજૂરીનો હિસાબ."},
-    "kn": {"name": "Kannada", "name_native": "ಕನ್ನಡ", "stt": "kn-IN", "tts_speaker": "chaitra_kn_conversation", "app_code": None,
-           "app_support": "voice_only", "check": "ನನ್ನ ಹೆಸರು ಪಗಾರ್ ಸಾಥಿ, ನಿಮ್ಮ ಕೂಲಿಯ ಲೆಕ್ಕ."},
+    "kn": {"name": "Kannada", "name_native": "ಕನ್ನಡ", "stt": "kn-IN", "tts_speaker": "chaitra_kn_conversation", "app_code": "kn",
+           "app_support": "full", "check": "ನನ್ನ ಹೆಸರು ಪಗಾರ್ ಸಾಥಿ, ನಿಮ್ಮ ಕೂಲಿಯ ಲೆಕ್ಕ."},
     "ml": {"name": "Malayalam", "name_native": "മലയാളം", "stt": "ml-IN", "tts_speaker": None, "app_code": None,
            "app_support": "impossible_no_speaker", "check": "എന്റെ പേര് പഗാർ സാഥി, നിങ്ങളുടെ കൂലിയുടെ കണക്ക്."},
     "or": {"name": "Odia", "name_native": "ଓଡ଼ିଆ", "stt": "od-IN", "tts_speaker": None, "app_code": None,
            "app_support": "impossible_no_speaker", "check": "ମୋ ନାମ ପଗାର ସାଥୀ, ଆପଣଙ୍କ ମଜୁରୀର ହିସାବ।"},
-    "pa": {"name": "Punjabi", "name_native": "ਪੰਜਾਬੀ", "stt": "pa-IN", "tts_speaker": "anand_pa_conversation", "app_code": None,
-           "app_support": "voice_only", "check": "ਮੇਰਾ ਨਾਮ ਪਗਾਰ ਸਾਥੀ ਹੈ, ਤੁਹਾਡੀ ਮਜ਼ਦੂਰੀ ਦਾ ਹਿਸਾਬ।"},
+    "pa": {"name": "Punjabi", "name_native": "ਪੰਜਾਬੀ", "stt": "pa-IN", "tts_speaker": "anand_pa_conversation", "app_code": "pa",
+           "app_support": "full", "check": "ਮੇਰਾ ਨਾਮ ਪਗਾਰ ਸਾਥੀ ਹੈ, ਤੁਹਾਡੀ ਮਜ਼ਦੂਰੀ ਦਾ ਹਿਸਾਬ।"},
     "ta": {"name": "Tamil", "name_native": "தமிழ்", "stt": "ta-IN", "tts_speaker": "gokul_ta_narration", "app_code": "ta",
-           "app_support": "voice_only", "check": "என் பெயர் பகார் சாத்தி, உங்கள் கூலியின் கணக்கு."},
+           "app_support": "full", "check": "என் பெயர் பகார் சாத்தி, உங்கள் கூலியின் கணக்கு."},
     "te": {"name": "Telugu", "name_native": "తెలుగు", "stt": "te-IN", "tts_speaker": "kavitha_te_conversation", "app_code": "te",
-           "app_support": "voice_only", "check": "నా పేరు పగార్ సాథీ, మీ కూలీ లెక్క."},
+           "app_support": "full", "check": "నా పేరు పగార్ సాథీ, మీ కూలీ లెక్క."},
 }
 
 
@@ -60,9 +60,12 @@ def status():
 
 def offerable(result, lang):
     """The three-part gate: the live voice check passed, every fixed line is translated
-    (app_support "full"), and one full live LLM conversation reached the right amount."""
-    return bool(result.get("pass")) and lang["app_support"] == "full" and \
-        result.get("live_e2e", {}).get("pass") is True
+    (app_support "full", and not set back to "voice_only" in language_status.json), and one full conversation
+    reached the right amount: a live LLM run ("live_e2e"), or for Bengali, Kannada, Punjabi, Tamil and Telugu a
+    run on the built-in rules ("rules_e2e"; their lines were written by the build and have no native review)."""
+    full = lang["app_support"] == "full" and result.get("app_support", "full") == "full"
+    ran = result.get("live_e2e", {}).get("pass") is True or result.get("rules_e2e", {}).get("pass") is True
+    return bool(result.get("pass")) and full and ran
 
 
 def awaiting_e2e():

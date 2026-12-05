@@ -67,20 +67,21 @@ def test_b_without_a_microphone_the_typing_page_still_works(cl, monkeypatch):
 
 
 def test_c_the_picker_shows_exactly_the_verified_languages(cl):
-    """Nine voices speak, but only four languages have every line translated and a recorded full live
-    conversation (language_status.json). The picker follows the evidence."""
+    """Nine voices speak and nine languages have every line translated and a recorded full conversation
+    (language_status.json: a live LLM run for four, the built-in rules for the other five). The picker follows the evidence."""
     page = cl.get("/").get_data(as_text=True)
     shown = re.findall(r'class="lang-pick" data-lang="([^"]+)">([^<]+)<', page)
     verified = {v["app_code"]: v["native_name"] for v in providers.LANGUAGE_MAP.values() if v["verified"]}
-    assert dict(shown) == verified == {"hi": "हिन्दी", "en-mix": "English", "mr": "मराठी", "gu": "ગુજરાતી"}
-    assert "മലയാളം" not in page and "ଓଡ଼ିଆ" not in page and "Aur bhashayein jald aa rahi hain." in page
+    assert dict(shown) == verified == {"hi": "हिन्दी", "en-mix": "English", "mr": "मराठी", "gu": "ગુજરાતી", "bn": "বাংলা",
+                                       "kn": "ಕನ್ನಡ", "pa": "ਪੰਜਾਬੀ", "ta": "தமிழ்", "te": "తెలుగు"}
+    assert "മലയാളം" not in page and "ଓଡ଼ିଆ" not in page and "9 भाषाएँ" in page
     assert [k for k, v in providers.LANGUAGE_MAP.items() if v["reason"] == "no_bulbul_v4_flash_speaker"] == ["ml", "or"]
 
 
 def test_d_health_counts_come_from_the_evidence(cl):
     h = cl.get("/health").get_json()
     offered = [k for k, v in languages.LANGS.items() if languages.offerable(languages.status().get(k, {}), v)]
-    assert h["languages_verified"] == len(offered) == 4
+    assert h["languages_verified"] == len(offered) == 9
     assert h["languages_voice_checked"] == 9 and h["languages_supported"] == 11
     assert h["stt_providers"] == ["sarvam"] and h["tts_providers"] == ["sarvam"]        # no empty slot is listed
     assert len(providers.BHASHINI_LANGUAGES) == 22

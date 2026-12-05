@@ -65,7 +65,7 @@ def test_picker_shows_only_offered_languages(cl):
 
 
 def test_a_language_not_offered_falls_back_to_hindi(cl):
-    r = cl.post("/turn", json={"language": "bn"}).get_json()
+    r = cl.post("/turn", json={"language": "ml"}).get_json()          # Malayalam: no voice, not offered
     assert r["language"] == "hi"
 
 

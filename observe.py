@@ -44,6 +44,20 @@ MONTH_NAMES = {**{n: i for i, n in enumerate(("january", "february", "march", "a
                "feb": 2, "farvari": 2, "pharvari": 2, "फ़रवरी": 2, "फरवरी": 2, "फेब्रुवारी": 2, "ફેબ્રુઆરી": 2,
                "जनवरी": 1, "मार्च": 3, "अप्रैल": 4, "जून": 6, "जुलाई": 7, "अगस्त": 8, "सितंबर": 9,
                "अक्टूबर": 10, "नवंबर": 11, "दिसंबर": 12}
+# Bengali, Kannada, Punjabi, Tamil, Telugu (lang5/)
+import lang5  # noqa: E402
+
+MONTH |= lang5.words("month")
+WEEK |= lang5.words("week")
+DAY |= lang5.words("day")
+RATE_DAY |= lang5.words("rate_day")
+ADVANCE |= lang5.words("advance")
+PAID |= lang5.words("paid")
+CUT |= lang5.words("cut")
+HOUR |= lang5.words("hour")
+OVERTIME |= lang5.words("overtime")
+_PER_WEEK5 = re.compile("|".join(N(t["words"]["per_week"]).pop() for t in lang5.T.values()))
+
 CORRECTION = N("nahi", "nahin", "galat", "sorry", "arre", "arey", "actually", "matlab", "asal", "balki", "गलत",
                "नहीं", "बल्कि", "maaf", "correction")
 WORK = N("kaam", "work", "worked", "kiya", "kiye", "काम", "gaya", "gaye", "jata", "jaata")
@@ -161,7 +175,8 @@ def extract(text, frame=None):
         per_week = re.search(r"(?<!pichhle )(?<!pichle )(?<!is )(?<!agle )(?<!last )(?<!this )(?<!इस )(?<!इसी )(?<!पिछले )(?<!अगले )"
                              r"(hafte|हफ्ते|हफ़्ते|week)\S*\s+(mein|me|ke|में|के)(?!\w)|\b(har|every|per|हर)\s+(hafte|week|हफ्ते|हफ़्ते)|"
                              r"din\s+(hafte|week)|\bdays?\s+a\s+week\b|आठवड्यात|आठवड्याला|દર\s+અઠવાડિયે|અઠવાડિયે", t_freq) \
-            and not named_week
+            or _PER_WEEK5.search(t_freq)
+        per_week = per_week and not named_week
         for lo, hi, before, after in groups:
             if lo == hi and 0 < lo <= 7 and set(after[:1]) & DAY:
                 if weeks == [1] and not re.search(r"\b(har|every|हर)\b", t):
@@ -373,6 +388,11 @@ NOTHING_RECEIVED = re.compile(r"nothing (?:was |has been )?received|received not
                               r"|abhi tak kuch nahi mila|अभी तक कुछ नहीं मिला|काहीच मिळाले नाही|કંઈ મળ્યું નથી")
 NOTHING_ELSE = re.compile(r"nothing else|got nothing|received nothing|nothing more|kuch aur nahi|aur kuch nahi"
                           r"|baaki kuch nahi|और कुछ नहीं|कुछ और नहीं|बाकी कुछ नहीं|आणखी काही नाही|બીજું કંઈ નહીં")
+# Bengali, Kannada, Punjabi, Tamil, Telugu: "got nothing (else)" counts in all three
+_NOTHING5 = "|".join(unicodedata.normalize("NFC", p) for p in lang5.NOTHING.values())
+BUNDLE_NOTHING = re.compile(BUNDLE_NOTHING.pattern + "|" + _NOTHING5)
+NOTHING_RECEIVED = re.compile(NOTHING_RECEIVED.pattern + "|" + _NOTHING5)
+NOTHING_ELSE = re.compile(NOTHING_ELSE.pattern + "|" + _NOTHING5)
 
 
 def is_yes(text):

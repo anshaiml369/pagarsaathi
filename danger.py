@@ -90,6 +90,11 @@ LINES = {
 }
 
 
+import lang5  # noqa: E402
+
+LINES.update({c: lang5.T[c]["danger"] for c in lang5.CODES})
+
+
 def line(lang):
     """(shown, spoken) in the session language; Hindi as (Roman, Devanagari)."""
     if lang == "hi":

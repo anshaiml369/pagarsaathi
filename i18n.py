@@ -9,14 +9,14 @@ localise(session, line, lang) -> (line, lang_of_line). lang_of_line picks the vo
 """
 _TABLES = {}
 SCRIPT = {"mr": ("\u0900", "\u097F"), "gu": ("\u0A80", "\u0AFF")}
-LOCAL = ("mr", "gu", "en-mix")          # languages with every fixed line translated
+LOCAL = ("mr", "gu", "en-mix", "bn", "kn", "pa", "ta", "te")   # languages with every fixed line translated (lang5/: no native review yet)
 _MADE = set()                           # English lines built here (read-back, result, derived): already local
 
 
 def _mixed(text, lang):
     """A Marathi or Gujarati line that still starts in Hinglish ("Theek hai, din 6. कन्फर्म करतो…"): the Hinglish
     pieces must be translated too (the lock allows no mixed line)."""
-    if lang not in ("mr", "gu"):
+    if lang not in ("mr", "gu") + NEW:
         return False
     import lock
     return lock.violates(text, lang)
@@ -111,8 +111,12 @@ def _table(lang="mr"):
     if lang in _TABLES:
         return _TABLES[lang]
     import conversation as c
-    m = {"mr": _MR_LINES, "gu": _GU_LINES, "en-mix": _EN_LINES}[lang](c)
-    m.update(_context_lines(c, lang))
+    if lang in NEW:
+        m = lang5.table(c, lang)
+        m.update(lang5.context(c, lang))
+    else:
+        m = {"mr": _MR_LINES, "gu": _GU_LINES, "en-mix": _EN_LINES}[lang](c)
+        m.update(_context_lines(c, lang))
     _TABLES[lang] = {hi[0]: (t, t) for hi, t in m.items()}
     return _TABLES[lang]
 
@@ -439,6 +443,10 @@ def localise(session, line, lang=None):
             return (line[0], line[0]), lang
         return line, lang
     want = session.get("language", "hi")
+    if want in NEW:
+        built = _rebuild(session, line, want)
+        if built:
+            return (built, built), want
     if want in LOCAL:
         if line[1] and _in_script(line[0], want) and not _mixed(line[0], want):
             return line, want             # already localised (readback / result / derived lines)
@@ -826,7 +834,7 @@ def _monthly_text(w, plan, f, extras, lang):
 def monthly_readback(plan, f, lang="hi", extras=None):
     """ "Your monthly wage was ₹10,000. ₹2,000 received as advance. Outstanding ₹8,000. Is that correct?"
     No per-day figure: the monthly wage is the month's earning (derive.monthly_plan)."""
-    if lang in ("en-mix", "mr", "gu"):
+    if lang in ("en-mix", "mr", "gu") + NEW:
         text = _monthly_text(_words(lang, plan), plan, f, extras, lang)
         return _made(text) if lang == "en-mix" else (text, text)
     return (_monthly_text(_words("hi-roman", plan), plan, f, extras, "hi-roman"),
@@ -867,3 +875,50 @@ def monthly_breakdown(case, plan, lang="hi"):
             {"label": lab[1], "math": "minus", "amount": "− " + r(case["advance"]), "icon": "wallet"},
             {"label": lab[2], "math": "minus", "amount": "− " + r(case["payments"]), "icon": "wallet"},
             {"label": lab[3], "math": "", "amount": r(case["outstanding"]), "total": True, "icon": "check"}]
+
+
+# ---------- Bengali, Kannada, Punjabi, Tamil, Telugu (lang5/; written by the build, no native review yet) ----------
+import lang5  # noqa: E402
+
+NEW = lang5.CODES
+for _c in NEW:
+    _t = lang5.T[_c]
+    SCRIPT[_c] = _t["range"]
+    _OK[_c], _MONTHS_RANGE[_c], _WHICH[_c] = _t["ok"], _t["months_range"], _t["which"]
+    _W[_c], _SAID[_c], MONTHS[_c] = _t["W"], _t["said"], _t["months"]
+    _MONTHLY[_c], _WEEKLY[_c], _PART[_c], _CARD_EXTRAS[_c] = _t["monthly"], _t["weekly"], _t["part"], _t["card_extras"]
+    _RUPEE[_c] = _t["rupee"]
+    for _k in CLOSING:
+        CLOSING[_k][_c] = _t["closing"][_k]
+    for _k in ACTION_ERRORS:
+        ACTION_ERRORS[_k][_c] = _t["errors"][_k]
+    for (_rx, _by_lang), _line in zip(_MORE, _t["more"]):
+        _by_lang[_c] = _line
+assert all(len(lang5.T[c]["more"]) == len(_MORE) for c in NEW)
+
+_RB_SHOWN, _RES_SHOWN = "Confirm karta hoon:", "Kul kamaai "
+
+
+def _rebuild(session, line, lang):
+    """The Hindi read-back or result line (Python builds those for hi / mr / gu / en only), rebuilt from the
+    session's own numbers in `lang`; a known line before it (an acknowledgement) is translated too. None if the
+    line holds neither."""
+    shown, spoken = line[0] or "", line[1] or ""
+    for marker, build in ((_RB_SHOWN, "rb"), (_RES_SHOWN, "res")):
+        at = shown.find(marker)
+        if at < 0:
+            continue
+        if build == "rb" and session.get("facts") and all(k in session["facts"] for k in ("days", "rate", "advance", "payments")):
+            body = lang5.readback(lang, session["facts"], "ओवरटाइम या कटौती" in spoken, session.get("extras"))
+        elif build == "res" and session.get("case"):
+            body = lang5.result(lang, session["case"])
+        else:
+            return None
+        head = shown[:at]
+        if head.strip():
+            parts = _pieces(head, lang)
+            if parts is None:
+                return None
+            head = " ".join(p.strip() for p in parts)
+        return (head + " " + body).strip()
+    return None

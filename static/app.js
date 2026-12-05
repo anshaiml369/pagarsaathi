@@ -160,9 +160,11 @@
     sent_q: 'Did you send the message on WhatsApp?', sent_yes: 'Yes, sent', sent_no: 'No, copy it again',
     sent_marked: 'Marked as sent at {time}. Case ID: {ref}.' });
   UI['en-mix'] = UI.en;
-  const BETA = new Set(['bho', 'bn', 'ta', 'te']);
+  // Bengali, Kannada, Punjabi, Tamil, Telugu: every label, from lang5/ on the server (no native review yet)
+  Object.entries(window.UI_MORE || {}).forEach(([code, words]) => { UI[code] = { ...(UI[code] || {}), ...words }; });
+  const BETA = new Set(['bho', ...['bn', 'ta', 'te'].filter((c) => !(window.UI_MORE || {})[c])]);
   const BETA_NOTE = 'Beta: the agent replies in your language, but the read-back and the result are in Hindi.';
-  const VOICE_BCP = { hi: 'hi-IN', 'en-mix': 'en-IN', mr: 'mr-IN', gu: 'gu-IN', bn: 'bn-IN', ta: 'ta-IN', te: 'te-IN' };
+  const VOICE_BCP = { hi: 'hi-IN', 'en-mix': 'en-IN', mr: 'mr-IN', gu: 'gu-IN', bn: 'bn-IN', ta: 'ta-IN', te: 'te-IN', kn: 'kn-IN', pa: 'pa-IN' };
   // The language is chosen on the first screen and held by the server for the whole conversation.
   let lang = 'hi';
   let langChosen = false;

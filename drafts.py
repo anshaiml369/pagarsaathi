@@ -8,7 +8,7 @@ import re
 from wage_math import format_inr
 
 TEMPLATE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "templates", "complaint.md")
-LANGS = ("en-mix", "hi", "mr", "gu")
+LANGS = ("en-mix", "hi", "mr", "gu", "bn", "kn", "pa", "ta", "te")
 
 
 def _monthly(case):
@@ -59,6 +59,8 @@ def load_template(path=TEMPLATE_PATH):
             else:
                 entry["lines"].append(r)
         out[head.strip()] = entry
+    for code in lang5.CODES:                   # Bengali, Kannada, Punjabi, Tamil, Telugu: lang5/<code>.py
+        out[code] = lang5.T[code]["complaint"]
     return out
 
 
@@ -387,3 +389,15 @@ def labour_complaint(row):
 
 def labour_complaint_text(row):
     return "\n".join(f"{t[0]}\n{t[1]}" if k == "link" else ("\n" + t if k == "h" else t) for k, t in labour_complaint(row))
+
+
+# ---------- Bengali, Kannada, Punjabi, Tamil, Telugu (lang5/; written by the build, no native review yet) ----------
+import lang5  # noqa: E402
+
+lang5.merge("message", MESSAGE)
+lang5.merge("status", STATUS)
+lang5.merge("why", WHY)
+lang5.merge("helpline", HELPLINE)
+lang5.merge("page", PAGE)
+lang5.merge("case_lines", CASE_LINES)
+lang5.merge("office", OFFICE)

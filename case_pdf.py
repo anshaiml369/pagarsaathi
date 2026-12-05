@@ -14,6 +14,8 @@ FONTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", "font
 _SCRIPT_FONTS = (("MuktaVaani", "\u0A80", "\u0AFF"), ("Mukta", "\u0900", "\u097F"))
 _SWAP = {"−": "-", "→": "->", "✓": "", "…": "...", "ﬀ": "ff", "\u00a0": " "}       # for a sign a font does not have
 _ready = {}
+_NO_FONT = (("Bengali", "\u0980", "\u09FF"), ("Punjabi", "\u0A00", "\u0A7F"), ("Tamil", "\u0B80", "\u0BFF"),
+            ("Telugu", "\u0C00", "\u0C7F"), ("Kannada", "\u0C80", "\u0CFF"))
 
 
 def _fonts():
@@ -37,6 +39,12 @@ def markup(text, bold=False):
     """The text as one run in its font. A letter the font does not have is never drawn as a box: it is swapped or "?"."""
     font = font_for(text)
     has = _fonts()[font]
+    letters = [ch for ch in str(text) if ch.isalpha()]
+    missing = [ch for ch in letters if ord(ch) not in has]
+    if letters and len(missing) * 2 > len(letters):
+        # Bengali, Gurmukhi, Tamil, Telugu, Kannada: no font file in static/fonts yet. Say so instead of a line of "?".
+        name = next((n for n, lo, hi in _NO_FONT if lo <= missing[0] <= hi), "this script")
+        text = f"({name} text: this PDF has no {name} font yet; the case page and the .txt file show it.)"
     out = "".join(ch if ord(ch) in has or ch == "\n" else _SWAP.get(ch, "" if ch in "\u200b\u200c\u200d\ufeff" else "?") for ch in str(text))
     return f'<font name="{font}{"-Bold" if bold else ""}">{escape(out)}</font>'.replace("\n", "<br/>")
 
@@ -56,7 +64,8 @@ def view(row):
 
 
 ACTION_WORDS = {"save": "Case saved", "message": "WhatsApp message prepared", "complaint": "Complaint draft made"}
-LANG_WORDS = {"hi": "Hindi", "mr": "Marathi", "gu": "Gujarati", "en-mix": "English"}
+LANG_WORDS = {"hi": "Hindi", "mr": "Marathi", "gu": "Gujarati", "en-mix": "English", "bn": "Bengali", "kn": "Kannada",
+              "pa": "Punjabi", "ta": "Tamil", "te": "Telugu"}
 
 
 def _build(title, parts, footer):

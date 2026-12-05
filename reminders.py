@@ -41,7 +41,7 @@ def promised(text, now=None):
     """The date someone promised to pay by, or None. It needs a promise ("dega", "will pay", "usne bola kal") and a day.
     "kal diya" (paid yesterday) and "kal nahi dega" are not promises."""
     t, now = N((text or "").lower()), now or today()
-    will = _WILL.search(t)
+    will = _WILL.search(t) or _WILL5.search(t)
     if _PAST_OR_NO.search(t) or not (will or (_SAID.search(t) and not re.search(r"\d{3}", t))):
         return None
     m = _IN_DAYS.search(t)
@@ -89,6 +89,17 @@ LINES = {
                    "mr": "आधी केस सेव्ह करा, मग आठवणीचं बटण येईल. सेव्ह निवडलं आहे, आता करून द्या दाबा.",
                    "gu": "પહેલાં કેસ સેવ કરો, પછી યાદ અપાવવાનું બટન આવશે. સેવ પસંદ કર્યું છે, હવે કરી આપો દબાવો."},
 }
+
+
+import lang5  # noqa: E402
+
+# Bengali, Kannada, Punjabi, Tamil, Telugu (lang5/): the lines, the month names, "will pay" and "tomorrow"
+_WILL5 = re.compile(N("|".join(t["words"]["promise"] for t in lang5.T.values())))
+_DAYS += ((1, "|".join(t["words"]["tomorrow"] for t in lang5.T.values())),)
+for _c in lang5.CODES:
+    _MONTHS[_c] = list(lang5.T[_c]["months"])
+    for _k in LINES:
+        LINES[_k][_c] = lang5.T[_c]["reminders"][_k]
 
 
 def say_date(d, lang):
