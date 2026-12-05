@@ -1,0 +1,9 @@
+row_id,language,intended_text,mode,actual_text,notes
+s1,hi,इस हफ़्ते मैंने 6 दिन काम किया,normal,इस हफ़्ते मैंने 6 दिन काम किया,SAMPLE ROW: made up to test the script; not a measurement
+s2,hi,इस हफ़्ते मैंने 6 दिन काम किया,low,इस हफ्ते मैंने दिन काम किया,SAMPLE ROW: made up to test the script; not a measurement
+s3,en-mix,thekedar ne 3000 advance diya tha,normal,thekedar ne 3000 advance diya tha,SAMPLE ROW: made up to test the script; not a measurement
+s4,en-mix,thekedar ne 3000 advance diya tha,low,the cadre ne 300 advance diya,SAMPLE ROW: made up to test the script; not a measurement
+s5,mr,मी पाच दिवस काम केलं रोज सातशे,normal,मी पाच दिवस काम केलं रोज सातशे,SAMPLE ROW: made up to test the script; not a measurement
+s6,mr,मी पाच दिवस काम केलं रोज सातशे,low,मी पाच दिवस काम केलं रोज,SAMPLE ROW: made up to test the script; not a measurement
+s7,gu,મને હજી સાતસો રૂપિયા મળ્યા નથી,normal,મને હજી સાતસો રૂપિયા મળ્યા નથી,SAMPLE ROW: made up to test the script; not a measurement
+s8,gu,મને હજી સાતસો રૂપિયા મળ્યા નથી,low,,SAMPLE ROW: left empty to test the empty-row count

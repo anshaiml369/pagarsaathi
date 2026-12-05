@@ -325,6 +325,14 @@ The **Hugging Face Inference API** is a documented alternative LLM provider: any
 | How many workers are short-paid each week, and by how much | UNVERIFIED | No reliable national figure found |
 | Speaking is faster than typing for this user | UNVERIFIED | Not measured |
 
+## Indian voice test kit
+
+`test_kit/` measures where dictation fails in Indian languages, at normal and low volume, using a 100-sentence corpus. It does not train anything and does not change the product. It is the first build cycle of the voice test kit proposed for Wispr Flow in India. Run `measure.py` on a filled CSV to produce the report.
+
+- `schema.csv`: the columns. `sample.csv`: eight made-up rows to test the script, not measurements.
+- `COLLECTION.md`: how to collect the sentences, with the consent line. `FINDINGS_TEMPLATE.md`: the two-page report, placeholders only.
+- `python3 test_kit/measure.py file.csv` writes `test_kit/REPORT.md`. It runs offline and uses `jiwer` if installed, otherwise its own word-level Levenshtein.
+
 ## Known limits
 
 - **WhatsApp popup verification is by human click in production; the automated test records popup_blocked_by_automation when the browser blocks it.**
