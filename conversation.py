@@ -2408,6 +2408,16 @@ def general_step(session, text):
     worker can carry on with the sum at any time; nothing is asked twice."""
     import worker_help
     state = session["state"]
+    if state in (ASK_SEND, SHOW_PREVIEW, DONE) and session.get("intent") != "advance_request":
+        # after the result: a law question ("what is the law on overtime?") gets its checked, cited answer; an action
+        # ("complaint draft banao", "kya complaint bhi bhej sakte hain?") is still an action and is never answered here
+        key = worker_help.labour_question(text) or worker_help.topic(text)
+        if not key or key == "other" or parse_actions(text) or any(o["type"] in FACT_TYPES for o in observe.extract(text)):
+            return None
+        text = (text or "").strip()
+        record_turn(session, text, state, action="general_query")
+        return _post(session, text, _reply(session, worker_help.plain_answer(session.get("language", "hi"), key),
+                                           action="general_query"), state)
     if state not in (START, ASK_DAYS, ASK_RATE, ASK_ADVANCE, ASK_PAYMENTS, CONFIRM) or session.get("intent") == "advance_request":
         return None
     lang = session.get("language", "hi")

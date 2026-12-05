@@ -10,6 +10,12 @@ _QUESTION = re.compile(r"\?|^\s*(?:what|which|how|can|could|is|are|do|does|shoul
                        r"\b(?:kya|kaise|kaisa|kitna|kaun|kahan|kyun|kab)\b|क्या|कैसे|कौन|कहाँ|क्यों|"
                        r"काय|कसे|कसा|कोण|कुठे|का\s|શું|કેવી|કોણ|ક્યાં|કેમ", re.I)
 TOPICS = (
+    # when wages must be paid (Code on Wages s.17): "kitne din mein paisa milna chahiye", "by when must I be paid"
+    ("payday", r"kitne din (?:mein|me|ke andar)|(?:kab tak|kab) (?:\w+ ){0,2}(?:milna|dena|milni|deni) (?:chahiye|hota|hoti)|"
+               r"by when|time limit|when (?:should|must) (?:i|we|my|the)?\s*(?:\w+ )?(?:get paid|be paid|pay|get)|"
+               r"how (?:many days|long|soon)\b.*\b(?:pay|paid|wages?|salary)|"
+               r"कितने दिन (?:में|के अंदर)|कब (?:तक )?(?:\S+ ){0,2}(?:मिलना|देना|मिलनी|देनी) (?:चाहिए|होता|होती)|"
+               r"किती दिवसांत|कधी(?:पर्यंत)? (?:\S+ )?(?:मिळायला|द्यायला) हव|કેટલા દિવસમાં|ક્યારે (?:સુધીમાં )?(?:\S+ )?(?:મળવો|મળવા|મળવી|આપવો|આપવા|આપવી) જોઈએ"),
     ("minimum", r"minimum wage|minimum pay|nyuntam|न्यूनतम|किमान वेतन|किमान मजुरी|લઘુત્તમ"),
     ("deduction", r"\bkeep (?:my|the|our|back)\b|\bhold(?:ing)? (?:back )?(?:my|the|our)\b|withhold|(?:paise|paisa|pagar|mazdoori) (?:rok|rakh)|"
                   r"\bcut\b|\bkat(?:a|e|i|ega)\b|deduct|\bfine\b|\blate\b|katauti|kaat|kaata|कटौती|काट|जुर्माना|देर|कपात|दंड|उशीर|"
@@ -25,6 +31,7 @@ _SCOPE = re.compile(r"wage|salary|pay|job|work|employer|contractor|labou?r|leave
 LINE = "1800-833-9020"
 ANSWERS = {
     "en-mix": {
+        "payday": f"If yours are late, India Labourline {LINE} (toll-free) can help, and I can work out exactly what you are owed.",
         "minimum": "Minimum wages are fixed by each state and depend on the kind of work and skill level. "
                    f"India Labourline {LINE} (toll-free) can tell you the rate for your state and job.",
         "deduction": "An employer may cut wages only for reasons the law allows, such as an advance you already "
@@ -41,6 +48,7 @@ ANSWERS = {
                  "draft a message to your manager.",
     },
     "hi-roman": {
+        "payday": f"Agar der ho rahi hai to India Labourline {LINE} (toll-free) madad kar sakti hai, aur main hisaab bana sakta hoon ki kitna baaki hai.",
         "minimum": "Nyuntam mazdoori har rajya tay karta hai, kaam aur hunar ke hisaab se. "
                    f"India Labourline {LINE} (toll-free) aapke rajya aur kaam ka rate bata sakti hai.",
         "deduction": "Maalik sirf kanoon mein di gayi wajah se paise kaat sakta hai, jaise pehle liya advance. "
@@ -56,6 +64,7 @@ ANSWERS = {
         "offer": "Chahein to bataiye kitna milna tha ya kya chahiye, main hisaab ya maalik ko message bana doonga.",
     },
     "hi": {
+        "payday": f"अगर देर हो रही है तो इंडिया लेबरलाइन {LINE} (टोल-फ़्री) मदद कर सकती है, और मैं हिसाब बना सकता हूँ कि कितना बाकी है।",
         "minimum": "न्यूनतम मज़दूरी हर राज्य तय करता है, काम और हुनर के हिसाब से। "
                    f"इंडिया लेबरलाइन {LINE} (टोल-फ़्री) आपके राज्य और काम का रेट बता सकती है।",
         "deduction": "मालिक सिर्फ़ क़ानून में दी गई वजह से पैसे काट सकता है, जैसे पहले लिया एडवांस। "
@@ -71,6 +80,7 @@ ANSWERS = {
         "offer": "चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
     },
     "mr": {
+        "payday": f"उशीर होत असेल तर इंडिया लेबरलाइन {LINE} (टोल-फ्री) मदत करू शकते, आणि किती बाकी आहे याचा हिशोब मी करू शकतो.",
         "minimum": "किमान वेतन प्रत्येक राज्य ठरवते, कामाच्या प्रकारानुसार आणि कौशल्यानुसार. "
                    f"इंडिया लेबरलाइन {LINE} (टोल-फ्री) तुमच्या राज्याचा आणि कामाचा दर सांगू शकते.",
         "deduction": "मालक फक्त कायद्याने दिलेल्या कारणासाठी पैसे कापू शकतो, जसे आधी घेतलेला ॲडव्हान्स. "
@@ -86,6 +96,7 @@ ANSWERS = {
         "offer": "हवं तर सांगा किती मिळायचे होते किंवा काय हवे आहे, मी हिशोब किंवा मालकाला मेसेज बनवतो.",
     },
     "gu": {
+        "payday": f"મોડું થતું હોય તો ઇન્ડિયા લેબરલાઇન {LINE} (ટોલ-ફ્રી) મદદ કરી શકે છે, અને કેટલું બાકી છે તેનો હિસાબ હું કરી શકું છું.",
         "minimum": "લઘુત્તમ વેતન દરેક રાજ્ય નક્કી કરે છે, કામ અને કુશળતા પ્રમાણે. "
                    f"ઇન્ડિયા લેબરલાઇન {LINE} (ટોલ-ફ્રી) તમારા રાજ્ય અને કામનો દર કહી શકે છે.",
         "deduction": "માલિક ફક્ત કાયદામાં આપેલા કારણસર પૈસા કાપી શકે છે, જેમ કે પહેલાં લીધેલો એડવાન્સ. "
@@ -235,7 +246,7 @@ def labour_question(text):
         key = "other"                          # "labour commissioner" without a question word
     if key is None or any(o["type"] not in ("context",) for o in observe.extract(text)):
         return None
-    if key in ("minimum", "deduction", "complaint", "proof"):
+    if key in ("minimum", "deduction", "complaint", "proof", "payday"):
         return key
     if key == "overtime":
         return key if re.search(r"doubl|twice|dugn|dogun|दुगु?न|डबल|दुप्पट|બમણ|ડબલ", text.lower()) else None

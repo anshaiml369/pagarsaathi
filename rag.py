@@ -190,6 +190,17 @@ SAYS = {
               "आणि एका वेळच्या मजुरीतून अर्ध्यापेक्षा जास्त नाही.",
         "gu": "વેતન સંહિતા 2019, કલમ {s} મુજબ, માલિક ફક્ત કાયદામાં આપેલા કારણસર પૈસા કાપી શકે છે, જેમ કે પહેલાં લીધેલો એડવાન્સ, "
               "અને એક વખતની મજૂરીમાંથી અડધાથી વધુ નહીં."},
+    (COW, "17"): {
+        "en-mix": "Under Section {s} of the Code on Wages 2019, daily wages are due at the end of the shift, weekly wages on the last "
+                  "working day of the week, and monthly wages before the seventh day of the next month.",
+        "hi-roman": "Code on Wages 2019, Section {s} ke tahat, roz ki mazdoori shift khatam hote hi, hafte ki mazdoori hafte ke aakhri "
+                    "kaam ke din, aur mahine ki mazdoori agle mahine ki saat tareekh se pehle milni chahiye.",
+        "hi": "मज़दूरी संहिता 2019, धारा {s} के तहत, रोज़ की मज़दूरी शिफ़्ट ख़त्म होते ही, हफ़्ते की मज़दूरी हफ़्ते के आख़िरी काम के दिन, "
+              "और महीने की मज़दूरी अगले महीने की सात तारीख़ से पहले मिलनी चाहिए।",
+        "mr": "वेतन संहिता 2019, कलम {s} नुसार, रोजची मजुरी शिफ्ट संपताच, आठवड्याची मजुरी आठवड्याच्या शेवटच्या कामाच्या दिवशी, "
+              "आणि महिन्याची मजुरी पुढच्या महिन्याच्या सात तारखेच्या आधी मिळाली पाहिजे.",
+        "gu": "વેતન સંહિતા 2019, કલમ {s} મુજબ, રોજની મજૂરી શિફ્ટ પૂરી થતાં જ, અઠવાડિયાની મજૂરી અઠવાડિયાના છેલ્લા કામના દિવસે, "
+              "અને મહિનાની મજૂરી પછીના મહિનાની સાત તારીખ પહેલાં મળવી જોઈએ."},
     (COW, "45"): {
         "en-mix": "Under Section {s} of the Code on Wages 2019, you can file a claim for unpaid wages within three years.",
         "hi-roman": "Code on Wages 2019, Section {s} ke tahat, aap baaki mazdoori ka daava teen saal ke andar kar sakte hain.",
@@ -204,7 +215,8 @@ SAYS = {
         "gu": "વેતન સંહિતા 2019, કલમ {s} મુજબ, તમે દાવો કરો ત્યારે માલિકે સાબિત કરવું પડે કે તેણે પૈસા આપ્યા."},
 }
 # a checked answer's subject (worker_help.TOPICS) -> the search that finds its section
-TOPIC_QUERY = {"minimum": "minimum wage", "overtime": "overtime", "deduction": "deduct", "complaint": "complaint", "proof": "proof"}
+TOPIC_QUERY = {"minimum": "minimum wage", "overtime": "overtime", "deduction": "deduct", "complaint": "complaint", "proof": "proof",
+               "payday": "time limit for payment of wages"}
 
 
 def sentence(topic, lang):
