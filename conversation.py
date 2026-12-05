@@ -27,6 +27,8 @@ from wage_math import calculate_wages, payment_request
 START, ASK_DAYS, ASK_RATE, ASK_ADVANCE, ASK_PAYMENTS = "START", "ASK_DAYS", "ASK_RATE", "ASK_ADVANCE", "ASK_PAYMENTS"
 CONFIRM, CALCULATE, READ_RESULT, ASK_SEND = "CONFIRM", "CALCULATE", "READ_RESULT", "ASK_SEND"
 SHOW_PREVIEW, DONE = "SHOW_PREVIEW", "DONE"
+# Part 4: the escalation ladder after a saved case (ladder.py). Each is a stage the worker chose; none moves on by itself.
+STAGE_ONE_OFFERED, STAGE_TWO_OFFERED, STAGE_THREE_OFFERED = "STAGE_ONE_OFFERED", "STAGE_TWO_OFFERED", "STAGE_THREE_OFFERED"
 ASK_EXTRAS, FOLLOWUP, CONFIRM_DELETE = "ASK_EXTRAS", "FOLLOWUP", "CONFIRM_DELETE"
 
 # (shown, spoken)
@@ -941,7 +943,7 @@ def calculate(session):
 
 
 EDIT_FIELDS = ("days", "rate", "advance", "payments")
-EDIT_STATES = (CONFIRM, ASK_SEND, SHOW_PREVIEW, DONE)
+EDIT_STATES = (CONFIRM, ASK_SEND, SHOW_PREVIEW, DONE, STAGE_ONE_OFFERED, STAGE_TWO_OFFERED, STAGE_THREE_OFFERED)
 
 
 def apply_edit(session, values):

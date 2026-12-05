@@ -1,0 +1,266 @@
+{
+ "checked": "2026-12-05",
+ "note": "Every entry was opened on 2026-12-05 and its phone number copied from source_url. 'number not verified — see URL' means the page did not show one. Omitted because the page did not load from our network on that day: SAMADHAN (samadhan.labour.gov.in), Chief Labour Commissioner (clc.gov.in), Jan Sahas. The Labour Bureau (labourbureau.gov.in) publishes statistics and takes no wage complaints, so it is not listed as a complaint route. No labour court name per district could be verified.",
+ "entries": [
+  {
+   "id": "mh-labour-mumbai",
+   "category": "department",
+   "name": "Commissioner of Labour, Maharashtra: Konkan Division (Mumbai headquarters)",
+   "district": [
+    "Mumbai",
+    "Mumbai City",
+    "Mumbai Suburban",
+    "Dadar"
+   ],
+   "address": "Kamgar Bhavan, 4th floor, C-20, E Block, opposite Reserve Bank, Bandra-Kurla Complex, Bandra (East), Mumbai 400051",
+   "phone": "022-26572922",
+   "text": "State labour commissioner office Mumbai labour department wage complaint unpaid wages claim contractor employer Konkan division",
+   "source_url": "https://mahakamgar.maharashtra.gov.in/Site/1690/Contact-Us",
+   "last_checked": "2026-12-05",
+   "status": "in_force",
+   "title": "Commissioner of Labour, Maharashtra: Konkan Division (Mumbai headquarters)",
+   "name_deva": "कामगार आयुक्त, महाराष्ट्र: कोंकण विभाग, मुंबई (मुख्यालय)",
+   "address_deva": "कामगार भवन, ४था मजला, सी-२०, ई ब्लॉक, रिझर्व्ह बँकेसमोर, वांद्रे-कुर्ला संकुल, वांद्रे (पूर्व), मुंबई-४०००५१"
+  },
+  {
+   "id": "mh-labour-thane",
+   "category": "department",
+   "name": "Commissioner of Labour, Maharashtra: Thane office",
+   "district": [
+    "Thane"
+   ],
+   "address": "Thane Office Complex, 6th floor, above the Labour Court, Mulund Check Naka, Thane (West)",
+   "phone": "022-25827457",
+   "text": "State labour office Thane labour department wage complaint unpaid wages claim contractor",
+   "source_url": "https://mahakamgar.maharashtra.gov.in/Site/1690/Contact-Us",
+   "last_checked": "2026-12-05",
+   "status": "in_force",
+   "title": "Commissioner of Labour, Maharashtra: Thane office",
+   "name_deva": "कामगार आयुक्त, महाराष्ट्र: ठाणे कार्यालय",
+   "address_deva": "ठाणे कार्यालय संकुल, ६वा मजला, कामगार न्यायालयाच्या वर, मुलुंड चेकनाका, ठाणे (पश्चिम)"
+  },
+  {
+   "id": "mh-labour-kalyan",
+   "category": "department",
+   "name": "Commissioner of Labour, Maharashtra: Kalyan office",
+   "district": [
+    "Kalyan",
+    "Thane",
+    "Dombivli"
+   ],
+   "address": "Kalyan Sai Vihar, above Gurudev Hotel, 1st floor, Kalyan (East)",
+   "phone": "0251-2319328",
+   "text": "State labour office Kalyan labour department wage complaint unpaid wages claim contractor",
+   "source_url": "https://mahakamgar.maharashtra.gov.in/Site/1690/Contact-Us",
+   "last_checked": "2026-12-05",
+   "status": "in_force",
+   "title": "Commissioner of Labour, Maharashtra: Kalyan office",
+   "name_deva": "कामगार आयुक्त, महाराष्ट्र: कल्याण कार्यालय",
+   "address_deva": "कल्याण साई विहार, गुरुदेव हॉटेलच्या वर, पहिला मजला, कल्याण (पूर्व)"
+  },
+  {
+   "id": "mh-labour-bhiwandi",
+   "category": "department",
+   "name": "Commissioner of Labour, Maharashtra: Bhiwandi office",
+   "district": [
+    "Bhiwandi",
+    "Thane"
+   ],
+   "address": "Dreamland Apartments, 1st floor, near S.T. Depot, Bhiwandi 421305",
+   "phone": "02522-254231",
+   "text": "State labour office Bhiwandi labour department wage complaint unpaid wages claim contractor",
+   "source_url": "https://mahakamgar.maharashtra.gov.in/Site/1690/Contact-Us",
+   "last_checked": "2026-12-05",
+   "status": "in_force",
+   "title": "Commissioner of Labour, Maharashtra: Bhiwandi office",
+   "name_deva": "कामगार आयुक्त, महाराष्ट्र: भिवंडी कार्यालय",
+   "address_deva": "ड्रीमलँड अपार्टमेंटस, पहिला मजला, एस.टी. डेपो जवळ, भिवंडी- ४२१ ३०५"
+  },
+  {
+   "id": "mh-labour-raigad",
+   "category": "department",
+   "name": "Commissioner of Labour, Maharashtra: Raigad office (New Panvel)",
+   "district": [
+    "Raigad",
+    "Karjat",
+    "Panvel"
+   ],
+   "address": "Vighnaharta Complex, Sector 1, Plot 7, old Mumbai-Pune Road, Khanda Colony, New Panvel (West), District Raigad",
+   "phone": "022-27452835",
+   "text": "State labour office Raigad Panvel Karjat labour department wage complaint unpaid wages claim contractor",
+   "source_url": "https://mahakamgar.maharashtra.gov.in/Site/1690/Contact-Us",
+   "last_checked": "2026-12-05",
+   "status": "in_force",
+   "title": "Commissioner of Labour, Maharashtra: Raigad office (New Panvel)",
+   "name_deva": "कामगार आयुक्त, महाराष्ट्र: रायगड कार्यालय (नवीन पनवेल)",
+   "address_deva": "विघ्नहर्ता कॉम्प्लेक्स, सेक्टर १, प्लॉट नं.७, मुंबई-पुणे जुना रोड, खांदा कॉलनी, नवीन पनवेल (प), जि. रायगड"
+  },
+  {
+   "id": "mh-grievance",
+   "category": "helpline",
+   "name": "Government of Maharashtra grievance portal",
+   "district": [
+    "Maharashtra"
+   ],
+   "address": null,
+   "phone": "1800 120 8040",
+   "text": "State government grievance portal complaint online helpline toll free Maharashtra",
+   "source_url": "https://grievances.maharashtra.gov.in/en",
+   "last_checked": "2026-12-05",
+   "status": "in_force",
+   "title": "Government of Maharashtra grievance portal"
+  },
+  {
+   "id": "india-labourline",
+   "category": "helpline",
+   "name": "India Labourline (toll-free labour helpline)",
+   "district": [
+    "Mumbai",
+    "India"
+   ],
+   "address": null,
+   "phone": "1800-833-9020",
+   "text": "Toll free labour helpline mediation legal support unpaid wages wage theft informal workers register labour dispute case",
+   "source_url": "https://aajeevika.org/what-we-do-program/",
+   "also": "https://indialabourline.org/",
+   "last_checked": "2026-12-05",
+   "status": "in_force",
+   "title": "India Labourline (toll-free labour helpline)",
+   "name_deva": "इंडिया लेबरलाइन (टोल-फ़्री लेबर हेल्पलाइन)"
+  },
+  {
+   "id": "eshram",
+   "category": "helpline",
+   "name": "e-Shram registration (Government of India)",
+   "district": [
+    "India"
+   ],
+   "address": null,
+   "phone": "number not verified — see URL",
+   "text": "e-Shram registration unorganised workers national database social security card",
+   "source_url": "https://eshram.gov.in/",
+   "last_checked": "2026-12-05",
+   "status": "in_force",
+   "title": "e-Shram registration (Government of India)"
+  },
+  {
+   "id": "mahabocw",
+   "category": "department",
+   "name": "Maharashtra Building and Other Construction Workers Welfare Board",
+   "district": [
+    "Maharashtra",
+    "Mumbai"
+   ],
+   "address": "5th floor, MMTC House, Plot C-22, E Block, Bandra-Kurla Complex, Mumbai",
+   "phone": "1800-8892-816",
+   "text": "Construction workers welfare board registration schemes Maharashtra building workers toll free helpdesk",
+   "source_url": "https://mahabocw.in/en/",
+   "last_checked": "2026-12-05",
+   "status": "in_force",
+   "title": "Maharashtra Building and Other Construction Workers Welfare Board"
+  },
+  {
+   "id": "yuva",
+   "category": "ngo",
+   "name": "YUVA (Youth for Unity and Voluntary Action): Labour Helpline",
+   "district": [
+    "Navi Mumbai",
+    "Mumbai",
+    "Thane",
+    "Raigad",
+    "Maharashtra"
+   ],
+   "address": "YUVA Centre, Plot 23, Sector 7, Kharghar, Navi Mumbai 410210",
+   "phone": "022-27740750",
+   "text": "NGO labour helpline Navi Mumbai construction workers wage recovery unpaid wages union help",
+   "source_url": "https://yuvaindia.org/contact-us/",
+   "last_checked": "2026-12-05",
+   "status": "in_force",
+   "title": "YUVA (Youth for Unity and Voluntary Action): Labour Helpline",
+   "name_deva": "युवा (YUVA): लेबर हेल्पलाइन",
+   "address_deva": "युवा सेंटर, प्लॉट 23, सेक्टर 7, खारघर, नवी मुंबई 410210"
+  },
+  {
+   "id": "aajeevika",
+   "category": "ngo",
+   "name": "Aajeevika Bureau",
+   "district": [
+    "India",
+    "Mumbai"
+   ],
+   "address": "Udaipur, Rajasthan (head office)",
+   "phone": "number not verified — see URL",
+   "text": "NGO migrant workers legal aid counselling unpaid wages runs India Labourline",
+   "source_url": "https://aajeevika.org/contact-us/",
+   "last_checked": "2026-12-05",
+   "status": "in_force",
+   "title": "Aajeevika Bureau"
+  },
+  {
+   "id": "wpc",
+   "category": "ngo",
+   "name": "Working Peoples' Charter (national network of informal workers' organisations)",
+   "district": [
+    "India"
+   ],
+   "address": null,
+   "phone": "number not verified — see URL",
+   "text": "Network informal workers organisations unions wage struggles minimum wages labour law",
+   "source_url": "https://workingpeoplescharter.in/",
+   "last_checked": "2026-12-05",
+   "status": "in_force",
+   "title": "Working Peoples' Charter (national network of informal workers' organisations)"
+  },
+  {
+   "id": "nirmana",
+   "category": "ngo",
+   "name": "NIRMANA (unorganised and construction workers)",
+   "district": [
+    "India"
+   ],
+   "address": null,
+   "phone": "number not verified — see URL",
+   "text": "NGO construction workers unorganised workers rights social security legal aid fair wages",
+   "source_url": "https://nirmana.org/",
+   "last_checked": "2026-12-05",
+   "status": "in_force",
+   "title": "NIRMANA (unorganised and construction workers)"
+  },
+  {
+   "id": "slic",
+   "category": "ngo",
+   "name": "Socio Legal Information Centre (Human Rights Law Network)",
+   "district": [
+    "Mumbai",
+    "Maharashtra",
+    "India"
+   ],
+   "address": "63 Jalaram Jyot, Janmabhoomi Marg, Hutatma Chowk, Fort, Mumbai 400001 (registered office)",
+   "phone": "number not verified — see URL",
+   "text": "Legal aid lawyers network human rights daily wage workers labour rights Mumbai",
+   "source_url": "https://hrln.org/",
+   "last_checked": "2026-12-05",
+   "status": "in_force",
+   "title": "Socio Legal Information Centre (Human Rights Law Network)"
+  },
+  {
+   "id": "mslsa",
+   "category": "legal_aid",
+   "name": "Maharashtra State Legal Services Authority (free legal aid, government)",
+   "district": [
+    "Maharashtra",
+    "Mumbai",
+    "Thane",
+    "Raigad"
+   ],
+   "address": null,
+   "phone": "15100 (NALSA legal aid helpline)",
+   "text": "Free legal aid legal services authority lawyer Lok Adalat Maharashtra government",
+   "source_url": "https://maharashtra.nalsa.gov.in/",
+   "also": "https://nalsa.gov.in/",
+   "last_checked": "2026-12-05",
+   "status": "in_force",
+   "title": "Maharashtra State Legal Services Authority (free legal aid, government)"
+  }
+ ]
+}

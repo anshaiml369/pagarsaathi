@@ -203,6 +203,17 @@ From a saved case the worker can download:
 - **A complaint draft** for the Labour Commissioner's office. Complaint drafts are gated behind confirmation, citation, and seal. They are templates, not legal advice, and each one says so at the top.
 - **A calendar file**, when the contractor has promised a date ("manager kal dega") or the worker asks to be reminded ("mujhe yaad dilana": a week later). It opens in the phone's own calendar.
 
+## Three-stage escalation
+
+Stage one: the worker sends a message, drafts a complaint, saves the case. Stage two: if the contractor refuses, the app retrieves the labour commissioner contact for the worker's district, an NGO, the helpline, and a formal complaint, and offers a follow-up calendar. Stage three: if stage two fails, a court-ready complaint template with the DRAFT header and a 30-day reminder. Every resource carries a source URL. No contact number is invented.
+
+The stage ladder is a choice the worker makes, not an automatic escalation.
+
+- **Where the resources come from:** [`resources_corpus.json`](resources_corpus.json), 15 entries opened on 5 December 2026: the Maharashtra Commissioner of Labour offices for Mumbai, Thane, Kalyan, Bhiwandi and Raigad (copied from the department's own contact page), India Labourline, the state grievance portal, e-Shram, the construction workers' welfare board, five NGOs and the state legal services authority. They sit in the same TF-IDF index as the law (`rag.retrieve(..., kinds=("law", "resource"))`).
+- **Left out because the page did not load from our network that day:** SAMADHAN, the Chief Labour Commissioner's site and Jan Sahas. No labour court or claims authority per district could be verified, so Stage Three says "appropriate authority for [district] — see [the labour department's contact page]".
+- **The 30-day reminder is an assumption,** marked "assumed" on screen and in the calendar file: no filing deadline was found in the sources.
+- **By voice:** "aagey", "next step" or "contractor nahi de raha" opens Stage Two; "ab bhi nahi hua" or "court jaana hai" opens Stage Three, in all nine languages. The labour volunteer's view (`/compliance`) shows each case's stage and its history with times.
+
 ## The law behind an answer
 
 Ask "overtime ka double milta hai kya?" and the reply names the section: "Code on Wages 2019, Section 14…", with a small chip that opens the official text on India Code.

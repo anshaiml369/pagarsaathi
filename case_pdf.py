@@ -162,3 +162,10 @@ def complaint_draft(row):
     for kind, text in lines[1:]:
         parts.append((kind, *text) if kind == "link" else (kind, text))
     return _build(lines[0][1], parts, f"{row['reference_id']}  ·  {(row.get('case_hash') or '')[:16]}  ·  DRAFT")
+
+
+def ladder_document(title, text, footer):
+    """A Stage Two or Stage Three text (ladder.py) as a PDF: the first line bold when it is the DRAFT header."""
+    lines = text.split("\n")
+    parts = [("b" if line.startswith("DRAFT") else "p", line) for line in lines if line.strip()]
+    return _build(title, parts, footer)

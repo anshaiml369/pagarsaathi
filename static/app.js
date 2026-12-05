@@ -562,6 +562,7 @@
     }
     if (d.commitment_date) { $('reminder').textContent = '⏰ ' + t('reminder') + ': ' + d.commitment_date; show($('reminder'), true); }
     if (d.escalation_draft) showDraft(d.escalation_draft);
+    if (d.ladder) renderLadder(d.ladder);                     // Part 4: "what if the contractor refuses?"
   }
 
   function showToast(text) {
@@ -657,6 +658,7 @@
     const prov = badge(bubble(data.agent_text, 'agent'), TEXT_LABEL[data.text_source] || 'Text: Rules');
     chips(prov, data.citations);
     showCalendar(data.calendar);
+    if (data.ladder) renderPack(data.ladder);                 // said "aagey" / "ab bhi nahi hua"
     if (debug) derivedNote(prov, data);
     dlog('reply', data.state, data.text_source, data.audio_source, JSON.stringify(data.agent_text));
     show(el.replay, true);
@@ -1160,6 +1162,7 @@
       }
     }
     if (d.escalation_draft) showDraft(d.escalation_draft);
+    if (d.ladder) renderLadder(d.ladder);                     // Part 4: "what if the contractor refuses?"
     if (d.closing) { statusLine(d.closing, true); setQuestion(d.closing); }   // BUG 2: in the session language
     renderAudit({ ...last, ...d });
     if (d.case_hash_short) {
@@ -1168,6 +1171,83 @@
     show(el.again, true);
     show($('followup-demo'), !!(d.reference_id || d.case_hash_short));   // a saved case: the loop can be shown
   });
+
+  // ---------- Part 4: the escalation ladder (ladder.py). Text from the server goes in as text, never as HTML ----------
+  function node(tag, cls, text) {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function linkTo(href, text, cls, download) {
+    const a = node('a', cls || 'ladder-link', text);
+    a.href = href;
+    if (download) a.setAttribute('download', '');
+    else if (/^https?:/.test(href)) { a.target = '_blank'; a.rel = 'noopener'; }
+    return a;
+  }
+  function contactCard(c, w) {
+    const card = node('div', 'ladder-card');
+    card.appendChild(node('b', null, c.name));
+    if (c.address) card.appendChild(node('p', 'caption', c.address));
+    const row = node('p', 'ladder-row');
+    if (c.tel) row.appendChild(linkTo(c.tel, '📞 ' + w.call + ' ' + c.phone, 'btn btn-teal ladder-call'));
+    else row.appendChild(node('span', 'caption', c.phone));
+    row.appendChild(linkTo(c.source_url, w.open + ' ↗', 'ladder-link'));
+    card.appendChild(row);
+    return card;
+  }
+  function renderLadder(info) {
+    const w = info.words;
+    $('ladder-q').textContent = w.q;
+    $('ladder-next').textContent = w.next;
+    $('ladder-next').onclick = () => askStage(2);
+    show($('ladder-next'), (info.stage || 1) < 2);
+    show($('ladder'), true);
+  }
+  async function askStage(stage) {
+    let d;
+    try { d = await postJSON('/ladder', { session_id: sessionId, stage }); } catch { d = { error: t('err_server') }; }
+    if (d.error) { statusLine(d.error, false); return; }
+    renderPack(d.ladder);
+  }
+  function renderPack(p) {
+    const w = p.words, box = $('ladder-pack');
+    box.textContent = '';
+    show($('ladder'), true);
+    $('ladder-q').textContent = w.q;
+    show($('ladder-next'), false);
+    box.appendChild(node('h3', 'preview-title', p.stage === 2 ? w.s2_title : w.s3_title));
+    if (p.stage === 3) {
+      box.appendChild(node('p', 'ladder-draft', w.draft_header));
+      box.appendChild(node('p', 'caption ladder-wrap', p.authority_shown || p.authority));
+    }
+    if (p.law && p.law.length) {
+      const law = node('p', 'ladder-row');
+      law.appendChild(node('span', 'caption', w.law + ': '));
+      p.law.forEach((c) => law.appendChild(linkTo(c.source_url, c.act + ' §' + c.section, 'chip')));
+      box.appendChild(law);
+    }
+    if (p.stage === 2) {
+      [p.department, p.helpline, p.ngo].filter(Boolean).forEach((c) => box.appendChild(contactCard(c, w)));
+      box.appendChild(node('p', null, w.send_line));
+    }
+    const docs = node('p', 'ladder-row');
+    docs.appendChild(linkTo(p.pdf, (p.stage === 2 ? w.pdf : w.court_pdf), 'btn btn-ghost', true));
+    box.appendChild(docs);
+    const cal = node('div', 'ladder-card');
+    cal.appendChild(node('b', null, p.calendar.ask));
+    if (p.calendar.assumed) cal.appendChild(node('p', 'caption', p.calendar.assumed));
+    cal.appendChild(linkTo(p.ics, w.yes_cal, 'btn btn-teal', true));
+    box.appendChild(cal);
+    if (p.stage === 2) {
+      const still = node('button', 'btn btn-primary', w.still);
+      still.type = 'button';
+      still.onclick = () => askStage(3);
+      box.appendChild(still);
+    }
+    box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 
   applyLang();
   if (scripted) show(el.chip, true);

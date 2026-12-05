@@ -20,8 +20,9 @@ import threading
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 CORPUS = os.path.join(BASE, "legal_corpus.json")
+RESOURCES = os.path.join(BASE, "resources_corpus.json")      # labour offices, helplines, NGOs (Part 4), same index
 INDEX = os.getenv("RAG_INDEX_PATH") or os.path.join(BASE, "rag_index.pkl")
-BUILD = "1"                  # raise it when the way text is indexed changes
+BUILD = "2"                  # raise it when the way text is indexed changes
 MIN_SCORE = 0.08             # below this nothing in the corpus is about the question
 COW = "Code on Wages 2019"
 _lock, _cache = threading.Lock(), {}
@@ -55,9 +56,18 @@ def signals(text):
 # ---------- the index ----------
 
 def _load_corpus():
+    """The law sections, then the resources; every entry tagged "law" or "resource"."""
     with open(CORPUS, "rb") as f:
         raw = f.read()
-    return json.loads(raw), hashlib.sha256(raw).hexdigest()
+    law = [{**s, "category": "law"} for s in json.loads(raw)]
+    res = []
+    if os.path.exists(RESOURCES):
+        with open(RESOURCES, "rb") as f:
+            more = f.read()
+        raw += more
+        res = [{**r, "kind": r["category"], "category": "resource", "act": None, "section": None}
+               for r in json.loads(more)["entries"]]
+    return law + res, hashlib.sha256(raw).hexdigest()
 
 
 def index():
@@ -79,7 +89,8 @@ def index():
         except (OSError, EOFError, KeyError, pickle.UnpicklingError, AttributeError, ImportError, TypeError, ValueError):
             pass                                        # no file, or one another version wrote: build it
         vec = TfidfVectorizer(stop_words="english", ngram_range=(1, 2), sublinear_tf=True)
-        matrix = vec.fit_transform([f"{s['title']}. " * 3 + s["text"] for s in sections])     # the heading counts most
+        matrix = vec.fit_transform([f"{s['title']}. " * 3 + s["text"] + " " + " ".join(s.get("district") or [])
+                                    for s in sections])     # the heading counts most
         _cache.update(key=key, sections=sections, vectorizer=vec, matrix=matrix)
         try:
             tmp = f"{INDEX}.{os.getpid()}.part"
@@ -105,18 +116,44 @@ def _safe(fn, *a, default=None):
         return default
 
 
-def retrieve(query, k=3, include_repealed=False):
-    """The k sections closest to the query: [{act, section, title, text, source_url, status, score}], best first."""
+_HELP_WORDS = "labour commissioner office complaint wage claim helpline NGO legal aid union unpaid wages"
+_WHERE = re.compile(r"\b(?:kahan|kahaan|kidhar|kisse|kis se|where|who can help|help ?line|madad|union|ngo)\b|कहाँ|कहां|किससे|मदद|कुठे|ક્યાં", re.I)
+
+
+def retrieve(query, k=3, include_repealed=False, kinds=("law",)):
+    """The k entries closest to the query, best first. By default only law sections ({act, section, title, text,
+    source_url, status, score, category: "law"}); kinds=("law", "resource") also returns labour offices, helplines and
+    NGOs from resources_corpus.json (category "resource", kind department / helpline / ngo / legal_aid)."""
     ix = index()
     words = " ".join([query or "", *(w for name, _, w in _SIGNALS if name in signals(query))])
+    if "resource" in kinds and (_WHERE.search(query or "") or "complaint" in signals(query)):
+        words += " " + _HELP_WORDS          # "kahan complain karun": where to go, not only what the law says
     scores = (ix["matrix"] @ ix["vectorizer"].transform([words]).T).toarray().ravel()
     out = []
     for i in scores.argsort(kind="stable")[::-1]:
         s = ix["sections"][i]
         if scores[i] < MIN_SCORE or len(out) == k:
             break
-        if include_repealed or s["status"] == "in_force":
+        if s.get("category", "law") in kinds and (include_repealed or s["status"] == "in_force"):
             out.append({**s, "score": round(float(scores[i]), 3)})
+    return out
+
+
+
+
+
+def resources(query, district=None, k=3):
+    """For a complaint: {"law": [...], "department": [...], "helpline": [...], "ngo": [...]} from the one index. Offices
+    in the worker's district come first when a district is known; every entry carries its source_url."""
+    ix = index()
+    q = " ".join([query or "", _HELP_WORDS, district or ""])
+    found = retrieve(q, k=len(ix["sections"]), kinds=("resource",))
+    near = (lambda r: any((district or "").lower() in d.lower() or d.lower() in (district or "").lower()
+                          for d in r.get("district") or []) if district else False)
+    out = {"law": retrieve(query or "unpaid wages complaint", k=2)}
+    for kind in ("department", "helpline", "ngo", "legal_aid"):
+        of_kind = [r for r in found if r["kind"] == kind]
+        out[kind] = (sorted(of_kind, key=lambda r: not near(r)))[:k]
     return out
 
 

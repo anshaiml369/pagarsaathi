@@ -4,6 +4,9 @@ Note: files in this repo name tags, not commit hashes. The `v2.1-submission` tag
 
 PagarSaathi versions, newest first. Tags are on `main`. Files in this repo name tags, not commit hashes; a hash inside a file trails the commit that writes it.
 
+- **Unreleased (main, after `v3.0`)**: the escalation ladder.
+  - **Added:** after a saved case, "What if the contractor refuses?" opens Stage Two (the labour office for the worker's district, India Labourline, one NGO, a complaint citing two retrieved sections, a 7-day calendar reminder). "Still not paid" opens Stage Three (a court-ready DRAFT and a 30-day reminder marked "assumed"). Each stage is the worker's choice; the stage and its history are stored and shown on `/compliance`.
+  - **Added:** `resources_corpus.json`, 15 labour offices, helplines and organisations, each with the page it was copied from, in the same index as the law.
 - **Unreleased (main, after `v3.0`)**: nine languages in the picker.
   - **Added:** Bengali, Kannada, Punjabi, Tamil and Telugu. Every fixed line (the questions, the read-back, the result, the page, the WhatsApp message, the complaint draft, the calendar lines) is in the language's own script, in `lang5/`. The rules read number words, yes and no, days, weeks, hours, advance and "got nothing" in each.
   - **How it was checked:** the ₹5,498 test case, typed in each script, on the built-in rules (`tests/test_lang5.py`). No live AI conversation has run in these five, and no native speaker has reviewed the lines. The PDFs have no font for these scripts yet: they say so in English instead of printing the text.

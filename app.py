@@ -30,6 +30,7 @@ import audit
 import case_pdf
 import compliance
 import lang5
+import ladder
 import conversation
 import lang5 as _lang5
 _lang5.install(conversation)
@@ -190,7 +191,15 @@ def _case_view(row):
     return {"case_hash": row.get("case_hash"), "case_hash_short": (row.get("case_hash") or "")[:12] or None,
             "hash_verified": bool(row.get("case_json") and audit.verify(row["case_json"], row["case_hash"])),
             "sent_at": row.get("sent_at"), "followup_log": row.get("followup_log", []),
-            "commitment_date": row.get("commitment_date"), "escalation_draft": row.get("escalation_draft")}
+            "commitment_date": row.get("commitment_date"), "escalation_draft": row.get("escalation_draft"),
+            "escalation_stage": int(row.get("escalation_stage") or 0), "escalation_log": _log(row)}
+
+
+def _log(row):
+    try:
+        return json.loads((row or {}).get("escalation_log") or "[]")
+    except ValueError:
+        return []
 
 
 def current_seal(session, source):
@@ -413,6 +422,7 @@ def respond(session, reply, scripted, heard=None, text_source="rules"):
         "extras": dict(session.get("extras") or {}),
         "context_notes": list(session.get("context_notes", [])),
         "calendar": calendar_link(session, reply),  # {"date", "url"} when a payment date or a reminder is known
+        "ladder": reply.get("ladder"),             # Part 4: the Stage Two / Three pack when the worker asked for it
         "citations": citations,                    # sections of law found for this message; "cited": the reply names it
         "policy_source": policy_source,
         "action": reply.get("action"),
@@ -642,7 +652,14 @@ def run_turn(data):
     hold_language(session, text)
     conversation.attach_citations(session, text)
 
-    has_case = bool(database.get_case(session["id"]) or (session.get("_draft") and conversation.wants_delete(text)) or
+    saved = database.get_case(session["id"])
+    if saved and session["state"] in ladder.STATES + (conversation.DONE, conversation.ASK_SEND, conversation.SHOW_PREVIEW):
+        want = ladder.trigger(text, int(saved.get("escalation_stage") or 0))
+        if want:                                # Part 4: "aagey", "next step", "ab bhi nahi hua": the worker's choice
+            return respond(session, ladder_reply(session, saved, want, text), scripted, heard=text, text_source="rules")
+    if session["state"] in ladder.STATES:      # anything else is answered as before the ladder was offered
+        session["state"] = session.get("_before_ladder") or conversation.DONE
+    has_case = bool(saved or (session.get("_draft") and conversation.wants_delete(text)) or
                     (session.get("followup_of") and database.get_case(session["followup_of"])))
     command = conversation.handle_command(session, text, has_case)
     if command:
@@ -912,6 +929,14 @@ def actions_route():
         database.record_actions(session["id"], done, out.get("message"), out.get("escalation_draft"))
     session["actions_done"] = done
     row = database.get_case(session["id"])
+    if row:                                     # Part 4: stage one is done; the ladder is offered below, never pushed
+        if int(row.get("escalation_stage") or 0) < 1:
+            database.set_stage(session["id"], 1, {"stage": 1, "at": _now(), "actions": done})
+        if session["state"] not in ladder.STATES:
+            session["_before_ladder"] = session["state"]
+        session["state"] = conversation.STAGE_ONE_OFFERED
+        out["ladder"] = {"stage": max(1, int(row.get("escalation_stage") or 0)), "words": ladder.words(lang)}
+        row = database.get_case(session["id"])
     out["closing"] = i18n.closing_line(done, asked, lang)       # BUG 2: in the session language, never Hinglish
     out["case_ref"] = session.get("reference_id") or (out["case_hash_used"] or "")[:12]
     session["case_hash_used"] = out["case_hash_used"]          # the unsaved case's ID for "Yes, sent"
@@ -921,6 +946,86 @@ def actions_route():
 
 def _owned_cases():
     return database.list_cases(g.owner)
+
+
+def _now():
+    from datetime import datetime, timezone
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def ladder_pack(session_id, row, stage, district, lang):
+    """Move a saved case to Stage Two or Three (never back), log it, and return the pack."""
+    district = district if district in ladder.DISTRICTS else None
+    pack = ladder.stage_two(row, lang, district) if stage == 2 else ladder.stage_three(row, lang, district)
+    event = {"stage": stage, "at": _now(), "district": district}
+    if stage == 2:
+        event.update(department=(pack["department"] or {}).get("name_en"), ngo=(pack["ngo"] or {}).get("name_en"))
+    else:
+        event.update(authority=pack["authority"])
+    database.set_stage(session_id, stage, event)
+    ref = row.get("reference_id")
+    pack.update(reference_id=ref, pdf=f"/ladder/{ref}/{stage}.pdf", txt=f"/ladder/{ref}/{stage}.txt", ics=f"/ladder/{ref}/{stage}.ics")
+    return pack
+
+
+def ladder_reply(session, row, stage, text=""):
+    lang = session.get("language", "hi")
+    district = ladder.district_of(session, text)
+    pack = ladder_pack(session["id"], row, stage, district, lang)
+    if session["state"] not in ladder.STATES:
+        session["_before_ladder"] = session["state"]
+    session["state"] = conversation.STAGE_TWO_OFFERED if stage == 2 else conversation.STAGE_THREE_OFFERED
+    say = ladder.word("s2_say" if stage == 2 else "s3_say", lang)
+    if stage == 2:
+        say += " " + ladder.word("send_line", lang) + " " + ladder.word("cal7", lang)
+    else:
+        say += " " + ladder.word("cal30", lang)
+    return conversation._reply(session, (say, say), line_lang=lang, action=f"ladder_stage_{stage}", ladder=pack)
+
+
+@app.route("/ladder", methods=["POST"])
+def ladder_route():
+    """{session_id, stage: 2 | 3, district?}: the worker tapped "Next step" or "Still not paid". Only for the browser that
+    saved the case; stage three only after stage two."""
+    data = _json()
+    session = get_session(data.get("session_id"))
+    row = database.get_case(str(data.get("session_id") or "")[:64])
+    lang = (session or {}).get("language") or (row or {}).get("language") or "hi"
+    if not row or row.get("owner") != g.owner:
+        return jsonify({"error": ladder.word("need_case", lang)}), 404
+    stage = int(data.get("stage") or 2)
+    have = int(row.get("escalation_stage") or 0)
+    if stage not in (2, 3) or (stage == 3 and have < 2):
+        return jsonify({"error": ladder.word("need_case", lang)}), 409
+    district = data.get("district") or (ladder.district_of(session) if session else None)
+    pack = ladder_pack(row["session_id"], row, stage, district, lang)
+    if session:
+        session["state"] = conversation.STAGE_TWO_OFFERED if stage == 2 else conversation.STAGE_THREE_OFFERED
+    return jsonify({"state": session["state"] if session else None, "ladder": pack,
+                    "escalation_stage": max(have, stage)})
+
+
+@app.route("/ladder/<reference_id>/<int:stage>.<kind>")
+def ladder_file(reference_id, stage, kind):
+    """Stage Two or Three: the complaint (txt / pdf) or the calendar (.ics). Only for the browser that saved the case."""
+    row = database.get_by_reference(reference_id[:20], g.owner)
+    if not row or stage not in (2, 3) or kind not in ("txt", "pdf", "ics") or int(row.get("escalation_stage") or 0) < stage:
+        return _not_found()
+    lang = row.get("language") or "hi"
+    if kind == "ics":
+        day, text = ladder.calendar_file(row, stage)
+        database.set_stage(row["session_id"], stage, {"stage": stage, "at": _now(), "calendar": day.isoformat()})
+        return _file(text, "text/calendar", f"pagarsaathi-{row['reference_id']}-stage{stage}.ics")
+    pack = ladder.stage_two(row, lang, _district(row)) if stage == 2 else ladder.stage_three(row, lang, _district(row))
+    if kind == "txt":
+        return _file(pack["complaint"], "text/plain", f"{row['reference_id']}-stage{stage}.txt")
+    title = "Complaint to the labour office" if stage == 2 else "Application for recovery of unpaid wages (DRAFT)"
+    return _file(case_pdf.ladder_document(title, pack["complaint"], f"{row['reference_id']}  ·  {(row.get('case_hash') or '')[:16]}"
+                                          + ("  ·  DRAFT" if stage == 3 else "")), "application/pdf", f"{row['reference_id']}-stage{stage}.pdf")
+
+
+def _district(row):
+    return next((e.get("district") for e in reversed(_log(row)) if e.get("district")), None)
 
 
 @app.route("/cases")
@@ -1016,7 +1121,7 @@ def compliance_page():
         rows.append({"ref": row["reference_id"], "sample": sample, "owed": drafts.format_inr(row["outstanding"]), "hash": v["hash"][:16],
                      "wage": f"{_PER[row['wage_unit']]} {drafts.format_inr(row['wage_amount'] or 0)}" if row.get("intent") != "advance_request" else "Advance request",
                      "citations": len(v["citations"]), "actions": ", ".join(case_pdf.ACTION_WORDS.get(a, a) for a in v["actions"]) or "None",
-                     "created": row["created_at"][:16].replace("T", " ")})
+                     "created": row["created_at"][:16].replace("T", " "), "stage": int(row.get("escalation_stage") or 0)})
     return render_template("compliance.html", signed_in=True, view=None, rows=rows, statement=compliance.STATEMENT)
 
 
@@ -1047,7 +1152,25 @@ def compliance_case(reference_id):
         return _not_found()
     v = case_pdf.view(row)
     return render_template("compliance.html", signed_in=True, view=v, statement=compliance.STATEMENT,
-                           actions=", ".join(case_pdf.ACTION_WORDS.get(a, a) for a in v["actions"]))
+                           actions=", ".join(case_pdf.ACTION_WORDS.get(a, a) for a in v["actions"]),
+                           stage=int(row.get("escalation_stage") or 0), history=ladder_history(row))
+
+
+def ladder_history(row):
+    """The escalation history a CA or union volunteer reads: one plain line per event, with its time (UTC)."""
+    out = []
+    for e in _log(row):
+        at = (e.get("at") or "")[:16].replace("T", " ") + " UTC"
+        if e.get("calendar"):
+            out.append((at, f"Stage {e['stage']}: calendar file downloaded (reminder for {e['calendar']})"))
+        elif e.get("stage") == 1:
+            out.append((at, "Stage 1: " + (", ".join(case_pdf.ACTION_WORDS.get(a, a) for a in e.get("actions") or []) or "actions")))
+        elif e.get("stage") == 2:
+            out.append((at, f"Stage 2 entered. District: {e.get('district') or 'not stated'}. Labour office offered: "
+                            f"{e.get('department') or 'none'}. NGO offered: {e.get('ngo') or 'none'}."))
+        elif e.get("stage") == 3:
+            out.append((at, f"Stage 3 reached: court-ready DRAFT made. Authority: {e.get('authority')}"))
+    return out
 
 
 @app.route("/compliance/case/<reference_id>/audit.pdf")

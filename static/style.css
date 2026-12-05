@@ -397,3 +397,16 @@ body:not(.choosing) #chooser { display: none; }
   border: var(--line); border-radius: 12px; }
 .sent-bar > span { flex: 1 1 100%; font-weight: 600; }
 .sent-bar .btn { flex: 1 1 auto; }
+
+/* Part 4: the escalation ladder. Long names and links wrap: no sideways scrolling on a 360 px phone */
+.ladder { margin-top: 18px; display: grid; gap: 10px; }
+.ladder-q { font-weight: 700; margin: 0; }
+.ladder-card { border: 1.5px solid var(--line, #d8d2c4); border-radius: 14px; padding: 12px; display: grid; gap: 6px; overflow-wrap: anywhere; }
+.ladder-card p { margin: 0; }
+.ladder-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0; }
+.ladder-call { min-height: 48px; display: inline-flex; align-items: center; }
+.ladder-link { overflow-wrap: anywhere; }
+.ladder-wrap { overflow-wrap: anywhere; }
+.ladder-draft { font-weight: 700; border-left: 4px solid #b3261e; padding-left: 8px; margin: 0; }
+#ladder-pack { display: grid; gap: 10px; }
+#ladder-pack .btn { max-width: 100%; white-space: normal; }

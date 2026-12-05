@@ -31,12 +31,12 @@
   {% elif not view %}
   <p class="meta">{{ statement }}</p>
   <div class="scroll"><table class="cases" id="case-list">
-    <thead><tr><th>Case</th><th>Worker</th><th>Wage</th><th>Outstanding</th><th>Hash</th><th>Citations</th><th>Actions</th><th>Created</th></tr></thead>
+    <thead><tr><th>Case</th><th>Worker</th><th>Wage</th><th>Outstanding</th><th>Hash</th><th>Citations</th><th>Actions</th><th>Stage</th><th>Created</th></tr></thead>
     <tbody>
     {% for c in rows %}
       <tr><td><a href="/compliance/case/{{ c.ref }}">{{ c.ref }}</a>{% if c.sample %} <span class="tag">Sample</span>{% endif %}</td>
         <td>Name not collected</td><td class="num">{{ c.wage }}</td><td class="num">{{ c.owed }}</td><td class="mono">{{ c.hash }}</td>
-        <td class="num">{{ c.citations }}</td><td>{{ c.actions }}</td><td class="num">{{ c.created }}</td></tr>
+        <td class="num">{{ c.citations }}</td><td>{{ c.actions }}</td><td class="num">{{ c.stage }}</td><td class="num">{{ c.created }}</td></tr>
     {% endfor %}
     </tbody></table></div>
   <form method="post" action="/compliance/logout"><button class="plain">Sign out</button></form>
@@ -54,6 +54,8 @@
   <section class="case-row"><h2>Case hash (SHA-256)</h2><p class="mono" id="full-hash">{{ view.hash }}</p>
     <p class="meta">{{ "The stored record matches this hash." if view.verified else "WARNING: the stored record does not match this hash." }}</p></section>
   <section class="case-row"><h2>Actions</h2><p>{{ actions or "None recorded" }}</p></section>
+  <section class="case-row" id="escalation"><h2>Escalation (stage {{ stage }})</h2>
+    {% for at, what in history %}<p><span class="meta">{{ at }}</span> {{ what }}</p>{% else %}<p>Not escalated.</p>{% endfor %}</section>
   <section class="case-row transcript"><h2>Transcript</h2>
     {% for t in view.transcript %}{% if t.agent %}<p><b>PagarSaathi:</b> {{ t.agent }}</p>{% endif %}{% if t.worker %}<p><b>Worker:</b> {{ t.worker }}</p>{% endif %}{% endfor %}</section>
   {% endif %}

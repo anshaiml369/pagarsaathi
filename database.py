@@ -52,6 +52,8 @@ EXTRA_COLUMNS = {
     "agreed_days": "INTEGER", "days_worked": "INTEGER",
     # "mujhe yaad dilana" or a promised date: the day in the calendar file
     "reminder_date": "TEXT",
+    "escalation_stage": "INTEGER DEFAULT 0",          # Part 4: 0 none, 1 the three actions, 2 labour office, 3 court draft
+    "escalation_log": "TEXT",                         # JSON list: [{stage, at, ngo, department, calendar}]
 }
 # An unfinished conversation: only the numbers heard so far, never sealed, kept DRAFT_DAYS days.
 DRAFTS_SCHEMA = """
@@ -161,6 +163,22 @@ def set_dates(session_id, reminder_date=None, commitment_date=None):
     with connect() as conn:
         conn.execute("UPDATE wage_cases SET reminder_date = COALESCE(?, reminder_date), commitment_date = COALESCE(?, commitment_date) "
                      "WHERE session_id = ?", (reminder_date, commitment_date, session_id))
+
+
+def set_stage(session_id, stage, event=None):
+    """The ladder stage of a saved case (never lowered), with one entry in its history."""
+    import json
+    with connect() as conn:
+        row = conn.execute("SELECT escalation_stage, escalation_log FROM wage_cases WHERE session_id = ?", (session_id,)).fetchone()
+        if not row:
+            return None
+        log = json.loads(row["escalation_log"] or "[]")
+        if event:
+            log.append(event)
+        new = max(int(row["escalation_stage"] or 0), int(stage))
+        conn.execute("UPDATE wage_cases SET escalation_stage = ?, escalation_log = ? WHERE session_id = ?",
+                     (new, json.dumps(log, ensure_ascii=False), session_id))
+        return new
 
 
 def save_draft(session_id, owner, language, facts):
