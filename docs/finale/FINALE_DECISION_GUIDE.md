@@ -31,9 +31,9 @@ Read this once. Then answer from the rules, not from memory. Every claim points 
 
 ### Q4. Have you tested with real users?
 
-- **Framing that wins:** "Tested heavily on cases, not yet on workers." 871 automated tests pass. The 100-case and 1,000-case rules sets pass in full. A live AI run on 100 cases scored 69/100, and the failures are published (`DOCS/ROUND3_RESULTS.md`).
-- **Name the limit first:** FIELD TEST NOT YET RECORDED. `DOCS/FIELD_TEST_LOG.md` has an empty table: no worker row is filled.
-- **Push-back:** *"So it's untested where it matters."* → "Yes, and that's the next step. The field log and the script to turn real sentences into test cases are ready (`scripts/add_field_phrasings.py`). The first new-wording test scored 19 of 38, which is why we don't call 100/100 real-world accuracy." (`SCALING.md` §3.)
+- **Framing that wins:** "Tested heavily on cases, and with ten workers on 5 December at Dadar, Kalyan and Karjat." 871 automated tests pass. The 100-case and 1,000-case rules sets pass in full. A live AI run on 100 cases scored 69/100, and the failures are published (`DOCS/ROUND3_RESULTS.md`).
+- **Name the limit first:** "Ten workers is a field check, not a study." Their results are still being written up: `docs/FIELD_TEST_LOG.md` has the ten rows, all still TO BE FILLED. Quote a result only once its row is filled.
+- **Push-back:** *"Ten workers proves nothing."* → "Agreed, it's a first check. Each worker's exact words go into the held-out test set with `scripts/add_field_phrasings.py`, and the score is reported whether it goes up or down. The first new-wording test scored 19 of 38, which is why we don't call 100/100 real-world accuracy." (`SCALING.md` §3.)
 
 ### Q5. What happens at lakhs of users?
 
@@ -64,10 +64,10 @@ Pick by the room: one line in a hallway, 20 seconds for a busy judge, 90 seconds
 - **3 minutes:** The 90-second version, plus the projection table in `SCALING.md` §6 and its assumptions (50% rules share, 10% cache), each marked **[ASSUMED]**.
 
 ### Q4. Real users
-- **One line:** "Not yet; that's the next step, and the tooling is ready."
-- **20 seconds:** "871 tests and a published 100-case live run, 69/100. No worker has used it yet; the field log is ready."
+- **One line:** "Ten workers on 5 December, three sites; the write-up is under way."
+- **20 seconds:** "871 tests, a published 100-case live run at 69/100, and ten workers at Dadar, Kalyan and Karjat on 5 December. We're writing up their results now."
 - **90 seconds:** The 20-second version, plus 19 of 38 on new wording (`SCALING.md` §3), and what we fixed after the 100-case run (`DOCS/ROUND3_RESULTS.md`).
-- **3 minutes:** The 90-second version, plus the plan: 10 workers with consent, their exact words added to the test set, and the score reported whether it goes up or down.
+- **3 minutes:** The 90-second version, plus what happens to the field test: each worker's exact words go into the test set, and the score is reported whether it goes up or down. Then a longer pilot with an NGO.
 
 ### Q5. Scale
 - **One line:** "Rules first, AI second; the sum never depends on the AI."
@@ -98,7 +98,7 @@ If anything stalls, open `/?mode=scripted` and say: "This is the same app on the
 
 1. **Repealed acts.** Say it when the citation chip opens: "Three of the four wage laws in our corpus — the 1936, 1948 and 1970 acts — were repealed on 21 November 2025, so we cite only the Code on Wages that replaced them." (`RAG.md`)
 2. **Section 59.** Say it when someone asks "why would the contractor pay?": "Under Section 59 of the Code on Wages, once a claim is filed, the employer has to prove he paid." (`DOCS/JUDGE_QA.md` Q12)
-3. **Field test.** FIELD TEST NOT YET RECORDED. `DOCS/FIELD_TEST_LOG.md` has no filled rows. Until it does, say: "We haven't tested with workers yet; that's the next step." Do not say a number.
+3. **Field test.** Say it when asked about real users: "On 5 December we tested with ten workers at Dadar, Kalyan and Karjat." Add the results (X of 10 correct, the phrasings that failed, the fix for each) only from filled rows in `docs/FIELD_TEST_LOG.md`. Today all ten are still TO BE FILLED, so say no number yet.
 
 ## 6. What not to say
 
@@ -108,7 +108,7 @@ If anything stalls, open `/?mode=scripted` and say: "This is the same app on the
 | Q1 flow | "We use the Wispr Flow API." | No API is used; Flow types into the page on the device (`README.md`). |
 | Q2 difference | Anything about HakDaar's features. | No public source found **[UNVERIFIED]**. |
 | Q3 pays | "NGOs are paying" or "we have customers." | Nobody pays (`DOCS/JUDGE_QA.md` Q2). |
-| Q4 users | Any worker count. | FIELD TEST NOT YET RECORDED. |
+| Q4 users | Any result figure ("8 of 10 got it right") before the row is filled. | `docs/FIELD_TEST_LOG.md`: all ten rows TO BE FILLED. |
 | Q4 users | "We trained it on worker data." | No model is trained; the corpus is evaluation data. |
 | Q5 scale | "It handles 22 languages." | Nine are in the picker; 22 is planned via Bhashini, **[NOT BUILT]** (`README.md`). |
 | any | "Court-ready means you can file it as is." | It is a DRAFT; a union organiser or legal-aid volunteer must review it (`ladder.py` `DRAFT_HEADER`). |

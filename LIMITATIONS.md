@@ -24,7 +24,7 @@ PagarSaathi works out a number and helps the worker act on it. This page lists w
 ## Measured, but small
 
 - The before/after numbers in [EVALUATION.md](EVALUATION.md) come from **32 scripted cases written by us**. That is a small set, and the scripted worker does not adapt. The first held-out v3 run was 97.7% slot accuracy and 90.6% maths correctness; later runs, after one round of fixes, were higher.
-- **Not yet tested with real workers.** Real dictation will bring phrasings we have not seen.
+- **Field test results not yet written up.** Ten workers were tested on 5 December 2026 at Dadar, Kalyan and Karjat, on video with consent. Their rows in [docs/FIELD_TEST_LOG.md](docs/FIELD_TEST_LOG.md) are still to be filled from the recordings, so no result from them is claimed yet. Real dictation will bring phrasings we have not seen.
 
 ## Languages
 

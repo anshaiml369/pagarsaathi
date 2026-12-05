@@ -46,7 +46,7 @@ See [LIMITATIONS.md](../LIMITATIONS.md).
 - 171 unit tests.
 - A 115-case scripted corpus in 8 classes (115/115 passing) and a 20-case held-out set. The first, untuned held-out run scored 95% **[SOURCED: EVALUATION.md]**.
 - Live runs on the deployed app: 5 of 5 context lines were acknowledged and reached ₹700, and the combined context-and-numbers line reached ₹700 **[SOURCED: EVALUATION.md, "Live context + derivation, run 2"]**.
-- What we have not done: testing with real workers. That is the pilot.
+- Field test: ten workers at Dadar, Kalyan and Karjat on 5 December 2026, recorded with consent. The results are still being written up in `docs/FIELD_TEST_LOG.md`; until they are, we quote no number from them. A longer pilot with an NGO is the next step.
 
 **10. What happens in month two?**
 - **For the worker:** after a message is sent, the next visit opens with a follow-up ("Pichhle case ke baare mein: manager ne kya kaha?"), by default after 24 hours. A promise like "kal dega" becomes a dated reminder. If nothing happens, the worker can escalate to a complaint draft or a share page for a union volunteer.
