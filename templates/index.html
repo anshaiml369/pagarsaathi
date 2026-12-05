@@ -63,6 +63,23 @@
     </button>
   </section>
 
+  <!-- The Wispr Flow board: the first input on the main page. Wispr Flow runs on the device (Mac: double-tap Fn; iPhone:
+       the Wispr Flow keyboard) and types here; Continue sends the text. The microphone button below is the fallback. -->
+  <form id="answer-form" class="answer-form hidden" autocomplete="off">
+    <label for="answer" class="answer-label">
+      <span class="board-title"><span class="wbadge" aria-hidden="true">W</span> <span id="board-label" data-i18n="board_label">Speak here — Wispr Flow</span></span>
+      <span class="text-title" data-i18n="answer_label">Aapka jawab</span>
+      <small data-i18n="answer_src">Wispr Flow / typed</small>
+    </label>
+    <p id="board-sub" class="board-sub" data-i18n="board_sub">Mac: double-tap Fn · iPhone: Wispr Flow keyboard mic. Your speech becomes text here.</p>
+    <p id="answer-caption" class="answer-caption" data-i18n-html="caption"><b>Bolein:</b> Mac par <b>Fn do baar</b> dabayein · iPhone par <b>keyboard ka mic</b>. Aapki awaaz text ban jaati hai.</p>
+    <textarea id="answer" rows="3" placeholder="Jaise: chhe din" data-i18n-ph="placeholder" aria-describedby="answer-caption"></textarea>
+    <p id="assist" class="assist hidden" data-i18n="assist">Madad chahiye? Kisi saathi se poochh kar sirf number boliye.</p>
+    <p id="error" class="err hidden" role="alert"></p>
+    <p id="status" class="status" role="status"></p>
+    <button id="continue" type="submit" class="btn btn-primary" data-i18n="continue">Continue</button>
+  </form>
+
   <!-- Bolo. On the main page it is the microphone: tap, speak, tap again (or stop for 2 seconds).
        With ?mode=text and ?mode=scripted there is no microphone: it only focuses the answer box. -->
   <div class="bolo-wrap">
@@ -73,27 +90,12 @@
     </button>
     <p id="bolo-caption" class="bolo-caption">Shuru karein</p>
     <p id="mic-help" class="mic-help hidden" role="alert"><span id="mic-help-text"></span> <a id="type-link" href="/?mode=text" data-i18n="type_link">Likh kar jawab dein</a></p>
-    <!-- Wispr Flow still works on the main page: it dictates into this field, which is never shown -->
-    <button id="flow-open" type="button" class="flow-open"><span class="wbadge" aria-hidden="true">W</span> <span data-i18n="flow_or">Ya Wispr Flow se bolein</span></button>
-    <textarea id="flow-in" class="flow-in" rows="1" tabindex="-1" aria-label="Wispr Flow" autocomplete="off"></textarea>
     <p id="wispr-hint" class="hint">
       <span class="wbadge" aria-hidden="true">W</span>
       <span data-i18n-html="hint">Jawab <b>Wispr Flow</b> se boliye: Mac par Fn do baar dabaiye · iPhone par Wispr Flow keyboard</span>
     </p>
   </div>
 
-  <form id="answer-form" class="answer-form hidden" autocomplete="off">
-    <label for="answer" class="answer-label">
-      <span data-i18n="answer_label">Aapka jawab</span>
-      <small data-i18n="answer_src">Wispr Flow / typed</small>
-    </label>
-    <p id="answer-caption" class="answer-caption" data-i18n-html="caption"><b>Bolein:</b> Mac par <b>Fn do baar</b> dabayein · iPhone par <b>keyboard ka mic</b>. Aapki awaaz text ban jaati hai.</p>
-    <textarea id="answer" rows="3" placeholder="Jaise: chhe din" data-i18n-ph="placeholder" aria-describedby="answer-caption"></textarea>
-    <p id="assist" class="assist hidden" data-i18n="assist">Madad chahiye? Kisi saathi se poochh kar sirf number boliye.</p>
-    <p id="error" class="err hidden" role="alert"></p>
-    <p id="status" class="status" role="status"></p>
-    <button id="continue" type="submit" class="btn btn-primary" data-i18n="continue">Continue</button>
-  </form>
 
   <div class="facts" aria-label="Ab tak ke number">
     <div class="fact" data-field="days"><span data-i18n="f_days">Din</span><b>—</b></div>
@@ -122,6 +124,7 @@
   </section>
 
   <!-- the calculation: every number comes from the server (wage_math.py) -->
+  <p id="source-summary" class="source-summary hidden" role="status"></p>
   <section id="result" class="card hidden" aria-labelledby="hisaab-title">
     <h2 id="hisaab-title" class="card-title" data-i18n="hisaab">Hisaab</h2>
     <div class="card-head">
@@ -241,7 +244,7 @@
 
 <!-- Motion (motion.dev), vanilla build. If it fails to load, the page works without animation. -->
 <script src="https://cdn.jsdelivr.net/npm/motion@11.18.2/dist/motion.min.js"></script>
-<script>window.UI_MORE = {{ ui_more|tojson }};</script>
+<script>window.UI_MORE = {{ ui_more|tojson }}; window.FLOW_UI = {{ flow_ui|tojson }};</script>
 <script src="{{ url_for('static', filename='app.js') }}"></script>
 </body>
 </html>

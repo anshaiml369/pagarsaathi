@@ -162,6 +162,8 @@
   UI['en-mix'] = UI.en;
   // Bengali, Kannada, Punjabi, Tamil, Telugu: every label, from lang5/ on the server (no native review yet)
   Object.entries(window.UI_MORE || {}).forEach(([code, words]) => { UI[code] = { ...(UI[code] || {}), ...words }; });
+  // the Wispr Flow board, the microphone fallback and the input-source badges, in every language (flow_words.py)
+  Object.entries(window.FLOW_UI || {}).forEach(([code, words]) => { const k = code === 'en-mix' ? 'en' : code; UI[k] = Object.assign(UI[k] || {}, words); });
   const BETA = new Set(['bho', ...['bn', 'ta', 'te'].filter((c) => !(window.UI_MORE || {})[c])]);
   const BETA_NOTE = 'Beta: the agent replies in your language, but the read-back and the result are in Hindi.';
   const VOICE_BCP = { hi: 'hi-IN', 'en-mix': 'en-IN', mr: 'mr-IN', gu: 'gu-IN', bn: 'bn-IN', ta: 'ta-IN', te: 'te-IN', kn: 'kn-IN', pa: 'pa-IN' };
@@ -197,7 +199,8 @@
     const note = $('beta-note');
     note.textContent = BETA.has(lang) ? (UI[lang].beta || BETA_NOTE) : '';
     show(note, BETA.has(lang));
-    el.caption.textContent = voiceMode ? t(recorder ? 'ptt_rec' : 'ptt_tap') : started ? t('bolo') : t('start');
+    el.caption.textContent = voiceMode ? t(recorder ? 'ptt_rec' : 'ptt_alt_caption') : started ? t('bolo') : t('start');
+    if (voiceMode) document.querySelector('#bolo .bolo-word').textContent = t('ptt_alt');   // the fallback, under the board
   }
 
   // ---------- motion (motion.dev, vanilla). One guard for reduced motion: opacity only. ----------
@@ -374,6 +377,7 @@
   const TEXT_LABEL = { agent: 'Text: Agent', llm: 'Text: LLM', rules: 'Text: Rules' };
   const VOICE_LABEL = { recorded: 'Voice: Recorded', sarvam: 'Voice: Sarvam', browser: 'Voice: Browser', none: 'Voice: off' };
   const INPUT_LABEL = { typed: 'Wispr Flow / typed', voice: 'Spoken · Sarvam Saaras', scripted: 'Scripted demo' };
+  const sourceLabel = (s) => (s === 'wispr_flow' ? t('via_flow') : s === 'microphone' ? t('via_mic') : INPUT_LABEL[s] || 'Typed');
 
   // "manager kal dega": one tap puts the promised date in the phone's own calendar (an .ics file from the server)
   function showCalendar(cal) {
@@ -635,7 +639,8 @@
     if (data.error) { showError(data.error, { inLog: true }); return false; }
     clearError();
     sessionId = data.session_id;
-    if (saidText !== undefined) badge(bubble(saidText, 'worker', factTag(data.parsed)), INPUT_LABEL[data.input_source] || 'Typed');
+    if (saidText !== undefined) badge(bubble(saidText, 'worker', factTag(data.parsed)), sourceLabel(data.input_source));
+    showSourceSummary(data);
     if (data.state === 'ASK_DAYS' && saidText !== undefined && last && last.state === 'CONFIRM') clearFacts();
     setWageUnit(data.wage_plan);
     if (data.facts) showFacts(data.facts); else showFact(data.parsed);
@@ -679,7 +684,7 @@
     if (finished || preview) { show(el.form, false); setBolo('disabled'); } else setBolo('idle');
     if (finished) show(el.again, true);
     if (data.edit_open) openEdit(data.facts);
-    else if (!finished && !preview && voiceMode) { if (desktop) flowIn.focus({ preventScroll: true }); }
+    else if (!finished && !preview && voiceMode) el.answer.focus({ preventScroll: true });   // the Wispr Flow board takes the Fn dictation
     else if (!finished && !preview && !scripted) el.answer.focus({ preventScroll: true });   // Wispr Flow types into the focused field
 
     const spoken = speak(data).then((voice) => {
@@ -709,7 +714,7 @@
   }
 
   let queued = false;
-  async function submit(text) {
+  async function submit(text, source) {
     if (!text) { showError(t('err_empty')); el.answer.focus(); return; }
     if (busy) { queued = true; setStatus(t('thinking')); return; }   // sent when the current reply arrives
     busy = true;
@@ -720,14 +725,14 @@
     setStatus(t('thinking'));
     const pending = thinking(text);
     try {
-      const data = await post({ text });
+      const data = await post({ text, ...(source ? { input_source: source } : {}) });
       pending.remove();
       // Clear only what was sent: anything dictated meanwhile stays in the box.
       if (!data.error && el.answer.value.trim() === text) el.answer.value = '';
       busy = false;
       el.cont.disabled = false;
       const handled = handle(data, data.error ? undefined : text);
-      if (queued) { queued = false; const next = el.answer.value.trim(); if (next) await submit(next); }
+      if (queued) { queued = false; const next = el.answer.value.trim(); if (next) await submit(next, 'wispr_flow'); }
       await handled;
     } catch {
       pending.remove();
@@ -741,7 +746,6 @@
 
   // ---------- push to talk: tap, speak, tap again or stay quiet for 2 seconds ----------
   const desktop = window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches;   // no on-screen keyboard
-  const flowIn = $('flow-in');
   const QUIET_MS = 2000;       // silence after speech that ends the answer
   const NO_SPEECH_MS = 10000;  // nothing said at all: stop, send nothing, and say the question again
   const IDLE_MS = 10000;       // no tap this long after the question ends: say it once more
@@ -760,7 +764,7 @@
     clearTimeout(idleTimer);
     if (!voiceMode || !last || last.done || last.case_data) return;
     idleTimer = setTimeout(() => {
-      if (last === turn && !recorder && !busy && !opening && !flowIn.value && !document.hidden) speak(last, { force: true });
+      if (last === turn && !recorder && !busy && !opening && !el.answer.value && !document.hidden) speak(last, { force: true });
     }, IDLE_MS);
   }
 
@@ -840,6 +844,7 @@
     body.append('session_id', sessionId || '');
     body.append('language', lang);
     body.append('seconds', seconds.toFixed(1));
+    body.append('input_source', 'microphone');
     let data;
     try {
       data = await (await fetch('/voice', { method: 'POST', body })).json();
@@ -851,20 +856,6 @@
     if (data.error) { showError(data.voice_error ? t('err_heard') : data.error); return; }
     await handle(data, data.transcript || '…');
   }
-
-  // Wispr Flow types into the focused field, all at once: send it when it stops arriving.
-  let flowTimer = null;
-  const sendFlow = () => {
-    clearTimeout(flowTimer);
-    const text = flowIn.value.trim();
-    flowIn.value = '';
-    if (text && started && !recorder) submit(text);
-  };
-  flowIn.addEventListener('input', () => { stopSpeaking(); clearTimeout(flowTimer); flowTimer = setTimeout(sendFlow, 1200); });
-  flowIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); sendFlow(); } });
-  flowIn.addEventListener('focus', () => $('flow-open').classList.add('ready'));
-  flowIn.addEventListener('blur', () => $('flow-open').classList.remove('ready'));
-  $('flow-open').addEventListener('click', () => flowIn.focus({ preventScroll: true }));
 
   // ---------- scripted demo: fills the box as Wispr Flow would, presses Continue ----------
   async function runScript() {
@@ -923,9 +914,9 @@
     el.form.scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', block: 'nearest' });
   });
 
-  el.form.addEventListener('submit', (e) => { e.preventDefault(); submit(el.answer.value.trim()); });
+  el.form.addEventListener('submit', (e) => { e.preventDefault(); submit(el.answer.value.trim(), scripted ? undefined : 'wispr_flow'); });
   el.answer.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(el.answer.value.trim()); }
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(el.answer.value.trim(), scripted ? undefined : 'wispr_flow'); }
   });
   el.answer.addEventListener('input', () => { if (el.answer.value) { stopSpeaking(); listening(); } });
   el.replay.addEventListener('click', () => last && speak(last, { force: true }));
@@ -1171,6 +1162,15 @@
     show(el.again, true);
     show($('followup-demo'), !!(d.reference_id || d.case_hash_short));   // a saved case: the loop can be shown
   });
+
+  // "This case was recorded via Wispr Flow." above the result card, from the server's count of each path
+  function showSourceSummary(data) {
+    const n = data.input_sources || {}, box = $('source-summary');
+    if (!data.case_data || !(n.wispr_flow || n.microphone)) { show(box, false); return; }
+    const how = n.wispr_flow && n.microphone ? t('both') : n.wispr_flow ? t('via_flow') : t('via_mic');
+    box.textContent = t('summary').replace('{x}', how);
+    show(box, true);
+  }
 
   // ---------- Part 4: the escalation ladder (ladder.py). Text from the server goes in as text, never as HTML ----------
   function node(tag, cls, text) {

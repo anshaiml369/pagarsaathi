@@ -140,16 +140,16 @@ h1#agent-text.xlong { font-size: 22px; line-height: 1.1; letter-spacing: -0.02em
   border-radius: 6px; background: var(--ink); color: var(--canvas); font-size: 13px; font-weight: 800;
 }
 /* push to talk (body.voice): 180px tall, the full width of a phone; red ring while recording; no text field */
-body.voice .bolo { width: 100%; height: 180px; border-radius: 40px; }
+body.voice .bolo { width: 100%; height: 64px; border-radius: 18px; }      /* the fallback, under the Wispr Flow board */
 body.voice .bolo-caption { margin-top: 8px; }
 body:not(.voice) .glyph-mic, body.voice .glyph-chat { display: none; }
 .bolo[data-state='recording'] { animation: none; background: #fde8e8; }
 .bolo[data-state='recording']::after { opacity: 1; border-color: #c81e1e; animation: ring 1s ease-in-out infinite; }
 @keyframes ring { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.04); opacity: 0.45; } }
 body.voice .bolo[data-state='processing']::after { animation: ring 1.2s ease-in-out infinite; border-color: var(--teal); }
-body.voice #wispr-hint, body.voice .answer-label, body.voice #answer-caption, body.voice #answer, body.voice #continue,
+body.voice #wispr-hint, body.voice #answer-caption, body.voice .text-title, body.voice .answer-label small,
 body.voice #act-text, body.voice #edit-open, body.voice #edit-panel { display: none !important; }
-body:not(.voice) .flow-open, body:not(.voice) .flow-in, body:not(.voice) .act-preview { display: none; }
+body:not(.voice) .act-preview, body:not(.voice) .board-title, body:not(.voice) .board-sub { display: none; }
 .flow-open { display: inline-flex; align-items: center; gap: 8px; min-height: var(--tap); padding: 0 14px; background: none;
   border: 2px solid transparent; border-radius: var(--r-chip); font-size: 14px; color: var(--muted); cursor: pointer; }
 .flow-open.ready { border-color: var(--teal); color: var(--teal); }
@@ -158,7 +158,7 @@ body:not(.voice) .flow-open, body:not(.voice) .flow-in, body:not(.voice) .act-pr
 .mic-help { font-size: 16px; font-weight: 600; text-align: center; color: var(--ember-ink); }
 .mic-help a { display: inline-flex; align-items: center; min-height: var(--tap); }
 .chooser-more { margin-top: 16px; font-size: 16px; color: var(--muted); }
-@media (min-width: 768px) { body.voice .bolo { width: 180px; border-radius: 50%; } }
+@media (min-width: 768px) { body.voice .bolo { width: 100%; } }
 @keyframes pulse-idle { 0%, 60%, 100% { transform: scale(1); } 30% { transform: scale(1.03); } }
 @keyframes pulse-listen { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -410,3 +410,15 @@ body:not(.choosing) #chooser { display: none; }
 .ladder-draft { font-weight: 700; border-left: 4px solid #b3261e; padding-left: 8px; margin: 0; }
 #ladder-pack { display: grid; gap: 10px; }
 #ladder-pack .btn { max-width: 100%; white-space: normal; }
+
+/* the Wispr Flow board: the first input on the main page */
+body.voice .answer-form { margin-bottom: 14px; }
+body.voice #answer { min-height: 120px; width: 100%; font-size: 20px; }
+.board-title { display: inline-flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 700; }
+.board-sub { margin: 4px 0 8px; font-size: 14px; color: var(--muted, #5b5b5b); }
+body.voice .bolo svg.glyph { width: 26px; height: 26px; margin: 0 8px 0 0; }
+body.voice .bolo { display: flex; align-items: center; justify-content: center; }
+body.voice .bolo-word { position: static; font-size: 17px; }
+body.voice .bolo-caption { font-size: 14px; font-weight: 500; }
+.source-summary { margin: 8px 0; font-weight: 600; }
+.src-badge { font-size: 12px; border: 1px solid var(--line, #d8d2c4); border-radius: 999px; padding: 1px 8px; margin-left: 6px; }

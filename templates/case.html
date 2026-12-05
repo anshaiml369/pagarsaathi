@@ -39,7 +39,7 @@
     <h2>{{ w.talk }}</h2>
     {% for t in transcript %}
       {% if t.agent %}<p><b>PagarSaathi:</b> {{ t.agent }}</p>{% endif %}
-      {% if t.worker %}<p><b>{{ w.you }}:</b> {{ t.worker }}</p>{% endif %}
+      {% if t.worker %}<p><b>{{ w.you }}:</b> {{ t.worker }}{% if t.input_source %} <span class="src-badge" data-source="{{ t.input_source }}">{{ src_label(t.input_source, lang) }}</span>{% endif %}</p>{% endif %}
     {% endfor %}
   </section>
 </main>

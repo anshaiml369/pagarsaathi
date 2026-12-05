@@ -57,7 +57,7 @@
   <section class="case-row" id="escalation"><h2>Escalation (stage {{ stage }})</h2>
     {% for at, what in history %}<p><span class="meta">{{ at }}</span> {{ what }}</p>{% else %}<p>Not escalated.</p>{% endfor %}</section>
   <section class="case-row transcript"><h2>Transcript</h2>
-    {% for t in view.transcript %}{% if t.agent %}<p><b>PagarSaathi:</b> {{ t.agent }}</p>{% endif %}{% if t.worker %}<p><b>Worker:</b> {{ t.worker }}</p>{% endif %}{% endfor %}</section>
+    {% for t in view.transcript %}{% if t.agent %}<p><b>PagarSaathi:</b> {{ t.agent }}</p>{% endif %}{% if t.worker %}<p><b>Worker:</b> {{ t.worker }}{% if t.input_source %} <span class="meta" data-source="{{ t.input_source }}">({{ src_label(t.input_source, "en-mix") }})</span>{% endif %}</p>{% endif %}{% endfor %}</section>
   {% endif %}
 </main>
 </body>

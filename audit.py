@@ -31,8 +31,11 @@ def case_record(session, policy_source):
         "transcript": [{**{k: t.get(k) for k in ("at", "state", "agent", "worker")},
                         **({"edit": t["edit"]} if t.get("edit") else {}),
                         # a spoken answer: the fingerprint of its recording (the recording itself is not kept)
-                        **({"audio_sha256": t["audio_sha256"]} if t.get("audio_sha256") else {})}
+                        **({"audio_sha256": t["audio_sha256"]} if t.get("audio_sha256") else {}),
+                        # how the words reached the app: Wispr Flow on the device, or the microphone button (Sarvam)
+                        **({"input_source": t["input_source"]} if t.get("input_source") else {})}
                        for t in session["turns"]],
+        **({"input_sources": input_counts(session)} if any(t.get("input_source") for t in session["turns"]) else {}),
         "context_notes": list(session.get("context_notes", [])),
         "language": session.get("language", "hi"),
         "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -44,6 +47,12 @@ def case_record(session, policy_source):
         **({"request": {k: case.get(k) for k in ("intent", "requested_amount", "emergency_reason", "manager_name")}}
            if case.get("intent") == "advance_request" else {}),
     }
+
+
+def input_counts(session):
+    """{"wispr_flow": N, "microphone": M} over the worker's turns."""
+    turns = session.get("turns") or []
+    return {k: sum(t.get("input_source") == k for t in turns) for k in ("wispr_flow", "microphone")}
 
 
 def seal(session, policy_source):

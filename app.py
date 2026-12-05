@@ -31,6 +31,7 @@ import case_pdf
 import compliance
 import lang5
 import ladder
+import flow_words
 import conversation
 import lang5 as _lang5
 _lang5.install(conversation)
@@ -328,6 +329,11 @@ def respond(session, reply, scripted, heard=None, text_source="rules"):
     spoke = getattr(g, "voice_in", None)           # {"sha256", "bytes"} when this turn came in as audio
     if spoke and session["turns"] and session["turns"][-1].get("worker") == heard:
         session["turns"][-1]["audio_sha256"] = spoke["sha256"]      # before the seal, so the sealed record has it
+    source = getattr(g, "input_source", None) or ("microphone" if spoke else None)
+    if source and heard and session["turns"] and session["turns"][-1].get("worker") == heard:
+        session["turns"][-1]["input_source"] = source              # Wispr Flow board or microphone; sealed with the case
+        global LAST_INPUT_SOURCE
+        LAST_INPUT_SOURCE = source
     if spoke and reply.get("edit_open"):           # "no" at the read-back: nothing to type into, so ask by voice
         reply["edit_open"] = False
         shown, spoken = VOICE_FIX.get(session.get("language", "hi"), VOICE_FIX["hi"])
@@ -404,7 +410,9 @@ def respond(session, reply, scripted, heard=None, text_source="rules"):
         "language": session.get("language", "hi"),
         "language_beta": session.get("language", "hi") in language.BETA,
         "text_source": text_source,
-        "input_source": None if heard is None else ("scripted" if scripted else "voice" if spoke else "typed"),
+        "input_source": None if heard is None else (getattr(g, "input_source", None) or
+                                                    ("scripted" if scripted else "voice" if spoke else "typed")),
+        "input_sources": audit.input_counts(session),   # this conversation so far: {"wispr_flow": N, "microphone": M}
         "state": reply["state"],
         "done": reply["done"],
         "case_data": reply["case"],
@@ -498,7 +506,8 @@ def index():
         + [(code, label) for code, label in OFFERED if code not in dict(CHOOSER)]
     return render_template("index.html", languages=OFFERED, version=VERSION, whats_new=WHATS_NEW, chooser=chooser,
                            count_line=count_line(len(chooser)),
-                           ui_more={c: lang5.T[c]["ui"] for c in lang5.CODES if c in OFFERED_CODES})
+                           ui_more={c: lang5.T[c]["ui"] for c in lang5.CODES if c in OFFERED_CODES},
+                           flow_ui=flow_words.all_words())
 
 
 @app.route("/voice-check/<code>")
@@ -549,6 +558,7 @@ def health():
                     **providers.summary(has_key=voice),
                     "mode": "live" if (llm or voice) else "keyless",
                     "languages": [code for code, _ in OFFERED],
+                    "last_input_source": LAST_INPUT_SOURCE,     # the latest worker turn: wispr_flow or microphone
                     "missing": [k for k, ok in (("OPENAI_API_KEY or OPENROUTER_API_KEY", llm),
                                                 ("SARVAM_API_KEY", voice)) if not ok]})
 
@@ -563,6 +573,8 @@ def turn():
     return run_turn(data)
 
 
+INPUT_SOURCES = ("wispr_flow", "microphone")   # the Wispr Flow board on the page, or the microphone button
+LAST_INPUT_SOURCE = None                        # the latest turn's path, for /health
 TOO_MANY = "Bahut zyada koshish ho gayi. Thodi der baad phir try kijiye."
 # why a spoken answer could not be read, in the session language: "off" sends the page to its typing link
 VOICE_ERRORS = {
@@ -606,6 +618,8 @@ def voice_turn():
         opened = run_turn({"language": lang, "mode": request.form.get("mode", "")}).get_json()
         session = get_session(opened["session_id"])
     g.voice_in = {"sha256": hashlib.sha256(audio).hexdigest(), "bytes": len(audio)}
+    if request.form.get("input_source") in INPUT_SOURCES:
+        g.input_source = request.form["input_source"]
     cost.add_stt(session, request.form.get("seconds"))
     session.setdefault("audio_log", []).append({"at": database.now_iso(), **g.voice_in, "transcript": transcript})
     # mode=scripted: real speech-to-text, then the built-in rules and no new voice clip (a check that costs almost nothing)
@@ -623,6 +637,8 @@ def voice_turn():
 
 def run_turn(data):
     """One turn from text, whoever made the text: Wispr Flow, typing, or /voice."""
+    if data.get("input_source") in INPUT_SOURCES and not getattr(g, "input_source", None):
+        g.input_source = data["input_source"]
     scripted = data.get("mode", "") == "scripted"
     session = get_session(data.get("session_id"))
     if session is None:
@@ -1102,6 +1118,7 @@ def reminder_ics(session_id):
 
 # ---------- the CA / union view (compliance.py) ----------
 
+app.jinja_env.globals["src_label"] = flow_words.label       # "via Wispr Flow" / "via microphone" on the case pages
 app.jinja_env.filters["inr"] = lambda n: drafts.format_inr(n or 0)
 _PER = {"day": "Daily", "week": "Weekly", "month": "Monthly"}
 

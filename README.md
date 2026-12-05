@@ -5,7 +5,7 @@ Note: files in this repo name tags, not commit hashes. The `v2.1-submission` tag
 **Bolo, hisaab pao.** PagarSaathi works out how much a daily-wage worker is still owed, and helps them ask for it.
 
 - **Who it is for:** daily-wage workers (construction, loading, domestic and farm work) whose rate was agreed by word of mouth and never written down.
-- **Voice:** the worker taps one button and speaks (or dictates with Wispr Flow) in one of nine languages; the agent answers by voice in the same language.
+- **Voice:** the worker (or a helper) dictates with Wispr Flow into the board on the page, or taps the phone-mic button and speaks, in one of nine languages; the agent answers by voice in the same language.
 - **The rule:** the LLM only tags what the worker said; Python does every sum, so the amount owed is never a guess.
 - **Then:** the case is sealed with a sha256 hash, and the worker picks any of three actions: a WhatsApp payment request, a complaint draft for the labour office, or saving the case.
 
@@ -15,7 +15,7 @@ What PagarSaathi does not claim is in [`LIMITATIONS.md`](LIMITATIONS.md).
 >
 > **Open http://localhost:5050** after `docker compose up`. The port is 5050 (declared in docker-compose.yml), not 3000. It is not 5000 because macOS AirPlay Receiver already listens on port 5000.
 >
-> **Speaking needs no keyboard.** The main page has one large button: tap, speak, stop. The recording goes to Sarvam Saaras v4 speech-to-text (`POST /voice`, needs `SARVAM_API_KEY`) and the agent answers aloud. **Wispr Flow works there too:** it dictates into a field that is never shown (Mac: double-tap Fn; iPhone: tap "Ya Wispr Flow se bolein", then the Wispr keyboard). Typing is only at `/?mode=text`, which the page links to when the microphone is blocked or the server has no speech-to-text key. Without `SARVAM_API_KEY` the agent speaks with recorded clips or the browser's voice.
+> **Wispr Flow first.** The main page opens on the board "Speak here — Wispr Flow": Wispr Flow on the device (Mac: double-tap Fn; iPhone: the Wispr Flow keyboard) types the worker's words into it, and Continue sends them. Below it, the phone-mic button is the fallback for a phone without Wispr Flow: tap, speak, stop; the recording goes to Sarvam Saaras v4 speech-to-text (`POST /voice`, needs `SARVAM_API_KEY`). Either way the app receives text, and each turn records which path it came by.
 >
 > <!-- lang-line -->Languages: Hindi, Marathi, Gujarati, English, Bengali, Kannada, Punjabi, Tamil and Telugu. Not offered: Malayalam and Odia — no voice on the TTS model we use (Sarvam Bulbul `v4-flash`). The worker picks the language on the first screen; it is held for the whole session and changes only when the worker asks for another one.<!-- /lang-line -->
 >
@@ -62,18 +62,20 @@ Worker taps and speaks (or uses Wispr Flow) → text → agent asks: days? rate?
 
 ## How the worker's voice gets in
 
-**The main way: one button.** Tap and speak; 2 seconds of silence, or a second tap, ends the answer. The audio is turned into text by the language's provider in [`providers.py`](providers.py) (Sarvam Saaras v4 today). The recording is not kept; its sha256 is stored with the turn and sealed in the case record. A recording with no speech in it is never sent.
+Wispr Flow is the primary demo input path. The product receives text from Wispr Flow on the device — the Mac double-tap Fn, or the iPhone Wispr Flow keyboard. The microphone button is the fallback for a worker whose phone does not have Wispr Flow. Every turn records which path was used, and the case view shows it. This build was made by dictating every prompt through Wispr Flow.
 
-**The other way: Wispr Flow.** It is OS-level dictation, for workers or volunteers who have it:
+**The fallback: the phone-mic button.** Tap and speak; 2 seconds of silence, or a second tap, ends the answer. The audio is turned into text by the language's provider in [`providers.py`](providers.py) (Sarvam Saaras v4 today). The recording is not kept; its sha256 is stored with the turn and sealed in the case record. A recording with no speech in it is never sent.
+
+**The main way: Wispr Flow.** It is OS-level dictation on the device; it types into the board on the page:
 - **Mac:** double-tap Fn.
 - **iPhone:** the Wispr Flow keyboard.
 
-The words land in a field on the page and are sent when they stop arriving. This path gives the app text, so it needs no Wispr Flow API key and no speech-to-text service.
+The words land in the board and Continue sends them. This path gives the app text, so it needs no Wispr Flow API key and no speech-to-text service.
 
 Setup steps are in [`docs/WISPR_FLOW_SETUP.md`](docs/WISPR_FLOW_SETUP.md).
 
 **How voice works.**
-- **Voice in** is the big "Bolo" button (Sarvam Saaras v4), or Wispr Flow dictation on the device.
+- **Voice in** is Wispr Flow dictation on the device into the board, or the phone-mic button (Sarvam Saaras v4) as the fallback.
 - **Voice out** is Sarvam, which speaks the agent's lines.
 - **With no speech-to-text key, or a blocked microphone,** the page says so in the worker's language and links to `/?mode=text`. The button never pretends to listen.
 - **Without `SARVAM_API_KEY`,** only voice out changes: recorded clips play, then the browser's own voice.
