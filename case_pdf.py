@@ -1,8 +1,11 @@
 """One saved case as a PDF: the audit copy (/compliance), the portfolio a union volunteer takes to the labour office,
 and the complaint draft. Built from the stored row only; nothing is recomputed. reportlab, with Mukta and Noto Sans (static/fonts,
-SIL Open Font License) and HarfBuzz shaping, so Hindi, Marathi and Gujarati letters join correctly."""
+SIL Open Font License) and HarfBuzz shaping, so Hindi, Marathi and Gujarati letters join correctly. Bengali, Gurmukhi,
+Tamil, Telugu and Kannada are set in Noto Sans for their script (Google Fonts, same licence), word by word (_runs)."""
 import io
+import re
 import os
+import unicodedata
 from xml.sax.saxutils import escape
 
 import audit
@@ -11,22 +14,29 @@ import drafts
 FONTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", "fonts")
 # One font per paragraph, never two in a word: reportlab shapes a word with a single font, so "हफ़्ते:" with the colon from
 # another font came out as broken signs. Mukta and Mukta Vaani hold the Indian letters and the Latin ones.
-_SCRIPT_FONTS = (("MuktaVaani", "\u0A80", "\u0AFF"), ("Mukta", "\u0900", "\u097F"))
+_SCRIPT_FONTS = (("MuktaVaani", "\u0A80", "\u0AFF"), ("Mukta", "\u0900", "\u097F"), ("NotoSansBengali", "\u0980", "\u09FF"),
+                 ("NotoSansGurmukhi", "\u0A00", "\u0A7F"), ("NotoSansTamil", "\u0B80", "\u0BFF"), ("NotoSansTelugu", "\u0C00", "\u0C7F"),
+                 ("NotoSansKannada", "\u0C80", "\u0CFF"))
+# Noto Sans Bengali, Gurmukhi, Tamil, Telugu and Kannada hold only their own script (no Latin letters; Bengali no digits):
+# a line in one of them is set in runs, the script's letters in its font and the rest ("PagarSaathi", "₹5,498") in Noto Sans.
+_RUN_FONTS = ("NotoSansBengali", "NotoSansGurmukhi", "NotoSansTamil", "NotoSansTelugu", "NotoSansKannada")
 _SWAP = {"−": "-", "→": "->", "✓": "", "…": "...", "ﬀ": "ff", "\u00a0": " "}       # for a sign a font does not have
 _ready = {}
-_NO_FONT = (("Bengali", "\u0980", "\u09FF"), ("Punjabi", "\u0A00", "\u0A7F"), ("Tamil", "\u0B80", "\u0BFF"),
-            ("Telugu", "\u0C00", "\u0C7F"), ("Kannada", "\u0C80", "\u0CFF"))
+_NO_FONT = ()                         # every script the app speaks now has a font in static/fonts
 
 
 def _fonts():
     if not _ready:
         from reportlab.pdfbase import pdfmetrics
         from reportlab.pdfbase.ttfonts import TTFont
-        for family in ("NotoSans", "Mukta", "MuktaVaani"):
+        for family in ("NotoSans", "Mukta", "MuktaVaani") + _RUN_FONTS:
             for weight in ("Regular", "Bold"):
                 name = family + ("" if weight == "Regular" else "-Bold")
                 pdfmetrics.registerFont(TTFont(name, os.path.join(FONTS, f"{family}-{weight}.ttf"), shapable=True))
-        _ready["fonts"] = {n: set(pdfmetrics.getFont(n).face.charToGlyph) for n in ("NotoSans", "Mukta", "MuktaVaani")}
+        for weight in ("Regular", "Bold"):           # Latin inside a shaped line of another script: not shaped again
+            pdfmetrics.registerFont(TTFont("NotoSansPlain" + ("" if weight == "Regular" else "-Bold"),
+                                           os.path.join(FONTS, f"NotoSans-{weight}.ttf"), shapable=False))
+        _ready["fonts"] = {n: set(pdfmetrics.getFont(n).face.charToGlyph) for n in ("NotoSans", "Mukta", "MuktaVaani") + _RUN_FONTS}
     return _ready["fonts"]
 
 
@@ -39,6 +49,8 @@ def markup(text, bold=False):
     """The text as one run in its font. A letter the font does not have is never drawn as a box: it is swapped or "?"."""
     font = font_for(text)
     has = _fonts()[font]
+    if font in _RUN_FONTS:
+        return _runs(str(text), font, bold)
     letters = [ch for ch in str(text) if ch.isalpha()]
     missing = [ch for ch in letters if ord(ch) not in has]
     if letters and len(missing) * 2 > len(letters):
@@ -47,6 +59,43 @@ def markup(text, bold=False):
         text = f"({name} text: this PDF has no {name} font yet; the case page and the .txt file show it.)"
     out = "".join(ch if ord(ch) in has or ch == "\n" else _SWAP.get(ch, "" if ch in "\u200b\u200c\u200d\ufeff" else "?") for ch in str(text))
     return f'<font name="{font}{"-Bold" if bold else ""}">{escape(out)}</font>'.replace("\n", "<br/>")
+
+
+def _runs(text, font, bold):
+    """A line of Bengali, Gurmukhi, Tamil, Telugu or Kannada with some Latin or digits in it. reportlab shapes each word
+    with one font, so every word gets one font that holds all of it: the script font, or Noto Sans for "PagarSaathi" and
+    "₹5,000". A word no single font holds ("নমস্কার," — the Bengali font has no comma) is split, with a thin space at
+    the join, so no word is ever shaped with two fonts."""
+    fonts = _fonts()
+    suffix = "-Bold" if bold else ""
+    has = lambda f, ch: ord(ch) in fonts["NotoSans" if f == "NotoSansPlain" else f]          # noqa: E731
+    order = (font, "NotoSansPlain", "Mukta")
+    pieces = []                                   # (font, text) for each word or space
+
+    def add(f, t):
+        if pieces and pieces[-1][0] == f:
+            pieces[-1] = (f, pieces[-1][1] + t)
+        else:
+            pieces.append((f, t))
+    for token in re.findall(r"\s+|\S+", text.replace("\u200b", "").replace("\u200c", "").replace("\u200d", "").replace("\ufeff", "")):
+        if token.isspace():
+            add(pieces[-1][0] if pieces else font, token)
+            continue
+        token = "".join(ch if any(has(f, ch) for f in order) else _SWAP.get(ch, "?") for ch in token)
+        whole = next((f for f in order if all(has(f, ch) for ch in token)), None)
+        if whole:
+            add(whole, token)
+            continue
+        parts = []                                # the word cut where its letters change font
+        for ch in token:
+            f = next(f for f in order if has(f, ch) or f == "NotoSansPlain")
+            if parts and parts[-1][0] == f:
+                parts[-1][1] += ch
+            else:
+                parts.append([f, ch])
+        for i, (f, t) in enumerate(parts):
+            add(f, ("\u2009" if i else "") + t)
+    return "".join(f'<font name="{f}{suffix}">{escape(t)}</font>' for f, t in pieces).replace("\n", "<br/>")
 
 
 def view(row):

@@ -135,10 +135,16 @@ def test_a_promise_gives_a_calendar_date(cl, code):
     assert r.get("calendar") and has_script(r["agent_text"], code)
 
 
-def test_the_pdf_says_what_it_cannot_show(cl):
+@pytest.mark.parametrize("code,font", [("bn", "NotoSansBengali"), ("pa", "NotoSansGurmukhi"), ("ta", "NotoSansTamil"),
+                                       ("te", "NotoSansTelugu"), ("kn", "NotoSansKannada")])
+def test_the_pdf_has_a_font_for_each_script(code, font):
     import case_pdf
-    assert "Tamil" in case_pdf.markup("வணக்கம், நான் வேலை செய்தேன்")
-    assert "?" not in case_pdf.markup("வணக்கம்")
+    line = lang5.T[code]["lines"]["GREETING"] + " ₹5,498"
+    html = case_pdf.markup(line)
+    import html as H
+    shown = H.unescape(re.sub(r"<[^>]+>", "", html)).replace("\u2009", "")      # a thin space where a word changes font
+    assert f'name="{font}"' in html and 'name="NotoSansPlain"' in html and shown == line.replace("\u200c", "").replace("\u200d", "")
+    assert "PagarSaathi" in html and "5,498" in html
 
 
 def test_the_picker_offers_nine_with_native_names(cl):
