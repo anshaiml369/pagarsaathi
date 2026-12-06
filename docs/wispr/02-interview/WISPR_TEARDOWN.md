@@ -1,6 +1,6 @@
 # Wispr Flow in India: a diagnosis
 
-A problem to bring to the interview, not a pitch. Source: the founder's teardown "Wispr Flow in India — Problems, Limits and Fixes" (1 December 2026, `DOCS/`, not in git) and the public sources it cites. Statuses are copied from that teardown unchanged.
+A problem to bring to the interview, not a pitch. Source: the founder's teardown "Wispr Flow in India — Problems, Limits and Fixes" (1 December 2026, `docs/wispr/04-reference/` on the founder's machine, not in git) and the public sources it cites. Statuses are copied from that teardown unchanged.
 
 **Sources**
 - [TC] TechCrunch, "Voice AI in India is hard — Wispr Flow is betting on it anyway", 9 May 2026: https://techcrunch.com/2026/05/09/voice-ai-in-india-is-hard-wispr-flow-is-betting-on-it-anyway/

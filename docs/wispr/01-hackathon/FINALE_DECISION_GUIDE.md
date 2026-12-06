@@ -6,7 +6,7 @@ Read this once. Then answer from the rules, not from memory. Every claim points 
 
 > "A worker who kept no record says what he remembers, in his own language; PagarSaathi works out exactly what he is owed and helps him ask for it."
 
-(23 words. Source: `README.md`, first lines; the "no record" angle is the difference named in `GO_NO_GO_REPORT.md` §2.)
+(23 words. Source: `README.md`, first lines; the "no record" angle is the difference named in `docs/wispr/04-reference/GO_NO_GO_REPORT.md` §2, local only.)
 
 ## 2. The five questions
 
@@ -55,7 +55,7 @@ Pick by the room: one line in a hallway, 20 seconds for a busy judge, 90 seconds
 - **One line:** "We start after the pay was cut, from memory, not from a diary."
 - **20 seconds:** "Most of these apps need a record from day one. Ours rebuilds the sum from what the worker remembers, says its assumptions aloud, and only Python calculates."
 - **90 seconds:** The 20-second version, plus the three things we can show: the derived-days read-back, citations limited to sections we retrieved (repealed acts are never cited as today's law, `RAG.md`), and the three-stage ladder with sourced contacts (`resources_corpus.json`).
-- **3 minutes:** The 90-second version, plus the honest part: about 90 similar public repos exist (`GO_NO_GO_REPORT.md` §2) and we haven't run them. Offer the one-sentence test from Q2's push-back.
+- **3 minutes:** The 90-second version, plus the honest part: about 90 similar public repos exist (`docs/wispr/04-reference/GO_NO_GO_REPORT.md` §2, local only) and we haven't run them. Offer the one-sentence test from Q2's push-back.
 
 ### Q3. Who pays
 - **One line:** "Never the worker; we'd test NGOs paying per case."
