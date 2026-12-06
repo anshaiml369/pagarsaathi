@@ -21,8 +21,9 @@ import threading
 BASE = os.path.dirname(os.path.abspath(__file__))
 CORPUS = os.path.join(BASE, "legal_corpus.json")
 RESOURCES = os.path.join(BASE, "resources_corpus.json")      # labour offices, helplines, NGOs (Part 4), same index
+LEGAL_QA = os.path.join(BASE, "legal_corpus_qa.json")         # hand-curated worker questions, each answered by one section
 INDEX = os.getenv("RAG_INDEX_PATH") or os.path.join(BASE, "rag_index.pkl")
-BUILD = "2"                  # raise it when the way text is indexed changes
+BUILD = "3"                  # raise it when the way text is indexed changes
 MIN_SCORE = 0.08             # below this nothing in the corpus is about the question
 COW = "Code on Wages 2019"
 _lock, _cache = threading.Lock(), {}
@@ -56,7 +57,7 @@ def signals(text):
 # ---------- the index ----------
 
 def _load_corpus():
-    """The law sections, then the resources; every entry tagged "law" or "resource"."""
+    """The law sections, the resources, then the curated questions; every entry tagged "law", "resource" or "legal_qa"."""
     with open(CORPUS, "rb") as f:
         raw = f.read()
     law = [{**s, "category": "law"} for s in json.loads(raw)]
@@ -67,7 +68,15 @@ def _load_corpus():
         raw += more
         res = [{**r, "kind": r["category"], "category": "resource", "act": None, "section": None}
                for r in json.loads(more)["entries"]]
-    return law + res, hashlib.sha256(raw).hexdigest()
+    qa = []
+    if os.path.exists(LEGAL_QA):
+        with open(LEGAL_QA, "rb") as f:
+            more = f.read()
+        raw += more
+        # indexed on the worker's words (question + keywords); the answer restates the cited section
+        qa = [{**q, "category": "legal_qa", "status": "in_force", "text": f"{q['keywords']} {q['answer']}"}
+              for q in json.loads(more)["entries"]]
+    return law + res + qa, hashlib.sha256(raw).hexdigest()
 
 
 def index():
@@ -89,8 +98,8 @@ def index():
         except (OSError, EOFError, KeyError, pickle.UnpicklingError, AttributeError, ImportError, TypeError, ValueError):
             pass                                        # no file, or one another version wrote: build it
         vec = TfidfVectorizer(stop_words="english", ngram_range=(1, 2), sublinear_tf=True)
-        matrix = vec.fit_transform([f"{s['title']}. " * 3 + s["text"] + " " + " ".join(s.get("district") or [])
-                                    for s in sections])     # the heading counts most
+        matrix = vec.fit_transform([f"{s.get('question') or s['title']}. " * 3 + s["text"] + " " + " ".join(s.get("district") or [])
+                                    for s in sections])     # the heading (or the curated question) counts most
         _cache.update(key=key, sections=sections, vectorizer=vec, matrix=matrix)
         try:
             tmp = f"{INDEX}.{os.getpid()}.part"
@@ -123,7 +132,10 @@ _WHERE = re.compile(r"\b(?:kahan|kahaan|kidhar|kisse|kis se|where|who can help|h
 def retrieve(query, k=3, include_repealed=False, kinds=("law",)):
     """The k entries closest to the query, best first. By default only law sections ({act, section, title, text,
     source_url, status, score, category: "law"}); kinds=("law", "resource") also returns labour offices, helplines and
-    NGOs from resources_corpus.json (category "resource", kind department / helpline / ngo / legal_aid)."""
+    NGOs from resources_corpus.json (category "resource", kind department / helpline / ngo / legal_aid);
+    kinds=("legal_qa",) returns the curated question-and-answer entries. A single kind may be given as a string."""
+    if isinstance(kinds, str):
+        kinds = (kinds,)
     ix = index()
     words = " ".join([query or "", *(w for name, _, w in _SIGNALS if name in signals(query))])
     if "resource" in kinds and (_WHERE.search(query or "") or "complaint" in signals(query)):
@@ -239,7 +251,9 @@ _STATUTE = re.compile(r"(?i:\bcode on (?:wages|social security)\b(?:,?\s*\d{4})?
                       r"\b(?:[A-Z][\w&()-]*\s+(?:(?:of|on|and|the|for)\s+)?){1,8}(?:Act|Code|Rules)\b(?:,?\s*(?:of\s+)?\d{4})?|"
                       r"[ऀ-ॿ઀-૿]+\s+(?:(?:अधिनियम|संहिता|સંહિતા|અધિનિયમ)(?:\s*,?\s*(?:\d{4}|[०-९૦-૯]{4}))?|(?:क़ानून|कानून|कायदा|કાયદો)\s*,?\s*(?:\d{4}|[०-९૦-૯]{4}))|"
                       r"(?i:\b(?:wages?|labou?r|abolition\)|factories|bonus|gratuity)\s+act\b)")
-_NAMES = {COW: ("code on wages", "मज़दूरी संहिता", "मजदूरी संहिता", "वेतन संहिता", "વેતન સંહિતા")}
+_NAMES = {COW: ("code on wages", "मज़दूरी संहिता", "मजदूरी संहिता", "वेतन संहिता", "વેતન સંહિતા"),
+          "Occupational Safety, Health and Working Conditions Code 2020": (
+              "osh code", "occupational safety", "सुरक्षा संहिता", "સુરક્ષા સંહિતા")}
 
 
 def _act_of(mention):

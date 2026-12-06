@@ -32,7 +32,7 @@
   <p class="meta">{{ w.unfinished_note }}</p>
   {% for d in unfinished %}
   <article class="case-row draft-case"><p class="meta">{{ d.updated_at[:10] }} · {{ d.updated_at[11:16] }}</p>
-    <dl class="nums">{% for k in ("days", "rate", "advance", "payments") %}{% if d.facts[k] is defined and d.facts[k] is not none %}<dt>{{ w["paid" if k == "payments" else k] }}</dt><dd>{{ d.facts[k] if k == "days" else "₹{:,}".format(d.facts[k]) }}</dd>{% endif %}{% endfor %}</dl></article>
+    <dl class="nums">{% for k in ("days", "rate", "advance", "payments") %}{% if d.facts[k] is defined and d.facts[k] is not none %}<dt>{{ w["paid" if k == "payments" else k] }}</dt><dd>{{ d.facts[k] if k == "days" else "₹{:,}".format(d.facts[k]) }}</dd>{% endif %}{% endfor %}</dl>{% if d.facts.note %}<p>{{ d.facts.note }}</p>{% endif %}</article>
   {% endfor %}
   {% endif %}
 </main>

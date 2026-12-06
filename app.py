@@ -280,7 +280,8 @@ def keep_draft(session):
             database.delete_draft(session["id"])
             session["_draft"] = None
         return
-    known = {**session["facts"], **{k: v for k, v in (session.get("extras") or {}).items() if v}}
+    known = {**session["facts"], **{k: v for k, v in (session.get("extras") or {}).items() if v},
+             **({"note": session["note"]} if session.get("note") else {})}
     if known and known != session.get("_draft"):
         database.save_draft(session["id"], session.get("owner"), session.get("language", "hi"), known)
         session["_draft"] = known
@@ -543,6 +544,7 @@ def voice_check(code):
 
 @app.route("/health")
 def health():
+    import router
     llm, voice = agent_llm.enabled(), bool(env_key("SARVAM_API_KEY"))
     return jsonify({"status": "ok",
                     "key_set": llm or voice,
@@ -559,6 +561,8 @@ def health():
                     "mode": "live" if (llm or voice) else "keyless",
                     "languages": [code for code, _ in OFFERED],
                     "last_input_source": LAST_INPUT_SOURCE,     # the latest worker turn: wispr_flow or microphone
+                    # router.py: law questions and off-topic first lines answered from fixed text, no LLM
+                    "router": "on", "legal_qa_entries": router.entries(), "offtopic_rules": len(router.RULES),
                     "missing": [k for k, ok in (("OPENAI_API_KEY or OPENROUTER_API_KEY", llm),
                                                 ("SARVAM_API_KEY", voice)) if not ok]})
 
@@ -689,6 +693,8 @@ def run_turn(data):
         python_only = True     # someone is hurt or in danger: 112 / 108 first, never the agent
     if worker_help.fixed_answer(text):
         python_only = True     # Fixes 4/5: "who built you", "minimum wage": one checked answer, never improvised
+    if session.get("pending_return") or conversation.routed(session, text) in ("legal", "offtopic"):
+        python_only = True     # router.py: a law question or an off-topic first line, answered from fixed text
     import emergency
     if session.get("intent") == emergency.INTENT or (not session["facts"] and emergency.detect(text)):
         python_only = True     # an emergency advance: amount and reason only, answered by Python

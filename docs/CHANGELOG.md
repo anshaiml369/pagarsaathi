@@ -4,6 +4,9 @@ Note: files in this repo name tags, not commit hashes. The `v2.1-submission` tag
 
 PagarSaathi versions, newest first. Tags are on `main`. Files in this repo name tags, not commit hashes; a hash inside a file trails the commit that writes it.
 
+- **Unreleased (main, after `v3.0`)**: the first line is routed.
+  - **Added:** `router.py` sends a first line to the wage flow (the default), a labour-law answer or an off-topic reply. A law question ("can I lose my job on medical leave?") gets one of 25 hand-curated answers from `legal_corpus_qa.json` with its section, then "Shall we talk about the money?". "2+2", "who built you" and the weather get a fixed line. No LLM on either path ([LEGAL_QA.md](../LEGAL_QA.md)).
+  - **How it was checked:** 30 router cases, the legal and off-topic handler tests, the 100-case set (100/100) and the 1,000-case corpus (1,000/1,000) on the rules path.
 - **Unreleased (main, after `v3.0`)**: the escalation ladder.
   - **Added:** after a saved case, "What if the contractor refuses?" opens Stage Two (the labour office for the worker's district, India Labourline, one NGO, a complaint citing two retrieved sections, a 7-day calendar reminder). "Still not paid" opens Stage Three (a court-ready DRAFT and a 30-day reminder marked "assumed"). Each stage is the worker's choice; the stage and its history are stored and shown on `/compliance`.
   - **Added:** `resources_corpus.json`, 15 labour offices, helplines and organisations, each with the page it was copied from, in the same index as the law.

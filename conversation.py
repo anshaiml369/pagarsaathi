@@ -2451,6 +2451,81 @@ def general_step(session, text):
     return _post(session, text, _reply(session, worker_help.answer(lang, key), action="general_query"), state)
 
 
+def routed(session, text):
+    """The router's label for this turn, or None when it does not apply: only on the opening turn, before any wage slot
+    is filled, outside an emergency request (router.py). Later side lines keep general_step's one-line answer."""
+    import router
+    if session["facts"] or session.get("emergency") or session["state"] != START \
+            or session.get("intent") not in (None, "wage_dispute"):
+        return None
+    return router.classify(text)
+
+
+SAVE_WORDS = re.compile(r"\b(?:save|sev|rakh(?:o|iye|na)?|note)\b|सेव|रख|नोट|सेव्ह|સેવ", re.I)
+NOTE_OFFER = {"hi": ("Chahein to is baat ko note ki tarah save kar sakte hain: 'save' boliye.",
+                     "चाहें तो इस बात को नोट की तरह सेव कर सकते हैं: 'सेव' बोलिए।"),
+              "en-mix": "If you like, I can save this as a note: say 'save'.",
+              "mr": "हवं असल्यास हे नोट म्हणून सेव्ह करू शकतो: 'सेव्ह' म्हणा.", "gu": "ઇચ્છો તો આ વાત નોંધ તરીકે સેવ કરી શકું: 'સેવ' બોલો.",
+              "bn": "চাইলে এটা নোট হিসেবে সেভ করতে পারি: 'save' বলুন।", "kn": "ಬೇಕಾದರೆ ಇದನ್ನು ನೋಟ್ ಆಗಿ ಸೇವ್ ಮಾಡಬಹುದು: 'save' ಎನ್ನಿ.",
+              "pa": "ਚਾਹੋ ਤਾਂ ਇਹ ਗੱਲ ਨੋਟ ਵਜੋਂ ਸੇਵ ਕਰ ਸਕਦੇ ਹਾਂ: 'save' ਕਹੋ।", "ta": "வேண்டுமானால் இதைக் குறிப்பாக சேமிக்கலாம்: 'save' சொல்லுங்கள்.",
+              "te": "కావాలంటే దీన్ని నోట్‌గా సేవ్ చేయగలను: 'save' అనండి."}
+NOTE_SAVED = {"hi": ("Note save ho gaya. Yeh ek hafte tak 'Mere case' mein dikhega.", "नोट सेव हो गया। यह एक हफ़्ते तक 'मेरे केस' में दिखेगा।"),
+              "en-mix": "Saved as a note. It stays under 'My cases' for a week.",
+              "mr": "नोट सेव्ह झाली. ती एक आठवडा 'माझे केस' मध्ये दिसेल.", "gu": "નોંધ સેવ થઈ. તે એક અઠવાડિયા સુધી 'મારા કેસ'માં દેખાશે.",
+              "bn": "নোট সেভ হয়েছে। এক সপ্তাহ 'আমার কেস'-এ থাকবে।", "kn": "ನೋಟ್ ಸೇವ್ ಆಯಿತು. ಒಂದು ವಾರ 'ನನ್ನ ಕೇಸ್'ನಲ್ಲಿ ಇರುತ್ತದೆ.",
+              "pa": "ਨੋਟ ਸੇਵ ਹੋ ਗਿਆ। ਇਹ ਇੱਕ ਹਫ਼ਤਾ 'ਮੇਰੇ ਕੇਸ' ਵਿੱਚ ਰਹੇਗਾ।", "ta": "குறிப்பு சேமிக்கப்பட்டது. ஒரு வாரம் 'என் கேஸ்கள்' பகுதியில் இருக்கும்.",
+              "te": "నోట్ సేవ్ అయింది. ఒక వారం 'నా కేసులు'లో ఉంటుంది."}
+
+
+def _fixed(table, lang):
+    v = table.get(lang) or table["en-mix"]
+    return v if isinstance(v, tuple) else (v, v)
+
+
+def route_step(session, text):
+    """A first line that is not about unpaid wages: a labour-law question gets the curated answer with its section, an
+    off-topic line gets the sum, who we are, or a polite no; both end with "shall we talk about the money?". The reply
+    to that ("haan" -> the first wage question; "nahi" -> thanks and the offer to save a note) is handled here too.
+    Returns a reply, or None for the wage flow. Never calls the LLM."""
+    import router
+    lang, state, raw = session.get("language", "hi"), session["state"], (text or "").strip()
+    pending = session.pop("pending_return", None)
+    if pending and not session["facts"] and state == START:
+        if pending == "note" and SAVE_WORDS.search(raw):
+            session["note"] = session.get("routed_question") or ""
+            record_turn(session, raw, state, action="note_saved")
+            return _post(session, raw, _reply(session, _fixed(NOTE_SAVED, lang), action="note_saved", line_lang=lang), state)
+        yes = parse_yes_no(raw) if not observe.extract(raw) else None
+        if yes is True:
+            _advance_to(session, ASK_DAYS)
+            record_turn(session, raw, state, action="route_return")
+            q = localise(session, STATES[ASK_DAYS]["question_hi"])[0]
+            return _post(session, raw, _reply(session, q, action="route_return"), state)
+        if yes is False and pending != "note":
+            session["pending_return"] = "note"
+            record_turn(session, raw, state, action="route_decline")
+            line = router.line("no_thanks", lang)
+            offer = _fixed(NOTE_OFFER, lang)
+            return _post(session, raw, _reply(session, (f"{line[0]} {offer[0]}", f"{line[1]} {offer[1]}"),
+                                              action="route_decline", line_lang=lang), state)
+    label = routed(session, raw)
+    if label not in ("legal", "offtopic"):
+        return None
+    if label == "legal":
+        line, hits = router.legal(raw, lang)
+        session["citations"] = list({(h["act"], h["section"]): h for h in reversed(hits)}.values())[::-1]   # one per section
+        session["routed_question"] = raw + (f" ({hits[0]['citation']})" if hits else "")
+        action = "legal_qa"
+    else:
+        line, kind = router.offtopic(raw, lang)
+        session["citations"] = []
+        session["routed_question"] = raw
+        action = f"offtopic_{kind}"
+    session["pending_return"] = "money"
+    record_turn(session, raw, state, action=action)
+    return _post(session, raw, _reply(session, line, action=action, routed=label, line_lang=lang), state)
+
+
 def danger_step(session, text):
     """Someone is hurt or in danger now (danger.py): stop the wage flow, name 112 / 108, offer to save the case.
     No number is calculated. The state stays where it was, so the case can be finished later."""
@@ -2518,6 +2593,9 @@ def step(session, text, extract):
     dg = danger_step(session, text)              # safety first, before any number is read
     if dg is not None:
         return dg
+    rt = route_step(session, text)               # a law question or an off-topic first line (router.py)
+    if rt is not None:
+        return rt
     em = emergency_step(session, text)
     if em is not None:
         return em
