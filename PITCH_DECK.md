@@ -63,7 +63,7 @@
 - **Rules fallback:** if the LLM fails or is slow, the built-in rules finish the same conversation. That is the guarantee.
 - **Monthly and weekly pay, exactly:** a full month is the monthly pay; part of a month is monthly ÷ agreed days × days worked, with the 26-day assumption said aloud when the worker does not give one.
 - **Tamper-evident record:** each case is sealed as canonical JSON with a **SHA-256 hash**. Any later edit stops the hash matching. It shows a record was not changed; it is not, by itself, legal evidence.
-- **424 automated tests pass** [MEASURED: pytest, 2026-12-01].
+- **879 automated tests pass** [MEASURED: pytest, 2026-12-06].
 
 ---
 
