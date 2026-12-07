@@ -168,13 +168,14 @@ def test_the_model_sees_the_law_and_the_contacts_as_context():
 
 
 def test_an_answer_is_the_models_line_and_a_section_it_was_not_given_is_dropped(cl, monkeypatch):
+    # not one of the checked-answer questions ("overtime ka double" is: it keeps the grounded line)
     monkeypatch.setattr(agentic, "_ask_model", lambda *a: {"action": "answer", "agent_text":
                         "हाँ, ओवरटाइम का दोगुना मिलता है (मज़दूरी संहिता 2019, धारा 14)। पैसों की बात करें?"})
-    r, _ = first(cl, "Kya overtime ka double milta hai", "hi")
+    r, _ = first(cl, "Overtime ke liye zyada paisa milta hai kya", "hi")
     assert r["action"] == "agentic_answer" and "14" in cited(r) and "दोगुना" in r["agent_text"]
     monkeypatch.setattr(agentic, "_ask_model", lambda *a: {"action": "answer", "agent_text":
                         "Section 99 of the Factories Act says yes. Shall we talk about the money?"})
-    r, _ = first(cl, "Kya overtime ka double milta hai")
+    r, _ = first(cl, "Overtime ke liye zyada paisa milta hai kya")
     assert "Section 99" not in r["agent_text"]                        # not retrieved: taken out by the citation check
 
 
@@ -183,3 +184,17 @@ def test_the_model_is_asked_on_every_turn_including_number_answers(cl):
     r, sid = first(cl, "The contractor is arguing about money and won't pay")
     say(cl, sid, "6 din")
     assert CALLS == ["The contractor is arguing about money and won't pay", "6 din"]
+
+
+def test_an_answer_in_the_wrong_script_gets_the_grounded_line_not_say_it_again(cl, monkeypatch):
+    # live 57bb336: a Roman-Hindi answer in a Devanagari session became "माफ़ कीजिए, एक बार फिर से बताइए।"
+    monkeypatch.setattr(agentic, "_ask_model", lambda *a: {"action": "answer", "agent_text":
+                        "Haan, overtime ka double milta hai. Paise ki baat karein?"})
+    r, _ = first(cl, "Kya overtime ka double milta hai", "hi")
+    assert r["action"] == "agentic_answer_legal" and "एक बार फिर से" not in r["agent_text"] and cited(r)
+
+
+def test_who_built_you_keeps_the_checked_identity_line(cl, monkeypatch):
+    monkeypatch.setattr(agentic, "_ask_model", lambda *a: {"action": "answer", "agent_text": "A team made me."})
+    r, _ = first(cl, "Who built you")
+    assert r["action"] == "agentic_answer_offtopic" and "Not a government app" in r["agent_text"]

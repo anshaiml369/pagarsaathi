@@ -163,6 +163,29 @@ def legal(message, lang):
     return (f"{line[0]} {extra[0]}", f"{line[1]} {extra[1]}"), hits[:2], cites
 
 
+def wrong_language(text, session, language):
+    """The language lock's own test (lock.violates) for a chosen language; Hindi is held in Devanagari."""
+    import lock
+    if not (session or {}).get("language_locked") or language not in lock.TEMPLATE:
+        return False
+    return lock.violates(text, language) or (language == "hi" and not re.search(r"[\u0900-\u097F]", text))
+
+
+def grounded(message, language, out):
+    """The checked line for an answer turn: the curated law answer when the line is a law question, else
+    router.offtopic (the sum, who we are, a polite no)."""
+    import router
+    import worker_help
+    if router.classify(message) == "legal" or router.medical(message) or worker_help.topic(message):
+        line, hits, cites = legal(message, language)
+        out.update(action="answer_legal", agent_text=line[0], speak_text=line[1], hits=hits, citations=cites)
+    else:
+        line, kind = router.offtopic(message, language)
+        out.update(action="answer_offtopic", agent_text=line[0], speak_text=line[1], kind=kind)
+    out["grounded_fallback"] = True
+    return out
+
+
 def respond(frame, transcript, message, language, force=None, session=None):
     """The agentic turn. `force="offer_escalation"` skips the model (an escalation word was heard)."""
     import router
@@ -181,10 +204,14 @@ def respond(frame, transcript, message, language, force=None, session=None):
         line, hits, cites = legal(message, language)
         out.update(agent_text=line[0], speak_text=line[1], hits=hits, citations=cites)
     elif action == "answer":
-        # the model's own words; the law it may name is what was retrieved (app.cite drops any other section)
+        # the model's own words; the law it may name is what was retrieved (app.cite drops any other section). Two
+        # cases get the grounded line instead: a question that always has a checked answer (who built us, are you
+        # government, the minimum wage), and a line in the wrong language or script for the session (the lock would
+        # otherwise turn it into "please say that once more")
+        import worker_help
         _, hits = context(message)
-        if not out["agent_text"].strip():
-            return None
+        if worker_help.fixed_answer(message) or not out["agent_text"].strip() or wrong_language(out["agent_text"], session, language):
+            return grounded(message, language, out)
         out.update(speak_text=out["agent_text"], hits=hits, citations=hits)
     elif action == "answer_offtopic":
         line, kind = router.offtopic(message, language)
