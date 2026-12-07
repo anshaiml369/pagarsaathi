@@ -77,3 +77,29 @@ def test_a_language_without_written_answers_gets_the_section_and_the_helpline(cl
     r, _ = first(cl, "mr", "किमान वेतन किती आहे?")
     assert r["action"] == "legal_qa" and "कलम 5" in r["agent_text"] and "1800-833-9020" in r["agent_text"]
     assert [c["section"] for c in r["citations"] if c["cited"]] == ["5"]
+
+
+# ---------- a question Wispr Flow typed in Hindi script finds the same section as the Roman one ----------
+
+@pytest.mark.parametrize("q,section", [
+    ("मेडिकल लीव पर नौकरी जा सकती है?", "32"),
+    ("मैं एक महीने मेडिकल लीव पर रहूँगा, क्या नौकरी जा सकती है?", "32"),
+    ("इमरजेंसी में एडवांस मिल सकता है क्या?", "23"),
+    ("पीएफ मिलता है क्या?", "60"),
+    ("महाराष्ट्र में न्यूनतम मज़दूरी कितनी है?", "5"),
+    ("महाराष्ट्र में न्यूनतम मजदूरी कितनी है?", "5"),
+    ("ठेकेदार कमीशन ले सकता है क्या?", "49"),
+    ("घर जाने का किराया मिलता है?", "61"),
+])
+def test_a_devanagari_law_question_gets_its_section(cl, q, section):
+    r, _ = first(cl, "hi", q)
+    assert r["action"] == "legal_qa"
+    assert [c["section"] for c in r["citations"] if c["cited"]] == [section]
+    assert r["agent_text"].rstrip().endswith("पैसों की बात करें?")
+
+
+def test_devanagari_and_roman_pick_the_same_answer():
+    import router
+    roman = router.legal("Medical leave par naukri ja sakti hai kya?", "hi")[1][0]
+    dev = router.legal("मेडिकल लीव पर नौकरी जा सकती है?", "hi")[1][0]
+    assert roman["question"] == dev["question"] == "Can I lose my job if I take a month of medical leave?"

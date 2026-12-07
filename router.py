@@ -25,7 +25,7 @@ STRONG_LEGAL = re.compile(N(
     r"minimum wage|nyuntam mazdoori|\brights?\b|\badhikar\b|\bhaq\b|"
     r"\bpf\b|\besi\b|provident fund|journey allowance|\bkiraya\b|\bcommission\b|"
     r"मेडिकल (?:छुट्टी|लीव)|बीमारी की छुट्टी|नौकरी (?:जा|चली)|निकाल (?:देंगे|देगा|सकता)|न्यूनतम मज़दूरी|न्यूनतम मजदूरी|अधिकार|हक़|"
-    r"किमान वेतन|नोकरी जा|રજા|લઘુત્તમ"), re.I)
+    r"किमान वेतन|नोकरी जा|રજા|લઘુત્તમ|पीएफ|ईएसआई|प्रोविडेंट फंड|कमीशन|दलाली|किराया|\bहक\b"), re.I)
 WEAK_LEGAL = re.compile(N(
     r"\bleave\b|chhutti|chutti|\bsick\b|bimar|beemar|hospital|kanoon|kanun|\blaw\b|legal|kya kehta|rule|niyam|"
     r"छुट्टी|बीमार|क़ानून|कानून|नियम|सुट्टी|કાયદો"), re.I)
@@ -237,11 +237,45 @@ _FILLER = set("kya hai hain ka ki ke ko mein me par to bhi aur ya main mera meri
               "kehta kahta kahte bolta batao bataiye milta milti milega sakta sakti sakte".split())
 
 
+# Hindi-script words -> the Roman keywords in legal_corpus_qa.json. The curated questions are searched by their Roman
+# (Hinglish) keywords, and the index's tokenizer splits Devanagari at the vowel signs, so a question Wispr Flow typed
+# in Devanagari is searched with these words instead. Keys are written without the nukta (it is removed before lookup).
+DEV_WORDS = {
+    "मेडिकल": "medical", "लीव": "leave", "छुट्टी": "chhutti", "छुट्टियां": "chhutti", "छुट्टियाँ": "chhutti",
+    "बीमार": "bimar", "बीमारी": "bimari", "सिक": "sick", "नौकरी": "naukri", "नोकरी": "naukri", "जॉब": "job",
+    "निकाल": "nikal", "निकाल": "nikal", "निकालेंगे": "nikal denge", "निकाल": "nikal", "निकालना": "nikalna",
+    "निकाला": "nikal diya", "जा": "ja", "जाएगी": "jayegi", "जायेगी": "jayegi", "चली": "chali", "महीने": "mahine", "महीना": "mahine",
+    "इमरजेंसी": "emergency", "एमरजेंसी": "emergency", "फंड": "fund", "एडवांस": "advance", "अडवांस": "advance",
+    "उधार": "udhaar", "लोन": "loan", "कर्ज": "karz", "कर्जा": "karz", "जरूरत": "zaroorat",
+    "न्यूनतम": "nyuntam", "मजदूरी": "mazdoori", "मिनिमम": "minimum", "वेज": "wage", "महाराष्ट्र": "maharashtra",
+    "मुंबई": "mumbai", "रेट": "rate", "सरकार": "sarkar", "औरत": "aurat", "औरतों": "aurat", "महिला": "mahila",
+    "महिलाओं": "mahila", "बराबर": "barabar", "ओवरटाइम": "overtime", "दुगना": "dugna", "दोगुना": "dugna", "डबल": "double",
+    "घंटे": "ghante", "घंटा": "ghante", "जबरदस्ती": "zabardasti", "मजबूर": "majboor", "हफ्ते": "hafte", "रविवार": "ravivar",
+    "संडे": "sunday", "कटौती": "katauti", "काट": "kaat", "काटा": "kaate", "काटे": "kaate", "कटा": "kat", "जुर्माना": "jurmana",
+    "फाइन": "fine", "दंड": "dand", "गैरहाजिर": "ghair haazir", "गैरहाजिरी": "ghair haazir", "एब्सेंट": "absent",
+    "नकद": "nakad", "कैश": "cash", "बैंक": "bank", "यूपीआई": "upi", "कब": "kab", "टाइम": "time", "शिकायत": "shikayat",
+    "कहां": "kahan", "कहाँ": "kahan", "दावा": "daava", "क्लेम": "claim", "साल": "saal", "पुराना": "purana",
+    "सबूत": "saboot", "प्रूफ": "proof", "साबित": "sabit", "ठेकेदार": "thekedar", "कॉन्ट्रैक्टर": "contractor",
+    "कंपनी": "company", "भाग": "bhaag", "कमीशन": "commission", "दलाली": "dalali", "फीस": "fees", "पीएफ": "pf",
+    "ईएसआई": "esi", "प्रोविडेंट": "provident", "बीमा": "bima", "प्रवासी": "migrant", "दूसरे": "dusre", "राज्य": "rajya",
+    "किराया": "kiraya", "गांव": "gaon", "गाँव": "gaon", "टिकट": "ticket", "ट्रेन": "train", "घर": "ghar",
+    "अधिकार": "adhikar", "हक": "haq", "कानून": "kanoon", "नियम": "niyam", "इस्तीफा": "resign", "छोड़": "chhod",
+    "छोड": "chhod", "छोड़ी": "chhodi", "छोडी": "chhodi", "आखिरी": "aakhri", "आराम": "rest", "पेमेंट": "payment",
+}
+_NUKTA = "\u093c"
+DEV_WORDS = {N(k).replace(_NUKTA, ""): v for k, v in DEV_WORDS.items()}
+
+
+def _roman(word):
+    """A Hindi-script word as the Roman keyword the curated questions use; other words unchanged."""
+    return DEV_WORDS.get(word.replace(_NUKTA, ""), word)
+
+
 def legal(text, lang):
     """((shown, spoken), [hits]) for a labour-law question: the best curated answer with its section, then the offer to
     return to the money. Hits are the retrieved entries (act, section, title, source_url) for the citation check."""
     import rag
-    words = [w for w in (x.strip("?!.,।;:'\"") for x in N(text).lower().split()) if w and w not in _FILLER]
+    words = [_roman(w) for w in (x.strip("?!.,।;:'\"") for x in N(text).lower().split()) if w and w not in _FILLER]
     hits = rag._safe(lambda: rag.retrieve(" ".join(words), k=2, kinds=("legal_qa",)), default=[]) or []
     if not hits:
         return _join(line("no_law", lang), line("not_wage", lang)), []

@@ -14,6 +14,9 @@ in the same TF-IDF index as the law and the resources (`rag.py`). No model is fi
   its own text (the section is named once, in the citation the reply adds, so the citation check keeps it).
 - **Languages:** each answer is in English, Hindi (Devanagari) and Hindi (Roman). In Marathi, Gujarati, Bengali, Kannada,
   Punjabi, Tamil and Telugu the reply names the section and India Labourline 1800-833-9020 instead of an English answer.
+- **Hindi script:** the entries are searched by Roman (Hinglish) keywords. A question typed in Devanagari ("मेडिकल लीव
+  पर नौकरी जा सकती है?") is first turned word by word into those keywords (`router.DEV_WORDS`, about 140 words), so it
+  finds the same answer as the Roman question.
 - **Not covered, on purpose:** dismissal or termination during illness, and PF or ESI in general. The Industrial
   Relations Code and the Code on Social Security are not in the law corpus, so the answers say what is not covered and
   give India Labourline rather than guess.
