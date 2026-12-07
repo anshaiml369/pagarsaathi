@@ -30,6 +30,7 @@ import audit
 import case_pdf
 import compliance
 import lang5
+import agentic
 import escalate
 import ladder
 import flow_words
@@ -326,7 +327,7 @@ def cite(session, reply, confirmed):
 def respond(session, reply, scripted, heard=None, text_source="rules"):
     """text_source: "llm" when the LLM read the message and wrote the reply, "rules" for the
     built-in state machine. Shown in the UI as a provenance badge."""
-    policy_source = "llm" if text_source in ("llm", "agent") else "fallback"
+    policy_source = "llm" if text_source in ("llm", "agent", "agentic") else "fallback"
     reply = conversation.guard_repeat(session, reply, text_source)   # one repeat guard for every path
     spoke = getattr(g, "voice_in", None)           # {"sha256", "bytes"} when this turn came in as audio
     if spoke and session["turns"] and session["turns"][-1].get("worker") == heard:
@@ -564,7 +565,7 @@ def health():
                     "languages": [code for code, _ in OFFERED],
                     "last_input_source": LAST_INPUT_SOURCE,     # the latest worker turn: wispr_flow or microphone
                     # router.py: law questions and off-topic first lines answered from fixed text, no LLM
-                    "router": "on", "legal_qa_entries": router.entries(), "offtopic_rules": len(router.RULES),
+                    "router": "on", "agentic": "on" if agentic.enabled() else "off", "legal_qa_entries": router.entries(), "offtopic_rules": len(router.RULES),
                     "missing": [k for k, ok in (("OPENAI_API_KEY or OPENROUTER_API_KEY", llm),
                                                 ("SARVAM_API_KEY", voice)) if not ok]})
 
@@ -682,7 +683,8 @@ def run_turn(data):
     pick = escalate.menu_choice(text) if session.pop("path_menu", False) else None
     if pick == "hisaab":
         return respond(session, back_to_wage(session, text), scripted, heard=text, text_source="rules")
-    if not danger.detect(text) and (pick in ("ngo", "shikayat") or conversation.escalation_applies(session, text)):
+    session.pop("agentic_turn", None)
+    if not danger.detect(text) and (pick in ("ngo", "shikayat") or conversation.dispatch(session, text)[0] == "escalate"):
         return respond(session, escalate_reply(session, saved, text), scripted, heard=text, text_source="rules")
     if saved and session["state"] in ladder.STATES + (conversation.DONE, conversation.ASK_SEND, conversation.SHOW_PREVIEW):
         want = ladder.trigger(text, int(saved.get("escalation_stage") or 0))
@@ -697,11 +699,21 @@ def run_turn(data):
     if command:
         return respond(session, command, scripted, heard=text, text_source="rules")
 
-    reply, source, started = None, "rules", time.time()
+    reply, source, started, agentic_out = None, "rules", time.time(), None
     python_only = session["state"] in (conversation.FOLLOWUP, conversation.ASK_EXTRAS)
     import worker_help
     if danger.detect(text):
         python_only = True     # someone is hurt or in danger: 112 / 108 first, never the agent
+    import emergency
+    if not scripted and not python_only and session.get("intent") != emergency.INTENT:
+        # agentic.py reads the frame first: legal, off-topic and escalation turns get a grounded reply; a wage turn
+        # goes on below (the agent, the policy, or the rules), so the numbers are still read by Python
+        kind, out = conversation.dispatch(session, text, llm=True)
+        agentic_out = out if kind == "continue" else None
+        if kind == "escalate":
+            return respond(session, escalate_reply(session, saved, text), scripted, heard=text, text_source="agentic")
+        if kind == "reply":
+            return respond(session, out, scripted, heard=text, text_source="agentic")
     if worker_help.fixed_answer(text):
         python_only = True     # Fixes 4/5: "who built you", "minimum wage": one checked answer, never improvised
     if session.get("pending_return") or conversation.routed(session, text) in ("legal", "offtopic"):
@@ -725,7 +737,12 @@ def run_turn(data):
         before = conversation.overwrite_snapshot(session)
         reply = conversation.step(session, text, conversation.local_extract)
         conversation.guard_overwrite(session, before, text)
-    if escalate.count(session, state_before, snap, reply) > escalate.REASK_LIMIT:
+    if agentic_out and agentic_out["action"] == "acknowledge_context" and not reply.get("action") in ("danger",):
+        reply = agentic.acknowledge(reply, session.get("language", "hi"))
+        session["last_agent_text"] = reply["agent_text"]
+    # the agentic path gets one strike less: the same question twice in a row is already the menu
+    limit = 1 if session.get("agentic_turn") in ("ask_slot", "acknowledge_context") else escalate.REASK_LIMIT
+    if escalate.count(session, state_before, snap, reply) > limit:
         reply = path_menu(session, reply)       # two re-asks already: not the same question a third time
     guarded = session["turns"][-1].get("guarded", "-") if session["turns"] else "-"
     app.logger.info("turn %s state=%s text=%s action=%s guarded=%s in %.2fs", session["id"][:8], reply["state"],
@@ -1027,7 +1044,7 @@ def escalate_reply(session, row, text):
     if row:
         pack = ladder_pack(session["id"], row, 2, district, lang)
     else:
-        pack = ladder.stage_two_open(session, lang, district)
+        pack = agentic.escalation(session, lang, district)     # the same contacts before any wage is worked out
         if pack["incomplete"]:
             pack["note"] = escalate.incomplete(lang, session.get("hi_script") == "deva")
     if state not in ladder.STATES:

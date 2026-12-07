@@ -2478,6 +2478,51 @@ def escalation_applies(session, text):
     return True
 
 
+def dispatch(session, text, llm=False):
+    """The one place that decides who takes a turn, in this order:
+    1. an escalation word (detect_escalation): agentic.respond forced to offer_escalation -> ("escalate", out);
+    2. with an LLM (llm=True and agentic.enabled()): agentic.respond reads the frame and decides. answer_legal and
+       answer_offtopic -> ("reply", reply), a grounded line, then wait for the worker; offer_escalation -> ("escalate",
+       out); ask_slot, acknowledge_context, confirm_numbers, conclude -> ("continue", out): its context note goes into
+       the frame and the existing wage path takes the turn;
+    3. otherwise ("continue", None): the existing path (agent, policy, or these rules) unchanged.
+    The rules path itself (step) is not changed by any of this; ?mode=scripted never reaches step 2."""
+    import agentic
+    lang, state = session.get("language", "hi"), session["state"]
+    if escalation_applies(session, text):
+        return "escalate", agentic.respond(agentic_frame(session), session["turns"], text, lang,
+                                           force="offer_escalation", session=session)
+    if not (llm and agentic.enabled() and (state == START or (state in COLLECT + (CONFIRM, ASK_SEND, DONE)
+                                                              and not re.search(r"\d", text or "")))):
+        return "continue", None              # a plain number answer mid-flow: the wage path reads it, no extra call
+    out = agentic.respond(agentic_frame(session), session["turns"], text, lang, session=session)
+    if out is None:
+        return "continue", None
+    session["agentic_turn"] = out["action"]
+    if out["context_note"]:
+        _note(session, out["context_note"])
+    cut = out["slots_update"].get("deduction")
+    if cut and not (session.get("extras") or {}).get("deductions"):
+        session.setdefault("extras", {})["deductions"] = cut     # a cut the worker said ("cutting ₹500"): Python adds it up
+    if out["action"] == "offer_escalation":
+        return "escalate", out
+    if out["action"] in ("answer_legal", "answer_offtopic"):
+        record_turn(session, text, state, action=f"agentic_{out['action']}")
+        if out["action"] == "answer_legal":
+            session["citations"] = list({(h["act"], h["section"]): h for h in reversed(out["citations"])}.values())[::-1]
+        line = (out["agent_text"], out.get("speak_text") or out["agent_text"])
+        if not session["facts"] and state == START:
+            session["pending_return"] = "money"           # "haan" next: the first wage question (route_step)
+        return "reply", _reply(session, line, action=f"agentic_{out['action']}", line_lang=lang,
+                               agentic=out["action"], intentional_repeat=True)
+    return "continue", out
+
+
+def agentic_frame(session):
+    import agent_llm
+    return agent_llm.frame(session)
+
+
 def routed(session, text):
     """The router's label for this turn, or None when it does not apply: only on the opening turn, before any wage slot
     is filled, outside an emergency request (router.py). Later side lines keep general_step's one-line answer."""

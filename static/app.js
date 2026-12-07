@@ -374,7 +374,7 @@
     if (inLog) bubble(line, 'agent');
   }
 
-  const TEXT_LABEL = { agent: 'Text: Agent', llm: 'Text: LLM', rules: 'Text: Rules' };
+  const TEXT_LABEL = { agent: 'Text: Agent', agentic: 'Text: Agentic', llm: 'Text: LLM', rules: 'Text: Rules' };
   const VOICE_LABEL = { recorded: 'Voice: Recorded', sarvam: 'Voice: Sarvam', browser: 'Voice: Browser', none: 'Voice: off' };
   const INPUT_LABEL = { typed: 'Wispr Flow / typed', voice: 'Spoken · Sarvam Saaras', scripted: 'Scripted demo' };
   const sourceLabel = (s) => (s === 'wispr_flow' ? t('via_flow') : s === 'microphone' ? t('via_mic') : INPUT_LABEL[s] || 'Typed');

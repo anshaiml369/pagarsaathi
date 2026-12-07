@@ -189,9 +189,10 @@ _POOL = concurrent.futures.ThreadPoolExecutor(max_workers=4)
 LAST_USAGE = {}
 
 
-def _call(url, key, model, messages):
+def _call(url, key, model, messages, raw=False):
+    """raw=True: the model's JSON object as it came (agentic.py validates its own schema)."""
     if url == ANTHROPIC_URL:
-        return _call_anthropic(key, model, messages)
+        return _call_anthropic(key, model, messages, raw)
     body = {"model": model, "max_tokens": 400, "response_format": {"type": "json_object"}, "messages": messages}
     if model.startswith(("gpt-", "openai/")):
         body["temperature"] = 0.4
@@ -203,10 +204,11 @@ def _call(url, key, model, messages):
     resp.raise_for_status()
     body = resp.json()
     LAST_USAGE.update(body.get("usage") or {})          # read by decide() for the per-case cost estimate
-    return normalise(json.loads(body["choices"][0]["message"]["content"]))
+    parsed = json.loads(body["choices"][0]["message"]["content"])
+    return parsed if raw else normalise(parsed)
 
 
-def _call_anthropic(key, model, messages):
+def _call_anthropic(key, model, messages, raw=False):
     """The direct Anthropic provider through the official SDK (only when ANTHROPIC_API_KEY is set and the
     `anthropic` package is installed). The policy prompt asks for one JSON object; it is parsed as before."""
     import anthropic
@@ -216,7 +218,8 @@ def _call_anthropic(key, model, messages):
     resp = client.messages.create(model=model, max_tokens=2000, system=system, messages=chat)
     text = next((b.text for b in resp.content if b.type == "text"), "")
     start, end = text.find("{"), text.rfind("}")
-    return normalise(json.loads(text[start:end + 1]))
+    parsed = json.loads(text[start:end + 1])
+    return parsed if raw else normalise(parsed)
 
 
 def decide(session, text, log=None, nudge=None):

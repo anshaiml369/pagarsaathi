@@ -33,3 +33,11 @@ def _db_to_tmp(tmp_path, monkeypatch):
     monkeypatch.setattr(database, "DB_PATH", str(tmp_path / "auto.db"))
     database.init_db()
     yield
+
+
+@pytest.fixture(autouse=True)
+def _agentic_off_by_default(monkeypatch):
+    """The agentic layer (agentic.py) makes a real model call; tests turn it on only with a scripted model
+    (tests/test_agentic.py)."""
+    monkeypatch.setenv("PAGARSAATHI_AGENTIC", "off")
+    yield

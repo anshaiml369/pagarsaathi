@@ -183,8 +183,9 @@ def _contact(r, lang):
 
 
 def stage_two(row, lang, district=None):
-    """The Stage Two pack for a saved case row."""
-    found = rag.resources("thekedar paisa nahi de raha unpaid wages complaint", district)
+    """The Stage Two pack for a saved case row. With no district known, the Commissioner of Labour's Mumbai
+    headquarters (the state office) comes first."""
+    found = rag.resources("thekedar paisa nahi de raha unpaid wages complaint", district or "Mumbai")
     dept = found["department"][0] if found["department"] else None
     ngo = found["ngo"][0] if found["ngo"] else None
     line = next((h for h in found["helpline"] if h["id"] == "india-labourline"), None)
