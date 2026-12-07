@@ -422,3 +422,8 @@ body.voice .bolo-word { position: static; font-size: 17px; }
 body.voice .bolo-caption { font-size: 14px; font-weight: 500; }
 .source-summary { margin: 8px 0; font-weight: 600; }
 .src-badge { font-size: 12px; border: 1px solid var(--line, #d8d2c4); border-radius: 999px; padding: 1px 8px; margin-left: 6px; }
+
+/* the ladder card or the draft shown before a wage is worked out (outside the result card) */
+.ladder.outside, #draft-wrap.outside { margin-top: 14px; }
+.ladder-draft { overflow-wrap: anywhere; white-space: normal; }
+#ladder pre { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; }

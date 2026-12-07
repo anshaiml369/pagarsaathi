@@ -2360,11 +2360,13 @@ def emergency_step(session, text):
         _advance_to(session, ASK_DAYS)
         q = emergency.line(lang, "ask_reason", em)
         return _post(session, text, _reply(session, _join((ack[0] + " ", ack[1] + " "), q) if ack else q,
-                                           advance_draft=emergency.draft(em, lang)), state)
+                                           advance_draft=emergency.draft(em, lang),
+                                           advance_draft_title=emergency.draft_title(lang)), state)
     _advance_to(session, CONFIRM)
     q = emergency.line(lang, "confirm", em)
     return _post(session, text, _reply(session, _join((ack[0] + " ", ack[1] + " "), q) if ack else q,
-                                       advance_draft=emergency.draft(em, lang)), state)
+                                       advance_draft=emergency.draft(em, lang),
+                                       advance_draft_title=emergency.draft_title(lang)), state)
 
 
 EMPTY = {"en-mix": "I didn't catch that. Please say it again.", "hi-roman": "Kuch sunai nahi diya. Ek baar phir boliye.",

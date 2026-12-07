@@ -202,6 +202,14 @@ PLAIN = {"en-mix": "I need an advance of {a}. Please help as soon as you can.",
          "gu": "મારે {a} એડવાન્સ જોઈએ છે. કૃપા કરી જલદી મદદ કરો."}
 
 
+DRAFT_TITLE = {"en-mix": "WhatsApp message to your manager", "hi": "मैनेजर के लिए व्हाट्सऐप मैसेज",
+               "mr": "मॅनेजरसाठी व्हॉट्सॲप मेसेज", "gu": "મેનેજર માટે વૉટ્સએપ મેસેજ"}
+
+
+def draft_title(lang):
+    return DRAFT_TITLE[_code(lang)]
+
+
 def draft(em, lang):
     """The WhatsApp request to the manager from what is known so far (amount, and the reason once said)."""
     if em.get("reason"):

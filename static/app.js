@@ -586,7 +586,17 @@
     location.href = '/';
   });
 
-  function showDraft(text) {
+  // The ladder card and the draft live inside the result card, which stays hidden until a wage is worked out. Stage Two
+  // or an advance draft before that (escalate.py, emergency.draft) is moved just below it, so the worker sees it.
+  function outsideResult(id) {
+    const n = $(id);
+    if (el.result.classList.contains('hidden') && el.result.contains(n)) { el.result.after(n); n.classList.add('card', 'outside'); }
+  }
+  function showDraft(text, title) {
+    outsideResult('draft-wrap');
+    const head = $('draft-wrap').querySelector('h3');
+    if (!head.dataset.complaint) head.dataset.complaint = head.textContent;
+    head.textContent = title || head.dataset.complaint;         // the advance request has its own heading
     $('draft').textContent = text;
     const wrap = $('draft-wrap');
     if (wrap.classList.contains('hidden')) { show(wrap, true); anim(wrap, { opacity: [0, 1], y: [8, 0] }, { duration: 0.2 }); }
@@ -665,7 +675,7 @@
     showCalendar(data.calendar);
     if (data.ladder) renderPack(data.ladder);                 // said "aagey" / "ab bhi nahi hua" / "NGO se baat karni hai"
     if (data.options) optionButtons(prov, data.options);
-    if (data.advance_draft) showDraft(data.advance_draft);    // the WhatsApp request to the manager      // the two-strike menu, or "Hisaab poora karein" after Stage Two
+    if (data.advance_draft) showDraft(data.advance_draft, data.advance_draft_title);   // the WhatsApp request to the manager      // the two-strike menu, or "Hisaab poora karein" after Stage Two
     if (debug) derivedNote(prov, data);
     dlog('reply', data.state, data.text_source, data.audio_source, JSON.stringify(data.agent_text));
     show(el.replay, true);
@@ -1224,12 +1234,14 @@
     renderPack(d.ladder);
   }
   function renderPack(p) {
+    outsideResult('ladder');
     const w = p.words, box = $('ladder-pack');
     box.textContent = '';
     show($('ladder'), true);
     $('ladder-q').textContent = w.q;
     show($('ladder-next'), false);
     box.appendChild(node('h3', 'preview-title', p.stage === 2 ? w.s2_title : w.s3_title));
+    if (p.note && p.note_first) box.appendChild(node('p', 'ladder-draft', p.note));     // "the contacts are below"
     if (p.stage === 3) {
       box.appendChild(node('p', 'ladder-draft', w.draft_header));
       box.appendChild(node('p', 'caption ladder-wrap', p.authority_shown || p.authority));
@@ -1244,14 +1256,20 @@
       [p.department, p.helpline, p.ngo].filter(Boolean).forEach((c) => box.appendChild(contactCard(c, w)));
       box.appendChild(node('p', null, w.send_line));
     }
-    if (p.note) box.appendChild(node('p', 'ladder-draft', p.note));   // the calculation is not finished yet
+    if (p.note && !p.note_first) box.appendChild(node('p', 'ladder-draft', p.note));   // the calculation is not finished yet
     // copy the complaint, and the government portal link (from resources_corpus.json): he sends it himself
     const copies = node('p', 'ladder-row');
     const copyBtn = (label, text, done) => {
       const b = node('button', 'btn btn-ghost', label);
       b.type = 'button';
       b.onclick = async () => {
-        try { await navigator.clipboard.writeText(text); showToast(done); } catch { showToast(text); }   // no clipboard: show what to copy
+        if (await copyText(text)) { showToast(done); return; }    // clipboard, then the old execCommand
+        // no clipboard at all (as copyFrom does): show the text selected, to copy by hand
+        const pre = node('pre', 'ladder-wrap caption', text);
+        copies.after(pre);
+        const r = document.createRange(); r.selectNodeContents(pre);
+        const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+        b.textContent = 'Text select ho gaya: lamba dabakar ya Ctrl+C se copy karein';
       };
       return b;
     };

@@ -424,7 +424,8 @@ def respond(session, reply, scripted, heard=None, text_source="rules"):
         "turn_no": len(session.get("turns", [])),  # the browser speaks each new turn, even a repeated line
         "agent_tools": reply.get("agent_tools") or [],
         "options": reply.get("options"),
-        "advance_draft": reply.get("advance_draft"),   # the WhatsApp request to the manager (emergency.draft)           # the two-strike menu's three buttons (escalate.py)
+        "advance_draft": reply.get("advance_draft"),
+        "advance_draft_title": reply.get("advance_draft_title"),   # the WhatsApp request to the manager (emergency.draft)           # the two-strike menu's three buttons (escalate.py)
         "agent_failure": session.get("agent_failure"),   # why the agent handed this turn on, if it did
         "decision": reply.get("decision"),
         "voice_lang": lang,
@@ -1094,6 +1095,7 @@ def with_contacts(session, reply):
     pack = agentic.escalation(session, lang)
     pre = escalate.unpaid(lang)          # said on the card; the spoken line stays the wage question
     pack["note"] = pre[1] if lang == "hi" and session.get("hi_script") == "deva" else pre[0]
+    pack["note_first"] = True            # it says "below": shown above the contacts
     reply["ladder"] = pack
     return reply
 
