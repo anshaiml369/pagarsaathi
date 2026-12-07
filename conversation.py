@@ -2481,8 +2481,9 @@ def escalation_applies(session, text):
 def dispatch(session, text, llm=False):
     """The one place that decides who takes a turn, in this order:
     1. an escalation word (detect_escalation): agentic.respond forced to offer_escalation -> ("escalate", out);
-    2. with an LLM (llm=True and agentic.enabled()): agentic.respond reads the frame and decides. answer_legal and
-       answer_offtopic -> ("reply", reply), a grounded line, then wait for the worker; offer_escalation -> ("escalate",
+    2. with an LLM (llm=True and agentic.enabled()), on every turn: agentic.respond reads the frame, with the retrieved
+       law and contacts as context, and decides. answer (the model's line, its sections checked against what was
+       retrieved), answer_legal, answer_offtopic -> ("reply", reply), then wait for the worker; offer_escalation -> ("escalate",
        out); ask_slot, acknowledge_context, confirm_numbers, conclude -> ("continue", out): its context note goes into
        the frame and the existing wage path takes the turn;
     3. otherwise ("continue", None): the existing path (agent, policy, or these rules) unchanged.
@@ -2492,9 +2493,8 @@ def dispatch(session, text, llm=False):
     if escalation_applies(session, text):
         return "escalate", agentic.respond(agentic_frame(session), session["turns"], text, lang,
                                            force="offer_escalation", session=session)
-    if not (llm and agentic.enabled() and (state == START or (state in COLLECT + (CONFIRM, ASK_SEND, DONE)
-                                                              and not re.search(r"\d", text or "")))):
-        return "continue", None              # a plain number answer mid-flow: the wage path reads it, no extra call
+    if not (llm and agentic.enabled() and state in COLLECT + (CONFIRM, ASK_SEND, DONE)):
+        return "continue", None              # no model, or a Python-only step (follow-up, extras)
     out = agentic.respond(agentic_frame(session), session["turns"], text, lang, session=session)
     if out is None:
         return "continue", None
@@ -2506,9 +2506,9 @@ def dispatch(session, text, llm=False):
         session.setdefault("extras", {})["deductions"] = cut     # a cut the worker said ("cutting ₹500"): Python adds it up
     if out["action"] == "offer_escalation":
         return "escalate", out
-    if out["action"] in ("answer_legal", "answer_offtopic"):
+    if out["action"] in ("answer", "answer_legal", "answer_offtopic"):
         record_turn(session, text, state, action=f"agentic_{out['action']}")
-        if out["action"] == "answer_legal":
+        if out["action"] in ("answer", "answer_legal"):
             session["citations"] = list({(h["act"], h["section"]): h for h in reversed(out["citations"])}.values())[::-1]
         line = (out["agent_text"], out.get("speak_text") or out["agent_text"])
         if not session["facts"] and state == START:

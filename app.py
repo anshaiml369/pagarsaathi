@@ -742,7 +742,7 @@ def run_turn(data):
         reply = agentic.acknowledge(reply, session.get("language", "hi"))
         session["last_agent_text"] = reply["agent_text"]
     # the agentic path gets one strike less: the same question twice in a row is already the menu
-    limit = 1 if session.get("agentic_turn") in ("ask_slot", "acknowledge_context") else escalate.REASK_LIMIT
+    limit = 1 if session.get("agentic_turn") in ("ask", "ask_slot", "acknowledge_context") else escalate.REASK_LIMIT
     if escalate.count(session, state_before, snap, reply) > limit:
         reply = path_menu(session, reply)       # two re-asks already: not the same question a third time
     guarded = session["turns"][-1].get("guarded", "-") if session["turns"] else "-"

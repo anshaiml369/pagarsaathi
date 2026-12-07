@@ -150,9 +150,36 @@ def test_health_says_agentic_is_on(cl):
     assert h["agentic"] == "on" and h["legal_qa_entries"] == 25
 
 
-def test_the_system_prompt_has_the_rules():
+def test_the_system_prompt_is_the_conversational_one():
     p = agentic.system_prompt("hi")
-    for must in ("not to force every message into four wage slots", "Do NOT ask for wage amounts in these cases",
-                 "the action must be `offer_escalation`", "Ask one question per turn", "Never calculate.",
-                 "Never repeat the last two agent lines verbatim", "Reply in the worker's chosen language (Hindi"):
+    for must in ("You speak in Hindi, written in Devanagari script, the language the worker chose", "You are not a form.",
+                 "Do not ask for wage amounts.", "Do not ask the action-menu question.", "Ask only one question per turn",
+                 "Never calculate. The numbers are computed by Python.", "Never repeat your own last two lines.",
+                 '"action": "ask" | "answer" | "offer_escalation" | "conclude"'):
         assert must in p, must
+
+
+def test_the_model_sees_the_law_and_the_contacts_as_context():
+    text, hits = agentic.context("Kya overtime ka double milta hai")
+    assert text.startswith("Relevant law: [") and "Section 14" in text and "1800-833-9020" in text
+    assert "14" in [h["section"] for h in hits]
+    msg = agentic.user_message({"step": "START"}, [], "Kya overtime ka double milta hai", text)
+    assert "CONTEXT (reference, use only if relevant): Relevant law:" in msg
+
+
+def test_an_answer_is_the_models_line_and_a_section_it_was_not_given_is_dropped(cl, monkeypatch):
+    monkeypatch.setattr(agentic, "_ask_model", lambda *a: {"action": "answer", "agent_text":
+                        "हाँ, ओवरटाइम का दोगुना मिलता है (मज़दूरी संहिता 2019, धारा 14)। पैसों की बात करें?"})
+    r, _ = first(cl, "Kya overtime ka double milta hai", "hi")
+    assert r["action"] == "agentic_answer" and "14" in cited(r) and "दोगुना" in r["agent_text"]
+    monkeypatch.setattr(agentic, "_ask_model", lambda *a: {"action": "answer", "agent_text":
+                        "Section 99 of the Factories Act says yes. Shall we talk about the money?"})
+    r, _ = first(cl, "Kya overtime ka double milta hai")
+    assert "Section 99" not in r["agent_text"]                        # not retrieved: taken out by the citation check
+
+
+def test_the_model_is_asked_on_every_turn_including_number_answers(cl):
+    CALLS.clear()
+    r, sid = first(cl, "The contractor is arguing about money and won't pay")
+    say(cl, sid, "6 din")
+    assert CALLS == ["The contractor is arguing about money and won't pay", "6 din"]
