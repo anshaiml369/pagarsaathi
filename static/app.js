@@ -664,7 +664,8 @@
     chips(prov, data.citations);
     showCalendar(data.calendar);
     if (data.ladder) renderPack(data.ladder);                 // said "aagey" / "ab bhi nahi hua" / "NGO se baat karni hai"
-    if (data.options) optionButtons(prov, data.options);      // the two-strike menu, or "Hisaab poora karein" after Stage Two
+    if (data.options) optionButtons(prov, data.options);
+    if (data.advance_draft) showDraft(data.advance_draft);    // the WhatsApp request to the manager      // the two-strike menu, or "Hisaab poora karein" after Stage Two
     if (debug) derivedNote(prov, data);
     dlog('reply', data.state, data.text_source, data.audio_source, JSON.stringify(data.agent_text));
     show(el.replay, true);
@@ -1244,6 +1245,22 @@
       box.appendChild(node('p', null, w.send_line));
     }
     if (p.note) box.appendChild(node('p', 'ladder-draft', p.note));   // the calculation is not finished yet
+    // copy the complaint, and the government portal link (from resources_corpus.json): he sends it himself
+    const copies = node('p', 'ladder-row');
+    const copyBtn = (label, text, done) => {
+      const b = node('button', 'btn btn-ghost', label);
+      b.type = 'button';
+      b.onclick = async () => {
+        try { await navigator.clipboard.writeText(text); showToast(done); } catch { showToast(text); }   // no clipboard: show what to copy
+      };
+      return b;
+    };
+    if (p.complaint) copies.appendChild(copyBtn(w.copy_complaint, p.complaint, w.copied_complaint));
+    if (p.portal && p.portal.url) {
+      copies.appendChild(copyBtn(w.copy_portal, p.portal.url, w.copied_portal));
+      copies.appendChild(linkTo(p.portal.url, p.portal.name + ' ↗', 'ladder-link'));
+    }
+    if (copies.childNodes.length) box.appendChild(copies);
     if (p.unsaved) {                       // no saved case yet: the draft as text to copy, no files or calendar
       const pre = node('pre', 'ladder-wrap caption', p.complaint);
       box.appendChild(pre);

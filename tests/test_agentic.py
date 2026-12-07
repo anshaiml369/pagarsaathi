@@ -62,15 +62,18 @@ def cited(r):
 
 
 def test_1_medical_leave_is_answered_with_the_law_not_the_advance_question(cl):
+    # since the five-case brief, conversation.detect_legal answers it before the model is asked (checked text)
+    CALLS.clear()
     r, _ = first(cl, "I want medical leave for 5 days")
-    assert r["action"] == "agentic_answer_legal" and r["text_source"] == "agentic"
+    assert r["action"] == "legal_qa" and CALLS == []
     assert "32" in cited(r) and "How much advance" not in r["agent_text"]
 
 
-def test_2_emergency_fund_gets_the_law_and_the_advance_path(cl):
+def test_2_emergency_fund_gets_the_advance_path_and_its_draft(cl):
+    # since the five-case brief: a request with an amount is Python's advance request, with the WhatsApp draft
     r, _ = first(cl, "I need an emergency fund of ₹2,000")
-    assert r["action"] == "agentic_answer_legal" and "23" in cited(r)
-    assert "advance chahiye" in r["agent_text"]
+    assert "₹2,000" in r["agent_text"] and "How many days" not in r["agent_text"]
+    assert "₹2,000" in r["advance_draft"]
 
 
 @pytest.mark.parametrize("text", ["I want to contact the NGO", "I want to contact the government"])

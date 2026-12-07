@@ -17,7 +17,10 @@ _NOW = r"(?:abhi|jaldi|turant|now|quick|urgent|emergency|le\s+ja(?:na|o)|le\s+ja
 _TRIGGERS = re.compile(
     # 108 / 112 only as a number to dial ("108 call karo", "call 112"), never "112 din kaam kiya"
     r"\bambulance\b|\b(?:108|112)\s*(?:pe|par|पर|ko|को)?\s*(?:call|phone|fon|dial|lagao|milao|कॉल|फ़ोन)|"
-    r"\b(?:call|dial|phone)\s+(?:108|112)\b|\bbachao\b|\bhelp me\b|"
+    r"\b(?:call|dial|phone)\s+(?:108|112)\b|\bbachao\b|"
+    # "help me" alone is a cry for help; "help me fight the manager", "websites that help me get my money" are not
+    r"\bhelp me\b(?!\s+(?:to\s+)?(?:fight|get|find|with|understand|know|calculate|contact|file|write|draft|recover|claim|"
+    r"complain|ask|send|reach|talk|work|figure|check|make|prepare|apply|register|recover))|"
     r"\baag\b(?!\w)|\bthere(?:'s| is) a fire\b|\bon fire\b|\bfire (?:lagi|lag gayi|brigade)\b|"
     r"\baccident\b|\bkhoon\b|\bbleeding\b|\bchot lagi\b|\binjured\b|\bhurt badly\b|"
     r"एम्बुलेंस|एंबुलेंस|बचाओ|आग|दुर्घटना|ख़ून|खून|चोट लगी|रुग्णवाहिका|अपघात|वाचवा|रक्त|"

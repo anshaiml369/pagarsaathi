@@ -39,13 +39,22 @@ _MANAGER = re.compile(r"(?:manager|supervisor|seth|malik|sahab|saheb)\s+([A-Z][a
                       r"([A-Z][a-z]{2,15})\s+(?:sir|saheb|sahab|ji)\b")
 
 
+# a request addressed to someone: "₹2,000 advance from the manager", "malik se advance chahiye"
+_EMPLOYER = re.compile(r"manager|malik|maalik|seth|supervisor|sahab|saheb|employer|company|boss|thekedar|contractor|"
+                       r"मैनेजर|मालिक|सेठ|ठेकेदार|साहब|मॅनेजर|मालक|શેઠ|મેનેજર|માલિક|ઠેકેદાર", re.I)
+_ADVANCE_WORD = re.compile(r"\badvance\b|udhaa?r|\bloan\b|एडवांस|उधार|ॲडव्हान्स|ॲडव्हान्स|એડવાન્સ", re.I)
+
+
 def detect(text):
-    """{"reason", "amount", "manager"} when the line asks for urgent money, else None."""
+    """{"reason", "amount", "manager"} when the line asks for urgent money, else None. "I want ₹2,000 advance from the
+    manager" is a request too, with no reason yet (it is asked next)."""
     t = text or ""
     low = t.lower()
     reason = next((k for k, rx in _REASONS if re.search(rx, low)), None)
-    if not reason or not _ASK.search(low) or _PAST.search(low) or _WAGE_STORY.search(low):
+    if not _ASK.search(low) or _PAST.search(low) or _WAGE_STORY.search(low):
         return None
+    if not reason and not (_ADVANCE_WORD.search(low) and amount_in(t) and _EMPLOYER.search(low)):
+        return None             # "₹2,000 advance chahiye" alone stays a wage fact (the advance slot)
     return {"reason": reason, "amount": amount_in(t), "manager": manager_in(t)}
 
 
@@ -82,6 +91,7 @@ LINES = {
         "confirm": "You are requesting {a} advance from your manager{n} for {r}. Is that correct?",
         "ready": "Your request for {a} advance for {r} is ready.",
         "again": "All right. How much advance do you need?",
+        "drafted": "All right, {a} advance from your manager{n}. The WhatsApp message to him is ready below.",
     },
     "hi-roman": {
         "ask_amount": "Kitne rupaye advance chahiye?",
@@ -89,6 +99,7 @@ LINES = {
         "confirm": "Aap manager{n} se {r} ke liye {a} advance maang rahe hain. Sahi hai?",
         "ready": "{r} ke liye {a} advance ki maang taiyaar hai.",
         "again": "Theek hai. Kitne rupaye advance chahiye?",
+        "drafted": "Theek hai, manager{n} se {a} advance. Unke liye WhatsApp message neeche taiyaar hai.",
     },
     "hi": {
         "ask_amount": "कितने रुपये एडवांस चाहिए?",
@@ -96,6 +107,7 @@ LINES = {
         "confirm": "आप मैनेजर{n} से {r} के लिए {a} एडवांस माँग रहे हैं। सही है?",
         "ready": "{r} के लिए {a} एडवांस की माँग तैयार है।",
         "again": "ठीक है। कितने रुपये एडवांस चाहिए?",
+        "drafted": "ठीक है, मैनेजर{n} से {a} एडवांस। उनके लिए व्हाट्सऐप मैसेज नीचे तैयार है।",
     },
     "mr": {
         "ask_amount": "किती रुपये ॲडव्हान्स हवा आहे?",
@@ -103,6 +115,7 @@ LINES = {
         "confirm": "तुम्ही मॅनेजर{n} यांच्याकडे {r} साठी {a} ॲडव्हान्स मागत आहात. बरोबर आहे का?",
         "ready": "{r} साठी {a} ॲडव्हान्सची मागणी तयार आहे.",
         "again": "ठीक आहे. किती रुपये ॲडव्हान्स हवा आहे?",
+        "drafted": "ठीक आहे, मॅनेजर{n} यांच्याकडून {a} ॲडव्हान्स. त्यांच्यासाठी व्हॉट्सॲप मेसेज खाली तयार आहे.",
     },
     "gu": {
         "ask_amount": "કેટલા રૂપિયા એડવાન્સ જોઈએ છે?",
@@ -110,6 +123,7 @@ LINES = {
         "confirm": "તમે મેનેજર{n} પાસેથી {r} માટે {a} એડવાન્સ માગો છો. બરાબર છે?",
         "ready": "{r} માટે {a} એડવાન્સની માગણી તૈયાર છે.",
         "again": "ઠીક છે. કેટલા રૂપિયા એડવાન્સ જોઈએ છે?",
+        "drafted": "ઠીક છે, મેનેજર{n} પાસેથી {a} એડવાન્સ. તેમના માટે વૉટ્સએપ મેસેજ નીચે તૈયાર છે.",
     },
 }
 
@@ -179,6 +193,22 @@ MESSAGE = {
     "gu": ("નમસ્તે{n},", "મારે {r} માટે {a} એડવાન્સ જોઈએ છે. કૃપા કરી જલદી મદદ કરો.", "(PagarSaathi થી વિનંતી)",
            "કેસ આઈડી: {h}"),
 }
+
+
+# before the reason is known: the request without one (never an invented reason)
+PLAIN = {"en-mix": "I need an advance of {a}. Please help as soon as you can.",
+         "hi": "मुझे {a} एडवांस चाहिए। कृपया जल्दी मदद कीजिए।",
+         "mr": "मला {a} ॲडव्हान्स हवा आहे. कृपया लवकर मदत करा.",
+         "gu": "મારે {a} એડવાન્સ જોઈએ છે. કૃપા કરી જલદી મદદ કરો."}
+
+
+def draft(em, lang):
+    """The WhatsApp request to the manager from what is known so far (amount, and the reason once said)."""
+    if em.get("reason"):
+        return whatsapp(summary(em), lang)
+    code = _code(lang)
+    n = f" {em['manager']}" if em.get("manager") else ""
+    return "\n".join([MESSAGE[code][0].format(n=n), PLAIN[code].format(a=format_inr(em["amount"])), MESSAGE[code][2]])
 
 
 def whatsapp(case, lang, case_hash=None):

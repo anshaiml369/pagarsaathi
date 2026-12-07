@@ -113,6 +113,45 @@ def finish_button(lang):
     return [{"id": "hisaab", "label": FINISH.get(lang) or FINISH["en-mix"]}]
 
 
+UNPAID = {"hi": ("Samajh gaya. Labour office, India Labourline aur ek sanstha ke number neeche hain, shikayat ka draft bhi. "
+                 "Shikayat mein sahi rakam ho, isliye hisaab bhi kar lete hain.",
+                 "समझ गया। लेबर ऑफ़िस, इंडिया लेबरलाइन और एक संस्था के नंबर नीचे हैं, शिकायत का ड्राफ़्ट भी। "
+                 "शिकायत में सही रक़म हो, इसलिए हिसाब भी कर लेते हैं।"),
+          "en-mix": "Understood. The labour office, India Labourline and an NGO are below, with a complaint draft. "
+                    "So the complaint has the right amount, let us work it out too.",
+          "mr": "समजलं. कामगार कार्यालय, इंडिया लेबरलाइन आणि एक संस्था खाली आहेत, तक्रारीचा मसुदाही. "
+                "तक्रारीत योग्य रक्कम असावी म्हणून हिशोबही करूया.",
+          "gu": "સમજાયું. શ્રમ કચેરી, ઇન્ડિયા લેબરલાઇન અને એક સંસ્થા નીચે છે, ફરિયાદનો મુસદ્દો પણ. "
+                "ફરિયાદમાં સાચી રકમ હોય, એટલે હિસાબ પણ કરી લઈએ.",
+          "bn": "বুঝেছি। শ্রম দপ্তর, ইন্ডিয়া লেবারলাইন আর একটি সংস্থা নিচে আছে, অভিযোগের খসড়াও। সঠিক অঙ্কের জন্য হিসাবটাও করি।",
+          "kn": "ಅರ್ಥವಾಯಿತು. ಕಾರ್ಮಿಕ ಕಚೇರಿ, ಇಂಡಿಯಾ ಲೇಬರ್‌ಲೈನ್ ಮತ್ತು ಒಂದು ಸಂಸ್ಥೆ ಕೆಳಗಿವೆ, ದೂರಿನ ಕರಡು ಕೂಡ. ಸರಿಯಾದ ಮೊತ್ತಕ್ಕಾಗಿ ಲೆಕ್ಕವನ್ನೂ ಮಾಡೋಣ.",
+          "pa": "ਸਮਝ ਗਿਆ। ਕਿਰਤ ਦਫ਼ਤਰ, ਇੰਡੀਆ ਲੇਬਰਲਾਈਨ ਅਤੇ ਇੱਕ ਸੰਸਥਾ ਹੇਠਾਂ ਹਨ, ਸ਼ਿਕਾਇਤ ਦਾ ਖਰੜਾ ਵੀ। ਸਹੀ ਰਕਮ ਲਈ ਹਿਸਾਬ ਵੀ ਕਰ ਲਈਏ।",
+          "ta": "புரிந்தது. தொழிலாளர் அலுவலகம், இந்தியா லேபர்லைன், ஒரு அமைப்பு கீழே உள்ளன, புகார் வரைவும். சரியான தொகைக்காக கணக்கும் போடலாம்.",
+          "te": "అర్థమైంది. కార్మిక కార్యాలయం, ఇండియా లేబర్‌లైన్, ఒక సంస్థ కింద ఉన్నాయి, ఫిర్యాదు ముసాయిదా కూడా. సరైన మొత్తం కోసం లెక్క కూడా చేద్దాం."}
+_WEBSITES = re.compile(r"website|web site|\bsite\b|portal|\blinks?\b|\burl\b|online|वेबसाइट|पोर्टल|लिंक|સાઇટ|વેબસાઇટ|પોર્ટલ", re.I)
+WEBSITES = {"hi": "वेबसाइटें: {d} ({du}); {p} ({pu}); इंडिया लेबरलाइन 1800-833-9020 ({hu}).",
+            "en-mix": "Websites: {d} ({du}); {p} ({pu}); India Labourline 1800-833-9020 ({hu}).",
+            "mr": "वेबसाइट: {d} ({du}); {p} ({pu}); इंडिया लेबरलाइन 1800-833-9020 ({hu}).",
+            "gu": "વેબસાઇટ: {d} ({du}); {p} ({pu}); ઇન્ડિયા લેબરલાઇન 1800-833-9020 ({hu})."}
+
+
+def unpaid(lang):
+    return _line(UNPAID, lang)
+
+
+def asks_websites(text):
+    return bool(_WEBSITES.search(N(text or "")))
+
+
+def websites(pack, lang):
+    """The pages for "which government websites help me?": the labour office, the grievance portal and India Labourline,
+    each with the URL it was copied from (resources_corpus.json)."""
+    d, p, h = pack.get("department") or {}, pack.get("portal") or {}, pack.get("helpline") or {}
+    return (WEBSITES.get(lang) or WEBSITES["en-mix"]).format(
+        d=d.get("name", ""), du=d.get("source_url", ""), p=p.get("name", ""), pu=p.get("url", ""),
+        hu=h.get("source_url", ""))
+
+
 def _line(table, lang):
     v = table.get(lang) or table["en-mix"]
     return v if isinstance(v, tuple) else (v, v)

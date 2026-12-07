@@ -154,6 +154,17 @@ def retrieve(query, k=3, include_repealed=False, kinds=("law",)):
 
 
 
+def resource(rid):
+    """One entry of resources_corpus.json by its id, or None."""
+    import json
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "resources_corpus.json"), encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        return None
+    return next((e for e in (data["entries"] if isinstance(data, dict) else data) if e.get("id") == rid), None)
+
+
 def resources(query, district=None, k=3):
     """For a complaint: {"law": [...], "department": [...], "helpline": [...], "ngo": [...]} from the one index. Offices
     in the worker's district come first when a district is known; every entry carries its source_url."""

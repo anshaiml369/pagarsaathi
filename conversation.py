@@ -2352,12 +2352,19 @@ def emergency_step(session, text):
         session["_em_asked"] = "amount"
         _advance_to(session, ASK_DAYS)
         return _post(session, text, _reply(session, emergency.line(lang, "ask_amount", em)), state)
+    first_draft = not session.get("_em_drafted")
+    session["_em_drafted"] = True                     # the WhatsApp request is drafted as soon as the amount is known
+    ack = emergency.line(lang, "drafted", em) if first_draft and not em["reason"] else None
     if not em["reason"]:
         session["_em_asked"] = "reason"
         _advance_to(session, ASK_DAYS)
-        return _post(session, text, _reply(session, emergency.line(lang, "ask_reason", em)), state)
+        q = emergency.line(lang, "ask_reason", em)
+        return _post(session, text, _reply(session, _join((ack[0] + " ", ack[1] + " "), q) if ack else q,
+                                           advance_draft=emergency.draft(em, lang)), state)
     _advance_to(session, CONFIRM)
-    return _post(session, text, _reply(session, emergency.line(lang, "confirm", em)), state)
+    q = emergency.line(lang, "confirm", em)
+    return _post(session, text, _reply(session, _join((ack[0] + " ", ack[1] + " "), q) if ack else q,
+                                       advance_draft=emergency.draft(em, lang)), state)
 
 
 EMPTY = {"en-mix": "I didn't catch that. Please say it again.", "hi-roman": "Kuch sunai nahi diya. Ek baar phir boliye.",
@@ -2489,10 +2496,17 @@ def dispatch(session, text, llm=False):
     3. otherwise ("continue", None): the existing path (agent, policy, or these rules) unchanged.
     The rules path itself (step) is not changed by any of this; ?mode=scripted never reaches step 2."""
     import agentic
+    import emergency
     lang, state = session.get("language", "hi"), session["state"]
     if escalation_applies(session, text):
         return "escalate", agentic.respond(agentic_frame(session), session["turns"], text, lang,
                                            force="offer_escalation", session=session)
+    if detect_legal(session, text):
+        reply = route_step(session, text)            # medical leave and the like: the checked answer with its section
+        if reply is not None:
+            return "reply", reply
+    if not session["facts"] and not session.get("emergency") and emergency.detect(text):
+        return "continue", None                      # "₹2,000 advance chahiye": Python's advance request and its draft
     if not (llm and agentic.enabled() and state in COLLECT + (CONFIRM, ASK_SEND, DONE)):
         return "continue", None              # no model, or a Python-only step (follow-up, extras)
     out = agentic.respond(agentic_frame(session), session["turns"], text, lang, session=session)
@@ -2516,6 +2530,33 @@ def dispatch(session, text, llm=False):
         return "reply", _reply(session, line, action=f"agentic_{out['action']}", line_lang=lang,
                                agentic=out["action"], intentional_repeat=True)
     return "continue", out
+
+
+def detect_legal(session, text):
+    """Medical leave, sick leave, the emergency fund (router.medical) before any days or rate: a law question, answered
+    with the checked text and its section on every path, never by the model's own words."""
+    import router
+    return router.medical(text) and state_collecting(session) and not {"days", "rate"} & set(session["facts"])
+
+
+def state_collecting(session):
+    return session["state"] in COLLECT
+
+
+# "the manager is not giving me the money" with nothing else yet: the contacts and a complaint draft are shown with
+# the first wage question (escalate.py), so he has them whether or not the sum is finished
+_UNPAID = re.compile(r"not (?:giving|paying)|(?:won'?t|will not|doesn'?t|does not|didn'?t|did not) pay|is not paying|"
+                     r"hasn'?t paid|has not paid|not paid|unpaid|(?:nahi|nahin) (?:de raha|de rahe|deta|diya|diye|di|mila|mile)|"
+                     r"नहीं (?:दे रहा|दे रहे|दिया|दिए|मिला|मिले)|पैसे नहीं|देत नाही|दिले नाहीत|મળ્યા નથી|આપતો નથી|આપ્યા નથી", re.I)
+
+
+def detect_unpaid(session, text):
+    import observe
+    from hinglish_numbers import parse_amounts
+    t = text or ""
+    if session["facts"] or session["state"] != START or not _UNPAID.search(t) or re.search(r"\d", t):
+        return False
+    return not parse_amounts(t) and not [o for o in observe.extract(t) if o.get("type") != "context"]
 
 
 def agentic_frame(session):

@@ -218,6 +218,8 @@ Stage one: the worker sends a message, drafts a complaint, saves the case. Stage
 
 The stage ladder is a choice the worker makes, not an automatic escalation.
 
+The app drafts the complaint and gives the worker the government portal link. It does not submit on the worker's behalf. Filing requires the worker's identity and consent, and no public API exists for that.
+
 - **Where the resources come from:** [`resources_corpus.json`](resources_corpus.json), 15 entries opened on 5 December 2026: the Maharashtra Commissioner of Labour offices for Mumbai, Thane, Kalyan, Bhiwandi and Raigad (copied from the department's own contact page), India Labourline, the state grievance portal, e-Shram, the construction workers' welfare board, five NGOs and the state legal services authority. They sit in the same TF-IDF index as the law (`rag.retrieve(..., kinds=("law", "resource"))`).
 - **Left out because the page did not load from our network that day:** SAMADHAN, the Chief Labour Commissioner's site and Jan Sahas. No labour court or claims authority per district could be verified, so Stage Three says "appropriate authority for [district] — see [the labour department's contact page]".
 - **The 30-day reminder is an assumption,** marked "assumed" on screen and in the calendar file: no filing deadline was found in the sources.

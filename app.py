@@ -423,7 +423,8 @@ def respond(session, reply, scripted, heard=None, text_source="rules"):
         "voice": voice,                            # {"plan": sarvam|recorded|browser|none, "note": why}
         "turn_no": len(session.get("turns", [])),  # the browser speaks each new turn, even a repeated line
         "agent_tools": reply.get("agent_tools") or [],
-        "options": reply.get("options"),           # the two-strike menu's three buttons (escalate.py)
+        "options": reply.get("options"),
+        "advance_draft": reply.get("advance_draft"),   # the WhatsApp request to the manager (emergency.draft)           # the two-strike menu's three buttons (escalate.py)
         "agent_failure": session.get("agent_failure"),   # why the agent handed this turn on, if it did
         "decision": reply.get("decision"),
         "voice_lang": lang,
@@ -700,8 +701,13 @@ def run_turn(data):
     if pick == "hisaab":
         return respond(session, back_to_wage(session, text), scripted, heard=text, text_source="rules")
     session.pop("agentic_turn", None)
-    if not danger.detect(text) and (pick in ("ngo", "shikayat") or conversation.dispatch(session, text)[0] == "escalate"):
+    first = ("escalate", None) if pick in ("ngo", "shikayat") else \
+        (conversation.dispatch(session, text) if not danger.detect(text) else ("continue", None))
+    if first[0] == "escalate":
         return respond(session, escalate_reply(session, saved, text), scripted, heard=text, text_source="rules")
+    if first[0] == "reply":                     # medical leave and the like: the checked answer, on every path
+        return respond(session, first[1], scripted, heard=text, text_source="rules")
+    unpaid = conversation.detect_unpaid(session, text)
     if saved and session["state"] in ladder.STATES + (conversation.DONE, conversation.ASK_SEND, conversation.SHOW_PREVIEW):
         want = ladder.trigger(text, int(saved.get("escalation_stage") or 0))
         if want:                                # Part 4: "aagey", "next step", "ab bhi nahi hua": the worker's choice
@@ -754,6 +760,8 @@ def run_turn(data):
         reply = conversation.step(session, text, conversation.local_extract)
         conversation.guard_overwrite(session, before, text)
     # the tool-using agent writes its own acknowledgement; the policy and the rules get the fixed line
+    if unpaid and reply.get("state") in conversation.COLLECT and not reply.get("ladder") and reply.get("action") != "danger":
+        reply = with_contacts(session, reply)   # "the manager is not paying": the contacts and the draft come with the question
     if agentic_out and agentic_out["action"] == "acknowledge_context" and source != "agent" and reply.get("action") != "danger":
         reply = agentic.acknowledge(reply, session.get("language", "hi"))
         session["last_agent_text"] = reply["agent_text"]
@@ -1071,9 +1079,23 @@ def escalate_reply(session, row, text):
     say = escalate.understood(lang)[1] + " " + ladder.word("s2_say", lang)
     if row:
         say += " " + ladder.word("send_line", lang)
+    if pack.get("portal"):                      # never "we will send it": he sends it himself, here is the link
+        say += " " + ladder.word("self_send", lang).format(u=pack["portal"]["url"])
+    if escalate.asks_websites(text):            # "which government websites...": the pages, each from the corpus
+        say += " " + escalate.websites(pack, lang)
     session["path_menu"] = True            # so "Hisaab poora karein" (tapped or said) is read as the way back
     return conversation._reply(session, (say, say), line_lang=lang, action="escalate_stage_2", ladder=pack,
                                options=escalate.finish_button(lang), intentional_repeat=True)
+
+
+def with_contacts(session, reply):
+    """The Stage Two contacts and a complaint draft beside the first wage question (escalate.UNPAID)."""
+    lang = session.get("language", "hi")
+    pack = agentic.escalation(session, lang)
+    pre = escalate.unpaid(lang)          # said on the card; the spoken line stays the wage question
+    pack["note"] = pre[1] if lang == "hi" and session.get("hi_script") == "deva" else pre[0]
+    reply["ladder"] = pack
+    return reply
 
 
 def back_to_wage(session, text):
