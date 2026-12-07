@@ -148,3 +148,32 @@ def test_a_lock_rejection_on_the_last_step_gets_one_more_call(monkeypatch):
     r = cl.post("/turn", json={"session_id": sid, "text": "This week I worked four days."}).get_json()
     assert model.calls == agent.MAX_STEPS + 1                         # the one bonus call, no more
     assert r["text_source"] == "agent" and r["agent_text"] == ENGLISH
+
+
+@pytest.mark.parametrize("lang,marker", [("hi", "कन्फ़र्म करता हूँ: 130 दिन"), ("en-mix", "Let me confirm: 130 days"),
+                                         ("mr", "कन्फर्म करतो: 130 दिवस"), ("gu", "કન્ફર્મ કરું છું: 130 દિવસ")])
+def test_a_read_back_that_breaks_the_lock_becomes_pythons_read_back(lang, marker):
+    """Live rehearsal, 7 December: the agent's Hindi read-back broke the lock and the worker heard "please say that once
+    more" instead of his numbers. At the read-back, the replacement is Python's own read-back in his language."""
+    import app as A
+    import conversation as c
+    s = c.new_session()
+    s.update(language=lang, language_locked=True, state=c.CONFIRM,
+             facts={"days": 130, "rate": 700, "advance": 12000, "payments": 70000})
+    with A.app.test_request_context("/turn"):
+        A.g.owner = "t"
+        bad = "Got it bhai, aapka hisaab ready hai, confirm karo please" if lang != "en-mix" else "Theek hai bhai, sab sahi hai na?"
+        r = A.respond(s, c._reply(s, (bad, bad)), True, heard="x").get_json()
+    assert marker in r["agent_text"] and r["state"] == c.CONFIRM
+    assert not lock.violates(r["agent_text"], lang)
+
+
+def test_outside_the_read_back_the_template_line_stays():
+    import app as A
+    import conversation as c
+    s = c.new_session()
+    s.update(language="hi", language_locked=True, state=c.ASK_RATE, facts={"days": 130})
+    with A.app.test_request_context("/turn"):
+        A.g.owner = "t"
+        r = A.respond(s, c._reply(s, ("Daily wage kitna tha bro?",) * 2), True, heard="x").get_json()
+    assert r["agent_text"] == lock.template_line("hi")

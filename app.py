@@ -324,6 +324,17 @@ def cite(session, reply, confirmed):
     return citations
 
 
+def lock_readback(session, reply, lang):
+    """Python's read-back in the session language, when the reply is a read-back and all four numbers are known and the
+    line itself keeps the lock; else None (the template line is used)."""
+    facts = session.get("facts") or {}
+    if reply.get("state") != conversation.CONFIRM or any(facts.get(k) is None for k in conversation.EDIT_FIELDS):
+        return None
+    line = conversation.readback(facts, lang, extras=session.get("extras"), plan=conversation.current_plan(session))
+    text = line[1] if lang == "hi" else line[0]          # Hindi is held in Devanagari
+    return None if lock.violates(text, lang) else text
+
+
 def respond(session, reply, scripted, heard=None, text_source="rules"):
     """text_source: "llm" when the LLM read the message and wrote the reply, "rules" for the
     built-in state machine. Shown in the UI as a provenance badge."""
@@ -380,10 +391,15 @@ def respond(session, reply, scripted, heard=None, text_source="rules"):
         reply["agent_text"], reply["speak_text"] = ack + " " + reply["agent_text"], ack + " " + reply["speak_text"]
     held = session.get("language", "hi")
     if session.get("language_locked") and held in lock.TEMPLATE and lock.violates(reply["agent_text"], held):
-        # the model broke the lock even after its one re-prompt: a pre-written line, never a mixed one
-        app.logger.warning("language lock: %s reply replaced with the template line", text_source)
+        # the model broke the lock even after its one re-prompt: a pre-written line, never a mixed one. At the read-back
+        # that line is Python's own read-back of the four numbers (live rehearsal, 7 December: the agent's read-back
+        # became "please say that once more" and the worker never heard his numbers)
         session["lock_fallbacks"] = session.get("lock_fallbacks", 0) + 1
-        reply["agent_text"] = reply["speak_text"] = lock.template_line(held)
+        line = lock_readback(session, reply, held)
+        app.logger.warning("language lock: %s reply replaced with %s", text_source, "Python's read-back" if line else "the template line")
+        reply["agent_text"] = reply["speak_text"] = line or lock.template_line(held)
+        if line:
+            reply["lock_readback"] = True
     citations = cite(session, reply, confirmed)
     # evaluation runs carry X-PagarSaathi-Eval: <EVAL_TOKEN>: no voice, so a regression run spends no Sarvam credits
     audio_url, audio_source = agent_audio(reply["agent_text"], reply["speak_text"], scripted or is_eval_request(), lang,
