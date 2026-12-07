@@ -663,7 +663,8 @@
     const prov = badge(bubble(data.agent_text, 'agent'), TEXT_LABEL[data.text_source] || 'Text: Rules');
     chips(prov, data.citations);
     showCalendar(data.calendar);
-    if (data.ladder) renderPack(data.ladder);                 // said "aagey" / "ab bhi nahi hua"
+    if (data.ladder) renderPack(data.ladder);                 // said "aagey" / "ab bhi nahi hua" / "NGO se baat karni hai"
+    if (data.options) optionButtons(prov, data.options);      // the two-strike menu, or "Hisaab poora karein" after Stage Two
     if (debug) derivedNote(prov, data);
     dlog('reply', data.state, data.text_source, data.audio_source, JSON.stringify(data.agent_text));
     show(el.replay, true);
@@ -1197,6 +1198,16 @@
     card.appendChild(row);
     return card;
   }
+  function optionButtons(after, options) {
+    const row = node('p', 'ladder-row');
+    options.forEach((o) => {
+      const b = node('button', 'btn btn-ghost', o.label);
+      b.type = 'button';
+      b.onclick = () => { row.remove(); submit(o.label); };
+      row.appendChild(b);
+    });
+    (after && after.parentNode ? after.parentNode : $('ladder-pack')).insertBefore(row, after ? after.nextSibling : null);
+  }
   function renderLadder(info) {
     const w = info.words;
     $('ladder-q').textContent = w.q;
@@ -1231,6 +1242,13 @@
     if (p.stage === 2) {
       [p.department, p.helpline, p.ngo].filter(Boolean).forEach((c) => box.appendChild(contactCard(c, w)));
       box.appendChild(node('p', null, w.send_line));
+    }
+    if (p.note) box.appendChild(node('p', 'ladder-draft', p.note));   // the calculation is not finished yet
+    if (p.unsaved) {                       // no saved case yet: the draft as text to copy, no files or calendar
+      const pre = node('pre', 'ladder-wrap caption', p.complaint);
+      box.appendChild(pre);
+      box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
     }
     const docs = node('p', 'ladder-row');
     docs.appendChild(linkTo(p.pdf, (p.stage === 2 ? w.pdf : w.court_pdf), 'btn btn-ghost', true));

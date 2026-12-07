@@ -196,6 +196,28 @@ def stage_two(row, lang, district=None):
             "calendar": {"days": FOLLOW_DAYS, "ask": word("cal7", lang)}, "words": words(lang)}
 
 
+def stage_two_open(session, lang, district=None):
+    """Stage Two before a case is saved (escalate.py): the same contacts, and a complaint draft from whatever was
+    worked out or said so far. No reference ID, so no file links; the draft is shown as text to copy."""
+    case = session.get("case") or {}
+    facts = {**(session.get("facts") or {}), **{k: case[k] for k in ("days", "rate", "advance", "payments") if k in case}}
+    row = {"days": facts.get("days"), "rate": facts.get("rate"), "advance": facts.get("advance"),
+           "payments": facts.get("payments"), "expected": case.get("expected") or case.get("total_earned"),
+           "outstanding": case.get("outstanding"), "reference_id": "not saved yet", "case_hash": "not sealed yet"}
+    pack = stage_two(row, lang, district)
+    done = row["outstanding"] is not None
+    if not done:
+        known = [f"{label}: {_money(facts[k]) if k != 'days' else facts[k]}" for k, label in
+                 (("days", "Days worked"), ("rate", "Daily rate"), ("advance", "Advance"), ("payments", "Paid so far"))
+                 if facts.get(k) is not None]
+        said = "; ".join(known) or "no numbers given yet"
+        pack["complaint"] = re.sub(r"Days worked: .*Outstanding: [^\n]*", lambda m: "What the worker has said so far: " + said +
+                                   ". The amount owed is not worked out yet.", pack["complaint"])
+        pack["complaint"] = pack["complaint"].replace("Subject: Unpaid wages of ₹0", "Subject: Unpaid wages")
+    pack.update(unsaved=True, incomplete=not done, reference_id=None, pdf=None, txt=None, ics=None)
+    return pack
+
+
 def stage_three(row, lang, district=None):
     found = rag.resources("thekedar paisa nahi de raha unpaid wages complaint", district)     # the same two sections
     law = [{"act": c["act"], "section": c["section"], "title": c["title"], "source_url": c["source_url"]} for c in found["law"][:2]]

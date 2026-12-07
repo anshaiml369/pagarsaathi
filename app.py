@@ -30,6 +30,7 @@ import audit
 import case_pdf
 import compliance
 import lang5
+import escalate
 import ladder
 import flow_words
 import conversation
@@ -405,6 +406,7 @@ def respond(session, reply, scripted, heard=None, text_source="rules"):
         "voice": voice,                            # {"plan": sarvam|recorded|browser|none, "note": why}
         "turn_no": len(session.get("turns", [])),  # the browser speaks each new turn, even a repeated line
         "agent_tools": reply.get("agent_tools") or [],
+        "options": reply.get("options"),           # the two-strike menu's three buttons (escalate.py)
         "agent_failure": session.get("agent_failure"),   # why the agent handed this turn on, if it did
         "decision": reply.get("decision"),
         "voice_lang": lang,
@@ -673,12 +675,22 @@ def run_turn(data):
     conversation.attach_citations(session, text)
 
     saved = database.get_case(session["id"])
+    import danger
+    # conversation.detect_escalation, before any state's own handling: "I want to contact the government", "NGO se baat
+    # karni hai", "sarkari madad chahiye" open Stage Two from any state, with or without a computed wage. A tap on the
+    # two-strike menu or on "Hisaab poora karein" is read here too. Never over a danger line (112 / 108 first).
+    pick = escalate.menu_choice(text) if session.pop("path_menu", False) else None
+    if pick == "hisaab":
+        return respond(session, back_to_wage(session, text), scripted, heard=text, text_source="rules")
+    if not danger.detect(text) and (pick in ("ngo", "shikayat") or conversation.escalation_applies(session, text)):
+        return respond(session, escalate_reply(session, saved, text), scripted, heard=text, text_source="rules")
     if saved and session["state"] in ladder.STATES + (conversation.DONE, conversation.ASK_SEND, conversation.SHOW_PREVIEW):
         want = ladder.trigger(text, int(saved.get("escalation_stage") or 0))
         if want:                                # Part 4: "aagey", "next step", "ab bhi nahi hua": the worker's choice
             return respond(session, ladder_reply(session, saved, want, text), scripted, heard=text, text_source="rules")
     if session["state"] in ladder.STATES:      # anything else is answered as before the ladder was offered
         session["state"] = session.get("_before_ladder") or conversation.DONE
+    state_before, snap = session["state"], escalate.progress(session)      # for the two-strike rule below
     has_case = bool(saved or (session.get("_draft") and conversation.wants_delete(text)) or
                     (session.get("followup_of") and database.get_case(session["followup_of"])))
     command = conversation.handle_command(session, text, has_case)
@@ -687,7 +699,6 @@ def run_turn(data):
 
     reply, source, started = None, "rules", time.time()
     python_only = session["state"] in (conversation.FOLLOWUP, conversation.ASK_EXTRAS)
-    import danger
     import worker_help
     if danger.detect(text):
         python_only = True     # someone is hurt or in danger: 112 / 108 first, never the agent
@@ -714,6 +725,8 @@ def run_turn(data):
         before = conversation.overwrite_snapshot(session)
         reply = conversation.step(session, text, conversation.local_extract)
         conversation.guard_overwrite(session, before, text)
+    if escalate.count(session, state_before, snap, reply) > escalate.REASK_LIMIT:
+        reply = path_menu(session, reply)       # two re-asks already: not the same question a third time
     guarded = session["turns"][-1].get("guarded", "-") if session["turns"] else "-"
     app.logger.info("turn %s state=%s text=%s action=%s guarded=%s in %.2fs", session["id"][:8], reply["state"],
                     source, reply.get("action", "-"), guarded, time.time() - started)
@@ -1003,6 +1016,71 @@ def ladder_reply(session, row, stage, text=""):
     else:
         say += " " + ladder.word("cal30", lang)
     return conversation._reply(session, (say, say), line_lang=lang, action=f"ladder_stage_{stage}", ladder=pack)
+
+
+def escalate_reply(session, row, text):
+    """Stage Two because the worker asked for outside help (escalate.py), from any state. With a saved case: the ladder's
+    own Stage Two. Without one: the same contacts and a complaint from the facts so far, marked as not worked out."""
+    lang, state = session.get("language", "hi"), session["state"]
+    conversation.record_turn(session, text, state, action="escalate")
+    district = ladder.district_of(session, text)
+    if row:
+        pack = ladder_pack(session["id"], row, 2, district, lang)
+    else:
+        pack = ladder.stage_two_open(session, lang, district)
+        if pack["incomplete"]:
+            pack["note"] = escalate.incomplete(lang, session.get("hi_script") == "deva")
+    if state not in ladder.STATES:
+        session["_before_ladder"] = state
+    session["state"] = conversation.STAGE_TWO_OFFERED
+    session["reask"] = {}
+    say = escalate.understood(lang)[1] + " " + ladder.word("s2_say", lang)
+    if row:
+        say += " " + ladder.word("send_line", lang)
+    session["path_menu"] = True            # so "Hisaab poora karein" (tapped or said) is read as the way back
+    return conversation._reply(session, (say, say), line_lang=lang, action="escalate_stage_2", ladder=pack,
+                               options=escalate.finish_button(lang), intentional_repeat=True)
+
+
+def back_to_wage(session, text):
+    """"Paise ka hisaab" on the three-way menu: the wage flow again, from where it was."""
+    if session["state"] in ladder.STATES:      # from Stage Two: back to where the conversation was
+        session["state"] = session.get("_before_ladder") or conversation.DONE
+    state = session["state"]
+    conversation.record_turn(session, text, state, action="path_menu_hisaab")
+    session["reask"] = {}
+    if state in conversation.COLLECT and not session.get("case"):
+        nxt = conversation._next_missing(session)        # the first number still missing
+        conversation._advance_to(session, nxt)
+        state = nxt
+        line = conversation._ask(session, nxt) if nxt == conversation.CONFIRM else conversation.STATES[nxt]["question_hi"]
+    elif state == conversation.START:
+        conversation._advance_to(session, conversation.ASK_DAYS)
+        line = conversation.STATES[conversation.ASK_DAYS]["question_hi"]
+    elif state == conversation.CONFIRM:
+        line = conversation.readback(session["facts"], session.get("language", "hi"), extras=session.get("extras"),
+                                     plan=conversation.current_plan(session))
+    elif state == conversation.ASK_SEND:
+        line = conversation.CHOICES
+    elif state in conversation.STATES:
+        line = conversation.STATES[state]["question_hi"]
+    elif session.get("case") and session["case"].get("outstanding") is not None:
+        line = conversation.result_line(session["case"], session.get("language", "hi"))
+    else:
+        line = conversation.DONE_LINE
+    return conversation._reply(session, line, action="path_menu_hisaab", intentional_repeat=True)
+
+
+def path_menu(session, reply):
+    """The third re-ask in a row is replaced by the three-way menu (tappable, and understood by voice)."""
+    lang = session.get("language", "hi")
+    line, options = escalate.menu(lang)
+    session["path_menu"] = True
+    session["reask"] = {"state": session["state"], "n": 0}
+    if session["turns"]:
+        session["turns"][-1]["guarded"] = "two-strike menu"
+    return conversation._reply(session, line, line_lang=lang, action="path_menu", options=options,
+                               intentional_repeat=True, facts=dict(session["facts"]))
 
 
 @app.route("/ladder", methods=["POST"])

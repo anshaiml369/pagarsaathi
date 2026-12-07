@@ -40,6 +40,25 @@ WAGE = re.compile(N(
 EMERGENCY_QUESTION = re.compile(N(r"(?:emergency fund|emergency (?:mein |me )?(?:advance|paisa|paise)|इमरजेंसी)"
                                   r".*(?:mil sakta|mil sakti|milega kya|milta hai kya|can i|kya|\?|मिल सकता|मिलेगा क्या)"), re.I)
 _DIGIT = re.compile(r"\d")
+# medical leave and the emergency fund are law questions, not an advance request, even with "for 5 days" in them
+MEDICAL = re.compile(N(
+    r"medical leave|sick leave|medical emergency|emergency fund|chh?utti chahiye|chh?utti (?:leni|lena|chahie)|"
+    r"bimari ki chh?utti|beemari ki chh?utti|"
+    r"मेडिकल (?:छुट्टी|लीव)|बीमारी की छुट्टी|छुट्टी चाहिए|इमरजेंसी फंड|मेडिकल इमरजेंसी|वैद्यकीय रजा|आजारपणाची रजा|બીમારીની રજા|મેડિકલ રજા"), re.I)
+MEDICAL_WEAK = re.compile(N(r"\b(?:bimar|beemar|bimaar|hospital|aspatal|ill)\b|बीमार|अस्पताल|हॉस्पिटल|आजारी|બીમાર|હોસ્પિટલ"), re.I)
+_LEAVE = re.compile(N(r"\bleave\b|chh?utti|naukri|\bjob\b|duty|kaam pe|kaam par|छुट्टी|नौकरी|रजा|नोकरी|રજા|નોકરી"), re.I)
+# an amount of money, or asking for money: the emergency-advance flow (emergency.py) as before
+_MONEY_ASK = re.compile(N(r"advance|udhaar|udhar|loan|paise chahiye|paisa chahiye|rupaye chahiye|₹|rs\.?\s*\d|"
+                          r"\d+\s*(?:rupaye|rupees|rupay|rs)\b|एडवांस|उधार|पैसे चाहिए|रुपये"), re.I)
+
+
+def medical(text):
+    """True for medical leave, sick leave or the emergency fund asked about with no money asked for ("I want medical
+    leave for 5 days"): a law question. "medical emergency hai, 5000 advance chahiye" stays an advance request."""
+    t = N((text or "").lower())
+    if not t or _MONEY_ASK.search(t):
+        return False
+    return bool(MEDICAL.search(t) or (MEDICAL_WEAK.search(t) and _LEAVE.search(t)))
 
 
 def _signals_from_other_languages(t):
@@ -62,6 +81,8 @@ def classify(text):
         return "wage"                                   # an empty turn has its own reply (conversation.empty_turn)
     if ARITH.match(t):
         return "offtopic"
+    if medical(text):
+        return "legal"                                  # "medical leave for 5 days": the days are leave, not days worked
     numbers = bool(_DIGIT.search(t))
     if (STRONG_LEGAL.search(t) or EMERGENCY_QUESTION.search(t)) and not numbers:
         return "legal"
@@ -88,6 +109,9 @@ def classify(text):
 # ---------- fixed lines, nine languages (bn, kn, pa, ta, te: written by the build, no native review) ----------
 
 LINES = {
+    "hisaab": {"hi": ("Paise ka hisaab karein?", "पैसों का हिसाब करें?"), "en-mix": "Shall we work out your money?",
+               "mr": "पैशांचा हिशोब करूया का?", "gu": "પૈસાનો હિસાબ કરીએ?", "bn": "টাকার হিসাব করি?", "kn": "ಹಣದ ಲೆಕ್ಕ ಮಾಡೋಣವೇ?",
+               "pa": "ਪੈਸਿਆਂ ਦਾ ਹਿਸਾਬ ਕਰੀਏ?", "ta": "பணக் கணக்கு போடலாமா?", "te": "డబ్బు లెక్క చేద్దామా?"},
     "return": {"hi": ("Paise ki baat karein?", "पैसों की बात करें?"), "en-mix": "Shall we talk about your money?",
                "mr": "पैशांबद्दल बोलूया का?", "gu": "પૈસાની વાત કરીએ?", "bn": "টাকার কথা বলি?", "kn": "ಹಣದ ಬಗ್ಗೆ ಮಾತನಾಡೋಣವೇ?",
                "pa": "ਪੈਸਿਆਂ ਦੀ ਗੱਲ ਕਰੀਏ?", "ta": "பணம் பற்றிப் பேசலாமா?", "te": "డబ్బు గురించి మాట్లాడదామా?"},
@@ -271,14 +295,14 @@ def _roman(word):
     return DEV_WORDS.get(word.replace(_NUKTA, ""), word)
 
 
-def legal(text, lang):
+def legal(text, lang, close="not_wage"):
     """((shown, spoken), [hits]) for a labour-law question: the best curated answer with its section, then the offer to
     return to the money. Hits are the retrieved entries (act, section, title, source_url) for the citation check."""
     import rag
     words = [_roman(w) for w in (x.strip("?!.,।;:'\"") for x in N(text).lower().split()) if w and w not in _FILLER]
     hits = rag._safe(lambda: rag.retrieve(" ".join(words), k=2, kinds=("legal_qa",)), default=[]) or []
     if not hits:
-        return _join(line("no_law", lang), line("not_wage", lang)), []
+        return _join(line("no_law", lang), line(close, lang)), []
     top = hits[0]
     names = ACT_NAMES.get(top["act"], {})
     if lang == "hi":
@@ -289,4 +313,4 @@ def legal(text, lang):
     else:
         cite = (names.get(lang) or names["en-mix"]).format(s=top["section"])
         body = line("law_elsewhere", lang, c=cite)
-    return _join(body, line("not_wage", lang)), hits
+    return _join(body, line(close, lang)), hits

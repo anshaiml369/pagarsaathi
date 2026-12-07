@@ -2451,10 +2451,39 @@ def general_step(session, text):
     return _post(session, text, _reply(session, worker_help.answer(lang, key), action="general_query"), state)
 
 
+def detect_escalation(text):
+    """True when the worker asks for outside help: NGO, government, labour office or commissioner, union, legal aid,
+    sarkari madad, a helpline number (escalate.WORDS, English, Hindi, Marathi, Gujarati; lowercased). Checked before any
+    state's own handling (app.run_turn), so Stage Two opens from any state."""
+    import escalate
+    return escalate.matches(text)
+
+
+def escalation_applies(session, text):
+    """detect_escalation, minus three lines that already have their own checked reply: a question about us or the
+    labour office ("Are you a government app?", "Who is the labour commissioner?"), "shikayat" naming the complaint
+    draft in the action menu, and "shikayat kaise karun?" (a law question)."""
+    import escalate
+    import worker_help
+    if not detect_escalation(text):
+        return False
+    question = bool(worker_help._QUESTION.search(text or ""))
+    if question and worker_help.fixed_answer(text):
+        return False
+    state = session["state"]
+    if state in (STAGE_ONE_OFFERED, STAGE_TWO_OFFERED, STAGE_THREE_OFFERED):
+        state = session.get("_before_ladder") or DONE       # the ladder answers as the state before it was offered
+    if escalate.only_complaint(text) and (question or (state == ASK_SEND and parse_actions(text))):
+        return False
+    return True
+
+
 def routed(session, text):
     """The router's label for this turn, or None when it does not apply: only on the opening turn, before any wage slot
     is filled, outside an emergency request (router.py). Later side lines keep general_step's one-line answer."""
     import router
+    if router.medical(text) and session["state"] in COLLECT and not {"days", "rate"} & set(session["facts"]):
+        return "legal"     # medical leave or the emergency fund, before any wage number: the law answer, not an advance
     if session["facts"] or session.get("emergency") or session["state"] != START \
             or session.get("intent") not in (None, "wage_dispute"):
         return None
@@ -2512,10 +2541,16 @@ def route_step(session, text):
     if label not in ("legal", "offtopic"):
         return None
     if label == "legal":
-        line, hits = router.legal(raw, lang)
+        import worker_help                                  # "I want medical leave": "Paise ka hisaab karein?"; a
+        medical = router.medical(raw)                       # question about leave keeps the usual return line
+        if medical and worker_help._QUESTION.search(raw):
+            medical = None
+        line, hits = router.legal(raw, lang, close="hisaab" if medical else "not_wage")
         session["citations"] = list({(h["act"], h["section"]): h for h in reversed(hits)}.values())[::-1]   # one per section
         session["routed_question"] = raw + (f" ({hits[0]['citation']})" if hits else "")
         action = "legal_qa"
+        if router.medical(raw):
+            _note(session, "Asked about medical leave")      # kept with the case if a wage request follows
     else:
         line, kind = router.offtopic(raw, lang)
         session["citations"] = []
