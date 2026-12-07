@@ -1,4 +1,4 @@
-# PagarSaathi: pitch deck (9 slides)
+# PagarSaathi: pitch deck (10 slides)
 
 <!-- Every number carries a tag: [SOURCED: …] public source, [MEASURED] our own live runs or tests,
      [TARGET] a plan, not a result. Build the PDF with: python3 scripts/deck_pdf.py -->
@@ -63,11 +63,21 @@
 - **Rules fallback:** if the LLM fails or is slow, the built-in rules finish the same conversation. That is the guarantee.
 - **Monthly and weekly pay, exactly:** a full month is the monthly pay; part of a month is monthly ÷ agreed days × days worked, with the 26-day assumption said aloud when the worker does not give one.
 - **Tamper-evident record:** each case is sealed as canonical JSON with a **SHA-256 hash**. Any later edit stops the hash matching. It shows a record was not changed; it is not, by itself, legal evidence.
-- **879 automated tests pass** [MEASURED: pytest, 2026-12-06].
+- **1,015 automated tests pass** [MEASURED: pytest, 2026-12-07].
 
 ---
 
-## 7 · The one loop
+## 7 · Not every question is about wages
+
+- **A router reads the first sentence** and sends it one of three ways: a wage dispute (the main flow), a labour-law question, or off-topic. When unsure, it picks the wage flow. 30 of 30 test questions routed correctly [MEASURED: router tests, 2026-12-06].
+- **Law questions:** 25 hand-written answers in English and Hindi, each citing its section of the Code on Wages, 2019 or the OSH Code, 2020 [MEASURED: /health shows 25 entries]. "Maharashtra mein nyuntam mazdoori kitni hai?" → the state fixes the rate, **Section 5**, then "Is your pay short? Shall we work it out?"
+- **Works in Hindi script too:** "पीएफ मिलता है क्या?" cites **Section 60**, the same as the Roman question.
+- **Off-topic:** a sum is worked out by Python; "who are you" gets an answer; anything else is politely declined, then back to wages.
+- **No LLM call on these paths,** so no cost. In other languages it names the section and gives **India Labourline 1800-833-9020** [SOURCED: India Labourline].
+
+---
+
+## 8 · The one loop
 
 1. **Case saved:** reference `PS-2026-####`, hash on the card, listed on "My cases".
 2. **24 hours later:** "What did the contractor say?" (the demo button shows it now).
@@ -78,7 +88,7 @@ The worker comes back because the case is still open, not because of a notificat
 
 ---
 
-## 8 · First 10 users: Karjat to CSMT
+## 9 · First 10 users: Karjat to CSMT
 
 **Done:** 10 workers tested on 5 Dec at Dadar, Kalyan and Karjat, on video with consent; results being written up in `docs/FIELD_TEST_LOG.md`. **Still planned:** 2 NGO or helpline staff in assisted mode [TARGET]. Karjat sites (lunch), Thane nakas (Kapurbawdi, Jambhli Naka, Kalwa, after 10:30 am), Kalyan / Dombivli, Saki Naka; partners: India Labourline, YUVA.
 
@@ -90,7 +100,7 @@ Consent first: no names, faces or numbers recorded without a clear yes. Full scr
 
 ---
 
-## 9 · Viability, and the ask
+## 10 · Viability, and the ask
 
 - **Free for workers.** NGOs, unions and legal-aid helplines pay per case, or per field-staff seat, for a tool that turns a phone call into a calculated, sealed case [TARGET: price set after the pilot].
 - **Cost per case: ₹13.08** for one full conversation: ₹11.29 LLM (`gpt-4.1`) + ₹1.79 Sarvam voice [MEASURED: live, 2026-12-01; $1 = ₹85 assumed]. The rules path runs with no LLM cost at all.
