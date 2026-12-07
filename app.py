@@ -737,7 +737,8 @@ def run_turn(data):
         before = conversation.overwrite_snapshot(session)
         reply = conversation.step(session, text, conversation.local_extract)
         conversation.guard_overwrite(session, before, text)
-    if agentic_out and agentic_out["action"] == "acknowledge_context" and not reply.get("action") in ("danger",):
+    # the tool-using agent writes its own acknowledgement; the policy and the rules get the fixed line
+    if agentic_out and agentic_out["action"] == "acknowledge_context" and source != "agent" and reply.get("action") != "danger":
         reply = agentic.acknowledge(reply, session.get("language", "hi"))
         session["last_agent_text"] = reply["agent_text"]
     # the agentic path gets one strike less: the same question twice in a row is already the menu
