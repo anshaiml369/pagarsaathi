@@ -37,7 +37,7 @@ Two limits belong next to that claim:
 
 **(b) Cache identical turns by hash. [PARTLY BUILT]** Voice clips are already cached by a hash of the text and the voice, so a repeated line is spoken without a new charge. The same can be done for LLM decisions, with a hash of the language, the pending question, the facts so far, the cleaned-up message and the prompt version. Only answers with no names, places or free-form story may be shared between workers, which keeps the hit rate modest.
 
-**(c) A small extraction classifier. [NOT BUILT]** Most turns only need the numbers and their kinds: days, rate, advance, paid. A small model fine-tuned for that job could aim to cover 80% of turns without a large model. That 80% is a target, not a result. It needs real, consented worker phrasings. Ten workers were recorded on 5 December 2026; their phrasings are still to be written up (`docs/FIELD_TEST_LOG.md`), and ten conversations are far short of a training set.
+**(c) A small extraction classifier. [NOT BUILT]** Most turns only need the numbers and their kinds: days, rate, advance, paid. A small model fine-tuned for that job could aim to cover 80% of turns without a large model. That 80% is a target, not a result. It needs real, consented worker phrasings. Eight workers (students at Universal University) were recorded in December 2026; their phrasings are in the videos and not yet written up (`docs/FIELD_TEST_LOG.md`), and ten conversations are far short of a training set.
 
 **(d) Law from a cached index. [BUILT]** The 200 sections are indexed once and the index is reused (`rag.py`). A question is matched against it in memory in about 0.3 ms, with no embedding call and no network. Messages without a wage-dispute signal are not searched at all.
 

@@ -90,11 +90,11 @@ The worker comes back because the case is still open, not because of a notificat
 
 ## 9 · First 10 users: Karjat to CSMT
 
-**Done:** 10 workers tested on 5 Dec at Dadar, Kalyan and Karjat, on video with consent; results being written up in `docs/FIELD_TEST_LOG.md`. **Still planned:** 2 NGO or helpline staff in assisted mode [TARGET]. Karjat sites (lunch), Thane nakas (Kapurbawdi, Jambhli Naka, Kalwa, after 10:30 am), Kalyan / Dombivli, Saki Naka; partners: India Labourline, YUVA.
+**Done:** 8 workers (all students at Universal University) tested at Dadar (4) and Kalyan (2) on 5 Dec and Karjat (2) on 8 Dec, on video with consent; `docs/FIELD_TEST_LOG.md` indexes the recordings. **Still planned:** 2 NGO or helpline staff in assisted mode [TARGET]. Karjat sites (lunch), Thane nakas (Kapurbawdi, Jambhli Naka, Kalwa, after 10:30 am), Kalyan / Dombivli, Saki Naka; partners: India Labourline, YUVA.
 
 | User | Place, date | Language | Short-paid before? | Finished without help? | Number felt right? | Would send WhatsApp? |
 |---|---|---|---|---|---|---|
-| W1–W10 | Dadar, Kalyan, Karjat, 5 Dec | to be filled from the recordings | | | | |
+| W1–W8 | Dadar, Kalyan (5 Dec), Karjat (8 Dec) | see the videos: not written down | | | | |
 
 Consent first: no names, faces or numbers recorded without a clear yes. Full script and log: `docs/FIELD_TEST_LOG.md`.
 

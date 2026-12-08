@@ -5,7 +5,7 @@ A plan for after the hackathon. **Nothing in this plan has been built or trained
 ## 1. The honest starting point
 
 - **No labelled dataset of real worker speech.** The test sets are written cases: a 100-case rules corpus (`test_conversations_100.json`, `test_runner_100.py`) and a 1,000-case generated corpus (`eval_runner.py`, built by `corpus_gen.py`). The rules were fixed against them, so they measure regressions, not real-world accuracy (`SCALING.md` §3).
-- **Almost no real-worker data.** Ten workers were tested on 5 December 2026 at Dadar, Kalyan and Karjat, on video with consent; their rows in `docs/FIELD_TEST_LOG.md` are still to be filled. Ten conversations are a field check, not a dataset.
+- **Almost no real-worker data.** Eight workers, all students at Universal University, were tested in December 2026 at Dadar (4), Kalyan (2) and Karjat (2), on video with consent; `docs/FIELD_TEST_LOG.md` indexes the recordings. Eight conversations are a field check, not a dataset.
 - **No fine-tuning endpoint and no GPU.** The app calls hosted models (`agent_llm.py`) and runs on one CPU process (`Dockerfile`).
 - **The one measurement on new wording:** 19 of 38 conversations written before any run (50%) on the rules path (`SCALING.md` §3).
 - **One small model already exists, and it shows the limit of synthetic data.** `amount_model.py` is a multinomial logistic regression that says what kind of number a worker said (days, rate, advance, overtime...). It was trained offline by `scripts/train_amount_model.py` on 2,720 sentences generated from 100 templates, none of them real speech. It scored 0.378 accuracy on its synthetic test set, 0.659 on 129 numbers from the team's written dialogues, and 4 of 9 on the hand-labelled lines of a real failed conversation (`models/amount_role_eval.md`). In the app it is only a second opinion: when it is at least 85% sure the agent filed a number as the wrong kind, the agent re-checks; it never stores or changes a fact (`amount_model.py`, `agent.py`). No neural or pretrained model has been trained or fine-tuned.
@@ -90,7 +90,7 @@ Sizes and licences were read from the Hugging Face model pages on 5 December 202
 ## 4. What makes it credible, and what makes it fail
 
 **Credible**
-1. **Real field access:** workers and helpline staff who will speak with consent. A first field day with ten workers took place on 5 December 2026 (`docs/FIELD_TEST_LOG.md`); collecting thousands of rows is still ahead.
+1. **Real field access:** workers and helpline staff who will speak with consent. A first field test with eight workers (students at Universal University) took place in December 2026 (`docs/FIELD_TEST_LOG.md`); collecting thousands of rows is still ahead.
 2. **A named annotation budget:** about ₹1.3–3.8 lakh for 20,000 double-labelled rows **[ESTIMATE]**, written down before collection starts.
 3. **A held-out test written by a different person,** locked before training.
 
