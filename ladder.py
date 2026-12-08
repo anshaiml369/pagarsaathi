@@ -295,9 +295,20 @@ def _dates(case):
 
 
 def _facts(row):
+    """The confirmed account in English. A monthly or whole-week wage is said as that wage (never "Days worked: 1.
+    Daily rate: ₹20,000"); a monthly wage over part of a month says the agreed days and the days worked."""
     import audit
+    import drafts
     case = audit.case_from_row(row)
-    return case, (f"Days worked: {case.get('days')}. Daily rate: {_money(case.get('rate'))}. Total earned: {_money(case.get('expected'))}. "
+    if drafts._monthly(case):
+        basis = drafts.case_lines(case, "en-mix")[0]
+        wage = basis.replace(" · ", ". ") + "."
+        part = drafts._part_month(case)
+        if part:
+            wage += f" Days worked: {part[2]} of {part[1]} agreed: {_money(part[0])} ÷ {part[1]} × {part[2]} = {_money(part[3])}."
+    else:
+        wage = f"Days worked: {case.get('days')}. Daily rate: {_money(case.get('rate'))}."
+    return case, (f"{wage} Total earned: {_money(case.get('expected'))}. "
                   f"Advance: {_money(case.get('advance'))}. Paid so far: {_money(case.get('payments'))}. Outstanding: {_money(case.get('outstanding'))}.")
 
 

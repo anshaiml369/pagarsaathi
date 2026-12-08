@@ -74,3 +74,16 @@ def test_follow_up_countdown_uses_the_stage_two_date():
 
 def test_beta_languages_get_no_date_lines():
     assert b.bill_lines({"days": 6, "rate": 700}, "ta") == [] and b.key_for("bn") is None
+
+
+def test_stage_two_says_a_monthly_wage_as_a_monthly_wage():
+    import ladder
+    full = {"wage_unit": "month", "dispute_scope": "month", "days": 1, "rate": 20000, "wage_amount": 20000,
+            "dispute_month": 2, "monthly_wage": 20000, "expected": 20000, "advance": 2000, "payments": 0, "outstanding": 18000}
+    text = ladder._facts(full)[1]
+    assert text.startswith("Month: February. Monthly wage: ₹20,000. Total earned: ₹20,000.") and "Days worked: 1" not in text
+    part = {"wage_unit": "month", "dispute_scope": "month", "days": 20, "rate": 15000, "wage_amount": 15000, "agreed_days": 26,
+            "days_worked": 20, "monthly_wage": 15000, "expected": 11538, "advance": 0, "payments": 0, "outstanding": 11538}
+    assert "Days worked: 20 of 26 agreed: ₹15,000 ÷ 26 × 20 = ₹11,538." in ladder._facts(part)[1]
+    daily = {"days": 6, "rate": 833, "expected": 8498, "advance": 3000, "payments": 0, "outstanding": 5498}
+    assert ladder._facts(daily)[1].startswith("Days worked: 6. Daily rate: ₹833.")
