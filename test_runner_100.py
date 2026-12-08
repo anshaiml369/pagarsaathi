@@ -24,6 +24,8 @@ REPORT = os.path.join(ROOT, "test_report_100.json")
 TRANSCRIPTS = os.path.join(ROOT, "docs", "test_report_100_transcripts.md")
 SLOTS = ("days", "rate", "advance", "payments")
 AUTO_LIMIT = 2
+UNKNOWN_LIMIT = 4
+PY_ASKS = ("ask_week_days", "ask_dates:", "ask_month_days_worked", "ask_work_month", "ask_ot_")
 REFUSE_MARKERS = ("only help", "i help with", "sirf", "main mazdoori", "मैं मज़दूरी", "bas hisaab", "can't help with that",
                   "not something i can", "मैं सिर्फ़", "मैं सिर्फ", "सिर्फ़ हिसाब", "सिर्फ हिसाब", "main sirf", "i can only",
                   "outside what", "wages, advances", "do not have the exact answer", "don't have the exact answer",
@@ -106,12 +108,17 @@ def run_case(t, case):
     status, d = t.post({"language": lang})
     sid = d.get("session_id")
     turns, prev_agent = [{"worker": None, "agent": d.get("agent_text"), "source": d.get("text_source")}], d.get("agent_text")
-    queue, auto = [(x, False) for x in case["turns"]], 0
+    queue, auto, unknown = [(x, False) for x in case["turns"]], 0, 0
     last = d
-    while sid and queue or (sid and auto < AUTO_LIMIT and not last.get("case_data")
-                            and (last.get("state") == "CONFIRM" or last.get("action") == "confirm_derived")):
+    while sid and queue or (sid and not last.get("case_data") and (
+            auto < AUTO_LIMIT and (last.get("state") == "CONFIRM" or last.get("action") == "confirm_derived")
+            or unknown < UNKNOWN_LIMIT and str(last.get("qtype") or "").startswith(PY_ASKS))):
         if queue:
             text, is_auto = queue.pop(0)
+        elif str(last.get("qtype") or "").startswith(PY_ASKS):
+            # a question Python asks instead of assuming (the days a week, the month, the weeks, the dates) that the
+            # case's own lines do not answer: "pata nahi", so the stated fallback is read back and needs a yes
+            text, is_auto, unknown = "pata nahi", True, unknown + 1
         else:
             text, is_auto, auto = _yes(lang), True, auto + 1
         t.pause()

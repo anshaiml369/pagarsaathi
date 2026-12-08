@@ -90,9 +90,11 @@ def test_09_a_bare_first_number_is_read_back_before_it_counts(talk):
 @pytest.mark.parametrize("line", ["3 hours overtime every week, 100 rupees an hour", "I did overtime 3 hours every week at 100 rupees per hour",
                                   "Overtime 3 hours every week, ₹100 hourly"])
 def test_10_weekly_overtime_in_a_month_is_worked_out_and_said(talk, line):
-    out = talk("en-mix", f"I get 20000 a month. I worked the full month. {line}. No advance. Nothing received.", "Yes")
-    assert "3 hours of overtime a week × 4.3 weeks = about 13 hours" in out[0]["agent_text"]
-    assert owed(out[1]) == 21300                              # it was ₹20,000: "100 rupees an hour" was not read and the overtime was lost
+    out = talk("en-mix", f"I get 20000 a month. I worked the full month. {line}. No advance. Nothing received.",
+               "pata nahi", "pata nahi", "Yes")                # which month? how many weeks? neither known: 4.3, said
+    assert "Which month?" in out[0]["agent_text"] and "How many weeks" in out[1]["agent_text"]
+    assert "3 hours of overtime a week × 4.3 weeks = about 13 hours" in out[2]["agent_text"]
+    assert owed(out[3]) == 21300                              # it was ₹20,000: "100 rupees an hour" was not read and the overtime was lost
 
 
 def test_11_part_of_a_month_uses_the_agreed_days(talk):

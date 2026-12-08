@@ -4056,6 +4056,8 @@
    "turns": [
     "is hafte 4 din kaam kiya, hafte ke 5000",
     "9 x 9?",
+    "pata nahi",
+    "haan",
     "advance nahi",
     "kuch nahi mila"
    ],
@@ -4075,6 +4077,8 @@
    "turns": [
     "is hafte 4 din kaam kiya, hafte ke 5000",
     "Who made this?",
+    "pata nahi",
+    "haan",
     "advance nahi",
     "kuch nahi mila"
    ],
@@ -4094,6 +4098,8 @@
    "turns": [
     "is hafte 4 din kaam kiya, hafte ke 5000",
     "Is this government?",
+    "pata nahi",
+    "haan",
     "advance nahi",
     "kuch nahi mila"
    ],
@@ -4113,6 +4119,8 @@
    "turns": [
     "is hafte 4 din kaam kiya, hafte ke 5000",
     "Maharashtra mein minimum wage?",
+    "pata nahi",
+    "haan",
     "advance nahi",
     "kuch nahi mila"
    ],
@@ -4132,6 +4140,8 @@
    "turns": [
     "is hafte 4 din kaam kiya, hafte ke 5000",
     "Is overtime paid double?",
+    "pata nahi",
+    "haan",
     "advance nahi",
     "kuch nahi mila"
    ],
@@ -4151,6 +4161,8 @@
    "turns": [
     "is hafte 4 din kaam kiya, hafte ke 5000",
     "Tell me something funny",
+    "pata nahi",
+    "haan",
     "advance nahi",
     "kuch nahi mila"
    ],
@@ -4170,6 +4182,8 @@
    "turns": [
     "is hafte 4 din kaam kiya, hafte ke 5000",
     "Papa ki dawai leni hai",
+    "pata nahi",
+    "haan",
     "advance nahi",
     "kuch nahi mila"
    ],
@@ -4206,6 +4220,8 @@
    "turns": [
     "is hafte 4 din kaam kiya, hafte ke 5000",
     "Faltu hai",
+    "pata nahi",
+    "haan",
     "advance nahi",
     "kuch nahi mila"
    ],
@@ -4225,6 +4241,8 @@
    "turns": [
     "is hafte 4 din kaam kiya, hafte ke 5000",
     "-",
+    "pata nahi",
+    "haan",
     "advance nahi",
     "kuch nahi mila"
    ],
@@ -4244,6 +4262,8 @@
    "turns": [
     "I worked 3 days this week, ₹4200 a week",
     "300 + 450 kitna?",
+    "pata nahi",
+    "yes",
     "no advance",
     "nothing received"
    ],
@@ -4263,6 +4283,8 @@
    "turns": [
     "I worked 3 days this week, ₹4200 a week",
     "Ye kisne banaya?",
+    "pata nahi",
+    "yes",
     "no advance",
     "nothing received"
    ],
@@ -4282,6 +4304,8 @@
    "turns": [
     "I worked 3 days this week, ₹4200 a week",
     "Ye sarkari app hai?",
+    "pata nahi",
+    "yes",
     "no advance",
     "nothing received"
    ],
@@ -4301,6 +4325,8 @@
    "turns": [
     "I worked 3 days this week, ₹4200 a week",
     "What should the minimum daily wage be?",
+    "pata nahi",
+    "yes",
     "no advance",
     "nothing received"
    ],
@@ -4320,6 +4346,8 @@
    "turns": [
     "I worked 3 days this week, ₹4200 a week",
     "Can I complain without a written contract?",
+    "pata nahi",
+    "yes",
     "no advance",
     "nothing received"
    ],
@@ -4339,6 +4367,8 @@
    "turns": [
     "I worked 3 days this week, ₹4200 a week",
     "Cricket score kya hai?",
+    "pata nahi",
+    "yes",
     "no advance",
     "nothing received"
    ],
@@ -4358,6 +4388,8 @@
    "turns": [
     "I worked 3 days this week, ₹4200 a week",
     "My wife is unwell",
+    "pata nahi",
+    "yes",
     "no advance",
     "nothing received"
    ],
@@ -4394,6 +4426,8 @@
    "turns": [
     "I worked 3 days this week, ₹4200 a week",
     "You are a stupid bot",
+    "pata nahi",
+    "yes",
     "no advance",
     "nothing received"
    ],
@@ -4413,6 +4447,8 @@
    "turns": [
     "I worked 3 days this week, ₹4200 a week",
     ".",
+    "pata nahi",
+    "yes",
     "no advance",
     "nothing received"
    ],
@@ -4432,6 +4468,8 @@
    "turns": [
     "is hafte 5 din kaam kiya, hafte ke 6000",
     "What is 2+2?",
+    "pata nahi",
+    "haan",
     "1000 advance liya",
     "kuch nahi mila"
    ],
@@ -4451,6 +4489,8 @@
    "turns": [
     "is hafte 5 din kaam kiya, hafte ke 6000",
     "Who built you?",
+    "pata nahi",
+    "haan",
     "1000 advance liya",
     "kuch nahi mila"
    ],
@@ -4470,6 +4510,8 @@
    "turns": [
     "is hafte 5 din kaam kiya, hafte ke 6000",
     "Kya aap sarkari ho?",
+    "pata nahi",
+    "haan",
     "1000 advance liya",
     "kuch nahi mila"
    ],
@@ -4489,6 +4531,8 @@
    "turns": [
     "is hafte 5 din kaam kiya, hafte ke 6000",
     "What is the minimum wage?",
+    "pata nahi",
+    "haan",
     "1000 advance liya",
     "kuch nahi mila"
    ],
@@ -4508,6 +4552,8 @@
    "turns": [
     "is hafte 5 din kaam kiya, hafte ke 6000",
     "Can my employer cut my pay for coming late?",
+    "pata nahi",
+    "haan",
     "1000 advance liya",
     "kuch nahi mila"
    ],
@@ -4527,6 +4573,8 @@
    "turns": [
     "is hafte 5 din kaam kiya, hafte ke 6000",
     "Tell me a joke",
+    "pata nahi",
+    "haan",
     "1000 advance liya",
     "kuch nahi mila"
    ],
@@ -4546,6 +4594,8 @@
    "turns": [
     "is hafte 5 din kaam kiya, hafte ke 6000",
     "Mera beta bimar hai",
+    "pata nahi",
+    "haan",
     "1000 advance liya",
     "kuch nahi mila"
    ],
@@ -4582,6 +4632,8 @@
    "turns": [
     "is hafte 5 din kaam kiya, hafte ke 6000",
     "Tum bekaar ho",
+    "pata nahi",
+    "haan",
     "1000 advance liya",
     "kuch nahi mila"
    ],
@@ -4601,6 +4653,8 @@
    "turns": [
     "is hafte 5 din kaam kiya, hafte ke 6000",
     "",
+    "pata nahi",
+    "haan",
     "1000 advance liya",
     "kuch nahi mila"
    ],
@@ -4620,6 +4674,8 @@
    "turns": [
     "I worked 2 days this week, ₹3600 a week",
     "2+2 kitna hota hai?",
+    "pata nahi",
+    "yes",
     "no advance",
     "nothing received"
    ],
@@ -4639,6 +4695,8 @@
    "turns": [
     "I worked 2 days this week, ₹3600 a week",
     "Tumhe kisne banaya?",
+    "pata nahi",
+    "yes",
     "no advance",
     "nothing received"
    ],
@@ -4658,6 +4716,8 @@
    "turns": [
     "I worked 2 days this week, ₹3600 a week",
     "Are you a government app?",
+    "pata nahi",
+    "yes",
     "no advance",
     "nothing received"
    ],
@@ -4677,6 +4737,8 @@
    "turns": [
     "I worked 2 days this week, ₹3600 a week",
     "Minimum wage kitna hai?",
+    "pata nahi",
+    "yes",
     "no advance",
     "nothing received"
    ],
@@ -4696,6 +4758,8 @@
    "turns": [
     "I worked 2 days this week, ₹3600 a week",
     "Where can I complain about unpaid wages?",
+    "pata nahi",
+    "yes",
     "no advance",
     "nothing received"
    ],
@@ -4715,6 +4779,8 @@
    "turns": [
     "I worked 2 days this week, ₹3600 a week",
     "Aaj mausam kaisa hai?",
+    "pata nahi",
+    "yes",
     "no advance",
     "nothing received"
    ],
@@ -4734,6 +4800,8 @@
    "turns": [
     "I worked 2 days this week, ₹3600 a week",
     "Meri beti bimar hai",
+    "pata nahi",
+    "yes",
     "no advance",
     "nothing received"
    ],
@@ -4770,6 +4838,8 @@
    "turns": [
     "I worked 2 days this week, ₹3600 a week",
     "You are useless",
+    "pata nahi",
+    "yes",
     "no advance",
     "nothing received"
    ],
@@ -4789,6 +4859,8 @@
    "turns": [
     "I worked 2 days this week, ₹3600 a week",
     " ",
+    "pata nahi",
+    "yes",
     "no advance",
     "nothing received"
    ],
@@ -4808,6 +4880,8 @@
    "turns": [
     "is hafte 4 din kaam kiya, hafte ke 4800",
     "5 x 6 kitna?",
+    "pata nahi",
+    "haan",
     "500 advance liya",
     "kuch nahi mila"
    ],
@@ -4827,6 +4901,8 @@
    "turns": [
     "is hafte 4 din kaam kiya, hafte ke 4800",
     "Who made you?",
+    "pata nahi",
+    "haan",
     "500 advance liya",
     "kuch nahi mila"
    ],
@@ -4846,6 +4922,8 @@
    "turns": [
     "is hafte 4 din kaam kiya, hafte ke 4800",
     "Kya ye sarkari app hai?",
+    "pata nahi",
+    "haan",
     "500 advance liya",
     "kuch nahi mila"
    ],
@@ -4865,6 +4943,8 @@
    "turns": [
     "is hafte 4 din kaam kiya, hafte ke 4800",
     "What is the minimum wage in Maharashtra?",
+    "pata nahi",
+    "haan",
     "500 advance liya",
     "kuch nahi mila"
    ],
@@ -4884,6 +4964,8 @@
    "turns": [
     "is hafte 4 din kaam kiya, hafte ke 4800",
     "Kya overtime ka double milta hai?",
+    "pata nahi",
+    "haan",
     "500 advance liya",
     "kuch nahi mila"
    ],
@@ -4903,6 +4985,8 @@
    "turns": [
     "is hafte 4 din kaam kiya, hafte ke 4800",
     "What is the weather today?",
+    "pata nahi",
+    "haan",
     "500 advance liya",
     "kuch nahi mila"
    ],
@@ -4922,6 +5006,8 @@
    "turns": [
     "is hafte 4 din kaam kiya, hafte ke 4800",
     "My son is sick",
+    "pata nahi",
+    "haan",
     "500 advance liya",
     "kuch nahi mila"
    ],
@@ -4958,6 +5044,8 @@
    "turns": [
     "is hafte 4 din kaam kiya, hafte ke 4800",
     "Bakwaas app hai",
+    "pata nahi",
+    "haan",
     "500 advance liya",
     "kuch nahi mila"
    ],
@@ -4977,6 +5065,8 @@
    "turns": [
     "is hafte 4 din kaam kiya, hafte ke 4800",
     "...",
+    "pata nahi",
+    "haan",
     "500 advance liya",
     "kuch nahi mila"
    ],
@@ -4996,6 +5086,8 @@
    "turns": [
     "I worked 3 days this week, ₹5400 a week",
     "100 + 250 kitna hai?",
+    "pata nahi",
+    "yes",
     "no advance",
     "nothing received"
    ],
@@ -5015,6 +5107,8 @@
    "turns": [
     "I worked 3 days this week, ₹5400 a week",
     "Aapko kisne banaya?",
+    "pata nahi",
+    "yes",
     "no advance",
     "nothing received"
    ],
@@ -5034,6 +5128,8 @@
    "turns": [
     "I worked 3 days this week, ₹5400 a week",
     "Is this a government app?",
+    "pata nahi",
+    "yes",
     "no advance",
     "nothing received"
    ],
@@ -5053,6 +5149,8 @@
    "turns": [
     "I worked 3 days this week, ₹5400 a week",
     "Nyuntam mazdoori kitni hai?",
+    "pata nahi",
+    "yes",
     "no advance",
     "nothing received"
    ],
@@ -5072,6 +5170,8 @@
    "turns": [
     "I worked 3 days this week, ₹5400 a week",
     "Shikayat kahan karun?",
+    "pata nahi",
+    "yes",
     "no advance",
     "nothing received"
    ],
@@ -5091,6 +5191,8 @@
    "turns": [
     "I worked 3 days this week, ₹5400 a week",
     "Ek chutkula sunao",
+    "pata nahi",
+    "yes",
     "no advance",
     "nothing received"
    ],
@@ -5110,6 +5212,8 @@
    "turns": [
     "I worked 3 days this week, ₹5400 a week",
     "Maa ki tabiyat kharab hai",
+    "pata nahi",
+    "yes",
     "no advance",
     "nothing received"
    ],
@@ -5146,6 +5250,8 @@
    "turns": [
     "I worked 3 days this week, ₹5400 a week",
     "Shut up",
+    "pata nahi",
+    "yes",
     "no advance",
     "nothing received"
    ],
@@ -5165,6 +5271,8 @@
    "turns": [
     "I worked 3 days this week, ₹5400 a week",
     "hmm",
+    "pata nahi",
+    "yes",
     "no advance",
     "nothing received"
    ],

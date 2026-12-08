@@ -260,6 +260,9 @@ def _acked(reply):
     return any(m in reply.lower() for m in conversation.ACK_MARKERS)
 
 
+PY_ASKS = ("ask_week_days", "ask_month_days_worked", "ask_work_month", "ask_ot_")
+
+
 def run_corpus_case(backend, case):
     import observe
     new_session, opening, turn = corpus_adapter(backend)
@@ -268,11 +271,12 @@ def run_corpus_case(backend, case):
     agent, log, sources = [first["agent_text"]], [], []
     queue, confirms, auto_yes, auto_dates = list(case["turns"]), 0, 0, 0
     reasks = ctx_turns = ctx_acked = 0
-    last_action = None
+    last_action = last_qtype = None
     while s.get("case") is None and len(log) < CORPUS_TURN_LIMIT and s.get("state") != "ERROR":
         if last_action == "confirm_derived" and not case["scripted_confirm"]:
             text, auto_yes = "haan", auto_yes + 1
-        elif last_action == "ask_dates":
+        elif last_action == "ask_dates" or str(last_qtype or "").startswith(PY_ASKS):
+            # the dates, or (8 December 2026) the days a week, the month or the overtime weeks: "pata nahi"
             text, auto_dates = "pata nahi", auto_dates + 1
         elif queue:
             text = queue.pop(0)
@@ -286,7 +290,7 @@ def run_corpus_case(backend, case):
         reply, source = turn(s, text)
         sources.append(source)
         agent.append(reply["agent_text"])
-        last_action = reply.get("action")
+        last_action, last_qtype = reply.get("action"), reply.get("qtype")
         # a re-ask: the agent is still on the same number question after the worker answered it
         if before in ASK_STATES and s["state"] == before and ASK_STATES[before] not in s["facts"] \
                 and last_action != "confirm_derived" and text.strip():

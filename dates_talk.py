@@ -64,6 +64,64 @@ Q = {
 }
 
 
+# Wage questions asked instead of assumed (a weekly wage's days a week, a month's working days, overtime weeks)
+Q.update({
+    "week_days": {"hi": ("Aapke hafte mein normally kitne din kaam hota hai?",
+                         "आपके हफ़्ते में आम तौर पर कितने दिन काम होता है?"),
+                  "en-mix": "In a normal week, how many days do you work?",
+                  "mr": "तुमच्या आठवड्यात साधारण किती दिवस काम असतं?",
+                  "gu": "તમારા અઠવાડિયામાં સામાન્ય રીતે કેટલા દિવસ કામ હોય છે?"},
+    "work_month": {"hi": ("Kaunsa mahina tha? Jaise February 2026. Ya mahine mein kitne kaam ke din tay the?",
+                          "कौन-सा महीना था? जैसे फ़रवरी 2026। या महीने में कितने काम के दिन तय थे?"),
+                   "en-mix": "Which month was it? For example, February 2026. Or how many working days did the month have?",
+                   "mr": "कोणता महिना होता? जसं फेब्रुवारी 2026. की महिन्यात किती कामाचे दिवस ठरले होते?",
+                   "gu": "કયો મહિનો હતો? જેમ કે ફેબ્રુઆરી 2026. કે મહિનામાં કેટલા કામના દિવસ નક્કી હતા?"},
+    "month_days_worked": {"hi": ("Is mahine mein aapne kitne kaam ke din kaam kiya?",
+                                 "इस महीने में आपने कितने काम के दिन काम किया?"),
+                          "en-mix": "How many working days did you work this month?",
+                          "mr": "या महिन्यात तुम्ही किती कामाचे दिवस काम केलं?",
+                          "gu": "આ મહિનામાં તમે કેટલા કામના દિવસ કામ કર્યું?"},
+    "ot_month": {"hi": ("Kaunsa mahina? Jaise February 2026.", "कौन-सा महीना? जैसे फ़रवरी 2026।"),
+                 "en-mix": "Which month? For example, February 2026.",
+                 "mr": "कोणता महिना? जसं फेब्रुवारी 2026.",
+                 "gu": "કયો મહિનો? જેમ કે ફેબ્રુઆરી 2026."},
+    "ot_weeks": {"hi": ("Kitne hafte kaam kiya?", "कितने हफ़्ते काम किया?"),
+                 "en-mix": "How many weeks did you work?",
+                 "mr": "किती आठवडे काम केलं?",
+                 "gu": "કેટલા અઠવાડિયા કામ કર્યું?"},
+})
+
+
+def weekly_split(lang, weekly, per_week, daily):
+    """ "₹5,000 a week over 6 working days: ₹833 a day." — the worker said both numbers; Python divided."""
+    if not supported(lang):
+        return None
+    w, n, d = derive._fmt(weekly), derive._fmt(per_week), derive._fmt(daily)
+    return _out(lang, {"hi": (f"Hafte ke {w} ko {n} kaam ke din se baanta: roz ke {d}. ",
+                              f"हफ़्ते के {w} को {n} काम के दिन से बाँटा: रोज़ के {d}। "),
+                       "en-mix": f"₹{w} a week over {n} working days: ₹{d} a day. ",
+                       "mr": f"आठवड्याचे {w} {n} कामाच्या दिवसांत वाटले: रोजचे {d}. ",
+                       "gu": f"અઠવાડિયાના {w} ને {n} કામના દિવસમાં વહેંચ્યા: રોજના {d}. "})
+
+
+def extra_day(lang, worked, per_week, daily):
+    """The days beyond a normal week: asked, never assumed to be paid at the same rate."""
+    if not supported(lang):
+        return None
+    x = derive._fmt(worked - per_week)
+    w, n, d = derive._fmt(worked), derive._fmt(per_week), derive._fmt(daily)
+    return _out(lang, {"hi": (f"Is hafte {w} din kaam kiya, aam {n} din se {x} zyada. Extra din ke paise bhi {d} roz ke "
+                              f"hisaab se tay the, ya alag? Alag the to kitne?",
+                              f"इस हफ़्ते {w} दिन काम किया, आम {n} दिन से {x} ज़्यादा। एक्स्ट्रा दिन के पैसे भी {d} रोज़ के "
+                              f"हिसाब से तय थे, या अलग? अलग थे तो कितने?"),
+                       "en-mix": f"You worked {w} days this week, {x} more than your normal {n}. Was the extra day paid "
+                                 f"at the same {d} rupees a day, or a different amount? If different, how much?",
+                       "mr": f"या आठवड्यात {w} दिवस काम केलं, नेहमीच्या {n} पेक्षा {x} जास्त. जास्तीच्या दिवसाचे पैसे "
+                             f"पण रोज {d} प्रमाणे ठरले होते, की वेगळे? वेगळे असतील तर किती?",
+                       "gu": f"આ અઠવાડિયે {w} દિવસ કામ કર્યું, સામાન્ય {n} કરતાં {x} વધારે. વધારાના દિવસના પૈસા પણ "
+                             f"રોજ {d} પ્રમાણે નક્કી હતા, કે અલગ? અલગ હોય તો કેટલા?"})
+
+
 def supported(lang):
     return (lang or "hi") in LANGS
 

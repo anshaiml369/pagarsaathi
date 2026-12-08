@@ -68,10 +68,15 @@ def monthly_plan(monthly, months=None, days_per_week=None, month=None, days_work
             "days_per_week": days_per_week, "weeks": weeks, "work_days": work_days,
             "count": months, "amount": round(monthly)}
     if days_worked is not None and months == 1:
-        agreed = round(agreed_days) if agreed_days else DEFAULT_AGREED_DAYS
+        agreed, source = (round(agreed_days), "said") if agreed_days else (DEFAULT_AGREED_DAYS, "assumed")
+        if not agreed_days and month:                  # a named month: its working days from the calendar, not 26
+            y, m = cu.most_recent(year, month)
+            days = cu.weekdays_for(days_per_week) or cu.MON_FRI
+            agreed, source = cu.count_weekdays_in_month(y, m, days), "calendar"
+            plan.update(agreed_year=y, agreed_weekdays=days)
         d = round(days_worked)
-        plan.update(agreed_days=agreed, agreed_assumed=not agreed_days, days_worked=d, count=d,
-                    partial=d != agreed, work_days=d,
+        plan.update(agreed_days=agreed, agreed_assumed=source == "assumed", agreed_source=source, days_worked=d,
+                    count=d, partial=d != agreed, work_days=d,
                     earned=wage_math.monthly_earned(round(monthly), agreed, d))
     return plan
 
@@ -323,6 +328,12 @@ def derive_rate(observations):
     if per == "day":
         return {"value": round(v), "formula": f"{_fmt(v)}/day (worker said)", "source": "worker said",
                 "confirmed": True, "assumption": None, "assumption_used": False}, amb
+    freq = _last(observations, "frequency")
+    if per == "week" and freq and 0 < _num(freq["days_per_week"]) <= 7:
+        n = _num(freq["days_per_week"])        # the worker's own days a week: a division of two said numbers
+        d = round(v / n)
+        return {"value": d, "formula": f"{_fmt(v)}/wk ÷ {_fmt(n)} d (worker said) ≈ {d}/day", "source": "per week",
+                "path": "said", "confirmed": True, "assumption": None, "assumption_used": False}, amb
     if per == "week":
         d = round(v / DEFAULT_DAYS_PER_WEEK)
         return {"value": d, "formula": f"{_fmt(v)}/wk ÷ {DEFAULT_DAYS_PER_WEEK} d ≈ {d}/day", "source": "per week",
@@ -369,6 +380,10 @@ def derive(observations):
     rate_o = _last([o for o in observations if o.get("per") != "hour"], "rate")
     months = _whole_months(_last(observations, "period"))
     said_days = _last(observations, "explicit_days")
+    p = _last(observations, "period")
+    if not months and said_days and p and not p.get("range") and not isinstance(p.get("value"), str) and (
+            p.get("unit") == "week" or (p.get("unit") == "month" and _num(p["value"]) < 1)):
+        months = 1           # "aadha mahina" / "2 hafte" with the days worked said: a part of one month
     if rate_o and rate_o.get("per") == "month" and not rate_o.get("range") and months and \
             (not said_days or months == 1):
         freq, mname = _last(observations, "frequency"), _last(observations, "month_name")

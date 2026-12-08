@@ -671,7 +671,7 @@ def confirm_line_local(lang, slot, entry, observations):
         elif period:
             line = w["period_only"].format(p=p, v=v)
     elif slot == "rate":
-        r = _latest(observations, "rate")
+        r = _latest([o for o in observations if o.get("per") != "hour"], "rate")
         if r and r.get("per") in ("month", "week", "trip"):
             lo, hi = derive._span(r)
             n = derive._fmt(lo) if lo == hi else f"{derive._fmt(lo)}-{derive._fmt(hi)}"
@@ -759,15 +759,20 @@ _WEEKLY = {
 
 _PART = {
     "en-mix": {"part": "Your monthly wage was {m} for {a} working days; you worked {d} days: {m} ÷ {a} × {d} = {e}.",
-               "assumed": "({a} working days a month assumed; say the agreed days if different.)"},
+               "assumed": "(I am taking {a} working days in the month; say the agreed days if different.)",
+               "calendar": "({mn} has {a} working days, {wd}, on the calendar.)"},
     "hi-roman": {"part": "Mahine ki mazdoori {m}, {a} kaam ke din tay; aapne {d} din kaam kiya: {m} ÷ {a} × {d} = {e}.",
-                 "assumed": "({a} din ka mahina maana; alag tay tha to bataiye.)"},
+                 "assumed": "(Mahine ke {a} kaam ke din maan raha hoon; alag tay tha to bataiye.)",
+                 "calendar": "({mn} mein {a} kaam ke din, {wd}, calendar se.)"},
     "hi": {"part": "महीने की मज़दूरी {m}, {a} काम के दिन तय; आपने {d} दिन काम किया: {m} ÷ {a} × {d} = {e}।",
-           "assumed": "({a} दिन का महीना माना; अलग तय था तो बताइए।)"},
+           "assumed": "(महीने के {a} काम के दिन मान रहा हूँ; अलग तय था तो बताइए।)",
+           "calendar": "({mn} में {a} काम के दिन, {wd}, कैलेंडर से।)"},
     "mr": {"part": "महिन्याची मजुरी {m}, {a} कामाचे दिवस ठरले; तुम्ही {d} दिवस काम केले: {m} ÷ {a} × {d} = {e}.",
-           "assumed": "({a} दिवसांचा महिना धरला; वेगळे ठरले असेल तर सांगा.)"},
+           "assumed": "({a} दिवसांचा महिना धरला; वेगळे ठरले असेल तर सांगा.)",
+           "calendar": "({mn} मध्ये {a} कामाचे दिवस, {wd}, कॅलेंडरप्रमाणे.)"},
     "gu": {"part": "મહિનાની મજૂરી {m}, {a} કામના દિવસ નક્કી; તમે {d} દિવસ કામ કર્યું: {m} ÷ {a} × {d} = {e}.",
-           "assumed": "({a} દિવસનો મહિનો માન્યો; અલગ નક્કી હોય તો કહો.)"},
+           "assumed": "({a} દિવસનો મહિનો માન્યો; અલગ નક્કી હોય તો કહો.)",
+           "calendar": "({mn}માં {a} કામના દિવસ, {wd}, કેલેન્ડર પ્રમાણે.)"},
 }
 
 
@@ -813,6 +818,11 @@ def _monthly_text(w, plan, f, extras, lang):
                                       e=r(plan["earned"])))
         if plan.get("agreed_assumed"):
             parts.append(p["assumed"].format(a=plan["agreed_days"]))
+        elif plan.get("agreed_source") == "calendar":    # the named month's working days, counted on the calendar
+            import dates_talk
+            key = {"en-mix": "en", "hi-roman": "roman"}.get(lang, lang if lang in ("hi", "mr", "gu") else "en")
+            parts.append(p["calendar"].format(a=plan["agreed_days"], mn=dates_talk._month(plan["agreed_year"], plan["month"], key),
+                                              wd=dates_talk._days(plan["agreed_weekdays"], key)))
     elif _periods(plan) == 1:
         parts.append(w["wage"].format(m=r(plan["amount"])))
     else:

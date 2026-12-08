@@ -944,6 +944,104 @@ def _python_calendar(session, text):
     e.update(source="python_calendar", calendar=entry["calendar"], path=entry["path"])
 
 
+def _python_week_days(session, text):
+    """The answer to Python's "In a normal week, how many days do you work?" (or to the extra-day question),
+    read by Python so the weekly wage is divided by the worker's own number, never an assumed 6."""
+    wd = session.get("week_days") or {}
+    if wd.pop("pending", False):
+        obs = observe.extract(text)
+        seen = [o["days_per_week"] for o in obs if o["type"] == "frequency"]
+        groups = c.amount_groups(text)
+        bare = len(groups) == 1 and 1 <= groups[0][0] <= 7 and all(
+            o["type"] in ("explicit_days", "rate") and o.get("value") == groups[0][0] for o in obs)
+        n = (seen or ([groups[0][0]] if bare else [None]))[0]
+        if n is None:
+            wd["unknown"] = True
+        elif (_active(session, "days_per_week") or {}).get("value") != n:
+            old = _active(session, "days_per_week")
+            if old:
+                old["status"] = "superseded"
+            _store(session, "days_per_week", n, text, PRIMARY, "high")["source"] = "python"
+    if wd.pop("extra_pending", False):
+        amounts = [v for v, *_ in c.amount_groups(text) if v > 7]
+        if amounts:                                  # a different amount for the extra day: its own line
+            _store(session, "bonus", amounts[0], text, PRIMARY, "high")["source"] = "python_extra_day"
+            old = _active(session, "regular_days")
+            if old:
+                old["status"] = "superseded"
+            _store(session, "regular_days", wd["per_week"], text, PRIMARY, "high")["source"] = "python_extra_day"
+
+
+def _week_days_question(session, d):
+    """Python asks the days in a normal week before a weekly wage is split into a daily rate; a week longer than
+    normal then asks how the extra day was paid."""
+    wd = session.setdefault("week_days", {})
+    weekly, days = _active(session, "weekly_rate"), _active(session, "regular_days")
+    if not weekly or not days or d.get("wage_plan") or _active(session, "daily_rate") or \
+            not c.dates_talk.supported(session.get("language")):
+        return None
+    dpw = _active(session, "days_per_week")
+    if not dpw and not wd.get("asked"):
+        wd.update(asked=True, pending=True)
+        reply = c._ask_python(session, "week_days", c.ASK_RATE)
+        reply["facts"] = dict(session["facts"])
+        return reply
+    if dpw and days["value"] > dpw["value"] and not wd.get("extra_asked") and days.get("source") != "python_extra_day":
+        n, worked = dpw["value"], days["value"]
+        rate = round(weekly["value"] / n)
+        wd.update(extra_asked=True, extra_pending=True, per_week=n)
+        said = c.dates_talk.weekly_split(session.get("language"), weekly["value"], n, rate)
+        reply = c._ask_python(session, "extra_day", c.ASK_RATE, said,
+                              c.dates_talk.extra_day(session.get("language"), worked, n, rate))
+        reply["facts"] = dict(session["facts"])
+        return reply
+    return None
+
+
+def _pre_readback(session, d):
+    """Python's question before a read-back that would rest on a number the worker never said (the month of a
+    part month, or the month and then the weeks of weekly overtime); None when nothing is missing."""
+    kind = c.pre_readback_question(session)
+    if not kind:
+        return None
+    session["pyq"] = kind
+    reply = c._ask_python(session, kind, c.ASK_PAYMENTS)
+    reply["facts"] = dict(session["facts"])
+    return reply
+
+
+def _python_pyq(session, text):
+    """The answer to Python's month / working-days / overtime-weeks question, read by Python (no model turn):
+    stored in the ledger, then the next such question or the read-back. "pata nahi" keeps the fallback, which
+    the read-back says aloud. None when the worker said a wage number instead (the agent takes that turn)."""
+    kind = session.pop("pyq", None)
+    if not kind:
+        return None
+    obs = observe.extract(text)
+    if any(o["type"] in ("rate", "advance", "payment") and (o.get("value") or 0) > 31 for o in obs):
+        return None
+    month = next((o for o in obs if o["type"] == "month_name"), None)
+    groups = [v for v, *_ in c.amount_groups(text)]
+    if kind in ("work_month", "ot_month") and month:
+        old = _active(session, "dispute_month")
+        if old:
+            old["status"] = "superseded"
+        _store(session, "dispute_month", month["month"], text, PRIMARY, "high")["source"] = "python"
+    elif kind == "work_month" and len(groups) == 1 and 15 <= groups[0] <= 31:
+        _store(session, "agreed_days", groups[0], text, PRIMARY, "high")["source"] = "python"
+    elif kind == "ot_weeks" and len(groups) == 1 and 1 <= groups[0] <= 6:
+        session.setdefault("extras", {})["ot_weeks_said"] = groups[0]
+    d = sync(session)
+    asked = _pre_readback(session, d)
+    if asked is not None:
+        return asked
+    lang = session.get("language", "hi")
+    c._advance_to(session, c.CONFIRM)
+    rb, rb_lang = c.localise(session, c.readback(session["facts"], lang, extras=session["extras"],
+                                                 plan=c.current_plan(session)))
+    return c._reply(session, rb, line_lang=rb_lang, action="agent_readback", facts=dict(session["facts"]))
+
+
 def _ledger_period(session):
     e = _active(session, "period_months") or _active(session, "period_weeks")
     if not e:
@@ -993,9 +1091,14 @@ def turn(session, text, chat=None, log=None):
     _python_period_facts(session, text)
     _python_wage_facts(session, text)
     _python_calendar(session, text)
+    _python_week_days(session, text)
     state = session["state"]
     c.record_turn(session, text, state, action="agent")
     session["turn_count"] = session.get("turn_count", 0) + 1
+    answered = _python_pyq(session, text)
+    if answered is not None:
+        session["turns"][-1]["guarded"] = "month or weeks asked before an assumed divisor"
+        return answered
     final, trace = think(session, text, chat, log)
     session["turns"][-1]["agent_tools"] = [{"tool": t["tool"], "ok": t["result"].get("ok", True),
                                            **({"kind": t["args"].get("kind"), "value": t["args"].get("value")}
@@ -1021,6 +1124,10 @@ def turn(session, text, chat=None, log=None):
     _python_calendar(session, text)        # the dates win over a day count the model took from the same words
     d = sync(session)
     if final.get("fixed_answer") not in FIXED:
+        asked = _week_days_question(session, d)
+        if asked is not None:
+            session["turns"][-1]["guarded"] = "days a week asked before a weekly wage is split"
+            return asked
         asked = _date_question(session, d)
         if asked is not None:
             session["turns"][-1]["guarded"] = "dates asked before an assumed day count"
@@ -1048,6 +1155,11 @@ def turn(session, text, chat=None, log=None):
             session["turns"][-1]["guarded"] = "advance and payment asked apart"
     extra = {"facts": dict(session["facts"]), "agent_tools": [t["tool"] for t in trace],
              "decision": session["turns"][-1]["decision"]}
+    if final.get("ready_for_readback") and d["complete"] and final.get("fixed_answer") not in FIXED:
+        asked = _pre_readback(session, d)
+        if asked is not None:
+            session["turns"][-1]["guarded"] = "month or weeks asked before an assumed divisor"
+            return asked
     if final.get("ready_for_readback") and d["complete"]:
         c._advance_to(session, c.CONFIRM)
         intro = (line[0] + " ", line[1] + " ") if final.get("fixed_answer") in FIXED else c._statements(line)

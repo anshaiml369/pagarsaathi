@@ -174,6 +174,14 @@ def opening(session):
     return _reply(session, GREETING)
 
 
+OT_WEEKS_ASSUMED = {                                 # no month named, no weeks said: the fallback, said aloud
+    "en-mix": "I am taking {w} weeks in the month. ",
+    "hi-roman": "Mahine ke {w} hafte maan raha hoon. ",
+    "hi": "महीने के {w} हफ़्ते मान रहा हूँ। ",
+    "mr": "महिन्याचे {w} आठवडे धरतो आहे. ",
+    "gu": "મહિનાના {w} અઠવાડિયા માની રહ્યો છું. ",
+}
+
 OT_WEEK_NOTE = {
     "en-mix": "{p} hours of overtime a week × {w} weeks = about {t} hours. ",
     "hi-roman": "Hafte mein {p} ghante overtime × {w} hafte = kareeb {t} ghante. ",
@@ -188,9 +196,11 @@ def readback(f, lang="hi", offer_extras=False, extras=None, plan=None):
     if x.get("ot_per_week") and x.get("ot_weeks"):      # 3b: the weekly overtime assumption, said aloud
         v = {"p": x["ot_per_week"], "w": f"{x['ot_weeks']:g}", "t": x["overtime_hours"]}
         rest = _readback(f, lang, offer_extras, extras, plan)
+        a = OT_WEEKS_ASSUMED if x.get("ot_weeks_assumed") else {k: "" for k in OT_WEEKS_ASSUMED}
         if lang == "hi":
-            return OT_WEEK_NOTE["hi-roman"].format(**v) + rest[0], OT_WEEK_NOTE["hi"].format(**v) + rest[1]
-        note = OT_WEEK_NOTE.get(lang, OT_WEEK_NOTE["en-mix"]).format(**v)
+            return (a["hi-roman"].format(**v) + OT_WEEK_NOTE["hi-roman"].format(**v) + rest[0],
+                    a["hi"].format(**v) + OT_WEEK_NOTE["hi"].format(**v) + rest[1])
+        note = a.get(lang, a["en-mix"]).format(**v) + OT_WEEK_NOTE.get(lang, OT_WEEK_NOTE["en-mix"]).format(**v)
         if lang == "en-mix":
             import i18n
             return i18n._made(note + rest[0])
@@ -283,8 +293,40 @@ def _advance_to(session, state):
     session["failures"] = 0
 
 
+def pre_readback_question(session):
+    """The question Python asks before a read-back that would rest on a number the worker never said: a part
+    month divided by an unstated 26 ("Kaunsa mahina tha?"), or weekly overtime in a month with no name (the month,
+    then the weeks). Each is asked once; after "pata nahi" the read-back says the fallback out loud. None when
+    nothing is missing."""
+    if not dates_talk.supported(session.get("language")):
+        return None
+    done = session.setdefault("pyq_done", [])
+    plan = current_plan(session) if session.get("facts") else session.get("wage_plan")
+    if plan and plan.get("unit") == "month" and plan.get("partial") and plan.get("agreed_assumed") \
+            and "work_month" not in done:
+        done.append("work_month")
+        return "work_month"
+    x = session.get("extras") or {}
+    scope = _month_scope(session)
+    if x.get("ot_per_week") and scope and not scope[1] and not x.get("ot_weeks_said"):
+        if "ot_month" not in done:
+            done.append("ot_month")
+            return "ot_month"
+        if "ot_weeks" not in done:
+            done.append("ot_weeks")
+            return "ot_weeks"
+    return None
+
+
 def _ask(session, state, prefix=None):
     """Move to `state` and ask its question (or the read-back for CONFIRM)."""
+    if state == CONFIRM:
+        kind = pre_readback_question(session)
+        if kind:                                     # asked instead of the read-back; the answer comes back here
+            session["pyq"] = kind
+            _advance_to(session, ASK_PAYMENTS)
+            line = dates_talk.question(session.get("language"), kind)
+            return _join(prefix, line) if prefix else line
     _advance_to(session, state)
     if state == CONFIRM:
         line = readback(session["facts"], session.get("language", "hi"),
@@ -1585,7 +1627,7 @@ def _confirm_line(slot, entry, observations):
         if period:                                 # "6-7 din"
             return (f"{p[0]} bole: {v} din likhun?", f"{p[1]} बोले: {v} दिन लिखूँ?")
     if slot == "rate":
-        r = _latest(observations, "rate")
+        r = _latest([o for o in observations if o.get("per") != "hour"], "rate")
         said = derive.describe(r) if r else ("", "")
         if r and r.get("per") == "month":
             return (f"{said[0]} — matlab roz ke kareeb {v} rupaye ({derive.WORK_DAYS_PER_MONTH} kaam ke din). Sahi hai?",
@@ -1679,17 +1721,26 @@ def _month_scope(session):
 
 def weekly_overtime(session):
     """3b: overtime said per week ("3 ghante har hafte") in a month dispute is per week × weeks in that month
-    (Feb 4.0, others 4.3): 3 a week in February is 12 hours, not 3. Said aloud in the read-back."""
+    (a named month from the calendar: February 2026 is 4.0; the weeks the worker said; with neither, the fallback
+    4.3, said aloud): 3 a week in February is 12 hours, not 3. Said aloud in the read-back."""
     x = session.get("extras") or {}
     pw = x.get("ot_per_week")
     if pw is None:
+        return
+    x.pop("ot_weeks_assumed", None)
+    if x.get("ot_weeks_said"):                       # "4 hafte": the worker's own weeks, multiplied exactly
+        x["overtime_hours"], x["ot_weeks"] = round(pw * x["ot_weeks_said"]), x["ot_weeks_said"]
         return
     scope = _month_scope(session)
     if not scope:
         x["overtime_hours"] = pw
         x.pop("ot_weeks", None)
         return
-    x["overtime_hours"], x["ot_weeks"] = derive.monthly_overtime_hours(pw, scope[1], scope[0])
+    year = next((o.get("year") for o in reversed(session.get("observations") or [])
+                 if o.get("type") == "month_name" and o.get("month") == scope[1]), None)
+    x["overtime_hours"], x["ot_weeks"] = derive.monthly_overtime_hours(pw, scope[1], scope[0], year)
+    if not scope[1]:
+        x["ot_weeks_assumed"] = True
 
 
 OVERWRITE_GUARDED = (("extras", "overtime_hours"), ("extras", "overtime_rate"), ("facts", "rate"),
@@ -1812,13 +1863,166 @@ def _ask_dates(session, prefix=None, period=None):
     d["last"] = kind
     session["pending_derived"] = None
     session["state"] = ASK_DAYS
+    session["py_line"] = dates_talk.question(session.get("language"), kind)
     return _reply(session, _with(prefix, dates_talk.question(session.get("language"), kind)), action="ask_dates",
                   qtype=f"ask_dates:{kind}")
+
+
+def _week_days_due(session, slot, entry):
+    """A weekly wage split into a daily rate needs the worker's own days a week: asked once before ₹5,000 ÷ 6 is
+    ever proposed. After "pata nahi" the 6-day week is said out loud and needs a yes."""
+    return slot == "rate" and entry.get("source") == "per week" and bool(entry.get("assumption_used")) \
+        and dates_talk.supported(session.get("language")) and not (session.get("week_days") or {}).get("asked")
+
+
+def _ask_python(session, kind, state, prefix=None, line=None):
+    """A question Python asks instead of assuming a number (qtype ask_<kind>)."""
+    session["pending_derived"] = None
+    session["state"] = state
+    session["py_line"] = line or dates_talk.question(session.get("language"), kind)
+    return _reply(session, _with(prefix, session["py_line"]),
+                  action="ask_" + kind, qtype="ask_" + kind)
+
+
+_EXTRA_ACK = {
+    "same": {"hi": ("Theek hai, extra din bhi {d} roz ke hisaab se. ", "ठीक है, एक्स्ट्रा दिन भी {d} रोज़ के हिसाब से। "),
+             "en-mix": "All right, the extra day at {d} rupees a day too. ", "mr": "ठीक आहे, जास्तीचा दिवसही रोज {d} प्रमाणे. ",
+             "gu": "ઠીક છે, વધારાનો દિવસ પણ રોજ {d} પ્રમાણે. "},
+    "paid": {"hi": ("Theek hai: {n} din {d} roz ke, aur extra din ke {x}. ", "ठीक है: {n} दिन {d} रोज़ के, और एक्स्ट्रा दिन के {x}। "),
+             "en-mix": "All right: {n} days at {d} rupees a day, and {x} for the extra day. ",
+             "mr": "ठीक आहे: {n} दिवस रोज {d}, आणि जास्तीच्या दिवसाचे {x}. ",
+             "gu": "ઠીક છે: {n} દિવસ રોજ {d}, અને વધારાના દિવસના {x}. "},
+    "unknown": {"hi": ("Extra din bhi {d} roz ke hisaab se gin raha hoon; read-back mein badal sakte hain. ",
+                       "एक्स्ट्रा दिन भी {d} रोज़ के हिसाब से गिन रहा हूँ; आख़िर में बदल सकते हैं। "),
+                "en-mix": "I am counting the extra day at {d} rupees a day too; you can change it at the read-back. ",
+                "mr": "जास्तीचा दिवसही रोज {d} प्रमाणे धरतो; शेवटी बदलू शकता. ",
+                "gu": "વધારાનો દિવસ પણ રોજ {d} પ્રમાણે ગણું છું; છેલ્લે બદલી શકો. "},
+}
+
+
+def _local(session, table, **kw):
+    lang = session.get("language") or "hi"
+    lang = "hi" if lang == "hi-roman" else lang
+    v = table[lang]
+    if lang == "hi":
+        return (v[0].format(**kw), v[1].format(**kw))
+    return dates_talk._out(lang, {lang: v.format(**kw)})
+
+
+def _week_days_answer(session, text, facts_new, prefix):
+    """The answer to "In a normal week, how many days do you work?": the days a week become a fact and the
+    weekly wage is divided by them; a week longer than normal asks about the extra day. None when the turn
+    is not this answer (the caller goes on)."""
+    wd = session.setdefault("week_days", {"asked": True})
+    # a frequency ("6 days a week") or a bare small number ("6", "chhe"); never the 7 of "7 hours of overtime"
+    groups = amount_groups(text)
+    bare = len(groups) == 1 and 1 <= groups[0][0] <= 7 and all(
+        o["type"] in ("explicit_days", "rate") and o.get("value") == groups[0][0] and o.get("per", "day") == "day"
+        for o in facts_new)
+    freq = next((o for o in facts_new if o["type"] == "frequency"), None)
+    n = freq["days_per_week"] if freq else (groups[0][0] if bare else None)
+    stored = session["observations"]
+    if n is None:
+        said = None
+        for o in facts_new:                         # "No advance." in answer: kept, and the split still proposed
+            slot = _OBS_SLOT.get(o["type"])
+            if slot in ("advance", "payments") and o.get("value") is not None and not o.get("ambiguous"):
+                v = session["facts"][slot] = round(derive._num(o["value"]))
+                stored.append({**o, "confirmed": True})
+                said = _with(said, (f"Theek hai, {SLOT_HI[slot][0]} {v}. ", f"ठीक है, {v} {SLOT_HI[slot][1]}। "))
+        if said:
+            _refresh(session)
+            if not wd.get("reasked"):                # another answer ("advance nahi"): kept, and the days asked once more
+                wd["reasked"] = True
+                return _ask_python(session, "week_days", ASK_RATE, _with(prefix, said) if prefix else said)
+        wd["unknown"] = True                        # "pata nahi": the 6-day week is said out loud, with a yes
+        entry = session["derivation"].get("rate")
+        if entry and not [o for o in facts_new if _OBS_SLOT.get(o["type"]) not in ("advance", "payments", "days")]:
+            return _present(session, "rate", entry, _with(prefix, said) if said else prefix)
+        return None
+    stored[:] = [o for o in stored if o.get("type") != "frequency"] + \
+        [{"type": "frequency", "days_per_week": n, "explicit_off": None, "confirmed": True, "source": "week_days"}]
+    rest = [o for o in facts_new if o["type"] not in ("frequency", "explicit_days") and
+            not (o["type"] == "rate" and o.get("value") == n)]
+    out = _refresh(session)
+    entry = out["derivation"].get("rate")
+    if not entry or entry.get("assumption_used"):
+        return None
+    session["facts"]["rate"] = entry["value"]
+    weekly = next((o["value"] for o in reversed(stored) if o.get("type") == "rate" and o.get("per") == "week"), None)
+    said = dates_talk.weekly_split(session.get("language"), weekly, n, entry["value"]) if weekly else None
+    days = session["facts"].get("days") or (out["derivation"].get("days") or {}).get("value")
+    if rest:
+        return None                                  # more facts in the same breath: the usual path stores them
+    if days and days > n and not wd.get("extra_asked"):
+        wd["extra_asked"], wd["per_week"], wd["worked"] = True, n, days
+        return _ask_python(session, "extra_day", ASK_RATE, _with(prefix, said),
+                           dates_talk.extra_day(session.get("language"), days, n, entry["value"]))
+    return _reply(session, _ask_next(session, prefix=_with(prefix, said)), action="python_derived",
+                  facts=dict(session["facts"]), qtype=f"ask_number:{SLOT_OF.get(session['state'], '')}")
+
+
+def _extra_day_answer(session, text, prefix):
+    """The answer to "Was the extra day paid at the same rate, or a different amount?"."""
+    wd = session["week_days"]
+    n, rate = wd["per_week"], session["facts"].get("rate")
+    amounts = [v for v, *_ in amount_groups(text) if v > 7]
+    if amounts:                                      # a different amount: n normal days, the extra day as its own line
+        x = amounts[0]
+        session["observations"] = [o for o in session["observations"] if o.get("type") != "explicit_days"] + \
+            [{"type": "explicit_days", "value": n, "confirmed": True, "source": "extra_day"},
+             {"type": "bonus", "value": x, "promised": False, "reason": "extra day", "source": "extra_day"}]
+        _refresh(session)
+        session["facts"]["days"] = n
+        said = _local(session, _EXTRA_ACK["paid"], n=n, d=rate, x=x)
+    elif parse_yes_no(text) is True or re.search(r"\b(same|utne|utna|wahi|vahi|ussi|usi)\b|उतने|वही|तेवढे|એટલા", text.lower()):
+        said = _local(session, _EXTRA_ACK["same"], d=rate)
+    else:
+        said = _local(session, _EXTRA_ACK["unknown"], d=rate)
+    return _reply(session, _ask_next(session, prefix=_with(prefix, said)), action="python_derived",
+                  facts=dict(session["facts"]), qtype=f"ask_number:{SLOT_OF.get(session['state'], '')}")
+
+
+def _pyq_answer(session, kind, text, facts_new, prefix):
+    """The month ("February 2026"), the month's working days ("25"), or the overtime weeks ("4 hafte"), then the
+    read-back; anything else ("pata nahi") and the read-back says the fallback out loud and waits for a yes. None
+    when the worker changed a wage number instead (the usual path takes it)."""
+    stored = session["observations"]
+    month = next((o for o in facts_new if o["type"] == "month_name"), None)
+    if month and not month.get("year"):
+        month["year"] = calendar_utils.most_recent(None, month["month"])[0]
+    groups = [v for v, *_ in amount_groups(text)]
+    if [o for o in facts_new if o["type"] in ("rate", "advance", "payment") and (o.get("value") or 0) > 31]:
+        return None
+    if kind in ("work_month", "ot_month") and month:
+        stored[:] = [o for o in stored if o.get("type") != "month_name"] + [{**month, "confirmed": True}]
+    elif kind == "work_month" and len(groups) == 1 and 15 <= groups[0] <= 31:
+        stored[:] = [o for o in stored if o.get("type") != "agreed_days"] + \
+            [{"type": "agreed_days", "value": groups[0], "confirmed": True}]
+    elif kind == "ot_weeks" and len(groups) == 1 and 1 <= groups[0] <= 6:
+        session.setdefault("extras", {})["ot_weeks_said"] = groups[0]
+    elif kind == "ot_month":
+        session["ot_month_unknown"] = True
+    out = _refresh(session)
+    plan = out["canonical"].get("wage_plan")
+    if plan and plan.get("unit") == "month":
+        session["wage_plan"] = plan
+        session["facts"]["days"], session["facts"]["rate"] = plan["count"], plan["amount"]
+    weekly_overtime(session)
+    return _reply(session, _ask(session, CONFIRM, prefix), action="python_derived", facts=dict(session["facts"]))
 
 
 def _present(session, slot, entry, prefix=None):
     if _dates_due(session, slot, entry):
         return _ask_dates(session, prefix)
+    if _week_days_due(session, slot, entry):
+        session.setdefault("week_days", {})["asked"] = True
+        return _ask_python(session, "week_days", ASK_RATE, prefix)
+    rate = _latest([o for o in session["observations"] if o.get("per") != "hour"], "rate")
+    if slot == "days" and entry.get("assumption_used") and rate and rate.get("per") == "month" \
+            and dates_talk.supported(session.get("language")) and "month_days_worked" not in session.setdefault("pyq_done", []):
+        session["pyq_done"].append("month_days_worked")  # a monthly wage over part of a month: the days worked, asked
+        return _ask_python(session, "month_days_worked", ASK_DAYS, prefix)
     session["pending_derived"] = {"slot": slot, "value": entry["value"], "formula": entry["formula"]}
     session["state"] = ASK_STATE[slot]
     lang = session.get("language")
@@ -1994,6 +2198,22 @@ def derive_turn(session, text, llm_observations=None):
     if pend and prev and _norm(prev) == _norm(text) and parse_yes_no(text) is None:
         session["turns"][-1]["resent"] = True
         return _yes_no_again(session, pend, prefix)
+
+    # the answer to a question Python asked instead of the read-back (the month, its working days, overtime weeks)
+    pyq = session.pop("pyq", None)
+    if pyq and not pend:
+        r = _pyq_answer(session, pyq, text, facts_new, prefix)
+        if r is not None:
+            return r
+
+    # the answer to "In a normal week, how many days do you work?" and to the extra-day question
+    if session.get("last_question_type") == "ask_week_days" and not pend:
+        r = _week_days_answer(session, text, facts_new, prefix)
+        if r is not None:
+            return r
+        facts_new = [o for o in facts_new if not (o["type"] in ("explicit_days", "rate") and o.get("value") in range(1, 8))]
+    if session.get("last_question_type") == "ask_extra_day" and not pend:
+        return _extra_day_answer(session, text, prefix)
 
     # the answer to "Kis tareekh se kis tareekh tak?" (or the month, or the days a week)
     if str(session.get("last_question_type") or "").startswith("ask_dates:") and not pend:
@@ -2246,6 +2466,8 @@ def _similar(a, b):
 def _qtype(session, reply):
     if reply.get("qtype"):
         return reply["qtype"]
+    if session.get("pyq") and reply.get("state") != CONFIRM:
+        return "ask_" + session["pyq"]              # Python's month / weeks question before the read-back
     st = reply.get("state")
     if st == CONFIRM:
         return "readback"
@@ -2297,12 +2519,18 @@ def _post(session, text, reply, before_state, policy=False):
     """Every collecting reply passes here: one acknowledgement for context, never a near-repeat,
     and a rephrase changes the question's type, not only its words."""
     if before_state not in COLLECT and before_state not in (CONFIRM,):
+        if session.get("pyq") and not reply.get("qtype") and reply.get("state") != CONFIRM:
+            reply["qtype"] = session["last_question_type"] = "ask_" + session["pyq"]   # asked after the extras
         return reply
     prev = session["turns"][-1]["agent"] if session["turns"] else ""
     contexts = session.pop("_turn_context", None) or []
     st = reply.get("state")
     qtype = _qtype(session, reply)
-    slot_state = st if st in SLOT_OF else None
+    py_wait = reply.get("action") in ("side_question", "general_query", "empty_turn") and \
+        str(session.get("last_question_type") or "").startswith(PY_ASKS)
+    if py_wait:
+        qtype = session["last_question_type"]        # Python's question is still the one waiting for an answer
+    slot_state = st if st in SLOT_OF and not py_wait else None
     if policy and slot_state and not str(reply.get("action") or "").startswith("python_") and \
             len(_asks_many(reply["agent_text"])) > 1:
         _set_line(session, reply, _one_question(reply, st))
@@ -2445,7 +2673,7 @@ def empty_turn(session):
     lang, state = session.get("language", "hi"), session["state"]
     line = (EMPTY["hi-roman"], EMPTY["hi"]) if lang == "hi" else (EMPTY.get(lang, EMPTY["en-mix"]),) * 2
     ask = state if state in STATES and STATES[state].get("question_hi") else ASK_DAYS   # at the start: the first question
-    q = localise(session, STATES[ask]["question_hi"])[0]
+    q = localise(session, _py_pending(session) or STATES[ask]["question_hi"])[0]
     line = (f"{line[0]} {q[0]}", f"{line[1]} {q[1]}")
     record_turn(session, "", state, action="empty_turn")
     return _reply(session, line, action="empty_turn", intentional_repeat=True)
@@ -2458,10 +2686,24 @@ def attach_citations(session, text):
     session["citations"] = rag.for_message(text)
 
 
+PY_ASKS = ("ask_week_days", "ask_extra_day", "ask_dates:", "ask_month_days_worked", "ask_work_month", "ask_ot_")
+
+
+def _py_pending(session):
+    """The question Python asked instead of assuming a number, when it is still unanswered (a side question or an
+    empty turn came in between): restated as asked, never the state's generic question."""
+    if session.get("pyq"):
+        return dates_talk.question(session.get("language"), session["pyq"])
+    if str(session.get("last_question_type") or "").startswith(PY_ASKS):
+        return session.get("py_line")
+    return None
+
+
 def with_pending_question(session, line):
     """The line, then the question the worker has not answered yet, once and unchanged (none at the start)."""
     state = session["state"]
-    ask = STATES.get(state, {}).get("question_hi") or (STATES[CONFIRM]["simpler"] if state == CONFIRM else None)
+    ask = _py_pending(session) or STATES.get(state, {}).get("question_hi") or \
+        (STATES[CONFIRM]["simpler"] if state == CONFIRM else None)
     if state == START or not ask:
         return line
     q = localise(session, ask)[0]

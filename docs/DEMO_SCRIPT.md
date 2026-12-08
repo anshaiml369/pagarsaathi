@@ -17,4 +17,4 @@ Open https://pagarsaathi.up.railway.app in a clean Chrome window (bookmarks bar 
 
 **Assisted mode, if a judge asks "does a worker have Wispr Flow?":** an NGO field worker, a union volunteer or a family member dictates with Flow on the worker's behalf; the worker hears the read-back in his language and says "haan" or corrects it.
 
-**If something stalls:** open `/?mode=scripted` (built-in rules, no LLM, recorded voice) and click हिन्दी; it plays to ₹700. Say: "This is the same app on the built-in rules, no LLM." If Sarvam has no credits, the browser voice speaks instead; nothing else changes.
+**If something stalls:** open `/?mode=scripted` (built-in rules, no LLM, browser voice) and click हिन्दी or English; it plays the compound case to ₹5,498. Say: "This is the same app on the built-in rules, no LLM." If Sarvam has no credits, the browser voice speaks instead; nothing else changes.

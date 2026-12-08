@@ -36,7 +36,7 @@ Every live conversation below ran against https://pagarsaathi.up.railway.app wit
 | 5b | 100-case corpus, rules | 100/100 | 100/100 | PASS | §5, command 10 |
 | 5c | 1,000-case corpus, rules | 1000/1000 | 1000/1000 | PASS | §5, command 11 |
 | 5d | 115-case corpus (`evaluate.py`), v4 | baseline 109/115 at the commit before the change | 109/115; the same six fail (B1, B6, B10, B15, F15, G13: monthly splits off by ₹2–12 since an earlier formula change). The harness answers "pata nahi" to a date question | PASS (no regression) | §5, command 12 |
-| 7a | ₹700 in PITCH.md, PITCH_DECK.md, FINALE_DECISION_GUIDE.md (DEMO_SCRIPT.md does not exist) | — | 3 hits; none presents ₹700 as the A1 outstanding (§4) | see §4 | §5, command 13 |
+| 7a | ₹700 in PITCH.md, PITCH_DECK.md and the finale decision guide (DEMO_SCRIPT.md does not exist) | — | 3 hits; none presents ₹700 as the A1 outstanding (§4) | see §4 | §5, command 13 |
 | 7c | "4,598" / "4598" anywhere | absent | absent | PASS | §5, command 14 |
 
 ### Transcripts (live, rules path)
@@ -119,19 +119,21 @@ Agent lines are as shown on screen (Hindi in Devanagari). "haan" answers a propo
 - **The test scripts were changed to fit the new flow.** The worker lines in 16 existing test files and in `scripts/live_e2e.py` now say "pata nahi" twice before "haan". The 100-case A1 now gives dates, and its expected value moved from ₹700 to ₹2,100. The 115-case harness answers "pata nahi" automatically.
 - **Two older 4.33 mentions in the docs are labelled only nearby.** ARCHITECTURE.md:75 is labelled by the next paragraph, and four past-run transcript rows in EVALUATION.md only by the note at the top of the file.
 - **LIMITATIONS.md does not name the five languages,** and its Languages section lists an older beta set.
-- **One pitch line still describes the old behaviour.** FINALE_DECISION_GUIDE.md:23 says the app "says 130 days aloud" for "five or six months, five days a week". It now asks for the dates first and says 130 only after two "pata nahi".
-- **"`?mode=scripted`" means two different things.** The browser demo page ends at ₹700 on its own 6-day script; the ₹5,498 figure is the compound case sent to `/turn` in scripted mode. Someone expecting ₹5,498 from the demo page will see ₹700.
+- **One pitch line still describes the old behaviour.** The finale decision guide (line 23) says the app "says 130 days aloud" for "five or six months, five days a week". It now asks for the dates first and says 130 only after two "pata nahi".
+- **"`?mode=scripted`" means two different things.** The browser demo page ends at ₹700 on its own 6-day script; the ₹5,498 figure is the compound case sent to `/turn` in scripted mode. Someone expecting ₹5,498 from the demo page will see ₹700. (Resolved on 8 December 2026: the demo page now plays the compound case and ends at ₹5,498.)
 - **No real worker has heard the date questions.** The field test (5 and 8 December) came before this change.
 
 ## 4. The pitch material (not edited)
+
+The finale decision guide was deleted later on 8 December; PITCH.md at the repo root replaces it, so the two guide rows below are history.
 
 `grep -rn "700"` on the four files named in the brief (DEMO_SCRIPT.md does not exist):
 
 | File:line | What the ₹700 is | Needs the fallback note? |
 |---|---|---|
 | PITCH_DECK.md:8 | "₹700 a day": a daily rate in the illustrative story | No |
-| FINALE_DECISION_GUIDE.md:23 | "₹700 a day" in the push-back answer, which says the app "says 130 days aloud" for 5-6 months | Not about ₹700, but the line describes the old flow. Suggested correction: "It asks for the dates first; only if the worker can't give them does it say 130 days aloud and ask for a yes." |
-| FINALE_DECISION_GUIDE.md:95 | The browser demo page ends at ₹700 | No: that ₹700 is the demo's own 6-day case and is still correct |
+| Decision guide, line 23 | "₹700 a day" in the push-back answer, which says the app "says 130 days aloud" for 5-6 months | Not about ₹700, but the line describes the old flow. Suggested correction: "It asks for the dates first; only if the worker can't give them does it say 130 days aloud and ask for a yes." |
+| Decision guide, line 95 | The browser demo page ends at ₹700 | No: that ₹700 is the demo's own 6-day case and is still correct |
 
 No hit presents ₹700 as the A1 outstanding, so none needs the line "₹700 is the fallback path when the worker cannot give exact dates; ₹2,100 is the exact-date path." That line applies wherever A1's ₹700 is presented as the main result, if the founder adds A1 to the pitch. "4,598" appears nowhere.
 
@@ -174,7 +176,7 @@ python3 eval_runner.py --corpus test_conversations_v2.json --path rules
 # 12. the 115-case corpus (rewrites eval/results/corpus_*.json; restore them with git checkout)
 python3 evaluate.py --corpus test_corpus.json
 # 13. ₹700 in the pitch material
-grep -rn "700" PITCH.md PITCH_DECK.md docs/wispr/01-hackathon/FINALE_DECISION_GUIDE.md
+grep -rn "700" PITCH.md PITCH_DECK.md
 # 14. the 4,598 typo
 grep -rn "4,598\|4598" . --exclude-dir=.git
 ```

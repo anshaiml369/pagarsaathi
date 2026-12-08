@@ -31,9 +31,9 @@ Each day: read for 30 minutes, practise aloud for 15 minutes, then one build-or-
 | Mon 7 Dec | `conversation.py` `calculate()` and `step()` | Cold item 1, on paper | Field visit or NGO call; log rows |
 | Tue 8 Dec | `agent_llm.py` `decide()` and `TIMEOUT_S` | "What happens when the AI is slow?" | Run `python3 scripts/add_field_phrasings.py --from-log docs/FIELD_TEST_LOG.md` and note the new score |
 | Wed 9 Dec | `app.py` `run_turn()` and `respond()` | **RSVP deadline: submit the form first** | Mock 1 (English), recorded; write 3 fixes |
-| Thu 10 Dec | `docs/wispr/01-hackathon/FINALE_DECISION_GUIDE.md` §2–3 | The five questions, 20-second versions | Record the 90-second demo once as the backup video |
+| Thu 10 Dec | `PITCH.md` (repo root) and `DOCS/JUDGE_QA.md` | The five questions, 20-second versions | Record the 90-second demo once as the backup video |
 | Fri 11 Dec | `DOCS/JUDGE_QA.md` | Mock 2 (Hindi or Hinglish), recorded | Fix the one thing Mock 2 exposed, in the script, not the product |
-| Sat 12 Dec | The guide, §4 and §7 only | The demo, once, then stop | **Empty. No building.** Pack: laptop, charger, phone, hotspot |
+| Sat 12 Dec | `PITCH.md`, the demo part only | The demo, once, then stop | **Empty. No building.** Pack: laptop, charger, phone, hotspot |
 | Sun 13 Dec | Nothing new | The opening and closing lines, once | Finale |
 
 ## 4. Five files, one function each

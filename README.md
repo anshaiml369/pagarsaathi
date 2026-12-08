@@ -261,7 +261,7 @@ Everything in the core flow works:
 - `/`: normal use. Tap **Bolo** and speak, or dictate with Wispr Flow. No text field is shown; a wrong number is corrected by saying the right one.
 - `/?mode=text`: the same flow with a text box, for typing or for a blocked microphone.
 - `?debug=1` (with any mode): shows the `node_path` (the states this conversation went through), the policy source, the language and the full hash under the card, and logs every audio event in the console.
-- `/?mode=scripted`: the backup demo. It types each demo answer into the box as Wispr Flow would and presses Continue by itself: the worker mentions three years at the site and an illness (the agent acknowledges it), then gives three facts in one sentence, and it ends at ₹700. It always uses the built-in rules and pre-recorded voice, so it sends nothing to an LLM or voice service and runs the same every time (the page still loads its fonts and Motion from CDNs).
+- `/?mode=scripted`: the backup demo. It types each demo answer into the box as Wispr Flow would and presses Continue by itself, playing the compound case: 6 days this week, ₹5,000 a week, "6 days a week normally" (the answer to Python's days-a-week question), 7 hours of overtime at ₹500 an hour, a ₹3,000 advance and nothing else, then "Yes". It ends at ₹5,498 (6 × ₹833 + 7 × ₹500 − ₹3,000) in Hindi, English, Marathi and Gujarati. It always uses the built-in rules and the browser's own voice, so it sends nothing to an LLM or voice service and runs the same every time (the page still loads its fonts and Motion from CDNs). The recorded clips in `static/demo` were made for the earlier script; `scripts/make_demo_audio.py` re-records them for these lines when a Sarvam key is set.
 
 ## API
 
@@ -296,7 +296,7 @@ There are 114 tests. They need no network or keys (the LLM is faked). They cover
 - the nothing-owed path;
 - the LLM policy path: hospital, loan and "3 saal" handled as context, off-topic questions, a number the worker never said being refused, a total never spoken, no line repeated, Python stepping in when stuck, several facts in one sentence, corrections at the read-back, Python adding amounts, "haan" never read as ₹0, falling back to rules when the LLM fails;
 - the rules path without keys: "3 saal" and "ek hafta" not stored as days, "teen saal" never read as money, hospital and loan acknowledged, no line repeated;
-- the v3 guards: two rephrases then move on, the 12-turn cap with the help line, no repeated question, the backstop for tagged numbers, the acknowledgement kept before the read-back, the scripted demo ending at ₹700;
+- the v3 guards: two rephrases then move on, the 12-turn cap with the help line, no repeated question, the backstop for tagged numbers, the acknowledgement kept before the read-back, the scripted demo ending at ₹5,498;
 - "so far" not being read as "sau";
 - several amounts in one answer without keys ("6 din, 700 roz" is 6 days and ₹700, not 706);
 - Hinglish error pages, and the `/health` fields;
@@ -311,7 +311,7 @@ There are 114 tests. They need no network or keys (the LLM is faked). They cover
 - **Wispr Flow**: OS-level dictation, the second way to speak
 - **Browser SpeechSynthesis**: the agent's voice
 - **OpenAI `gpt-4.1`**, with **OpenRouter** as backup: the optional conversational layer; it never calculates
-- **Sarvam Bulbul `bulbul:v4-flash`**: the agent's voice, one speaker per language (live, and the 7 recorded clips of the scripted demo)
+- **Sarvam Bulbul `bulbul:v4-flash`**: the agent's voice, one speaker per language (live, and the 7 recorded clips made for the earlier scripted demo)
 - **Sarvam Saaras v4**: speech-to-text for the microphone button. (Saaras v3 was used offline, to check that the recorded clips say the right words.)
 - **Railway**: hosting
 - **SQLite**: finished cases, in the `wage_cases` table, with the sealed JSON and its sha256

@@ -15,13 +15,15 @@
   const dlog = (...a) => { if (debug) console.log('[PagarSaathi]', new Date().toISOString().slice(11, 23), ...a); };
 
   // The demo conversation: what the worker says (via Wispr Flow) at each turn.
-  // Keep in sync with scripts/make_demo_audio.py. A context line and a three-fact bundle, ending at ₹700.
+  // Keep in sync with scripts/make_demo_audio.py. The compound case: a weekly wage split by the worker's own
+  // days a week (Python asks), overtime, an advance, a yes: 6 × 833 + 7 × 500 − 3,000 = ₹5,498.
   const SCRIPT = [
-    'Thekedar ne poore paise nahi diye. Teen saal se unke saath hoon, pichhle hafte bimar bhi tha.',
-    'Chhe din kaam kiya, saat sau roz, paanch sau advance mila tha.',
-    'Teen hazaar mile.',
-    'Haan.',
-    'Haan.',
+    'This week I worked 6 days',
+    'They pay me ₹5,000 a week',
+    '6 days a week normally',
+    'I also did 7 hours of overtime at ₹500 per hour',
+    'I took ₹3,000 advance, I got nothing else',
+    'Yes',
   ];
 
   // UI strings per language. Agent lines come from the server; these are the page's own labels.

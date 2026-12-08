@@ -27,6 +27,7 @@ LINES = [
     "ये पैसे मेरी मजदूरी से काटे गए।",
     "कहा ना, ₹3,000 मिले।",
     "₹500 प्रति घंटे के हिसाब से मैंने 2 दिन overtime किया था... हफ्ते का कुछ ₹5,000 वो लोग मुझे देते हैं।",
+    "हफ्ते में 6 दिन।",           # the answer to Python's "आपके हफ़्ते में आम तौर पर कितने दिन काम होता है?" (8 December)
 ]
 
 SCRIPT = [
@@ -52,6 +53,7 @@ SCRIPT = [
      [("review_settlement", {})],
      [say("Samajh gaya, hafte ke 5000 regular, overtime alag.", ready=True,
           hi="समझ गया, हफ़्ते के 5000 रेगुलर, ओवरटाइम अलग।")]],
+    [[say("Samajh gaya, hafte mein 6 din.", ready=True, hi="समझ गया, हफ़्ते में 6 दिन।")]],
 ]
 
 

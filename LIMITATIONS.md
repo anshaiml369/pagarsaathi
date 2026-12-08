@@ -18,7 +18,8 @@ PagarSaathi works out a number and helps the worker act on it. This page lists w
 
 - **Everything comes from the worker's memory.** There is no attendance record, no contractor data and no document check.
 - **The read-back is the safety net.** The LLM can mishear; Python only accepts numbers the worker said, and the worker confirms all of them before any maths. A worker who says "haan" to a wrong read-back gets a wrong figure.
-- **Days are counted from dates only if the worker gives them.** The app asks for the dates, then the months; after two "pata nahi" it uses a stated estimate (4.33 weeks or 26 working days a month, 6 days a week) and needs a yes. "Hafte mein 5 din" with dates is counted as Monday to Friday, and the read-back says so; a worker who worked other days says which. Holidays inside the dates are not taken out. The five beta languages are not asked for dates yet.
+- **Days are counted from dates only if the worker gives them.** The app asks for the dates, then the months; after two "pata nahi" it uses a stated estimate (4.33 weeks or 26 working days a month, 6 days a week) and needs a yes. "Hafte mein 5 din" with dates is counted as Monday to Friday, and the read-back says so; a worker who worked other days says which. Holidays inside the dates are not taken out. Bengali, Kannada, Punjabi, Tamil and Telugu are not asked for dates yet. They keep the stated-estimate read-back for a period. Hindi, English, Marathi and Gujarati get the full date questions.
+- **Three divisors are asked, not assumed.** A weekly wage is divided by the days the worker says they normally work in a week (asked; ₹833 a day only for 6). A monthly wage for part of a month is divided by the month's working days: from the calendar if the worker names the month, from the worker's own count, or a stated 26 that needs a yes. Overtime said per week in a month uses that month's calendar weeks, the weeks the worker says, or a stated 4.3 that needs a yes. In the same four languages only. When a worker's week is longer than normal, the app asks how the extra day was paid; a different amount shows in the read-back as a bonus line, not as a day rate.
 - **Simple cases only:** one daily rate, plus optional overtime and deductions. Half days, several rates in one week, piece rates and bonuses are not modelled.
 - **Contradictions are caught only on the LLM path,** when a number changes without a word like "nahi" or "galat". The rules path takes the first value it heard.
 
@@ -30,7 +31,7 @@ PagarSaathi works out a number and helps the worker act on it. This page lists w
 ## Languages
 
 - **Full:** Hindi / Hinglish and Marathi.
-- **Beta:** Bengali, Tamil, Telugu, Bhojpuri and English mix. The LLM replies in the language, but the read-back, the result and the choices are in Hindi, in the Hindi voice. Bhojpuri has no voice of its own.
+- **Beta languages:** the five named in the dates line above.
 - Language detection reads text only (the script and a few common words). It can be wrong on short or mixed messages; it falls back to Hindi, and the toggle overrides it.
 
 ## Voice

@@ -43,6 +43,10 @@ def adv_line(lang, a):
             "gu": f"{a} એડવાન્સ લીધો"}[lang]
 
 
+def _yes_line(lang):
+    return {"hi": "haan", "en-mix": "yes", "mr": "हो", "gu": "હા"}[lang]
+
+
 def paid_line(lang, p):
     if not p:
         return {"hi": "kuch nahi mila", "en-mix": "nothing received", "mr": "काहीच मिळाले नाही", "gu": "કંઈ મળ્યું નથી"}[lang]
@@ -83,7 +87,9 @@ def base_scenarios():
     for w, d, a in [(5000, 4, 0), (4200, 3, 0), (6000, 5, 1000), (3600, 2, 0), (4800, 4, 500), (5400, 3, 0)]:
         lang = "en-mix" if len(B) % 2 else "hi"
         first = f"I worked {d} days this week, ₹{w} a week" if lang == "en-mix" else f"is hafte {d} din kaam kiya, hafte ke {w}"
-        add("weekly, days of a week", lang, [first, adv_line(lang, a), paid_line(lang, 0)], None,
+        # "pata nahi" answers Python's "In a normal week, how many days do you work?" (8 December 2026); the 6-day
+        # split is then said aloud and the worker says yes, so the expected sum is unchanged
+        add("weekly, days of a week", lang, [first, "pata nahi", _yes_line(lang), adv_line(lang, a), paid_line(lang, 0)], None,
             owed(round(w / 6) * d, a, 0), f"round({w}/6) × {d}")
     # monthly, full month (8)
     for m, a, p in [(10000, 2000, 0), (12000, 0, 0), (9000, 1500, 2500), (15000, 3000, 0), (8000, 0, 1000),

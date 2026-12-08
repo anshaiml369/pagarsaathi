@@ -6,7 +6,7 @@ Files marked *(local only)* are on the founder's machine in this folder and are 
 
 ## For the finale (13 December)
 
-- [`01-hackathon/FINALE_DECISION_GUIDE.md`](01-hackathon/FINALE_DECISION_GUIDE.md): the decision rules for live answers (five judge questions in four lengths, the 90-second demo, the three sentences, what not to say).
+- The finale decision guide has been replaced by PITCH.md at repo root.
 - `01-hackathon/FINALE_PITCH.md` *(local only)*: the 3-minute and 60-second pitch script with the Wispr Flow board demo and the backups.
 - `01-hackathon/PagarSaathi — Round 3 Fix Plan and First Users.pdf` *(local only)*: the Round 3 fix plan and the first-users plan, for background.
 

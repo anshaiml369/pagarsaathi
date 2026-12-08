@@ -85,7 +85,7 @@ MONTH = ["mahine ke 10000", "poora mahina kaam kiya", "advance nahi", "kuch nahi
     (DAILY, ["500 mile", "haan"], 3700), (DAILY, ["haan 500 mile", "haan"], 3700), (DAILY, ["roz 800 tha", "haan"], 4800),
     (DAILY, ["7 din", "haan"], 4900), (DAILY, ["advance 300 liya tha", "haan"], 3900), (DAILY, ["haan"], 4200),
     (DAILY, ["haan, 6 din, roz 700"], 4200),
-    (MONTH, ["500 mile", "haan"], 9500), (MONTH, ["nahi, 20 din", "haan"], round(10000 / 26 * 20)),
+    (MONTH, ["500 mile", "haan"], 9500), (MONTH, ["nahi, 20 din", "pata nahi", "haan"], round(10000 / 26 * 20)),
     (MONTH, ["roz 800 tha", "10 din", "haan"], 8000),          # the plan is gone: the days are asked, never 1
 ])
 def test_a_correction_at_the_read_back(cl, before, fix, owed):

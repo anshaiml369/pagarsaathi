@@ -54,9 +54,9 @@ def test_llm_observation_with_a_number_never_said_is_dropped():
 
 def test_monthly_rate_after_days_is_monthly_over_agreed_days():
     s = started()
-    for t in ("20 din kaam kiya", "mahine ke 15000 tay the", "advance nahi", "kuch nahi mila"):
+    for t in ("20 din kaam kiya", "mahine ke 15000 tay the", "advance nahi", "kuch nahi mila", "pata nahi"):
         r = c.step(s, t, c.local_extract)
-    assert "₹15,000 ÷ 26 × 20 = ₹11,538" in r["agent_text"] and "26 din ka mahina maana" in r["agent_text"]
+    assert "₹15,000 ÷ 26 × 20 = ₹11,538" in r["agent_text"] and "Mahine ke 26 kaam ke din maan raha hoon" in r["agent_text"]
     c.step(s, "haan", c.local_extract)
     assert s["case"]["expected"] == 11538 and s["case"]["outstanding"] == 11538
 

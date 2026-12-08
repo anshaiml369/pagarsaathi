@@ -66,7 +66,7 @@ def test_a_stated_ten_day_partial_month_is_monthly_over_agreed_days_and_says_so(
     assert plan["earned"] == 3846 and plan["agreed_assumed"] is True              # round(10000 / 26 × 10)
     assert d["derivation"]["days"]["assumption"] == "26 agreed working days/month"   # said aloud
     line = c.readback({"days": 10, "rate": 10000, "advance": 0, "payments": 0}, "en-mix", plan=plan)[0]
-    assert "₹10,000 ÷ 26 × 10 = ₹3,846" in line and "26 working days a month assumed" in line
+    assert "₹10,000 ÷ 26 × 10 = ₹3,846" in line and "I am taking 26 working days in the month" in line
 
 
 # ---------- Fix 3: monthly ÷ agreed days × days worked (wage_math.calculate_monthly) ----------
