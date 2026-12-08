@@ -1,0 +1,564 @@
+{
+ "invariant": "I13",
+ "expected": "An off-topic question never brings a wage-slot question in the immediate next reply.",
+ "observed": "turn 2: off-topic 'cricket score kya hai' answered with a days question",
+ "kind": "walk",
+ "language": "hi",
+ "workers": [
+  "uniform ke 300 kate",
+  "cricket score kya hai",
+  "6 din kaam kiya, roz 700, advance nahi, kuch nahi mila",
+  "manager se 3000 liya tha",
+  "700 rupees"
+ ],
+ "transcript": [
+  {
+   "worker": null,
+   "status": 200,
+   "resp": {
+    "action": null,
+    "actions_checked": null,
+    "advance_draft": null,
+    "advance_draft_title": null,
+    "agent_audio_url": null,
+    "agent_failure": null,
+    "agent_text": "नमस्ते, मैं पगार साथी हूँ। बताइए, पैसों को लेकर क्या परेशानी है?",
+    "agent_tools": [],
+    "audio_source": null,
+    "calendar": null,
+    "case_data": null,
+    "case_id": null,
+    "choice": null,
+    "citations": [],
+    "clarify": null,
+    "conflict": null,
+    "context_notes": [],
+    "cost_estimate": {
+     "llm_input_tokens": 0,
+     "llm_inr": 0.0,
+     "llm_output_tokens": 0,
+     "rates": "gpt-4.1 $2/$8 per 1M tokens; Sarvam ₹2 per 1,000 characters",
+     "total_inr": 0.0,
+     "tts_chars": 0,
+     "tts_inr": 0.0,
+     "usd_inr": 85.0
+    },
+    "decision": null,
+    "deleted": false,
+    "derivation": null,
+    "done": false,
+    "edit_open": false,
+    "edits": [],
+    "extras": {},
+    "facts": {},
+    "followup_draft": null,
+    "heard": null,
+    "input_source": null,
+    "input_sources": {
+     "microphone": 0,
+     "wispr_flow": 0
+    },
+    "ladder": null,
+    "language": "hi",
+    "language_beta": false,
+    "language_chosen": true,
+    "language_notice": null,
+    "llm_error": null,
+    "message_draft": null,
+    "needs_assistance": false,
+    "node_path": [
+     "START"
+    ],
+    "options": null,
+    "parsed": null,
+    "policy_source": "fallback",
+    "prior_case": null,
+    "qtype": null,
+    "reasked": false,
+    "reference_id": null,
+    "session_id": "REDACTED",
+    "speak_text": "नमस्ते, मैं पगार साथी हूँ। बताइए, पैसों को लेकर क्या परेशानी है?",
+    "state": "START",
+    "text_source": "rules",
+    "turn_no": 0,
+    "voice": {
+     "note": "sarvam unavailable for this line; browser voice instead",
+     "plan": "browser"
+    },
+    "voice_lang": "hi",
+    "wage_plan": null
+   }
+  },
+  {
+   "worker": "uniform ke 300 kate",
+   "status": 200,
+   "resp": {
+    "action": "python_derived",
+    "actions_checked": null,
+    "advance_draft": null,
+    "advance_draft_title": null,
+    "agent_audio_url": null,
+    "agent_failure": null,
+    "agent_text": "300 रुपये कटौती नोट कर ली। आपने कितने दिन काम किया?",
+    "agent_tools": [],
+    "audio_source": null,
+    "calendar": null,
+    "case_data": null,
+    "case_id": null,
+    "choice": null,
+    "citations": [
+     {
+      "act": "Code on Wages 2019",
+      "cited": false,
+      "score": 0.32,
+      "section": "23",
+      "source_url": "https://indiacode.gov.in/server/api/core/bitstreams/7e3863af-0263-4c95-a42a-1bdd0a55a5fc/content#page=14",
+      "title": "Deductions for recovery of advances"
+     },
+     {
+      "act": "Code on Wages 2019",
+      "cited": false,
+      "score": 0.157,
+      "section": "24",
+      "source_url": "https://indiacode.gov.in/server/api/core/bitstreams/7e3863af-0263-4c95-a42a-1bdd0a55a5fc/content#page=15",
+      "title": "Deductions for recovery of loans"
+     },
+     {
+      "act": "Code on Wages 2019",
+      "cited": false,
+      "score": 0.154,
+      "section": "18",
+      "source_url": "https://indiacode.gov.in/server/api/core/bitstreams/7e3863af-0263-4c95-a42a-1bdd0a55a5fc/content#page=12",
+      "title": "Deductions which may be made from wages"
+     }
+    ],
+    "clarify": null,
+    "conflict": null,
+    "context_notes": [],
+    "cost_estimate": {
+     "llm_input_tokens": 0,
+     "llm_inr": 0.0,
+     "llm_output_tokens": 0,
+     "rates": "gpt-4.1 $2/$8 per 1M tokens; Sarvam ₹2 per 1,000 characters",
+     "total_inr": 0.0,
+     "tts_chars": 0,
+     "tts_inr": 0.0,
+     "usd_inr": 85.0
+    },
+    "decision": null,
+    "deleted": false,
+    "derivation": null,
+    "done": false,
+    "edit_open": false,
+    "edits": [],
+    "extras": {
+     "deductions": 300
+    },
+    "facts": {},
+    "followup_draft": null,
+    "heard": "uniform ke 300 kate",
+    "input_source": "scripted",
+    "input_sources": {
+     "microphone": 0,
+     "wispr_flow": 0
+    },
+    "ladder": null,
+    "language": "hi",
+    "language_beta": false,
+    "language_chosen": true,
+    "language_notice": null,
+    "llm_error": null,
+    "message_draft": null,
+    "needs_assistance": false,
+    "node_path": [
+     "START",
+     "ASK_DAYS"
+    ],
+    "options": null,
+    "parsed": null,
+    "policy_source": "fallback",
+    "prior_case": null,
+    "qtype": "ask_number:days",
+    "reasked": false,
+    "reference_id": null,
+    "session_id": "REDACTED",
+    "speak_text": "300 रुपये कटौती नोट कर ली। आपने कितने दिन काम किया?",
+    "state": "ASK_DAYS",
+    "text_source": "rules",
+    "turn_no": 1,
+    "voice": {
+     "note": "sarvam unavailable for this line; browser voice instead",
+     "plan": "browser"
+    },
+    "voice_lang": "hi",
+    "wage_plan": null
+   }
+  },
+  {
+   "worker": "cricket score kya hai",
+   "status": 200,
+   "resp": {
+    "action": "side_question",
+    "actions_checked": null,
+    "advance_draft": null,
+    "advance_draft_title": null,
+    "agent_audio_url": null,
+    "agent_failure": null,
+    "agent_text": "मैं सिर्फ़ मज़दूरी, एडवांस और मज़दूर के हक़ में मदद करता हूँ। चलिए, आपके पैसों पर लौटते हैं। आपने कितने दिन काम किया?",
+    "agent_tools": [],
+    "audio_source": null,
+    "calendar": null,
+    "case_data": null,
+    "case_id": null,
+    "choice": null,
+    "citations": [],
+    "clarify": null,
+    "conflict": null,
+    "context_notes": [],
+    "cost_estimate": {
+     "llm_input_tokens": 0,
+     "llm_inr": 0.0,
+     "llm_output_tokens": 0,
+     "rates": "gpt-4.1 $2/$8 per 1M tokens; Sarvam ₹2 per 1,000 characters",
+     "total_inr": 0.0,
+     "tts_chars": 0,
+     "tts_inr": 0.0,
+     "usd_inr": 85.0
+    },
+    "decision": null,
+    "deleted": false,
+    "derivation": null,
+    "done": false,
+    "edit_open": false,
+    "edits": [],
+    "extras": {
+     "deductions": 300
+    },
+    "facts": {},
+    "followup_draft": null,
+    "heard": "cricket score kya hai",
+    "input_source": "scripted",
+    "input_sources": {
+     "microphone": 0,
+     "wispr_flow": 0
+    },
+    "ladder": null,
+    "language": "hi",
+    "language_beta": false,
+    "language_chosen": true,
+    "language_notice": "(Aap Roman mein likh rahe hain; main Devanagari Hindi mein jawab doonga. Badalna hai to 'Hindi mein bolo' boliye.)",
+    "llm_error": null,
+    "message_draft": null,
+    "needs_assistance": false,
+    "node_path": [
+     "START",
+     "ASK_DAYS"
+    ],
+    "options": null,
+    "parsed": null,
+    "policy_source": "fallback",
+    "prior_case": null,
+    "qtype": "ask_number:days",
+    "reasked": false,
+    "reference_id": null,
+    "session_id": "REDACTED",
+    "speak_text": "मैं सिर्फ़ मज़दूरी, एडवांस और मज़दूर के हक़ में मदद करता हूँ। चलिए, आपके पैसों पर लौटते हैं। आपने कितने दिन काम किया?",
+    "state": "ASK_DAYS",
+    "text_source": "rules",
+    "turn_no": 2,
+    "voice": {
+     "note": "sarvam unavailable for this line; browser voice instead",
+     "plan": "browser"
+    },
+    "voice_lang": "hi",
+    "wage_plan": null
+   }
+  },
+  {
+   "worker": "6 din kaam kiya, roz 700, advance nahi, kuch nahi mila",
+   "status": 200,
+   "resp": {
+    "action": "python_derived",
+    "actions_checked": null,
+    "advance_draft": null,
+    "advance_draft_title": null,
+    "agent_audio_url": null,
+    "agent_failure": null,
+    "agent_text": "300 रुपये कटौती नोट कर ली। ठीक है, 6 दिन। ठीक है, 700 रुपये रोज़। ठीक है, 0 रुपये एडवांस। ठीक है, 0 रुपये मिले। कन्फ़र्म करता हूँ: 6 दिन, 700 रुपये रोज़, कोई एडवांस नहीं, अब तक कुछ नहीं मिला, 300 रुपये कटौती। सही है? ओवरटाइम या कटौती थी तो वह भी बताइए।",
+    "agent_tools": [],
+    "audio_source": null,
+    "calendar": null,
+    "case_data": null,
+    "case_id": null,
+    "choice": null,
+    "citations": [
+     {
+      "act": "Code on Wages 2019",
+      "cited": false,
+      "score": 0.226,
+      "section": "17",
+      "source_url": "https://indiacode.gov.in/server/api/core/bitstreams/7e3863af-0263-4c95-a42a-1bdd0a55a5fc/content#page=12",
+      "title": "Time limit for payment of wages"
+     },
+     {
+      "act": "Code on Wages 2019",
+      "cited": false,
+      "score": 0.216,
+      "section": "23",
+      "source_url": "https://indiacode.gov.in/server/api/core/bitstreams/7e3863af-0263-4c95-a42a-1bdd0a55a5fc/content#page=14",
+      "title": "Deductions for recovery of advances"
+     },
+     {
+      "act": "Code on Wages 2019",
+      "cited": false,
+      "score": 0.164,
+      "section": "39",
+      "source_url": "https://indiacode.gov.in/server/api/core/bitstreams/7e3863af-0263-4c95-a42a-1bdd0a55a5fc/content#page=19",
+      "title": "Time limit for payment of bonus"
+     }
+    ],
+    "clarify": null,
+    "conflict": null,
+    "context_notes": [],
+    "cost_estimate": {
+     "llm_input_tokens": 0,
+     "llm_inr": 0.0,
+     "llm_output_tokens": 0,
+     "rates": "gpt-4.1 $2/$8 per 1M tokens; Sarvam ₹2 per 1,000 characters",
+     "total_inr": 0.0,
+     "tts_chars": 0,
+     "tts_inr": 0.0,
+     "usd_inr": 85.0
+    },
+    "decision": null,
+    "deleted": false,
+    "derivation": null,
+    "done": false,
+    "edit_open": false,
+    "edits": [],
+    "extras": {
+     "deductions": 300
+    },
+    "facts": {
+     "advance": 0,
+     "days": 6,
+     "payments": 0,
+     "rate": 700
+    },
+    "followup_draft": null,
+    "heard": "6 din kaam kiya, roz 700, advance nahi, kuch nahi mila",
+    "input_source": "scripted",
+    "input_sources": {
+     "microphone": 0,
+     "wispr_flow": 0
+    },
+    "ladder": null,
+    "language": "hi",
+    "language_beta": false,
+    "language_chosen": true,
+    "language_notice": null,
+    "llm_error": null,
+    "message_draft": null,
+    "needs_assistance": false,
+    "node_path": [
+     "START",
+     "ASK_DAYS",
+     "CONFIRM"
+    ],
+    "options": null,
+    "parsed": {
+     "field": "payments",
+     "value": 0
+    },
+    "policy_source": "fallback",
+    "prior_case": null,
+    "qtype": "ask_number:",
+    "reasked": false,
+    "reference_id": null,
+    "session_id": "REDACTED",
+    "speak_text": "300 रुपये कटौती नोट कर ली। ठीक है, 6 दिन। ठीक है, 700 रुपये रोज़। ठीक है, 0 रुपये एडवांस। ठीक है, 0 रुपये मिले। कन्फ़र्म करता हूँ: 6 दिन, 700 रुपये रोज़, कोई एडवांस नहीं, अब तक कुछ नहीं मिला, 300 रुपये कटौती। सही है? ओवरटाइम या कटौती थी तो वह भी बताइए।",
+    "state": "CONFIRM",
+    "text_source": "rules",
+    "turn_no": 3,
+    "voice": {
+     "note": "sarvam unavailable for this line; browser voice instead",
+     "plan": "browser"
+    },
+    "voice_lang": "hi",
+    "wage_plan": null
+   }
+  },
+  {
+   "worker": "manager se 3000 liya tha",
+   "status": 200,
+   "resp": {
+    "action": null,
+    "actions_checked": null,
+    "advance_draft": null,
+    "advance_draft_title": null,
+    "agent_audio_url": null,
+    "agent_failure": null,
+    "agent_text": "क्या यह सब सही है? हाँ या नहीं बोलिए।",
+    "agent_tools": [],
+    "audio_source": null,
+    "calendar": null,
+    "case_data": null,
+    "case_id": null,
+    "choice": null,
+    "citations": [],
+    "clarify": null,
+    "conflict": null,
+    "context_notes": [],
+    "cost_estimate": {
+     "llm_input_tokens": 0,
+     "llm_inr": 0.0,
+     "llm_output_tokens": 0,
+     "rates": "gpt-4.1 $2/$8 per 1M tokens; Sarvam ₹2 per 1,000 characters",
+     "total_inr": 0.0,
+     "tts_chars": 0,
+     "tts_inr": 0.0,
+     "usd_inr": 85.0
+    },
+    "decision": null,
+    "deleted": false,
+    "derivation": null,
+    "done": false,
+    "edit_open": false,
+    "edits": [],
+    "extras": {
+     "deductions": 300
+    },
+    "facts": {
+     "advance": 0,
+     "days": 6,
+     "payments": 0,
+     "rate": 700
+    },
+    "followup_draft": null,
+    "heard": "manager se 3000 liya tha",
+    "input_source": "scripted",
+    "input_sources": {
+     "microphone": 0,
+     "wispr_flow": 0
+    },
+    "ladder": null,
+    "language": "hi",
+    "language_beta": false,
+    "language_chosen": true,
+    "language_notice": null,
+    "llm_error": null,
+    "message_draft": null,
+    "needs_assistance": false,
+    "node_path": [
+     "START",
+     "ASK_DAYS",
+     "CONFIRM"
+    ],
+    "options": null,
+    "parsed": null,
+    "policy_source": "fallback",
+    "prior_case": null,
+    "qtype": "readback",
+    "reasked": true,
+    "reference_id": null,
+    "session_id": "REDACTED",
+    "speak_text": "क्या यह सब सही है? हाँ या नहीं बोलिए।",
+    "state": "CONFIRM",
+    "text_source": "rules",
+    "turn_no": 4,
+    "voice": {
+     "note": "sarvam unavailable for this line; browser voice instead",
+     "plan": "browser"
+    },
+    "voice_lang": "hi",
+    "wage_plan": null
+   }
+  },
+  {
+   "worker": "700 rupees",
+   "status": 200,
+   "resp": {
+    "action": null,
+    "actions_checked": null,
+    "advance_draft": null,
+    "advance_draft_title": null,
+    "agent_audio_url": null,
+    "agent_failure": null,
+    "agent_text": "माफ़ कीजिए, शायद मैं ठीक से समझा नहीं। एक बार पूरी बात नंबर के साथ बोलिए, जैसे: 7 घंटे ओवरटाइम, 500 रुपये घंटा।",
+    "agent_tools": [],
+    "audio_source": null,
+    "calendar": null,
+    "case_data": null,
+    "case_id": null,
+    "choice": null,
+    "citations": [],
+    "clarify": null,
+    "conflict": null,
+    "context_notes": [],
+    "cost_estimate": {
+     "llm_input_tokens": 0,
+     "llm_inr": 0.0,
+     "llm_output_tokens": 0,
+     "rates": "gpt-4.1 $2/$8 per 1M tokens; Sarvam ₹2 per 1,000 characters",
+     "total_inr": 0.0,
+     "tts_chars": 0,
+     "tts_inr": 0.0,
+     "usd_inr": 85.0
+    },
+    "decision": null,
+    "deleted": false,
+    "derivation": null,
+    "done": false,
+    "edit_open": false,
+    "edits": [],
+    "extras": {
+     "deductions": 300
+    },
+    "facts": {
+     "advance": 0,
+     "days": 6,
+     "payments": 0,
+     "rate": 700
+    },
+    "followup_draft": null,
+    "heard": "700 rupees",
+    "input_source": "scripted",
+    "input_sources": {
+     "microphone": 0,
+     "wispr_flow": 0
+    },
+    "ladder": null,
+    "language": "hi",
+    "language_beta": false,
+    "language_chosen": true,
+    "language_notice": null,
+    "llm_error": null,
+    "message_draft": null,
+    "needs_assistance": false,
+    "node_path": [
+     "START",
+     "ASK_DAYS",
+     "CONFIRM"
+    ],
+    "options": null,
+    "parsed": null,
+    "policy_source": "fallback",
+    "prior_case": null,
+    "qtype": "readback",
+    "reasked": true,
+    "reference_id": null,
+    "session_id": "REDACTED",
+    "speak_text": "माफ़ कीजिए, शायद मैं ठीक से समझा नहीं। एक बार पूरी बात नंबर के साथ बोलिए, जैसे: 7 घंटे ओवरटाइम, 500 रुपये घंटा।",
+    "state": "CONFIRM",
+    "text_source": "rules",
+    "turn_no": 5,
+    "voice": {
+     "note": "sarvam unavailable for this line; browser voice instead",
+     "plan": "browser"
+    },
+    "voice_lang": "hi",
+    "wage_plan": null
+   }
+  }
+ ]
+}

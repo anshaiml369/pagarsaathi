@@ -1,0 +1,604 @@
+{
+ "invariant": "I14",
+ "expected": "The read-back never states a number that contradicts a confirmed slot.",
+ "observed": "turn 5: read-back '000 एडवांस मिला' vs confirmed advance 1000",
+ "kind": "walk",
+ "language": "hi",
+ "workers": [
+  "manager se 5000 liya tha",
+  "no advance",
+  "tools ka 500 kata",
+  "har hafte 3000",
+  "thekedar bhaag gaya, 10 din kaam kiya, roz 500, advance 1000, kuch nahi mila"
+ ],
+ "transcript": [
+  {
+   "worker": null,
+   "status": 200,
+   "resp": {
+    "action": null,
+    "actions_checked": null,
+    "advance_draft": null,
+    "advance_draft_title": null,
+    "agent_audio_url": null,
+    "agent_failure": null,
+    "agent_text": "नमस्ते, मैं पगार साथी हूँ। बताइए, पैसों को लेकर क्या परेशानी है?",
+    "agent_tools": [],
+    "audio_source": null,
+    "calendar": null,
+    "case_data": null,
+    "case_id": null,
+    "choice": null,
+    "citations": [],
+    "clarify": null,
+    "conflict": null,
+    "context_notes": [],
+    "cost_estimate": {
+     "llm_input_tokens": 0,
+     "llm_inr": 0.0,
+     "llm_output_tokens": 0,
+     "rates": "gpt-4.1 $2/$8 per 1M tokens; Sarvam ₹2 per 1,000 characters",
+     "total_inr": 0.0,
+     "tts_chars": 0,
+     "tts_inr": 0.0,
+     "usd_inr": 85.0
+    },
+    "decision": null,
+    "deleted": false,
+    "derivation": null,
+    "done": false,
+    "edit_open": false,
+    "edits": [],
+    "extras": {},
+    "facts": {},
+    "followup_draft": null,
+    "heard": null,
+    "input_source": null,
+    "input_sources": {
+     "microphone": 0,
+     "wispr_flow": 0
+    },
+    "ladder": null,
+    "language": "hi",
+    "language_beta": false,
+    "language_chosen": true,
+    "language_notice": null,
+    "llm_error": null,
+    "message_draft": null,
+    "needs_assistance": false,
+    "node_path": [
+     "START"
+    ],
+    "options": null,
+    "parsed": null,
+    "policy_source": "fallback",
+    "prior_case": null,
+    "qtype": null,
+    "reasked": false,
+    "reference_id": null,
+    "session_id": "REDACTED",
+    "speak_text": "नमस्ते, मैं पगार साथी हूँ। बताइए, पैसों को लेकर क्या परेशानी है?",
+    "state": "START",
+    "text_source": "rules",
+    "turn_no": 0,
+    "voice": {
+     "note": "sarvam unavailable for this line; browser voice instead",
+     "plan": "browser"
+    },
+    "voice_lang": "hi",
+    "wage_plan": null
+   }
+  },
+  {
+   "worker": "manager se 5000 liya tha",
+   "status": 200,
+   "resp": {
+    "action": "clarify",
+    "actions_checked": null,
+    "advance_draft": null,
+    "advance_draft_title": null,
+    "agent_audio_url": null,
+    "agent_failure": null,
+    "agent_text": "क्या वह 5000 रुपये आपकी मज़दूरी में से काटे गए या कटेंगे?",
+    "agent_tools": [],
+    "audio_source": null,
+    "calendar": null,
+    "case_data": null,
+    "case_id": null,
+    "choice": null,
+    "citations": [],
+    "clarify": "is_advance",
+    "conflict": null,
+    "context_notes": [],
+    "cost_estimate": {
+     "llm_input_tokens": 0,
+     "llm_inr": 0.0,
+     "llm_output_tokens": 0,
+     "rates": "gpt-4.1 $2/$8 per 1M tokens; Sarvam ₹2 per 1,000 characters",
+     "total_inr": 0.0,
+     "tts_chars": 0,
+     "tts_inr": 0.0,
+     "usd_inr": 85.0
+    },
+    "decision": null,
+    "deleted": false,
+    "derivation": null,
+    "done": false,
+    "edit_open": false,
+    "edits": [],
+    "extras": {},
+    "facts": {},
+    "followup_draft": null,
+    "heard": "manager se 5000 liya tha",
+    "input_source": "scripted",
+    "input_sources": {
+     "microphone": 0,
+     "wispr_flow": 0
+    },
+    "ladder": null,
+    "language": "hi",
+    "language_beta": false,
+    "language_chosen": true,
+    "language_notice": "(Aap Roman mein likh rahe hain; main Devanagari Hindi mein jawab doonga. Badalna hai to 'Hindi mein bolo' boliye.)",
+    "llm_error": null,
+    "message_draft": null,
+    "needs_assistance": false,
+    "node_path": [
+     "START",
+     "ASK_ADVANCE"
+    ],
+    "options": null,
+    "parsed": null,
+    "policy_source": "fallback",
+    "prior_case": null,
+    "qtype": "clarify:is_advance",
+    "reasked": false,
+    "reference_id": null,
+    "session_id": "REDACTED",
+    "speak_text": "क्या वह 5000 रुपये आपकी मज़दूरी में से काटे गए या कटेंगे?",
+    "state": "ASK_ADVANCE",
+    "text_source": "rules",
+    "turn_no": 1,
+    "voice": {
+     "note": "sarvam unavailable for this line; browser voice instead",
+     "plan": "browser"
+    },
+    "voice_lang": "hi",
+    "wage_plan": null
+   }
+  },
+  {
+   "worker": "no advance",
+   "status": 200,
+   "resp": {
+    "action": null,
+    "actions_checked": null,
+    "advance_draft": null,
+    "advance_draft_title": null,
+    "agent_audio_url": null,
+    "agent_failure": null,
+    "agent_text": "आपने कितने दिन काम किया?",
+    "agent_tools": [],
+    "audio_source": null,
+    "calendar": null,
+    "case_data": null,
+    "case_id": null,
+    "choice": null,
+    "citations": [
+     {
+      "act": "Code on Wages 2019",
+      "cited": false,
+      "score": 0.393,
+      "section": "23",
+      "source_url": "https://indiacode.gov.in/server/api/core/bitstreams/7e3863af-0263-4c95-a42a-1bdd0a55a5fc/content#page=14",
+      "title": "Deductions for recovery of advances"
+     },
+     {
+      "act": "Code on Wages 2019",
+      "cited": false,
+      "score": 0.16,
+      "section": "24",
+      "source_url": "https://indiacode.gov.in/server/api/core/bitstreams/7e3863af-0263-4c95-a42a-1bdd0a55a5fc/content#page=15",
+      "title": "Deductions for recovery of loans"
+     },
+     {
+      "act": "Code on Wages 2019",
+      "cited": false,
+      "score": 0.158,
+      "section": "18",
+      "source_url": "https://indiacode.gov.in/server/api/core/bitstreams/7e3863af-0263-4c95-a42a-1bdd0a55a5fc/content#page=12",
+      "title": "Deductions which may be made from wages"
+     }
+    ],
+    "clarify": null,
+    "conflict": null,
+    "context_notes": [
+     "Private loan, not cut from wages"
+    ],
+    "cost_estimate": {
+     "llm_input_tokens": 0,
+     "llm_inr": 0.0,
+     "llm_output_tokens": 0,
+     "rates": "gpt-4.1 $2/$8 per 1M tokens; Sarvam ₹2 per 1,000 characters",
+     "total_inr": 0.0,
+     "tts_chars": 0,
+     "tts_inr": 0.0,
+     "usd_inr": 85.0
+    },
+    "decision": null,
+    "deleted": false,
+    "derivation": null,
+    "done": false,
+    "edit_open": false,
+    "edits": [],
+    "extras": {},
+    "facts": {
+     "advance": 0
+    },
+    "followup_draft": null,
+    "heard": "no advance",
+    "input_source": "scripted",
+    "input_sources": {
+     "microphone": 0,
+     "wispr_flow": 0
+    },
+    "ladder": null,
+    "language": "hi",
+    "language_beta": false,
+    "language_chosen": true,
+    "language_notice": null,
+    "llm_error": null,
+    "message_draft": null,
+    "needs_assistance": false,
+    "node_path": [
+     "START",
+     "ASK_ADVANCE",
+     "ASK_DAYS"
+    ],
+    "options": null,
+    "parsed": {
+     "field": "advance",
+     "value": 0
+    },
+    "policy_source": "fallback",
+    "prior_case": null,
+    "qtype": "ask_number:days",
+    "reasked": false,
+    "reference_id": null,
+    "session_id": "REDACTED",
+    "speak_text": "आपने कितने दिन काम किया?",
+    "state": "ASK_DAYS",
+    "text_source": "rules",
+    "turn_no": 2,
+    "voice": {
+     "note": "sarvam unavailable for this line; browser voice instead",
+     "plan": "browser"
+    },
+    "voice_lang": "hi",
+    "wage_plan": null
+   }
+  },
+  {
+   "worker": "tools ka 500 kata",
+   "status": 200,
+   "resp": {
+    "action": "python_derived",
+    "actions_checked": null,
+    "advance_draft": null,
+    "advance_draft_title": null,
+    "agent_audio_url": null,
+    "agent_failure": null,
+    "agent_text": "500 रुपये कटौती नोट कर ली। आपने कितने दिन काम किया?",
+    "agent_tools": [],
+    "audio_source": null,
+    "calendar": null,
+    "case_data": null,
+    "case_id": null,
+    "choice": null,
+    "citations": [
+     {
+      "act": "Code on Wages 2019",
+      "cited": false,
+      "score": 0.247,
+      "section": "23",
+      "source_url": "https://indiacode.gov.in/server/api/core/bitstreams/7e3863af-0263-4c95-a42a-1bdd0a55a5fc/content#page=14",
+      "title": "Deductions for recovery of advances"
+     },
+     {
+      "act": "Code on Wages 2019",
+      "cited": false,
+      "score": 0.134,
+      "section": "18",
+      "source_url": "https://indiacode.gov.in/server/api/core/bitstreams/7e3863af-0263-4c95-a42a-1bdd0a55a5fc/content#page=12",
+      "title": "Deductions which may be made from wages"
+     },
+     {
+      "act": "Code on Wages 2019",
+      "cited": false,
+      "score": 0.121,
+      "section": "24",
+      "source_url": "https://indiacode.gov.in/server/api/core/bitstreams/7e3863af-0263-4c95-a42a-1bdd0a55a5fc/content#page=15",
+      "title": "Deductions for recovery of loans"
+     }
+    ],
+    "clarify": null,
+    "conflict": null,
+    "context_notes": [
+     "Private loan, not cut from wages"
+    ],
+    "cost_estimate": {
+     "llm_input_tokens": 0,
+     "llm_inr": 0.0,
+     "llm_output_tokens": 0,
+     "rates": "gpt-4.1 $2/$8 per 1M tokens; Sarvam ₹2 per 1,000 characters",
+     "total_inr": 0.0,
+     "tts_chars": 0,
+     "tts_inr": 0.0,
+     "usd_inr": 85.0
+    },
+    "decision": null,
+    "deleted": false,
+    "derivation": null,
+    "done": false,
+    "edit_open": false,
+    "edits": [],
+    "extras": {
+     "deductions": 500
+    },
+    "facts": {
+     "advance": 0
+    },
+    "followup_draft": null,
+    "heard": "tools ka 500 kata",
+    "input_source": "scripted",
+    "input_sources": {
+     "microphone": 0,
+     "wispr_flow": 0
+    },
+    "ladder": null,
+    "language": "hi",
+    "language_beta": false,
+    "language_chosen": true,
+    "language_notice": null,
+    "llm_error": null,
+    "message_draft": null,
+    "needs_assistance": false,
+    "node_path": [
+     "START",
+     "ASK_ADVANCE",
+     "ASK_DAYS"
+    ],
+    "options": null,
+    "parsed": null,
+    "policy_source": "fallback",
+    "prior_case": null,
+    "qtype": "ask_number:days",
+    "reasked": false,
+    "reference_id": null,
+    "session_id": "REDACTED",
+    "speak_text": "500 रुपये कटौती नोट कर ली। आपने कितने दिन काम किया?",
+    "state": "ASK_DAYS",
+    "text_source": "rules",
+    "turn_no": 3,
+    "voice": {
+     "note": "sarvam unavailable for this line; browser voice instead",
+     "plan": "browser"
+    },
+    "voice_lang": "hi",
+    "wage_plan": null
+   }
+  },
+  {
+   "worker": "har hafte 3000",
+   "status": 200,
+   "resp": {
+    "action": "python_derived",
+    "actions_checked": null,
+    "advance_draft": null,
+    "advance_draft_title": null,
+    "agent_audio_url": null,
+    "agent_failure": null,
+    "agent_text": "अब तक कितने पैसे मिले?",
+    "agent_tools": [],
+    "audio_source": null,
+    "calendar": null,
+    "case_data": null,
+    "case_id": null,
+    "choice": null,
+    "citations": [],
+    "clarify": null,
+    "conflict": null,
+    "context_notes": [
+     "Private loan, not cut from wages"
+    ],
+    "cost_estimate": {
+     "llm_input_tokens": 0,
+     "llm_inr": 0.0,
+     "llm_output_tokens": 0,
+     "rates": "gpt-4.1 $2/$8 per 1M tokens; Sarvam ₹2 per 1,000 characters",
+     "total_inr": 0.0,
+     "tts_chars": 0,
+     "tts_inr": 0.0,
+     "usd_inr": 85.0
+    },
+    "decision": null,
+    "deleted": false,
+    "derivation": null,
+    "done": false,
+    "edit_open": false,
+    "edits": [],
+    "extras": {
+     "deductions": 500
+    },
+    "facts": {
+     "advance": 0,
+     "days": 1,
+     "rate": 3000
+    },
+    "followup_draft": null,
+    "heard": "har hafte 3000",
+    "input_source": "scripted",
+    "input_sources": {
+     "microphone": 0,
+     "wispr_flow": 0
+    },
+    "ladder": null,
+    "language": "hi",
+    "language_beta": false,
+    "language_chosen": true,
+    "language_notice": null,
+    "llm_error": null,
+    "message_draft": null,
+    "needs_assistance": false,
+    "node_path": [
+     "START",
+     "ASK_ADVANCE",
+     "ASK_DAYS",
+     "ASK_PAYMENTS"
+    ],
+    "options": null,
+    "parsed": null,
+    "policy_source": "fallback",
+    "prior_case": null,
+    "qtype": "ask_number:payments",
+    "reasked": false,
+    "reference_id": null,
+    "session_id": "REDACTED",
+    "speak_text": "अब तक कितने पैसे मिले?",
+    "state": "ASK_PAYMENTS",
+    "text_source": "rules",
+    "turn_no": 4,
+    "voice": {
+     "note": "sarvam unavailable for this line; browser voice instead",
+     "plan": "browser"
+    },
+    "voice_lang": "hi",
+    "wage_plan": {
+     "amount": 3000,
+     "count": 1,
+     "unit": "week"
+    }
+   }
+  },
+  {
+   "worker": "thekedar bhaag gaya, 10 din kaam kiya, roz 500, advance 1000, kuch nahi mila",
+   "status": 200,
+   "resp": {
+    "action": "python_derived",
+    "actions_checked": null,
+    "advance_draft": null,
+    "advance_draft_title": null,
+    "agent_audio_url": null,
+    "agent_failure": null,
+    "agent_text": "ठेकेदार ग़ायब हो तो भी पक्का हिसाब और शिकायत का ड्राफ़्ट काम आएगा। ठीक है, 1000 एडवांस। मिले 0। आपकी हफ़्ते की मज़दूरी ₹3,000 थी। ₹500 कटौती। ₹1,000 एडवांस मिला। बाकी ₹1,500। सही है?",
+    "agent_tools": [],
+    "audio_source": null,
+    "calendar": null,
+    "case_data": null,
+    "case_id": null,
+    "choice": null,
+    "citations": [
+     {
+      "act": "Code on Wages 2019",
+      "cited": false,
+      "score": 0.199,
+      "section": "17",
+      "source_url": "https://indiacode.gov.in/server/api/core/bitstreams/7e3863af-0263-4c95-a42a-1bdd0a55a5fc/content#page=12",
+      "title": "Time limit for payment of wages"
+     },
+     {
+      "act": "Code on Wages 2019",
+      "cited": false,
+      "score": 0.19,
+      "section": "23",
+      "source_url": "https://indiacode.gov.in/server/api/core/bitstreams/7e3863af-0263-4c95-a42a-1bdd0a55a5fc/content#page=14",
+      "title": "Deductions for recovery of advances"
+     },
+     {
+      "act": "Code on Wages 2019",
+      "cited": false,
+      "score": 0.144,
+      "section": "39",
+      "source_url": "https://indiacode.gov.in/server/api/core/bitstreams/7e3863af-0263-4c95-a42a-1bdd0a55a5fc/content#page=19",
+      "title": "Time limit for payment of bonus"
+     }
+    ],
+    "clarify": null,
+    "conflict": null,
+    "context_notes": [
+     "Private loan, not cut from wages",
+     "Contractor has gone missing"
+    ],
+    "cost_estimate": {
+     "llm_input_tokens": 0,
+     "llm_inr": 0.0,
+     "llm_output_tokens": 0,
+     "rates": "gpt-4.1 $2/$8 per 1M tokens; Sarvam ₹2 per 1,000 characters",
+     "total_inr": 0.0,
+     "tts_chars": 0,
+     "tts_inr": 0.0,
+     "usd_inr": 85.0
+    },
+    "decision": null,
+    "deleted": false,
+    "derivation": null,
+    "done": false,
+    "edit_open": false,
+    "edits": [],
+    "extras": {
+     "deductions": 500
+    },
+    "facts": {
+     "advance": 1000,
+     "days": 1,
+     "payments": 0,
+     "rate": 3000
+    },
+    "followup_draft": null,
+    "heard": "thekedar bhaag gaya, 10 din kaam kiya, roz 500, advance 1000, kuch nahi mila",
+    "input_source": "scripted",
+    "input_sources": {
+     "microphone": 0,
+     "wispr_flow": 0
+    },
+    "ladder": null,
+    "language": "hi",
+    "language_beta": false,
+    "language_chosen": true,
+    "language_notice": null,
+    "llm_error": null,
+    "message_draft": null,
+    "needs_assistance": false,
+    "node_path": [
+     "START",
+     "ASK_ADVANCE",
+     "ASK_DAYS",
+     "ASK_PAYMENTS",
+     "CONFIRM"
+    ],
+    "options": null,
+    "parsed": null,
+    "policy_source": "fallback",
+    "prior_case": null,
+    "qtype": "ask_number:",
+    "reasked": false,
+    "reference_id": null,
+    "session_id": "REDACTED",
+    "speak_text": "ठेकेदार ग़ायब हो तो भी पक्का हिसाब और शिकायत का ड्राफ़्ट काम आएगा। ठीक है, 1000 एडवांस। मिले 0। आपकी हफ़्ते की मज़दूरी ₹3,000 थी। ₹500 कटौती। ₹1,000 एडवांस मिला। बाकी ₹1,500। सही है?",
+    "state": "CONFIRM",
+    "text_source": "rules",
+    "turn_no": 5,
+    "voice": {
+     "note": "sarvam unavailable for this line; browser voice instead",
+     "plan": "browser"
+    },
+    "voice_lang": "hi",
+    "wage_plan": {
+     "amount": 3000,
+     "count": 1,
+     "unit": "week"
+    }
+   }
+  }
+ ]
+}

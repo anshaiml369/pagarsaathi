@@ -109,7 +109,10 @@ def test_side_question_is_answered_then_the_pending_question_returns(cl, lang, q
     rest = ["700 per day", "no advance", "nothing received"] if lang == "en-mix" else ["roz 700", "advance nahi", "kuch nahi mila"]
     out = run(cl, lang, [first, question] + rest)
     side = out[1]["agent_text"]
-    assert answer in side and pending in side and out[1]["facts"] == {"days": 6}     # nothing stored from it
+    assert answer in side and out[1]["facts"] == {"days": 6}     # nothing stored from it
+    # fuzz I13: an off-topic question gets its answer and no wage question; illness keeps the pending question
+    offtopic = question != "Mera beta bimar hai"
+    assert (pending not in side and "?" not in side.split(answer)[-1]) if offtopic else pending in side
     assert all(not lock.violates(r["agent_text"], lang) for r in out)
     assert out[-1]["case_data"]["outstanding"] == 4200
 

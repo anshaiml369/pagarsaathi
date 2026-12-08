@@ -79,7 +79,7 @@ def classify(text):
     t = N((text or "").strip().lower())
     if not t:
         return "wage"                                   # an empty turn has its own reply (conversation.empty_turn)
-    if ARITH.match(t):
+    if ARITH.match(t) and arithmetic(t) is not None:   # "800-900" is a range the worker gives, not a sum to answer
         return "offtopic"
     if medical(text):
         return "legal"                                  # "medical leave for 5 days": the days are leave, not days worked
@@ -230,6 +230,9 @@ def arithmetic(text):
     if not m:
         return None
     expr = m.group(0).replace("×", "*").replace("x", "*").replace("÷", "/")
+    rng = re.fullmatch(r"\s*(\d+)-(\d+)\s*", expr)     # no spaces: "800-900" is said as a range; "7 - 9" is a sum
+    if rng and 0 < int(rng.group(1)) < int(rng.group(2)):
+        return None      # "800-900", "5-6": a range the worker is giving (a wage, months), never a subtraction (fuzz)
     try:
         value = _eval(ast.parse(expr, mode="eval").body)
     except (SyntaxError, ValueError, ZeroDivisionError, RecursionError):

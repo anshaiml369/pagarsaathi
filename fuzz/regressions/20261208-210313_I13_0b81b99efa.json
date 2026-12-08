@@ -1,0 +1,561 @@
+{
+ "invariant": "I13",
+ "expected": "An off-topic question never brings a wage-slot question in the immediate next reply.",
+ "observed": "turn 3: off-topic 'Aaj mausam kaisa hai?' answered with a days question",
+ "kind": "walk",
+ "language": "hi",
+ "workers": [
+  "khane ke 200 kate",
+  "mazdoori baaki hai",
+  "Aaj mausam kaisa hai?",
+  "mahine ka 12000",
+  "mera data safe hai?"
+ ],
+ "transcript": [
+  {
+   "worker": null,
+   "status": 200,
+   "resp": {
+    "action": null,
+    "actions_checked": null,
+    "advance_draft": null,
+    "advance_draft_title": null,
+    "agent_audio_url": null,
+    "agent_failure": null,
+    "agent_text": "नमस्ते, मैं पगार साथी हूँ। बताइए, पैसों को लेकर क्या परेशानी है?",
+    "agent_tools": [],
+    "audio_source": null,
+    "calendar": null,
+    "case_data": null,
+    "case_id": null,
+    "choice": null,
+    "citations": [],
+    "clarify": null,
+    "conflict": null,
+    "context_notes": [],
+    "cost_estimate": {
+     "llm_input_tokens": 0,
+     "llm_inr": 0.0,
+     "llm_output_tokens": 0,
+     "rates": "gpt-4.1 $2/$8 per 1M tokens; Sarvam ₹2 per 1,000 characters",
+     "total_inr": 0.0,
+     "tts_chars": 0,
+     "tts_inr": 0.0,
+     "usd_inr": 85.0
+    },
+    "decision": null,
+    "deleted": false,
+    "derivation": null,
+    "done": false,
+    "edit_open": false,
+    "edits": [],
+    "extras": {},
+    "facts": {},
+    "followup_draft": null,
+    "heard": null,
+    "input_source": null,
+    "input_sources": {
+     "microphone": 0,
+     "wispr_flow": 0
+    },
+    "ladder": null,
+    "language": "hi",
+    "language_beta": false,
+    "language_chosen": true,
+    "language_notice": null,
+    "llm_error": null,
+    "message_draft": null,
+    "needs_assistance": false,
+    "node_path": [
+     "START"
+    ],
+    "options": null,
+    "parsed": null,
+    "policy_source": "fallback",
+    "prior_case": null,
+    "qtype": null,
+    "reasked": false,
+    "reference_id": null,
+    "session_id": "REDACTED",
+    "speak_text": "नमस्ते, मैं पगार साथी हूँ। बताइए, पैसों को लेकर क्या परेशानी है?",
+    "state": "START",
+    "text_source": "rules",
+    "turn_no": 0,
+    "voice": {
+     "note": "sarvam unavailable for this line; browser voice instead",
+     "plan": "browser"
+    },
+    "voice_lang": "hi",
+    "wage_plan": null
+   }
+  },
+  {
+   "worker": "khane ke 200 kate",
+   "status": 200,
+   "resp": {
+    "action": "python_derived",
+    "actions_checked": null,
+    "advance_draft": null,
+    "advance_draft_title": null,
+    "agent_audio_url": null,
+    "agent_failure": null,
+    "agent_text": "200 रुपये कटौती नोट कर ली। आपने कितने दिन काम किया?",
+    "agent_tools": [],
+    "audio_source": null,
+    "calendar": null,
+    "case_data": null,
+    "case_id": null,
+    "choice": null,
+    "citations": [
+     {
+      "act": "Code on Wages 2019",
+      "cited": false,
+      "score": 0.32,
+      "section": "23",
+      "source_url": "https://indiacode.gov.in/server/api/core/bitstreams/7e3863af-0263-4c95-a42a-1bdd0a55a5fc/content#page=14",
+      "title": "Deductions for recovery of advances"
+     },
+     {
+      "act": "Code on Wages 2019",
+      "cited": false,
+      "score": 0.157,
+      "section": "24",
+      "source_url": "https://indiacode.gov.in/server/api/core/bitstreams/7e3863af-0263-4c95-a42a-1bdd0a55a5fc/content#page=15",
+      "title": "Deductions for recovery of loans"
+     },
+     {
+      "act": "Code on Wages 2019",
+      "cited": false,
+      "score": 0.154,
+      "section": "18",
+      "source_url": "https://indiacode.gov.in/server/api/core/bitstreams/7e3863af-0263-4c95-a42a-1bdd0a55a5fc/content#page=12",
+      "title": "Deductions which may be made from wages"
+     }
+    ],
+    "clarify": null,
+    "conflict": null,
+    "context_notes": [],
+    "cost_estimate": {
+     "llm_input_tokens": 0,
+     "llm_inr": 0.0,
+     "llm_output_tokens": 0,
+     "rates": "gpt-4.1 $2/$8 per 1M tokens; Sarvam ₹2 per 1,000 characters",
+     "total_inr": 0.0,
+     "tts_chars": 0,
+     "tts_inr": 0.0,
+     "usd_inr": 85.0
+    },
+    "decision": null,
+    "deleted": false,
+    "derivation": null,
+    "done": false,
+    "edit_open": false,
+    "edits": [],
+    "extras": {
+     "deductions": 200
+    },
+    "facts": {},
+    "followup_draft": null,
+    "heard": "khane ke 200 kate",
+    "input_source": "scripted",
+    "input_sources": {
+     "microphone": 0,
+     "wispr_flow": 0
+    },
+    "ladder": null,
+    "language": "hi",
+    "language_beta": false,
+    "language_chosen": true,
+    "language_notice": null,
+    "llm_error": null,
+    "message_draft": null,
+    "needs_assistance": false,
+    "node_path": [
+     "START",
+     "ASK_DAYS"
+    ],
+    "options": null,
+    "parsed": null,
+    "policy_source": "fallback",
+    "prior_case": null,
+    "qtype": "ask_number:days",
+    "reasked": false,
+    "reference_id": null,
+    "session_id": "REDACTED",
+    "speak_text": "200 रुपये कटौती नोट कर ली। आपने कितने दिन काम किया?",
+    "state": "ASK_DAYS",
+    "text_source": "rules",
+    "turn_no": 1,
+    "voice": {
+     "note": "sarvam unavailable for this line; browser voice instead",
+     "plan": "browser"
+    },
+    "voice_lang": "hi",
+    "wage_plan": null
+   }
+  },
+  {
+   "worker": "mazdoori baaki hai",
+   "status": 200,
+   "resp": {
+    "action": null,
+    "actions_checked": null,
+    "advance_draft": null,
+    "advance_draft_title": null,
+    "agent_audio_url": null,
+    "agent_failure": null,
+    "agent_text": "पक्का याद न हो तो ऐसे बोलिए: कितने हफ़्ते या महीने काम किया, और हफ़्ते में कितने दिन?",
+    "agent_tools": [],
+    "audio_source": null,
+    "calendar": null,
+    "case_data": null,
+    "case_id": null,
+    "choice": null,
+    "citations": [
+     {
+      "act": "Code on Wages 2019",
+      "cited": false,
+      "score": 0.339,
+      "section": "17",
+      "source_url": "https://indiacode.gov.in/server/api/core/bitstreams/7e3863af-0263-4c95-a42a-1bdd0a55a5fc/content#page=12",
+      "title": "Time limit for payment of wages"
+     },
+     {
+      "act": "Code on Wages 2019",
+      "cited": false,
+      "score": 0.247,
+      "section": "39",
+      "source_url": "https://indiacode.gov.in/server/api/core/bitstreams/7e3863af-0263-4c95-a42a-1bdd0a55a5fc/content#page=19",
+      "title": "Time limit for payment of bonus"
+     },
+     {
+      "act": "Code on Wages 2019",
+      "cited": false,
+      "score": 0.204,
+      "section": "5",
+      "source_url": "https://indiacode.gov.in/server/api/core/bitstreams/7e3863af-0263-4c95-a42a-1bdd0a55a5fc/content#page=9",
+      "title": "Payment of minimum rate of wages"
+     }
+    ],
+    "clarify": null,
+    "conflict": null,
+    "context_notes": [],
+    "cost_estimate": {
+     "llm_input_tokens": 0,
+     "llm_inr": 0.0,
+     "llm_output_tokens": 0,
+     "rates": "gpt-4.1 $2/$8 per 1M tokens; Sarvam ₹2 per 1,000 characters",
+     "total_inr": 0.0,
+     "tts_chars": 0,
+     "tts_inr": 0.0,
+     "usd_inr": 85.0
+    },
+    "decision": null,
+    "deleted": false,
+    "derivation": null,
+    "done": false,
+    "edit_open": false,
+    "edits": [],
+    "extras": {
+     "deductions": 200
+    },
+    "facts": {},
+    "followup_draft": null,
+    "heard": "mazdoori baaki hai",
+    "input_source": "scripted",
+    "input_sources": {
+     "microphone": 0,
+     "wispr_flow": 0
+    },
+    "ladder": null,
+    "language": "hi",
+    "language_beta": false,
+    "language_chosen": true,
+    "language_notice": "(Aap Roman mein likh rahe hain; main Devanagari Hindi mein jawab doonga. Badalna hai to 'Hindi mein bolo' boliye.)",
+    "llm_error": null,
+    "message_draft": null,
+    "needs_assistance": false,
+    "node_path": [
+     "START",
+     "ASK_DAYS"
+    ],
+    "options": null,
+    "parsed": null,
+    "policy_source": "fallback",
+    "prior_case": null,
+    "qtype": "angle:days",
+    "reasked": true,
+    "reference_id": null,
+    "session_id": "REDACTED",
+    "speak_text": "पक्का याद न हो तो ऐसे बोलिए: कितने हफ़्ते या महीने काम किया, और हफ़्ते में कितने दिन?",
+    "state": "ASK_DAYS",
+    "text_source": "rules",
+    "turn_no": 2,
+    "voice": {
+     "note": "sarvam unavailable for this line; browser voice instead",
+     "plan": "browser"
+    },
+    "voice_lang": "hi",
+    "wage_plan": null
+   }
+  },
+  {
+   "worker": "Aaj mausam kaisa hai?",
+   "status": 200,
+   "resp": {
+    "action": "side_question",
+    "actions_checked": null,
+    "advance_draft": null,
+    "advance_draft_title": null,
+    "agent_audio_url": null,
+    "agent_failure": null,
+    "agent_text": "मैं सिर्फ़ मज़दूरी, एडवांस और मज़दूर के हक़ में मदद करता हूँ। चलिए, आपके पैसों पर लौटते हैं। आपने कितने दिन काम किया?",
+    "agent_tools": [],
+    "audio_source": null,
+    "calendar": null,
+    "case_data": null,
+    "case_id": null,
+    "choice": null,
+    "citations": [],
+    "clarify": null,
+    "conflict": null,
+    "context_notes": [],
+    "cost_estimate": {
+     "llm_input_tokens": 0,
+     "llm_inr": 0.0,
+     "llm_output_tokens": 0,
+     "rates": "gpt-4.1 $2/$8 per 1M tokens; Sarvam ₹2 per 1,000 characters",
+     "total_inr": 0.0,
+     "tts_chars": 0,
+     "tts_inr": 0.0,
+     "usd_inr": 85.0
+    },
+    "decision": null,
+    "deleted": false,
+    "derivation": null,
+    "done": false,
+    "edit_open": false,
+    "edits": [],
+    "extras": {
+     "deductions": 200
+    },
+    "facts": {},
+    "followup_draft": null,
+    "heard": "Aaj mausam kaisa hai?",
+    "input_source": "scripted",
+    "input_sources": {
+     "microphone": 0,
+     "wispr_flow": 0
+    },
+    "ladder": null,
+    "language": "hi",
+    "language_beta": false,
+    "language_chosen": true,
+    "language_notice": null,
+    "llm_error": null,
+    "message_draft": null,
+    "needs_assistance": false,
+    "node_path": [
+     "START",
+     "ASK_DAYS"
+    ],
+    "options": null,
+    "parsed": null,
+    "policy_source": "fallback",
+    "prior_case": null,
+    "qtype": "ask_number:days",
+    "reasked": false,
+    "reference_id": null,
+    "session_id": "REDACTED",
+    "speak_text": "मैं सिर्फ़ मज़दूरी, एडवांस और मज़दूर के हक़ में मदद करता हूँ। चलिए, आपके पैसों पर लौटते हैं। आपने कितने दिन काम किया?",
+    "state": "ASK_DAYS",
+    "text_source": "rules",
+    "turn_no": 3,
+    "voice": {
+     "note": "sarvam unavailable for this line; browser voice instead",
+     "plan": "browser"
+    },
+    "voice_lang": "hi",
+    "wage_plan": null
+   }
+  },
+  {
+   "worker": "mahine ka 12000",
+   "status": 200,
+   "resp": {
+    "action": "python_derived",
+    "actions_checked": null,
+    "advance_draft": null,
+    "advance_draft_title": null,
+    "agent_audio_url": null,
+    "agent_failure": null,
+    "agent_text": "कोई एडवांस मिला था पहले?",
+    "agent_tools": [],
+    "audio_source": null,
+    "calendar": null,
+    "case_data": null,
+    "case_id": null,
+    "choice": null,
+    "citations": [],
+    "clarify": null,
+    "conflict": null,
+    "context_notes": [],
+    "cost_estimate": {
+     "llm_input_tokens": 0,
+     "llm_inr": 0.0,
+     "llm_output_tokens": 0,
+     "rates": "gpt-4.1 $2/$8 per 1M tokens; Sarvam ₹2 per 1,000 characters",
+     "total_inr": 0.0,
+     "tts_chars": 0,
+     "tts_inr": 0.0,
+     "usd_inr": 85.0
+    },
+    "decision": null,
+    "deleted": false,
+    "derivation": null,
+    "done": false,
+    "edit_open": false,
+    "edits": [],
+    "extras": {
+     "deductions": 200
+    },
+    "facts": {
+     "days": 1,
+     "rate": 12000
+    },
+    "followup_draft": null,
+    "heard": "mahine ka 12000",
+    "input_source": "scripted",
+    "input_sources": {
+     "microphone": 0,
+     "wispr_flow": 0
+    },
+    "ladder": null,
+    "language": "hi",
+    "language_beta": false,
+    "language_chosen": true,
+    "language_notice": null,
+    "llm_error": null,
+    "message_draft": null,
+    "needs_assistance": false,
+    "node_path": [
+     "START",
+     "ASK_DAYS",
+     "ASK_ADVANCE"
+    ],
+    "options": null,
+    "parsed": null,
+    "policy_source": "fallback",
+    "prior_case": null,
+    "qtype": "ask_number:advance",
+    "reasked": false,
+    "reference_id": null,
+    "session_id": "REDACTED",
+    "speak_text": "कोई एडवांस मिला था पहले?",
+    "state": "ASK_ADVANCE",
+    "text_source": "rules",
+    "turn_no": 4,
+    "voice": {
+     "note": "sarvam unavailable for this line; browser voice instead",
+     "plan": "browser"
+    },
+    "voice_lang": "hi",
+    "wage_plan": {
+     "amount": 12000,
+     "count": 1,
+     "month": null,
+     "unit": "month"
+    }
+   }
+  },
+  {
+   "worker": "mera data safe hai?",
+   "status": 200,
+   "resp": {
+    "action": null,
+    "actions_checked": null,
+    "advance_draft": null,
+    "advance_draft_title": null,
+    "agent_audio_url": null,
+    "agent_failure": null,
+    "agent_text": "आपका हिसाब सिर्फ़ आपके केस में रहता है; 'मेरा केस डिलीट करो' बोलकर मिटा सकते हैं। ठेकेदार से कभी बीच में पैसे उठाए थे? हाँ तो कितने, नहीं तो बोलिए नहीं।",
+    "agent_tools": [],
+    "audio_source": null,
+    "calendar": null,
+    "case_data": null,
+    "case_id": null,
+    "choice": null,
+    "citations": [],
+    "clarify": null,
+    "conflict": null,
+    "context_notes": [],
+    "cost_estimate": {
+     "llm_input_tokens": 0,
+     "llm_inr": 0.0,
+     "llm_output_tokens": 0,
+     "rates": "gpt-4.1 $2/$8 per 1M tokens; Sarvam ₹2 per 1,000 characters",
+     "total_inr": 0.0,
+     "tts_chars": 0,
+     "tts_inr": 0.0,
+     "usd_inr": 85.0
+    },
+    "decision": null,
+    "deleted": false,
+    "derivation": null,
+    "done": false,
+    "edit_open": false,
+    "edits": [],
+    "extras": {
+     "deductions": 200
+    },
+    "facts": {
+     "days": 1,
+     "rate": 12000
+    },
+    "followup_draft": null,
+    "heard": "mera data safe hai?",
+    "input_source": "scripted",
+    "input_sources": {
+     "microphone": 0,
+     "wispr_flow": 0
+    },
+    "ladder": null,
+    "language": "hi",
+    "language_beta": false,
+    "language_chosen": true,
+    "language_notice": null,
+    "llm_error": null,
+    "message_draft": null,
+    "needs_assistance": false,
+    "node_path": [
+     "START",
+     "ASK_DAYS",
+     "ASK_ADVANCE"
+    ],
+    "options": null,
+    "parsed": null,
+    "policy_source": "fallback",
+    "prior_case": null,
+    "qtype": "angle:advance",
+    "reasked": true,
+    "reference_id": null,
+    "session_id": "REDACTED",
+    "speak_text": "आपका हिसाब सिर्फ़ आपके केस में रहता है; 'मेरा केस डिलीट करो' बोलकर मिटा सकते हैं। ठेकेदार से कभी बीच में पैसे उठाए थे? हाँ तो कितने, नहीं तो बोलिए नहीं।",
+    "state": "ASK_ADVANCE",
+    "text_source": "rules",
+    "turn_no": 5,
+    "voice": {
+     "note": "sarvam unavailable for this line; browser voice instead",
+     "plan": "browser"
+    },
+    "voice_lang": "hi",
+    "wage_plan": {
+     "amount": 12000,
+     "count": 1,
+     "month": null,
+     "unit": "month"
+    }
+   }
+  }
+ ]
+}

@@ -7,6 +7,7 @@ except /voice, which needs SARVAM_API_KEY. Optional extras, only if keys are set
   clarify, respond to context) from the frame and transcript (agent_llm.py). It never calculates.
 - SARVAM_API_KEY: Sarvam Bulbul, a natural Hindi voice for the agent
 """
+import re
 import base64
 import hashlib
 import json
@@ -340,6 +341,7 @@ def respond(session, reply, scripted, heard=None, text_source="rules"):
     built-in state machine. Shown in the UI as a provenance badge."""
     policy_source = "llm" if text_source in ("llm", "agent", "agentic") else "fallback"
     reply = conversation.guard_repeat(session, reply, text_source)   # one repeat guard for every path
+    reply = offer_contacts(session, reply, heard)
     spoke = getattr(g, "voice_in", None)           # {"sha256", "bytes"} when this turn came in as audio
     if spoke and session["turns"] and session["turns"][-1].get("worker") == heard:
         session["turns"][-1]["audio_sha256"] = spoke["sha256"]      # before the seal, so the sealed record has it
@@ -1097,6 +1099,24 @@ def with_contacts(session, reply):
     pack["note"] = pre[1] if lang == "hi" and session.get("hi_script") == "deva" else pre[0]
     pack["note_first"] = True            # it says "below": shown above the contacts
     reply["ladder"] = pack
+    return reply
+
+
+# a government, NGO, labour office or complaint word the escalation reader did not take as a request ("Kya aap sarkari
+# ho?", "are you government"): the answer stays, and the contacts come with it (fuzz I8)
+GOV_WORDS = re.compile(r"\bngo\b|sarkari|government|labou?r office|\bmadad\b|shikayat|एनजीओ|सरकारी|मदद|शिकायत|"
+                       r"लेबर ऑफिस", re.I)
+
+
+def offer_contacts(session, reply, heard):
+    if not heard or not GOV_WORDS.search(heard) or reply.get("ladder") or \
+            reply.get("action") in ("escalate_stage_2", "offer_escalation", "danger", "path_menu") or \
+            session.get("state") not in conversation.COLLECT + (conversation.CONFIRM,):
+        return reply
+    pack = agentic.escalation(session, session.get("language", "hi"))
+    pack.pop("note", None)
+    reply["ladder"] = pack
+    reply["action"] = "offer_escalation"
     return reply
 
 

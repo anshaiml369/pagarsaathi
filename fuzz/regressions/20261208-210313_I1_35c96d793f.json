@@ -1,0 +1,754 @@
+{
+ "invariant": "I1",
+ "expected": "No agent reply is a verbatim repeat of either of the two replies before it.",
+ "observed": "turn 3: reply repeats an earlier one verbatim: 'Did you get any advance before?'",
+ "kind": "compound_order",
+ "language": "en-mix",
+ "workers": [
+  "They pay me ₹5,000 a week",
+  "I also did 7 hours of overtime at ₹500 per hour",
+  "6 days a week normally",
+  "I took ₹3,000 advance, I got nothing else",
+  "This week I worked 6 days",
+  "Yes"
+ ],
+ "transcript": [
+  {
+   "worker": null,
+   "status": 200,
+   "resp": {
+    "action": null,
+    "actions_checked": null,
+    "advance_draft": null,
+    "advance_draft_title": null,
+    "agent_audio_url": null,
+    "agent_failure": null,
+    "agent_text": "Hello, I am PagarSaathi. Tell me, what is the problem with your pay?",
+    "agent_tools": [],
+    "audio_source": null,
+    "calendar": null,
+    "case_data": null,
+    "case_id": null,
+    "choice": null,
+    "citations": [],
+    "clarify": null,
+    "conflict": null,
+    "context_notes": [],
+    "cost_estimate": {
+     "llm_input_tokens": 0,
+     "llm_inr": 0.0,
+     "llm_output_tokens": 0,
+     "rates": "gpt-4.1 $2/$8 per 1M tokens; Sarvam ₹2 per 1,000 characters",
+     "total_inr": 0.0,
+     "tts_chars": 0,
+     "tts_inr": 0.0,
+     "usd_inr": 85.0
+    },
+    "decision": null,
+    "deleted": false,
+    "derivation": null,
+    "done": false,
+    "edit_open": false,
+    "edits": [],
+    "extras": {},
+    "facts": {},
+    "followup_draft": null,
+    "heard": null,
+    "input_source": null,
+    "input_sources": {
+     "microphone": 0,
+     "wispr_flow": 0
+    },
+    "ladder": null,
+    "language": "en-mix",
+    "language_beta": false,
+    "language_chosen": true,
+    "language_notice": null,
+    "llm_error": null,
+    "message_draft": null,
+    "needs_assistance": false,
+    "node_path": [
+     "START"
+    ],
+    "options": null,
+    "parsed": null,
+    "policy_source": "fallback",
+    "prior_case": null,
+    "qtype": null,
+    "reasked": false,
+    "reference_id": null,
+    "session_id": "REDACTED",
+    "speak_text": "Hello, I am PagarSaathi. Tell me, what is the problem with your pay?",
+    "state": "START",
+    "text_source": "rules",
+    "turn_no": 0,
+    "voice": {
+     "note": "sarvam unavailable for this line; browser voice instead",
+     "plan": "browser"
+    },
+    "voice_lang": "en-mix",
+    "wage_plan": null
+   },
+   "scenario": "compound_order",
+   "order": [
+    1,
+    3,
+    2,
+    4,
+    0
+   ]
+  },
+  {
+   "worker": "They pay me ₹5,000 a week",
+   "status": 200,
+   "resp": {
+    "action": "python_derived",
+    "actions_checked": null,
+    "advance_draft": null,
+    "advance_draft_title": null,
+    "agent_audio_url": null,
+    "agent_failure": null,
+    "agent_text": "Did you get any advance before?",
+    "agent_tools": [],
+    "audio_source": null,
+    "calendar": null,
+    "case_data": null,
+    "case_id": null,
+    "choice": null,
+    "citations": [],
+    "clarify": null,
+    "conflict": null,
+    "context_notes": [],
+    "cost_estimate": {
+     "llm_input_tokens": 0,
+     "llm_inr": 0.0,
+     "llm_output_tokens": 0,
+     "rates": "gpt-4.1 $2/$8 per 1M tokens; Sarvam ₹2 per 1,000 characters",
+     "total_inr": 0.0,
+     "tts_chars": 0,
+     "tts_inr": 0.0,
+     "usd_inr": 85.0
+    },
+    "decision": null,
+    "deleted": false,
+    "derivation": null,
+    "done": false,
+    "edit_open": false,
+    "edits": [],
+    "extras": {},
+    "facts": {
+     "days": 1,
+     "rate": 5000
+    },
+    "followup_draft": null,
+    "heard": "They pay me ₹5,000 a week",
+    "input_source": "scripted",
+    "input_sources": {
+     "microphone": 0,
+     "wispr_flow": 0
+    },
+    "ladder": null,
+    "language": "en-mix",
+    "language_beta": false,
+    "language_chosen": true,
+    "language_notice": null,
+    "llm_error": null,
+    "message_draft": null,
+    "needs_assistance": false,
+    "node_path": [
+     "START",
+     "ASK_ADVANCE"
+    ],
+    "options": null,
+    "parsed": null,
+    "policy_source": "fallback",
+    "prior_case": null,
+    "qtype": "ask_number:advance",
+    "reasked": false,
+    "reference_id": null,
+    "session_id": "REDACTED",
+    "speak_text": "Did you get any advance before?",
+    "state": "ASK_ADVANCE",
+    "text_source": "rules",
+    "turn_no": 1,
+    "voice": {
+     "note": "sarvam unavailable for this line; browser voice instead",
+     "plan": "browser"
+    },
+    "voice_lang": "en-mix",
+    "wage_plan": {
+     "amount": 5000,
+     "count": 1,
+     "unit": "week"
+    }
+   }
+  },
+  {
+   "worker": "I also did 7 hours of overtime at ₹500 per hour",
+   "status": 200,
+   "resp": {
+    "action": null,
+    "actions_checked": null,
+    "advance_draft": null,
+    "advance_draft_title": null,
+    "agent_audio_url": null,
+    "agent_failure": null,
+    "agent_text": "How much money did you get before the work? If none, say no.",
+    "agent_tools": [],
+    "audio_source": null,
+    "calendar": null,
+    "case_data": null,
+    "case_id": null,
+    "choice": null,
+    "citations": [
+     {
+      "act": "Code on Wages 2019",
+      "cited": false,
+      "score": 0.535,
+      "section": "14",
+      "source_url": "https://indiacode.gov.in/server/api/core/bitstreams/7e3863af-0263-4c95-a42a-1bdd0a55a5fc/content#page=11",
+      "title": "Wages for overtime work"
+     },
+     {
+      "act": "Occupational Safety, Health and Working Conditions Code 2020",
+      "cited": false,
+      "score": 0.283,
+      "section": "27",
+      "source_url": "https://indiacode.gov.in/server/api/core/bitstreams/3a7333e5-1f94-4f64-aff7-be67c0e63435/content#page=32",
+      "title": "Extra wages for overtime"
+     },
+     {
+      "act": "Code on Wages 2019",
+      "cited": false,
+      "score": 0.263,
+      "section": "10",
+      "source_url": "https://indiacode.gov.in/server/api/core/bitstreams/7e3863af-0263-4c95-a42a-1bdd0a55a5fc/content#page=10",
+      "title": "Wages of employee who works for less than normal working day"
+     }
+    ],
+    "clarify": null,
+    "conflict": null,
+    "context_notes": [],
+    "cost_estimate": {
+     "llm_input_tokens": 0,
+     "llm_inr": 0.0,
+     "llm_output_tokens": 0,
+     "rates": "gpt-4.1 $2/$8 per 1M tokens; Sarvam ₹2 per 1,000 characters",
+     "total_inr": 0.0,
+     "tts_chars": 0,
+     "tts_inr": 0.0,
+     "usd_inr": 85.0
+    },
+    "decision": null,
+    "deleted": false,
+    "derivation": null,
+    "done": false,
+    "edit_open": false,
+    "edits": [],
+    "extras": {
+     "overtime_hours": 7,
+     "overtime_rate": 500
+    },
+    "facts": {
+     "days": 1,
+     "rate": 5000
+    },
+    "followup_draft": null,
+    "heard": "I also did 7 hours of overtime at ₹500 per hour",
+    "input_source": "scripted",
+    "input_sources": {
+     "microphone": 0,
+     "wispr_flow": 0
+    },
+    "ladder": null,
+    "language": "en-mix",
+    "language_beta": false,
+    "language_chosen": true,
+    "language_notice": null,
+    "llm_error": null,
+    "message_draft": null,
+    "needs_assistance": false,
+    "node_path": [
+     "START",
+     "ASK_ADVANCE"
+    ],
+    "options": null,
+    "parsed": null,
+    "policy_source": "fallback",
+    "prior_case": null,
+    "qtype": "ask_number:advance",
+    "reasked": true,
+    "reference_id": null,
+    "session_id": "REDACTED",
+    "speak_text": "How much money did you get before the work? If none, say no.",
+    "state": "ASK_ADVANCE",
+    "text_source": "rules",
+    "turn_no": 2,
+    "voice": {
+     "note": "sarvam unavailable for this line; browser voice instead",
+     "plan": "browser"
+    },
+    "voice_lang": "en-mix",
+    "wage_plan": {
+     "amount": 5000,
+     "count": 1,
+     "unit": "week"
+    }
+   }
+  },
+  {
+   "worker": "6 days a week normally",
+   "status": 200,
+   "resp": {
+    "action": "python_derived",
+    "actions_checked": null,
+    "advance_draft": null,
+    "advance_draft_title": null,
+    "agent_audio_url": null,
+    "agent_failure": null,
+    "agent_text": "Did you get any advance before?",
+    "agent_tools": [],
+    "audio_source": null,
+    "calendar": null,
+    "case_data": null,
+    "case_id": null,
+    "choice": null,
+    "citations": [],
+    "clarify": null,
+    "conflict": null,
+    "context_notes": [],
+    "cost_estimate": {
+     "llm_input_tokens": 0,
+     "llm_inr": 0.0,
+     "llm_output_tokens": 0,
+     "rates": "gpt-4.1 $2/$8 per 1M tokens; Sarvam ₹2 per 1,000 characters",
+     "total_inr": 0.0,
+     "tts_chars": 0,
+     "tts_inr": 0.0,
+     "usd_inr": 85.0
+    },
+    "decision": null,
+    "deleted": false,
+    "derivation": null,
+    "done": false,
+    "edit_open": false,
+    "edits": [],
+    "extras": {
+     "overtime_hours": 7,
+     "overtime_rate": 500
+    },
+    "facts": {
+     "days": 1,
+     "rate": 5000
+    },
+    "followup_draft": null,
+    "heard": "6 days a week normally",
+    "input_source": "scripted",
+    "input_sources": {
+     "microphone": 0,
+     "wispr_flow": 0
+    },
+    "ladder": null,
+    "language": "en-mix",
+    "language_beta": false,
+    "language_chosen": true,
+    "language_notice": null,
+    "llm_error": null,
+    "message_draft": null,
+    "needs_assistance": false,
+    "node_path": [
+     "START",
+     "ASK_ADVANCE"
+    ],
+    "options": null,
+    "parsed": null,
+    "policy_source": "fallback",
+    "prior_case": null,
+    "qtype": "ask_number:advance",
+    "reasked": false,
+    "reference_id": null,
+    "session_id": "REDACTED",
+    "speak_text": "Did you get any advance before?",
+    "state": "ASK_ADVANCE",
+    "text_source": "rules",
+    "turn_no": 3,
+    "voice": {
+     "note": "sarvam unavailable for this line; browser voice instead",
+     "plan": "browser"
+    },
+    "voice_lang": "en-mix",
+    "wage_plan": {
+     "amount": 5000,
+     "count": 1,
+     "unit": "week"
+    }
+   }
+  },
+  {
+   "worker": "I took ₹3,000 advance, I got nothing else",
+   "status": 200,
+   "resp": {
+    "action": "python_derived",
+    "actions_checked": null,
+    "advance_draft": null,
+    "advance_draft_title": null,
+    "agent_audio_url": null,
+    "agent_failure": null,
+    "agent_text": "All right, Advance 3000. 0 received. Your weekly wage was ₹5,000. Overtime 7 hours at ₹500 an hour. ₹3,000 received as advance. Outstanding ₹5,500. Is that correct?",
+    "agent_tools": [],
+    "audio_source": null,
+    "calendar": null,
+    "case_data": null,
+    "case_id": null,
+    "choice": null,
+    "citations": [
+     {
+      "act": "Code on Wages 2019",
+      "cited": false,
+      "score": 0.35,
+      "section": "23",
+      "source_url": "https://indiacode.gov.in/server/api/core/bitstreams/7e3863af-0263-4c95-a42a-1bdd0a55a5fc/content#page=14",
+      "title": "Deductions for recovery of advances"
+     },
+     {
+      "act": "Code on Wages 2019",
+      "cited": false,
+      "score": 0.143,
+      "section": "24",
+      "source_url": "https://indiacode.gov.in/server/api/core/bitstreams/7e3863af-0263-4c95-a42a-1bdd0a55a5fc/content#page=15",
+      "title": "Deductions for recovery of loans"
+     },
+     {
+      "act": "Code on Wages 2019",
+      "cited": false,
+      "score": 0.14,
+      "section": "18",
+      "source_url": "https://indiacode.gov.in/server/api/core/bitstreams/7e3863af-0263-4c95-a42a-1bdd0a55a5fc/content#page=12",
+      "title": "Deductions which may be made from wages"
+     }
+    ],
+    "clarify": null,
+    "conflict": null,
+    "context_notes": [],
+    "cost_estimate": {
+     "llm_input_tokens": 0,
+     "llm_inr": 0.0,
+     "llm_output_tokens": 0,
+     "rates": "gpt-4.1 $2/$8 per 1M tokens; Sarvam ₹2 per 1,000 characters",
+     "total_inr": 0.0,
+     "tts_chars": 0,
+     "tts_inr": 0.0,
+     "usd_inr": 85.0
+    },
+    "decision": null,
+    "deleted": false,
+    "derivation": null,
+    "done": false,
+    "edit_open": false,
+    "edits": [],
+    "extras": {
+     "overtime_hours": 7,
+     "overtime_rate": 500
+    },
+    "facts": {
+     "advance": 3000,
+     "days": 1,
+     "payments": 0,
+     "rate": 5000
+    },
+    "followup_draft": null,
+    "heard": "I took ₹3,000 advance, I got nothing else",
+    "input_source": "scripted",
+    "input_sources": {
+     "microphone": 0,
+     "wispr_flow": 0
+    },
+    "ladder": null,
+    "language": "en-mix",
+    "language_beta": false,
+    "language_chosen": true,
+    "language_notice": null,
+    "llm_error": null,
+    "message_draft": null,
+    "needs_assistance": false,
+    "node_path": [
+     "START",
+     "ASK_ADVANCE",
+     "CONFIRM"
+    ],
+    "options": null,
+    "parsed": null,
+    "policy_source": "fallback",
+    "prior_case": null,
+    "qtype": "ask_number:",
+    "reasked": false,
+    "reference_id": null,
+    "session_id": "REDACTED",
+    "speak_text": "All right, Advance 3000. 0 received. Your weekly wage was ₹5,000. Overtime 7 hours at ₹500 an hour. ₹3,000 received as advance. Outstanding ₹5,500. Is that correct?",
+    "state": "CONFIRM",
+    "text_source": "rules",
+    "turn_no": 4,
+    "voice": {
+     "note": "sarvam unavailable for this line; browser voice instead",
+     "plan": "browser"
+    },
+    "voice_lang": "en-mix",
+    "wage_plan": {
+     "amount": 5000,
+     "count": 1,
+     "unit": "week"
+    }
+   }
+  },
+  {
+   "worker": "This week I worked 6 days",
+   "status": 200,
+   "resp": {
+    "action": null,
+    "actions_checked": null,
+    "advance_draft": null,
+    "advance_draft_title": null,
+    "agent_audio_url": null,
+    "agent_failure": null,
+    "agent_text": "All right, 6 days. Let me confirm: 6 days, 833 rupees a day, 3000 rupees advance, nothing received so far, 7 hours overtime at 500 rupees an hour. Is that correct?",
+    "agent_tools": [],
+    "audio_source": null,
+    "calendar": null,
+    "case_data": null,
+    "case_id": null,
+    "choice": null,
+    "citations": [],
+    "clarify": null,
+    "conflict": null,
+    "context_notes": [],
+    "cost_estimate": {
+     "llm_input_tokens": 0,
+     "llm_inr": 0.0,
+     "llm_output_tokens": 0,
+     "rates": "gpt-4.1 $2/$8 per 1M tokens; Sarvam ₹2 per 1,000 characters",
+     "total_inr": 0.0,
+     "tts_chars": 0,
+     "tts_inr": 0.0,
+     "usd_inr": 85.0
+    },
+    "decision": null,
+    "deleted": false,
+    "derivation": null,
+    "done": false,
+    "edit_open": false,
+    "edits": [],
+    "extras": {
+     "overtime_hours": 7,
+     "overtime_rate": 500
+    },
+    "facts": {
+     "advance": 3000,
+     "days": 6,
+     "payments": 0,
+     "rate": 833
+    },
+    "followup_draft": null,
+    "heard": "This week I worked 6 days",
+    "input_source": "scripted",
+    "input_sources": {
+     "microphone": 0,
+     "wispr_flow": 0
+    },
+    "ladder": null,
+    "language": "en-mix",
+    "language_beta": false,
+    "language_chosen": true,
+    "language_notice": null,
+    "llm_error": null,
+    "message_draft": null,
+    "needs_assistance": false,
+    "node_path": [
+     "START",
+     "ASK_ADVANCE",
+     "CONFIRM"
+    ],
+    "options": null,
+    "parsed": {
+     "field": "days",
+     "value": 6
+    },
+    "policy_source": "fallback",
+    "prior_case": null,
+    "qtype": "readback",
+    "reasked": false,
+    "reference_id": null,
+    "session_id": "REDACTED",
+    "speak_text": "All right, 6 days. Let me confirm: 6 days, 833 rupees a day, 3000 rupees advance, nothing received so far, 7 hours overtime at 500 rupees an hour. Is that correct?",
+    "state": "CONFIRM",
+    "text_source": "rules",
+    "turn_no": 5,
+    "voice": {
+     "note": "sarvam unavailable for this line; browser voice instead",
+     "plan": "browser"
+    },
+    "voice_lang": "en-mix",
+    "wage_plan": null
+   }
+  },
+  {
+   "worker": "Yes",
+   "status": 200,
+   "resp": {
+    "action": null,
+    "actions_checked": null,
+    "advance_draft": null,
+    "advance_draft_title": null,
+    "agent_audio_url": null,
+    "agent_failure": null,
+    "agent_text": "Total earned 8498 rupees. Advance 3000 rupees, received so far 0 rupees, total received 3000 rupees. Outstanding 5498 rupees. Below are three things I can do: a WhatsApp message, a complaint draft, saving the case. Tick any of them, more than one is fine, then press Do it.",
+    "agent_tools": [],
+    "audio_source": null,
+    "calendar": null,
+    "case_data": {
+     "advance": 3000,
+     "base": 4998,
+     "bill_dates": [
+      "Work period: the worker did not give exact dates",
+      "All payments (the worker did not say which period they were for): received ₹3,000",
+      "Total earned ₹8,498 (dates not given) − received ₹3,000 = outstanding ₹5,498 (as of 8 December 2026)"
+     ],
+     "breakdown": [
+      {
+       "amount": "₹4,998",
+       "icon": "calendar",
+       "label": "Kaam",
+       "math": "6 din × ₹833"
+      },
+      {
+       "amount": "+ ₹3,500",
+       "icon": "clock",
+       "label": "Overtime",
+       "math": "7 ghante × ₹500"
+      },
+      {
+       "amount": "₹8,498",
+       "icon": "rupee",
+       "label": "Kul kamaai",
+       "math": ""
+      },
+      {
+       "amount": "− ₹3,000",
+       "icon": "wallet",
+       "label": "Advance",
+       "math": "minus"
+      },
+      {
+       "amount": "− ₹0",
+       "icon": "wallet",
+       "label": "Ab tak mila",
+       "math": "minus"
+      },
+      {
+       "amount": "₹5,498",
+       "icon": "check",
+       "label": "Baaki",
+       "math": "",
+       "total": true
+      }
+     ],
+     "days": 6,
+     "deductions": 0,
+     "expected": 8498,
+     "outstanding": 5498,
+     "overpaid": 0,
+     "overtime": 3500,
+     "overtime_hours": 7,
+     "overtime_rate": 500,
+     "payments": 0,
+     "period_breakdown": [],
+     "rate": 833,
+     "received": 3000,
+     "work_end": null,
+     "work_month": null,
+     "work_start": null,
+     "work_weekdays": null
+    },
+    "case_id": null,
+    "choice": null,
+    "citations": [
+     {
+      "act": "Code on Wages 2019",
+      "cited": true,
+      "score": 0.355,
+      "section": "17",
+      "source_url": "https://indiacode.gov.in/server/api/core/bitstreams/7e3863af-0263-4c95-a42a-1bdd0a55a5fc/content#page=12",
+      "title": "Time limit for payment of wages"
+     }
+    ],
+    "clarify": null,
+    "conflict": null,
+    "context_notes": [],
+    "cost_estimate": {
+     "llm_input_tokens": 0,
+     "llm_inr": 0.0,
+     "llm_output_tokens": 0,
+     "rates": "gpt-4.1 $2/$8 per 1M tokens; Sarvam ₹2 per 1,000 characters",
+     "total_inr": 0.0,
+     "tts_chars": 0,
+     "tts_inr": 0.0,
+     "usd_inr": 85.0
+    },
+    "decision": null,
+    "deleted": false,
+    "derivation": null,
+    "done": false,
+    "edit_open": false,
+    "edits": [],
+    "extras": {
+     "overtime_hours": 7,
+     "overtime_rate": 500
+    },
+    "facts": {
+     "advance": 3000,
+     "days": 6,
+     "payments": 0,
+     "rate": 833
+    },
+    "followup_draft": null,
+    "heard": "Yes",
+    "input_source": "scripted",
+    "input_sources": {
+     "microphone": 0,
+     "wispr_flow": 0
+    },
+    "ladder": null,
+    "language": "en-mix",
+    "language_beta": false,
+    "language_chosen": true,
+    "language_notice": null,
+    "llm_error": null,
+    "message_draft": "Hello,\nMy wage account:\n• Work: 6 days × ₹833 = ₹4,998\nWork period: the worker did not give exact dates\n• Overtime: 7 hours × ₹500 = ₹3,500\n• Total earned: ₹8,498\n• Advance received: ₹3,000\n• Paid so far: ₹0\n• Total received: ₹3,000\nOutstanding: ₹5,498\n\nPlease pay the outstanding ₹5,498 soon. Thank you.\n(Worked out with PagarSaathi)\nCase ID (sha256): c05a8898386d",
+    "needs_assistance": false,
+    "node_path": [
+     "START",
+     "ASK_ADVANCE",
+     "CONFIRM",
+     "ASK_SEND"
+    ],
+    "options": null,
+    "parsed": null,
+    "policy_source": "fallback",
+    "prior_case": null,
+    "qtype": "ask_send",
+    "reasked": false,
+    "reference_id": null,
+    "session_id": "REDACTED",
+    "speak_text": "Total earned 8498 rupees. Advance 3000 rupees, received so far 0 rupees, total received 3000 rupees. Outstanding 5498 rupees. Below are three things I can do: a WhatsApp message, a complaint draft, saving the case. Tick any of them, more than one is fine, then press Do it.",
+    "state": "ASK_SEND",
+    "text_source": "rules",
+    "turn_no": 6,
+    "voice": {
+     "note": "sarvam unavailable for this line; browser voice instead",
+     "plan": "browser"
+    },
+    "voice_lang": "en-mix",
+    "wage_plan": null
+   }
+  }
+ ]
+}

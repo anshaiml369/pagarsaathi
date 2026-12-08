@@ -97,7 +97,8 @@ PENDING = {"hi": "मज़दूरी कैसे तय हुई थी —
 @pytest.mark.parametrize("q", APP_QUESTIONS)
 def test_identity_fires_on_questions_about_the_app(cl, lang, q):
     out = play(cl, lang, [FIRST[lang], q])[-1]
-    assert IDENTITY[lang] in out["agent_text"] and out["agent_text"].count("?") == 1 and worker_help.fixed_answer(q)
+    # fuzz I13: the answer, then no wage question (the pending one still waits for the next line)
+    assert IDENTITY[lang] in out["agent_text"] and out["agent_text"].count("?") == 0 and worker_help.fixed_answer(q)
 
 
 @pytest.mark.parametrize("lang", ["hi", "en-mix"])
@@ -149,7 +150,10 @@ def test_an_insult_gets_the_calm_line_and_one_question(cl, lang, insult, echo):
 def test_family_illness_and_jokes_get_one_line_then_the_question(cl, q, expect):
     assert worker_help.fixed_answer(q)
     text = play(cl, "hi", [FIRST["hi"], q])[-1]["agent_text"]
-    assert expect in text and text.endswith(PENDING["hi"]) and text.count("?") == 1
+    if q == "Tell me something funny":           # off-topic (fuzz I13): no wage question after the answer
+        assert expect in text and text.count("?") == 0
+    else:
+        assert expect in text and text.endswith(PENDING["hi"]) and text.count("?") == 1
 
 
 @pytest.mark.parametrize("lang", ["hi", "en-mix", "mr", "gu"])

@@ -1,0 +1,576 @@
+{
+ "invariant": "I8",
+ "expected": "After an escalation word, the next action is the escalation offer, never the action menu.",
+ "observed": "turn 4: 'Are you a government app?' gave action 'side_question', not the escalation offer",
+ "kind": "walk",
+ "language": "en-mix",
+ "workers": [
+  "₹10,000 monthly.",
+  "Yes, and I also did overtime.",
+  "mahine ke 15000 tay the",
+  "Are you a government app?",
+  "yes and overtime too"
+ ],
+ "transcript": [
+  {
+   "worker": null,
+   "status": 200,
+   "resp": {
+    "action": null,
+    "actions_checked": null,
+    "advance_draft": null,
+    "advance_draft_title": null,
+    "agent_audio_url": null,
+    "agent_failure": null,
+    "agent_text": "Hello, I am PagarSaathi. Tell me, what is the problem with your pay?",
+    "agent_tools": [],
+    "audio_source": null,
+    "calendar": null,
+    "case_data": null,
+    "case_id": null,
+    "choice": null,
+    "citations": [],
+    "clarify": null,
+    "conflict": null,
+    "context_notes": [],
+    "cost_estimate": {
+     "llm_input_tokens": 0,
+     "llm_inr": 0.0,
+     "llm_output_tokens": 0,
+     "rates": "gpt-4.1 $2/$8 per 1M tokens; Sarvam ₹2 per 1,000 characters",
+     "total_inr": 0.0,
+     "tts_chars": 0,
+     "tts_inr": 0.0,
+     "usd_inr": 85.0
+    },
+    "decision": null,
+    "deleted": false,
+    "derivation": null,
+    "done": false,
+    "edit_open": false,
+    "edits": [],
+    "extras": {},
+    "facts": {},
+    "followup_draft": null,
+    "heard": null,
+    "input_source": null,
+    "input_sources": {
+     "microphone": 0,
+     "wispr_flow": 0
+    },
+    "ladder": null,
+    "language": "en-mix",
+    "language_beta": false,
+    "language_chosen": true,
+    "language_notice": null,
+    "llm_error": null,
+    "message_draft": null,
+    "needs_assistance": false,
+    "node_path": [
+     "START"
+    ],
+    "options": null,
+    "parsed": null,
+    "policy_source": "fallback",
+    "prior_case": null,
+    "qtype": null,
+    "reasked": false,
+    "reference_id": null,
+    "session_id": "REDACTED",
+    "speak_text": "Hello, I am PagarSaathi. Tell me, what is the problem with your pay?",
+    "state": "START",
+    "text_source": "rules",
+    "turn_no": 0,
+    "voice": {
+     "note": "sarvam unavailable for this line; browser voice instead",
+     "plan": "browser"
+    },
+    "voice_lang": "en-mix",
+    "wage_plan": null
+   }
+  },
+  {
+   "worker": "₹10,000 monthly.",
+   "status": 200,
+   "resp": {
+    "action": "python_derived",
+    "actions_checked": null,
+    "advance_draft": null,
+    "advance_draft_title": null,
+    "agent_audio_url": null,
+    "agent_failure": null,
+    "agent_text": "Did you get any advance before?",
+    "agent_tools": [],
+    "audio_source": null,
+    "calendar": null,
+    "case_data": null,
+    "case_id": null,
+    "choice": null,
+    "citations": [],
+    "clarify": null,
+    "conflict": null,
+    "context_notes": [],
+    "cost_estimate": {
+     "llm_input_tokens": 0,
+     "llm_inr": 0.0,
+     "llm_output_tokens": 0,
+     "rates": "gpt-4.1 $2/$8 per 1M tokens; Sarvam ₹2 per 1,000 characters",
+     "total_inr": 0.0,
+     "tts_chars": 0,
+     "tts_inr": 0.0,
+     "usd_inr": 85.0
+    },
+    "decision": null,
+    "deleted": false,
+    "derivation": null,
+    "done": false,
+    "edit_open": false,
+    "edits": [],
+    "extras": {},
+    "facts": {
+     "days": 1,
+     "rate": 10000
+    },
+    "followup_draft": null,
+    "heard": "₹10,000 monthly.",
+    "input_source": "scripted",
+    "input_sources": {
+     "microphone": 0,
+     "wispr_flow": 0
+    },
+    "ladder": null,
+    "language": "en-mix",
+    "language_beta": false,
+    "language_chosen": true,
+    "language_notice": null,
+    "llm_error": null,
+    "message_draft": null,
+    "needs_assistance": false,
+    "node_path": [
+     "START",
+     "ASK_ADVANCE"
+    ],
+    "options": null,
+    "parsed": null,
+    "policy_source": "fallback",
+    "prior_case": null,
+    "qtype": "ask_number:advance",
+    "reasked": false,
+    "reference_id": null,
+    "session_id": "REDACTED",
+    "speak_text": "Did you get any advance before?",
+    "state": "ASK_ADVANCE",
+    "text_source": "rules",
+    "turn_no": 1,
+    "voice": {
+     "note": "sarvam unavailable for this line; browser voice instead",
+     "plan": "browser"
+    },
+    "voice_lang": "en-mix",
+    "wage_plan": {
+     "amount": 10000,
+     "count": 1,
+     "month": null,
+     "unit": "month"
+    }
+   }
+  },
+  {
+   "worker": "Yes, and I also did overtime.",
+   "status": 200,
+   "resp": {
+    "action": null,
+    "actions_checked": null,
+    "advance_draft": null,
+    "advance_draft_title": null,
+    "agent_audio_url": null,
+    "agent_failure": null,
+    "agent_text": "How much money did you get before the work? If none, say no.",
+    "agent_tools": [],
+    "audio_source": null,
+    "calendar": null,
+    "case_data": null,
+    "case_id": null,
+    "choice": null,
+    "citations": [
+     {
+      "act": "Code on Wages 2019",
+      "cited": false,
+      "score": 0.516,
+      "section": "14",
+      "source_url": "https://indiacode.gov.in/server/api/core/bitstreams/7e3863af-0263-4c95-a42a-1bdd0a55a5fc/content#page=11",
+      "title": "Wages for overtime work"
+     },
+     {
+      "act": "Code on Wages 2019",
+      "cited": false,
+      "score": 0.277,
+      "section": "10",
+      "source_url": "https://indiacode.gov.in/server/api/core/bitstreams/7e3863af-0263-4c95-a42a-1bdd0a55a5fc/content#page=10",
+      "title": "Wages of employee who works for less than normal working day"
+     },
+     {
+      "act": "Occupational Safety, Health and Working Conditions Code 2020",
+      "cited": false,
+      "score": 0.258,
+      "section": "27",
+      "source_url": "https://indiacode.gov.in/server/api/core/bitstreams/3a7333e5-1f94-4f64-aff7-be67c0e63435/content#page=32",
+      "title": "Extra wages for overtime"
+     }
+    ],
+    "clarify": null,
+    "conflict": null,
+    "context_notes": [],
+    "cost_estimate": {
+     "llm_input_tokens": 0,
+     "llm_inr": 0.0,
+     "llm_output_tokens": 0,
+     "rates": "gpt-4.1 $2/$8 per 1M tokens; Sarvam ₹2 per 1,000 characters",
+     "total_inr": 0.0,
+     "tts_chars": 0,
+     "tts_inr": 0.0,
+     "usd_inr": 85.0
+    },
+    "decision": null,
+    "deleted": false,
+    "derivation": null,
+    "done": false,
+    "edit_open": false,
+    "edits": [],
+    "extras": {},
+    "facts": {
+     "days": 1,
+     "rate": 10000
+    },
+    "followup_draft": null,
+    "heard": "Yes, and I also did overtime.",
+    "input_source": "scripted",
+    "input_sources": {
+     "microphone": 0,
+     "wispr_flow": 0
+    },
+    "ladder": null,
+    "language": "en-mix",
+    "language_beta": false,
+    "language_chosen": true,
+    "language_notice": null,
+    "llm_error": null,
+    "message_draft": null,
+    "needs_assistance": false,
+    "node_path": [
+     "START",
+     "ASK_ADVANCE"
+    ],
+    "options": null,
+    "parsed": null,
+    "policy_source": "fallback",
+    "prior_case": null,
+    "qtype": "ask_number:advance",
+    "reasked": true,
+    "reference_id": null,
+    "session_id": "REDACTED",
+    "speak_text": "How much money did you get before the work? If none, say no.",
+    "state": "ASK_ADVANCE",
+    "text_source": "rules",
+    "turn_no": 2,
+    "voice": {
+     "note": "sarvam unavailable for this line; browser voice instead",
+     "plan": "browser"
+    },
+    "voice_lang": "en-mix",
+    "wage_plan": {
+     "amount": 10000,
+     "count": 1,
+     "month": null,
+     "unit": "month"
+    }
+   }
+  },
+  {
+   "worker": "mahine ke 15000 tay the",
+   "status": 200,
+   "resp": {
+    "action": "python_conflict",
+    "actions_checked": null,
+    "advance_draft": null,
+    "advance_draft_title": null,
+    "agent_audio_url": null,
+    "agent_failure": null,
+    "agent_text": "Earlier you said 10000 a month, now 15000 a month: which one is right?",
+    "agent_tools": [],
+    "audio_source": null,
+    "calendar": null,
+    "case_data": null,
+    "case_id": null,
+    "choice": null,
+    "citations": [],
+    "clarify": "conflict",
+    "conflict": null,
+    "context_notes": [],
+    "cost_estimate": {
+     "llm_input_tokens": 0,
+     "llm_inr": 0.0,
+     "llm_output_tokens": 0,
+     "rates": "gpt-4.1 $2/$8 per 1M tokens; Sarvam ₹2 per 1,000 characters",
+     "total_inr": 0.0,
+     "tts_chars": 0,
+     "tts_inr": 0.0,
+     "usd_inr": 85.0
+    },
+    "decision": null,
+    "deleted": false,
+    "derivation": null,
+    "done": false,
+    "edit_open": false,
+    "edits": [],
+    "extras": {},
+    "facts": {
+     "days": 1,
+     "rate": 10000
+    },
+    "followup_draft": null,
+    "heard": "mahine ke 15000 tay the",
+    "input_source": "scripted",
+    "input_sources": {
+     "microphone": 0,
+     "wispr_flow": 0
+    },
+    "ladder": null,
+    "language": "en-mix",
+    "language_beta": false,
+    "language_chosen": true,
+    "language_notice": "(Aap Hindi mein likh rahe hain; main English mein jawab doonga. Badalna hai to 'Hindi mein bolo' boliye.)",
+    "llm_error": null,
+    "message_draft": null,
+    "needs_assistance": false,
+    "node_path": [
+     "START",
+     "ASK_ADVANCE"
+    ],
+    "options": null,
+    "parsed": null,
+    "policy_source": "fallback",
+    "prior_case": null,
+    "qtype": "clarify:conflict",
+    "reasked": false,
+    "reference_id": null,
+    "session_id": "REDACTED",
+    "speak_text": "Earlier you said 10000 a month, now 15000 a month: which one is right?",
+    "state": "ASK_ADVANCE",
+    "text_source": "rules",
+    "turn_no": 3,
+    "voice": {
+     "note": "sarvam unavailable for this line; browser voice instead",
+     "plan": "browser"
+    },
+    "voice_lang": "en-mix",
+    "wage_plan": {
+     "amount": 10000,
+     "count": 1,
+     "month": null,
+     "unit": "month"
+    }
+   }
+  },
+  {
+   "worker": "Are you a government app?",
+   "status": 200,
+   "resp": {
+    "action": "side_question",
+    "actions_checked": null,
+    "advance_draft": null,
+    "advance_draft_title": null,
+    "agent_audio_url": null,
+    "agent_failure": null,
+    "agent_text": "I am PagarSaathi, a student project built for the Scaler × Wispr Flow hackathon. I am not a government app. Did you get any advance before?",
+    "agent_tools": [],
+    "audio_source": null,
+    "calendar": null,
+    "case_data": null,
+    "case_id": null,
+    "choice": null,
+    "citations": [],
+    "clarify": null,
+    "conflict": null,
+    "context_notes": [],
+    "cost_estimate": {
+     "llm_input_tokens": 0,
+     "llm_inr": 0.0,
+     "llm_output_tokens": 0,
+     "rates": "gpt-4.1 $2/$8 per 1M tokens; Sarvam ₹2 per 1,000 characters",
+     "total_inr": 0.0,
+     "tts_chars": 0,
+     "tts_inr": 0.0,
+     "usd_inr": 85.0
+    },
+    "decision": null,
+    "deleted": false,
+    "derivation": null,
+    "done": false,
+    "edit_open": false,
+    "edits": [],
+    "extras": {},
+    "facts": {
+     "days": 1,
+     "rate": 10000
+    },
+    "followup_draft": null,
+    "heard": "Are you a government app?",
+    "input_source": "scripted",
+    "input_sources": {
+     "microphone": 0,
+     "wispr_flow": 0
+    },
+    "ladder": null,
+    "language": "en-mix",
+    "language_beta": false,
+    "language_chosen": true,
+    "language_notice": null,
+    "llm_error": null,
+    "message_draft": null,
+    "needs_assistance": false,
+    "node_path": [
+     "START",
+     "ASK_ADVANCE"
+    ],
+    "options": null,
+    "parsed": null,
+    "policy_source": "fallback",
+    "prior_case": null,
+    "qtype": "ask_number:advance",
+    "reasked": false,
+    "reference_id": null,
+    "session_id": "REDACTED",
+    "speak_text": "I am PagarSaathi, a student project built for the Scaler × Wispr Flow hackathon. I am not a government app. Did you get any advance before?",
+    "state": "ASK_ADVANCE",
+    "text_source": "rules",
+    "turn_no": 4,
+    "voice": {
+     "note": "sarvam unavailable for this line; browser voice instead",
+     "plan": "browser"
+    },
+    "voice_lang": "en-mix",
+    "wage_plan": {
+     "amount": 10000,
+     "count": 1,
+     "month": null,
+     "unit": "month"
+    }
+   }
+  },
+  {
+   "worker": "yes and overtime too",
+   "status": 200,
+   "resp": {
+    "action": "python_derived",
+    "actions_checked": null,
+    "advance_draft": null,
+    "advance_draft_title": null,
+    "agent_audio_url": null,
+    "agent_failure": null,
+    "agent_text": "All right, 15000 a day. Did you get any advance before?",
+    "agent_tools": [],
+    "audio_source": null,
+    "calendar": null,
+    "case_data": null,
+    "case_id": null,
+    "choice": null,
+    "citations": [
+     {
+      "act": "Code on Wages 2019",
+      "cited": false,
+      "score": 0.54,
+      "section": "14",
+      "source_url": "https://indiacode.gov.in/server/api/core/bitstreams/7e3863af-0263-4c95-a42a-1bdd0a55a5fc/content#page=11",
+      "title": "Wages for overtime work"
+     },
+     {
+      "act": "Code on Wages 2019",
+      "cited": false,
+      "score": 0.29,
+      "section": "10",
+      "source_url": "https://indiacode.gov.in/server/api/core/bitstreams/7e3863af-0263-4c95-a42a-1bdd0a55a5fc/content#page=10",
+      "title": "Wages of employee who works for less than normal working day"
+     },
+     {
+      "act": "Occupational Safety, Health and Working Conditions Code 2020",
+      "cited": false,
+      "score": 0.27,
+      "section": "27",
+      "source_url": "https://indiacode.gov.in/server/api/core/bitstreams/3a7333e5-1f94-4f64-aff7-be67c0e63435/content#page=32",
+      "title": "Extra wages for overtime"
+     }
+    ],
+    "clarify": null,
+    "conflict": null,
+    "context_notes": [],
+    "cost_estimate": {
+     "llm_input_tokens": 0,
+     "llm_inr": 0.0,
+     "llm_output_tokens": 0,
+     "rates": "gpt-4.1 $2/$8 per 1M tokens; Sarvam ₹2 per 1,000 characters",
+     "total_inr": 0.0,
+     "tts_chars": 0,
+     "tts_inr": 0.0,
+     "usd_inr": 85.0
+    },
+    "decision": null,
+    "deleted": false,
+    "derivation": null,
+    "done": false,
+    "edit_open": false,
+    "edits": [],
+    "extras": {},
+    "facts": {
+     "days": 1,
+     "rate": 15000
+    },
+    "followup_draft": null,
+    "heard": "yes and overtime too",
+    "input_source": "scripted",
+    "input_sources": {
+     "microphone": 0,
+     "wispr_flow": 0
+    },
+    "ladder": null,
+    "language": "en-mix",
+    "language_beta": false,
+    "language_chosen": true,
+    "language_notice": null,
+    "llm_error": null,
+    "message_draft": null,
+    "needs_assistance": false,
+    "node_path": [
+     "START",
+     "ASK_ADVANCE"
+    ],
+    "options": null,
+    "parsed": {
+     "field": "rate",
+     "value": 15000
+    },
+    "policy_source": "fallback",
+    "prior_case": null,
+    "qtype": "ask_number:advance",
+    "reasked": false,
+    "reference_id": null,
+    "session_id": "REDACTED",
+    "speak_text": "All right, 15000 a day. Did you get any advance before?",
+    "state": "ASK_ADVANCE",
+    "text_source": "rules",
+    "turn_no": 5,
+    "voice": {
+     "note": "sarvam unavailable for this line; browser voice instead",
+     "plan": "browser"
+    },
+    "voice_lang": "en-mix",
+    "wage_plan": {
+     "amount": 15000,
+     "count": 1,
+     "month": null,
+     "unit": "month"
+    }
+   }
+  }
+ ]
+}

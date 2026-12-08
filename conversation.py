@@ -1770,6 +1770,11 @@ def guard_overwrite(session, before, text):
         if box is None:
             continue
         if old not in (None, 0, 1) and box.get(key) in (None, 1):
+            if (where, key) == ("facts", "rate") and any(
+                    o.get("type") == "rate" and o.get("per") in ("week", "month", "job") and o.get("value") == old
+                    for o in session.get("observations") or []):
+                continue      # a weekly or monthly wage held as a plan's amount, dropped because the plan no longer
+                #               holds: never restored as a daily rate (fuzz I12: ₹5,000 a week became ₹5,000 a day)
             box[key] = old
             restored.append(key)
     if restored:
@@ -1919,6 +1924,45 @@ def _local(session, table, **kw):
     return dates_talk._out(lang, {lang: v.format(**kw)})
 
 
+def _typed_elsewhere(session, facts_new, asking, pend, rules_path, prefix):
+    """A number the worker's own words put in another slot than the one asked ("This week I worked 6 days" at the
+    advance question, "I took ₹3,000 advance" while "833 a day?" waits for a yes) is never filed under the asked slot
+    by the core (fuzz I12: a ₹6 advance, a ₹3,000 daily rate). Advance and payments are stored as said; days and rate
+    go through the derivation (proposed or asked as usual); a waiting proposal is asked again. None: not this case."""
+    if not rules_path:
+        return None
+    if pend and pend["slot"] in session["facts"]:
+        pend = None                                 # a proposal already settled is not the one waiting
+    targets = {asking, (pend or {}).get("slot")} - {None}
+    other = [o for o in facts_new if _OBS_SLOT.get(o["type"]) and o.get("value") is not None and not o.get("ambiguous")
+             and not o.get("range") and o.get("per") != "hour" and _OBS_SLOT[o["type"]] not in targets]
+    mine = [o for o in facts_new if _OBS_SLOT.get(o["type"]) in targets]
+    if not other or mine:
+        return None
+    said = None
+    for o in other:
+        slot = _OBS_SLOT[o["type"]]
+        if slot in ("advance", "payments"):
+            v = session["facts"][slot] = round(derive._num(o["value"]))
+            said = _with(said, (f"Theek hai, {SLOT_HI[slot][0]} {v}. ", f"ठीक है, {v} {SLOT_HI[slot][1]}। "))
+    out = _refresh(session)
+    for slot in ("days", "rate"):
+        e = out["derivation"].get(slot)
+        if e and e["confirmed"] and (any(_OBS_SLOT[o["type"]] == slot for o in other) or slot not in session["facts"]):
+            session["facts"][slot] = e["value"]
+            said = _with(said, (f"Theek hai, {SLOT_HI[slot][0]} {e['value']}. ", f"ठीक है, {e['value']} {SLOT_HI[slot][1]}। "))
+    if pend:
+        entry = out["derivation"].get(pend["slot"])
+        if entry and not entry["confirmed"]:
+            return _present(session, pend["slot"], entry, _with(prefix, said))
+    for slot in ("days", "rate"):
+        e = out["derivation"].get(slot)
+        if e and not e["confirmed"] and slot not in session["facts"]:
+            return _present(session, slot, e, _with(prefix, said))
+    return _reply(session, _ask_next(session, prefix=_with(prefix, said)), action="python_derived",
+                  facts=dict(session["facts"]), qtype=f"ask_number:{SLOT_OF.get(session['state'], '')}")
+
+
 def _week_days_answer(session, text, facts_new, prefix):
     """The answer to "In a normal week, how many days do you work?": the days a week become a fact and the
     weekly wage is divided by them; a week longer than normal asks about the extra day. None when the turn
@@ -1962,6 +2006,9 @@ def _week_days_answer(session, text, facts_new, prefix):
     weekly = next((o["value"] for o in reversed(stored) if o.get("type") == "rate" and o.get("per") == "week"), None)
     said = dates_talk.weekly_split(session.get("language"), weekly, n, entry["value"]) if weekly else None
     days = session["facts"].get("days") or (out["derivation"].get("days") or {}).get("value")
+    de = out["derivation"].get("days") or {}
+    if "days" not in session["facts"] and de.get("confirmed") and de.get("value"):
+        session["facts"]["days"] = de["value"]       # "This week I worked 6 days", said before this answer: kept (fuzz I12)
     if rest:
         return None                                  # more facts in the same breath: the usual path stores them
     if days and days > n and not wd.get("extra_asked"):
@@ -2531,11 +2578,17 @@ def derive_turn(session, text, llm_observations=None):
     if session.get("pending_derived") and stored_now.get(session["pending_derived"]["slot"]) is not None:
         session["pending_derived"] = None
     extras_now = {k: out["canonical"][k] for k in ("deductions", "bonus") if k in out["canonical"]}
-    derive_only = any(o["type"] in DERIVE_TYPES for o in facts_new) or corrected or zero_adv
+    # a weekly, monthly or whole-job wage is never a plain number for the core: it would store ₹5,000 a week as ₹5,000 a
+    # day ("6 days a week normally", then "They pay me ₹5,000 a week": fuzz I12)
+    unit_rate = any(o["type"] == "rate" and o.get("per") not in (None, "day", "hour") for o in facts_new)
+    derive_only = any(o["type"] in DERIVE_TYPES for o in facts_new) or corrected or zero_adv or unit_rate
     if not derive_only:
         if stored_now:                              # plain numbers: let the core reply as it always did
             for slot in stored_now:
                 session["facts"].pop(slot, None)
+        typed = _typed_elsewhere(session, facts_new, asking, pend, rules_path, prefix)
+        if typed is not None:
+            return typed
         return None
     said = []
     if extras_now.get("deductions"):
@@ -2815,6 +2868,14 @@ def with_pending_question(session, line):
     return f"{line[0]} {q[0]}", f"{line[1]} {q[1]}"
 
 
+# after a side answer ("2+2 = 4."), in place of the pending wage question (fuzz I13); the question still waits
+BACK_TO_MONEY = {"hi": ("Jab tayyar hon, paison ka hisaab wahin se aage badhayenge.",
+                        "जब तैयार हों, पैसों का हिसाब वहीं से आगे बढ़ाएँगे।"),
+                 "en-mix": "Whenever you are ready, we will carry on with your money from where we were.",
+                 "mr": "तयार असाल तेव्हा, पैशांचा हिशोब तिथूनच पुढे नेऊ.",
+                 "gu": "તૈયાર હો ત્યારે, પૈસાનો હિસાબ ત્યાંથી જ આગળ વધારીશું."}
+
+
 def general_step(session, text):
     """A general employment question ("can my employer cut my pay for coming late?"): one short answer in the
     session language and the offer to calculate or draft a message. The current step is not changed, so the
@@ -2844,10 +2905,23 @@ def general_step(session, text):
         line = worker_help.side_answer(lang, side)
         if line is None:
             return None
-        line = with_pending_question(session, line)
+        waiting = session.get("last_question_type")
+        # an off-topic question (a sum, who built you, the weather, a joke): never a wage question right after it;
+        # empathy (family illness) and a hostile line keep the pending question
+        back = BACK_TO_MONEY.get(lang) if state != START and side[0] in ("calc", "identity", "offtopic") else None
+        if back:     # fuzz I13: the answer, never a wage question right after it; the pending one still waits
+            if not re.search(r"lautte|लौटते|back to|परत|પાછા", line[0] + line[1], re.I):
+                b = back if isinstance(back, tuple) else (back, back)
+                line = (f"{line[0]} {b[0]}", f"{line[1]} {b[1]}")
+        else:
+            line = with_pending_question(session, line)
         text = (text or "").strip()
         record_turn(session, text, state, action="side_question")
-        return _post(session, text, _reply(session, line, action="side_question"), state)
+        reply = _post(session, text, _reply(session, line, action="side_question"), state)
+        if back:
+            session["last_question_type"] = waiting
+            reply["qtype"] = "side_answer"
+        return reply
     if labour and (session["facts"] or state != START):
         # in the middle of a hisaab: the checked answer, then the question that was pending, not the offer to start
         text = (text or "").strip()
@@ -3188,7 +3262,13 @@ def guard_repeat(session, reply, source):
     prev = turns[-1].get("agent") if turns and turns[-1].get("worker") is not None else None
     # the shown line may be Roman and the earlier one Devanagari (or the reverse): compare both forms
     if not prev or not (same_question(reply.get("agent_text"), prev) or same_question(reply.get("speak_text"), prev)):
-        return reply
+        # fuzz I1: nor the reply before that, word for word ("How was the wage fixed…?", then an answer that only
+        # stored a detail, then the same line again)
+        before = turns[-2].get("agent") if len(turns) > 1 else None
+        if not before or _norm(reply.get("agent_text") or "") not in (_norm(before), _norm(prev or "")) and \
+                _norm(reply.get("speak_text") or "") not in (_norm(before), _norm(prev or "")):
+            return reply
+        prev = before
     state = reply.get("state") or session.get("state")
     st = STATES.get(state, {})
     options = [st.get(k) for k in ("example", "simpler", "question_hi") if st.get(k)]

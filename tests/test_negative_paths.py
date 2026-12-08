@@ -58,12 +58,13 @@ def test_04_an_empty_message_is_answered_politely(talk):
 
 def test_05_a_sum_in_the_middle_is_answered_then_the_question_again(talk):
     out = talk("hi", "6 din kaam kiya", "2+2?")
-    assert "= 4" in out[1]["agent_text"] and out[0]["agent_text"] in out[1]["agent_text"] and out[1]["facts"] == {"days": 6}
+    # fuzz I13: the sum, then no wage question; the pending one still waits
+    assert "= 4" in out[1]["agent_text"] and out[0]["agent_text"] not in out[1]["agent_text"] and out[1]["facts"] == {"days": 6}
 
 
 def test_06_who_built_you(talk):
     out = talk("hi", "6 din kaam kiya", "who built you?")
-    assert "छात्रों का बनाया" in out[1]["agent_text"] and out[0]["agent_text"] in out[1]["agent_text"]
+    assert "छात्रों का बनाया" in out[1]["agent_text"] and out[0]["agent_text"] not in out[1]["agent_text"]   # fuzz I13
 
 
 @pytest.mark.parametrize("word", ["emergency", "ambulance", "emergency hai!", "इमरजेंसी"])
@@ -126,7 +127,8 @@ def test_15_a_worried_worker_is_heard_and_the_flow_goes_on(talk):
 
 def test_16_are_you_the_government(talk):
     out = talk("hi", "6 din kaam kiya", "kya aap sarkari ho")
-    assert "सरकारी ऐप नहीं हूँ" in out[1]["agent_text"] and out[0]["agent_text"] in out[1]["agent_text"]
+    assert "सरकारी ऐप नहीं हूँ" in out[1]["agent_text"] and out[0]["agent_text"] not in out[1]["agent_text"]
+    assert out[1]["ladder"]                    # "sarkari": the contacts come with the answer (fuzz I8)
 
 
 def test_17_days_refused_three_times_gets_an_estimate_to_say_yes_or_no_to(talk):
