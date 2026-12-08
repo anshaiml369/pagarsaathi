@@ -462,6 +462,30 @@ def _step_core(session, text, extract):
         # not the worker says "nahi"; confirming over it would keep a wrong number (corpus W015)
         fixed = {f: v for f, v in tagged_facts(text).items() if LIMITS[f][0] <= v <= LIMITS[f][1]
                  and session["facts"].get(f) != v}
+        seen = observe.extract(text)
+        # "एडवांस नहीं" / "advance nahi tha" over a read-back advance: the advance is 0, not a general "no"
+        if "advance" not in fixed and session["facts"].get("advance") and any(
+                o["type"] == "advance" and o.get("value") == 0 and not o.get("ambiguous") for o in seen):
+            fixed["advance"] = 0
+        # "har hafte chaar din": days a week, not a 4-day job; the day count is asked again through derive
+        freq = next((o for o in seen if o["type"] == "frequency" and o.get("days_per_week")), None)
+        if freq and fixed.get("days") == freq["days_per_week"] and current_plan(session):
+            fixed.pop("days")          # a monthly or weekly wage: days a week do not change the count of months or weeks
+            if not fixed and ok is None:
+                d = freq["days_per_week"]
+                return _reply(session, _ask(session, CONFIRM, prefix=(f"Hafte mein {d} din. ", f"हफ़्ते में {d} दिन। ")))
+        if freq and fixed.get("days") == freq["days_per_week"]:
+            fixed.pop("days")
+            if fixed:
+                _correct_at_readback(session, text, fixed)
+            session["facts"].pop("days", None)
+            # the day count read back is in question: ask how many weeks, not re-use it
+            session["observations"][:] = [o for o in session["observations"] if o.get("type") != "explicit_days"]
+            session["state"] = ASK_DAYS
+            derived = derive_turn(session, text)
+            if derived is not None:
+                return derived
+            return _reply(session, _ask(session, ASK_DAYS), facts=dict(session["facts"]))
         if ok is None and not fixed:
             session["failures"] += 1
             return _reply(session, STATES[CONFIRM]["simpler"], reasked=True)
@@ -470,6 +494,8 @@ def _step_core(session, text, extract):
             _correct_at_readback(session, text, fixed)
             session["turns"][-1]["corrected_at_readback"] = {"field": f, "value": v}
             said = (f"Theek hai, {SLOT_HI[f][0]} {to_words(v)} kar diya. ", f"ठीक है, {v} {SLOT_HI[f][1]} कर दिया। ")
+            if f == "advance" and v == 0:
+                said = ("Theek hai, koi advance nahi. ", "ठीक है, कोई एडवांस नहीं। ")
             return _reply(session, _ask(session, _next_missing(session), prefix=said), corrected=True,
                           parsed={"field": f, "value": v}, facts=dict(session["facts"]))
         said_again = [(_OBS_SLOT[o["type"]], o.get("value")) for o in observe.extract(text) if o["type"] in _OBS_SLOT and not o.get("range")]
