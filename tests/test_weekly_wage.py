@@ -85,7 +85,9 @@ def test_four_days_of_a_weekly_wage_keeps_the_daily_path_3332(cl):
 def test_a1_still_700():
     s = c.new_session()
     c.opening(s)
-    for t in ("kuch 5-6 mahine, har hafte paanch din, roz 700, advance nahi, 90,300 mila", "haan", "haan"):
+    # no dates given ("pata nahi" to both date questions), so the stated 4.33-weeks estimate is confirmed with "haan"
+    for t in ("kuch 5-6 mahine, har hafte paanch din, roz 700, advance nahi, 90,300 mila", "pata nahi", "pata nahi",
+              "haan", "haan"):
         c.step(s, t, c.local_extract)
         if s["case"]:
             break

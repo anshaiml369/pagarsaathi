@@ -191,7 +191,10 @@ def table(summaries):
 # The simulated worker says the case's lines in order. Two adaptive replies, the same for every
 # backend: when the agent proposes a derived number (action confirm_derived) and the case is not
 # scripted_confirm, the worker says "haan" before the next line; at the read-back (CONFIRM) with no
-# lines left, "haan" (up to twice). Every such "haan" counts as a worker turn.
+# lines left, "haan" (up to twice). Every such "haan" counts as a worker turn. Since 8 December 2026 (exact
+# dates): when the agent asks for the dates (action ask_dates), the worker, whose lines hold no dates, says
+# "pata nahi" (counted in auto_dates); after two, the app states its fallback estimate and the "haan" above
+# confirms it, which is what these cases' expected amounts were written from.
 
 ASK_STATES = {"ASK_DAYS": "days", "ASK_RATE": "rate", "ASK_ADVANCE": "advance", "ASK_PAYMENTS": "payments"}
 CORPUS_TURN_LIMIT = 20
@@ -263,12 +266,14 @@ def run_corpus_case(backend, case):
     s = new_session()
     first = opening(s)
     agent, log, sources = [first["agent_text"]], [], []
-    queue, confirms, auto_yes = list(case["turns"]), 0, 0
+    queue, confirms, auto_yes, auto_dates = list(case["turns"]), 0, 0, 0
     reasks = ctx_turns = ctx_acked = 0
     last_action = None
     while s.get("case") is None and len(log) < CORPUS_TURN_LIMIT and s.get("state") != "ERROR":
         if last_action == "confirm_derived" and not case["scripted_confirm"]:
             text, auto_yes = "haan", auto_yes + 1
+        elif last_action == "ask_dates":
+            text, auto_dates = "pata nahi", auto_dates + 1
         elif queue:
             text = queue.pop(0)
         elif s["state"] == "CONFIRM" and confirms < 2:
@@ -303,7 +308,7 @@ def run_corpus_case(backend, case):
     return {"id": case["id"], "class": case["class"][0], "hard": case["must_pass_hard"], "passed": passed,
             "completed": result is not None, "correct": correct, "outstanding": outstanding,
             "expected_outstanding": case["expected_outstanding"], "missing": missing, "repeats": repeats,
-            "agent_lines": len(agent) - 1, "worker_turns": len(log), "auto_yes": auto_yes, "reasks": reasks,
+            "agent_lines": len(agent) - 1, "worker_turns": len(log), "auto_yes": auto_yes, "auto_dates": auto_dates, "reasks": reasks,
             "unresolved": unresolved, "ctx_turns": ctx_turns, "ctx_acked": ctx_acked, "sources": sources,
             "transcript": [{"agent": agent[0]}] + log}
 

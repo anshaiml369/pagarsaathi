@@ -144,9 +144,10 @@ def extract(text, frame=None):
     reading a bare "5 din" as a restated frequency rather than a day count."""
     frame = frame or {}
     text = plain(text)                  # "ek rupaya nahi mila" is nothing, "ek din ka 650" is a daily rate
-    t = _norm(text)
-    words = set(tokens(text))
-    obs = []
+    # exact dates first; their numbers are blanked so "14 July" is not 14 days and "2026" not ₹2,026
+    date_obs, t = read_dates(_norm(text), frame.get("today"))
+    words = set(tokens(t))
+    obs = list(date_obs)
     has_week = bool(words & WEEK)
     _groups = _number_groups(t)
     correcting = any(set(a[:2]) & N("nahi", "nahin", "नहीं") for _, _, a in _groups[:-1])
@@ -196,6 +197,9 @@ def extract(text, frame=None):
             not re.search(r"\d", t):
         obs.append({"type": "frequency", "days_per_week": 7, "explicit_off": None})
         freq = 7
+    named_days = next((o for o in date_obs if o["type"] == "weekdays"), None)
+    if freq is None and named_days:                  # "Somvaar se Shukravaar": 5 days a week, and which five
+        freq = len(named_days["days"])
     if freq is not None and not any(o["type"] == "frequency" for o in obs):
         obs.append({"type": "frequency", "days_per_week": freq, "explicit_off": None})
 
@@ -222,7 +226,7 @@ def extract(text, frame=None):
         if 20 <= v <= 31:
             obs.append({"type": "agreed_days", "value": v})
     # the month the dispute is about ("February", "फ़रवरी") and "this month": one month (FIX B)
-    for name, num in MONTH_NAMES.items():
+    for name, num in ({} if any(o["type"] in ("date_range", "month_name") for o in date_obs) else MONTH_NAMES).items():
         if re.search(r"(?<!\w)" + re.escape(name) + r"(?!\w)", t):
             obs.append({"type": "month_name", "month": num})
             break
@@ -401,3 +405,124 @@ def is_yes(text):
 
 def is_no(text):
     return parse_yes_no(text) is False
+
+
+# ---------- exact dates (calendar_utils counts them): "1 July se 14 July", "February 2026", "Somvaar se Shukravaar" ----------
+_MONTH_WORDS = {
+    1: ("january", "jan", "janvari", "जनवरी", "जानेवारी", "જાન્યુઆરી"),
+    2: ("february", "feb", "farvari", "pharvari", "फ़रवरी", "फरवरी", "फेब्रुवारी", "ફેબ્રુઆરી"),
+    3: ("march", "mar", "मार्च", "માર્ચ"),
+    4: ("april", "apr", "aprail", "अप्रैल", "एप्रिल", "એપ્રિલ"),
+    5: ("may", "मई", "मे", "મે"),
+    6: ("june", "jun", "जून", "જૂન"),
+    7: ("july", "jul", "जुलाई", "जुलै", "જુલાઈ"),
+    8: ("august", "aug", "agast", "अगस्त", "ऑगस्ट", "ઓગસ્ટ"),
+    9: ("september", "sep", "sept", "सितंबर", "सितम्बर", "सप्टेंबर", "સપ્ટેમ્બર"),
+    10: ("october", "oct", "aktubar", "अक्टूबर", "ऑक्टोबर", "ઓક્ટોબર"),
+    11: ("november", "nov", "नवंबर", "नवम्बर", "नोव्हेंबर", "નવેમ્બર"),
+    12: ("december", "dec", "disambar", "दिसंबर", "दिसम्बर", "डिसेंबर", "ડિસેમ્બર"),
+}
+_MONTH_OF = {unicodedata.normalize("NFC", w): m for m, ws in _MONTH_WORDS.items() for w in ws}
+_DAY_WORDS = {
+    0: ("monday", "mon", "somvar", "somvaar", "somwar", "सोमवार", "સોમવાર"),
+    1: ("tuesday", "tue", "mangalvar", "mangalvaar", "mangalwar", "मंगलवार", "मंगळवार", "મંગળવાર"),
+    2: ("wednesday", "wed", "budhvar", "budhvaar", "budhwar", "बुधवार", "બુધવાર"),
+    3: ("thursday", "thu", "guruvar", "guruvaar", "guruwar", "brihaspativar", "गुरुवार", "बृहस्पतिवार", "ગુરુવાર"),
+    4: ("friday", "fri", "shukravar", "shukravaar", "shukrawar", "शुक्रवार", "શુક્રવાર"),
+    5: ("saturday", "sat", "shanivar", "shanivaar", "shaniwar", "शनिवार", "શનિવાર"),
+    6: ("sunday", "sun", "ravivar", "ravivaar", "raviwar", "itwar", "itvaar", "रविवार", "इतवार", "રવિવાર"),
+}
+_DAY_OF = {unicodedata.normalize("NFC", w): d for d, ws in _DAY_WORDS.items() for w in ws}
+_MW = "|".join(sorted(map(re.escape, _MONTH_OF), key=len, reverse=True))
+_DW = "|".join(sorted(map(re.escape, _DAY_OF), key=len, reverse=True))
+_TO = r"(?:se\s+lekar|से\s+लेकर|se|to|till|until|tak|-|–|से|ते|पासून|થી|સુધી|पर्यंत)"
+_YR = r"(?:\s*,?\s*(20\d\d))?"
+# "1 July 2026 se 14 July 2026", "1 July se 14 July", "1 se 14 July", "July 1 to July 14"
+_DATE_RANGE = re.compile(rf"(?<!\d)(\d{{1,2}})\s*(?:({_MW}))?{_YR}\s*{_TO}\s*(\d{{1,2}})\s*({_MW}){_YR}(?!\w)|"
+                         rf"(?<!\w)({_MW})\s+(\d{{1,2}}){_YR}\s*{_TO}\s*(?:({_MW})\s+)?(\d{{1,2}}){_YR}(?!\d)")
+# "July 2026 se December 2026", "July se December tak"
+_MONTH_RANGE = re.compile(rf"(?<!\w)({_MW}){_YR}\s*{_TO}\s*({_MW}){_YR}(?!\w)")
+_MONTH_YEAR = re.compile(rf"(?<!\w)({_MW})\s*,?\s*(20\d\d)(?!\d)")
+_DAY_RANGE = re.compile(rf"(?<!\w)({_DW})\s*{_TO}\s*({_DW})(?!\w)")
+_ALL_WEEK = re.compile(r"sab(?:hi)?\s+saat\s+din|saaton\s+din|saato\s+din|all\s+(?:seven|7)\s+days|every\s*day|"
+                       r"\bhar\s+din\b|सब\s+सात\s+दिन|सातों\s+दिन|हर\s+दिन|सातही\s+दिवस|દરરોજ|સાતેય\s+દિવસ")
+DATES_UNKNOWN = re.compile(r"pata\s+nahi?n?|nahi?n?\s+pata|yaad\s+nahi?n?|nahi?n?\s+yaad|maloom\s+nahi?n?|malum\s+nahi?n?|"
+                           r"don'?t\s+know|do\s+not\s+know|not\s+sure|don'?t\s+remember|can'?t\s+remember|no\s+idea|"
+                           r"पता\s+नहीं|नहीं\s+पता|याद\s+नहीं|मालूम\s+नहीं|माहीत\s+नाही|आठवत\s+नाही|ખબર\s+નથી|યાદ\s+નથી", re.I)
+
+
+def _year(y):
+    return int(y) if y else None
+
+
+def read_dates(text, today=None):
+    """(observations, text with the dates blanked) for exact dates. Observations:
+        date_range {start: "YYYY-MM-DD", end: "YYYY-MM-DD", said: "1 july se 14 july"}
+        month_name {month: 2, year: 2026 | None}          (one month: "February 2026")
+        weekdays   {days: [0, 1, 2, 3, 4], said: "somvaar se shukravaar"}
+    A date with no year is the most recent one that has already passed (calendar_utils.most_recent). The
+    blanked text keeps "14 July" and "2026" from being read as 14 days or ₹2,026."""
+    from datetime import date
+    import calendar_utils as cu
+    t = _norm(text).translate(str.maketrans("०१२३४५६७८९૦૧૨૩૪૫૬૭૮૯", "01234567890123456789"))
+    obs = []
+
+    def blank(m):
+        nonlocal t
+        t = t[:m.start()] + " " * (m.end() - m.start()) + t[m.end():]
+
+    def resolve(y, mo):
+        return cu.most_recent(y, mo, today)[0]
+
+    m = _DATE_RANGE.search(t)
+    if m:
+        g = m.groups()
+        if g[0]:                                   # "1 July [2026] se 14 July [2026]" / "1 se 14 July"
+            d1, m1, y1, d2, m2, y2 = int(g[0]), g[1], _year(g[2]), int(g[3]), g[4], _year(g[5])
+        else:                                      # "July 1 to [July] 14"
+            m1, d1, y1, m2, d2, y2 = g[6], int(g[7]), _year(g[8]), g[9] or g[6], int(g[10]), _year(g[11])
+        mo1, mo2 = _MONTH_OF[m1 or m2], _MONTH_OF[m2]
+        y2 = y2 or y1
+        try:
+            if y2 is None:
+                y2 = resolve(None, mo2)
+            y1 = y1 or (y2 if mo1 <= mo2 else y2 - 1)
+            start, end = date(y1, mo1, d1), date(y2, mo2, d2)
+            if start <= end:
+                obs.append({"type": "date_range", "start": start.isoformat(), "end": end.isoformat(),
+                            "said": m.group(0).strip()})
+                blank(m)
+        except ValueError:                         # "31 February": not a date, left to the other readers
+            pass
+    if not obs:
+        m = _MONTH_RANGE.search(t)
+        if m:
+            mo1, y1, mo2, y2 = _MONTH_OF[m.group(1)], _year(m.group(2)), _MONTH_OF[m.group(3)], _year(m.group(4))
+            y2 = y2 or (y1 + (mo2 < mo1) if y1 else resolve(None, mo2))
+            y1 = y1 or (y2 if mo1 <= mo2 else y2 - 1)
+            start, end = date(y1, mo1, 1), cu.month_end(y2, mo2)
+            if start <= end:
+                obs.append({"type": "date_range", "start": start.isoformat(), "end": end.isoformat(),
+                            "said": m.group(0).strip(), "whole_months": True})
+                blank(m)
+    if not obs:
+        m = _MONTH_YEAR.search(t)
+        if m:
+            obs.append({"type": "month_name", "month": _MONTH_OF[m.group(1)], "year": int(m.group(2))})
+            blank(m)
+    m = _DAY_RANGE.search(t)
+    if m:
+        a, b = _DAY_OF[m.group(1)], _DAY_OF[m.group(2)]
+        days = [d % 7 for d in range(a, (b if b >= a else b + 7) + 1)]
+        obs.append({"type": "weekdays", "days": sorted(days), "said": m.group(0).strip()})
+        blank(m)
+    else:
+        m = _ALL_WEEK.search(t)
+        if m:
+            obs.append({"type": "weekdays", "days": list(range(7)), "said": m.group(0).strip()})
+    return obs, t
+
+
+def says_dates_unknown(text):
+    """ "pata nahi", "yaad nahi", "I don't know": the worker cannot give the dates."""
+    return bool(DATES_UNKNOWN.search(_norm(text)))

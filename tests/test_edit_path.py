@@ -7,7 +7,7 @@ import pytest
 
 from scripts.live_e2e import CASES
 
-A1 = {"hi": ["meri pagar poori nahi mili", "kuch 5-6 mahine, hafte mein 5 din", "haan", "roz 700",
+A1 = {"hi": ["meri pagar poori nahi mili", "kuch 5-6 mahine, hafte mein 5 din", "pata nahi", "pata nahi", "haan", "roz 700",
              "advance nahi mila", "90300 mile", "haan"],
       "en-mix": CASES["en"]["lines"], "mr": CASES["mr"]["lines"], "gu": CASES["gu"]["lines"]}
 NO = {"hi": "nahi", "en-mix": "no", "mr": "नाही", "gu": "ના"}

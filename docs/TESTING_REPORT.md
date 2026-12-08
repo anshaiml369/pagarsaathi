@@ -25,7 +25,7 @@ Workers rarely give a day count. They say "kuch 5-6 mahine, hafte mein 5 din". T
 
 **6 months × 4.33 weeks × 5 days ≈ 130 days**
 
-It says the assumption out loud and asks the worker to confirm. The LLM never does arithmetic.
+It says the assumption out loud and asks the worker to confirm. (Since 8 December 2026 this is a fallback assumption: the app first asks for the dates and the months and counts them on the calendar; 4.33 weeks is used only after two "pata nahi". This report describes the runs before that change.) The LLM never does arithmetic.
 
 **The reference case (A1):**
 - 5-6 months, 5 days a week, ₹700 a day, no advance, ₹90,300 received.
@@ -460,7 +460,7 @@ outstanding = 700
 - **The worker is scripted.** No real worker has used the app. The corpus answers do not adapt to unexpected questions.
 - **LLM path on the full corpus: 83.5% (96/115), run once over the live app on 2026-11-29.** Of the 19 failures: 10 were client timeouts (no reply within 10 s), 1 was a session reset by a redeploy during the run, 4 were acknowledgement-wording checks (all with the right amount), and **4 are real LLM-path bugs**. F5 is a wrong amount (₹2,000 instead of ₹3,000) after a rate correction said out of turn. D2, G12 and G14 handle "alag udhaar", "nahi" and "nil" badly at the advance question. Of the 101 cases that completed, 100 had the correct outstanding. Details: EVALUATION.md, "LLM path on the 115-case corpus". **Fixed after that run in a commit between `v1.1-submission` and `v1.2-submission`.** The four cases were re-run live once each and all passed (`eval/results/live_fix_four.txt`). In G12 and G14 the LLM got it right by itself that time; local tests replay the original failures. The full 115-case LLM run was measured before the four bug fixes at 96/115. A post-fix stratified 24-case sample scored 20/24 on 2026-11-29. The rules path is 115/115 and is the guarantee.
 - **One run per live scenario.** LLM output is not deterministic, so these runs show the path works, not how often it fails. The wording of LLM lines varies between runs. The derived numbers, the read-back and the result are Python's and did not vary.
-- **The expected answers were written by the same team that wrote the code.** They follow stated assumptions: 26 working days a month, 4.33 weeks a month, and 6 days a week when not stated.
+- **The expected answers were written by the same team that wrote the code.** They follow stated fallback assumptions: 26 working days a month, 4.33 weeks a month, and 6 days a week when not stated.
 - **Context acknowledgement on the corpus is 95.8%**, which is 23 of 24 context turns. It is measured by keyword markers, not by judging meaning.
 - **Irritation proxy: one more question per completed case, on purpose.** v4 asks one more question per completed case (0.34 vs 0.24) because it confirms the derived number before calculating. It completes 100% of cases instead of 82.6% and gets the outstanding right 100% of the time instead of 53.9%. One extra confirmation is cheaper than a wrong ₹700. Counted over all cases, including unfinished ones, v4's irritation proxy is lower than v3-before's (0.34 vs 0.68).
 - **The held-out set is small (20), and only run 1 is truly held out.**
@@ -469,7 +469,7 @@ outstanding = 700
 
 ## 9. Questions a verifier could check
 
-1. Does `derive.py` compute 130 from "5-6 months, 5 days/week" with the stated assumptions? (6 × 4.33 × 5 = 129.9, rounded to 130.)
+1. Does `derive.py` compute 130 from "5-6 months, 5 days/week" with the stated fallback assumption, when the worker cannot give dates? (6 × 4.33 × 5 = 129.9, rounded to 130.)
 2. Is any amount stored that the worker never said? See `_valid_llm_observations` and `backstop` in `conversation.py`.
 3. Do the live transcripts show Python's derived numbers being confirmed *before* they are used?
 4. Does the corpus's expected outstanding amount match the worker's words, for a sample of cases in `test_corpus.json`?

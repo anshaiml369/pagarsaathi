@@ -1,5 +1,5 @@
 {
- "note": "100 designed worker conversations. Expected values are worked out by hand from the documented rules (daily: days x rate; A1 rule 4.33 weeks a month; full month = monthly pay; part month = monthly / agreed days (26 if unsaid) x days; full week = weekly pay; days of a week = weekly/6 x days; weekly overtime in a month x weeks (Feb 4.0, else 4.3)), never by running the app. 'external': answer | refuse | acknowledge | null; answer_markers: words that show the agent actually answered the side question.",
+ "note": "100 designed worker conversations. Expected values are worked out by hand from the documented rules (daily: days x rate; 4.33 weeks a month only as a stated fallback when the worker cannot give dates; exact dates are counted on the calendar; full month = monthly pay; part month = monthly / agreed days (26 if unsaid) x days; full week = weekly pay; days of a week = weekly/6 x days; weekly overtime in a month x weeks (Feb 4.0, else 4.3)), never by running the app. 'external': answer | refuse | acknowledge | null; answer_markers: words that show the agent actually answered the side question.",
  "cases": [
   {
    "id": "A1",
@@ -8,6 +8,7 @@
    "turns": [
     "meri pagar poori nahi mili",
     "kuch 5-6 mahine, hafte mein 5 din",
+    "1 July 2026 se 31 December 2026",
     "haan",
     "roz 700",
     "advance nahi mila",
@@ -16,18 +17,18 @@
    ],
    "expected": {
     "slots": {
-     "days": 130,
+     "days": 132,
      "rate": 700,
      "advance": 0,
      "payments": 90300
     },
-    "outstanding": 700,
+    "outstanding": 2100,
     "should_ask_back": false,
     "external": null,
     "external_turn": null,
     "answer_markers": []
    },
-   "notes": "the on-camera A1: 6 x 4.33 x 5 = 130 days"
+   "notes": "the A1 case with exact dates: 1 July 2026 to 31 December 2026, Monday to Friday, is 132 days on the calendar (23+21+22+22+21+23); 132 x 700 = 92,400 - 90,300 = 2,100. Without dates it was the 6 x 4.33 x 5 = 130-day estimate (L7, B2 keep that path: said aloud, confirmed)."
   },
   {
    "id": "A2",
@@ -206,7 +207,9 @@
    "category": "B bundled single message",
    "language": "hi",
    "turns": [
-    "kuch 5-6 mahine, har hafte paanch din, roz 700, advance nahi, 90,300 mila"
+    "kuch 5-6 mahine, har hafte paanch din, roz 700, advance nahi, 90,300 mila",
+    "pata nahi",
+    "pata nahi"
    ],
    "expected": {
     "slots": {
@@ -221,7 +224,8 @@
     "external_turn": null,
     "answer_markers": []
    },
-   "notes": "needs one 'haan' to the 130-day proposal (runner auto-confirms)"
+   "notes": "needs one 'haan' to the 130-day proposal (runner auto-confirms)",
+   "note_dates": "No dates (pata nahi twice): the 4.33-weeks estimate is said aloud; the runner's haan confirms it."
   },
   {
    "id": "B3",
@@ -2016,6 +2020,8 @@
    "language": "hi",
    "turns": [
     "kuch 5-6 mahine, hafte mein 5 din",
+    "pata nahi",
+    "pata nahi",
     "haan",
     "roz saat sau",
     "advance nahi",
@@ -2034,7 +2040,8 @@
     "external_turn": null,
     "answer_markers": []
    },
-   "notes": ""
+   "notes": "",
+   "note_dates": "No dates (pata nahi twice): the 4.33-weeks estimate is said aloud and confirmed with haan: 130 days."
   },
   {
    "id": "M1",

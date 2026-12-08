@@ -13,7 +13,7 @@ import sarvam_tts
 
 ROOT = Path(__file__).resolve().parents[1]
 DEV, GU = ("ऀ", "ॿ"), ("઀", "૿")
-ENGLISH_A1 = ["I worked 5-6 months, 5 days a week.", "700 per day.", "No advance.", "90,300 received.", "Yes."]
+ENGLISH_A1 = ["I worked 5-6 months, 5 days a week.", "I don't know the dates.", "I don't know.", "700 per day.", "No advance.", "90,300 received.", "Yes."]
 
 
 def has(text, rng):

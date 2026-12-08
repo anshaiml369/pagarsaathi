@@ -1,0 +1,193 @@
+"""The day-count questions and read-backs for exact dates (Hindi, English, Marathi, Gujarati).
+
+The worker is asked only for facts they know, in this order, before any assumed number is used:
+    a. the dates:            "Kis tareekh se kis tareekh tak kaam kiya? Jaise 1 July se 14 July."
+    b. the month(s) and year: "Kaunsa mahina aur saal? Jaise February 2026."  (several months: from which to which)
+       or, for a period in weeks, c. the days a week: "Hafte mein kitne din kaam kiya?"
+Only after two "pata nahi" does the app use a fallback assumption, and then it says it out loud and waits for a
+yes. Python (calendar_utils) does the counting; nothing here is arithmetic.
+
+Lines are returned as (shown, spoken) already in the session language: Hindi as (Roman, Devanagari), the others
+as the same text twice (English lines are registered with i18n so they pass the language lock). The five beta
+languages get None and keep the stated-assumption read-back.
+"""
+from datetime import date
+
+import derive
+from i18n import _made
+
+LANGS = ("hi", "hi-roman", "en-mix", "mr", "gu")
+MONTHS = {
+    "roman": ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
+              "November", "December"),
+    "hi": ("जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"),
+    "mr": ("जानेवारी", "फेब्रुवारी", "मार्च", "एप्रिल", "मे", "जून", "जुलै", "ऑगस्ट", "सप्टेंबर", "ऑक्टोबर", "नोव्हेंबर", "डिसेंबर"),
+    "gu": ("જાન્યુઆરી", "ફેબ્રુઆરી", "માર્ચ", "એપ્રિલ", "મે", "જૂન", "જુલાઈ", "ઓગસ્ટ", "સપ્ટેમ્બર", "ઓક્ટોબર", "નવેમ્બર", "ડિસેમ્બર"),
+}
+DAYS = {
+    "roman": derive.DAY_NAMES_HI, "en": derive.DAY_NAMES, "hi": derive.DAY_NAMES_DEVA,
+    "mr": ("सोमवार", "मंगळवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार", "रविवार"),
+    "gu": ("સોમવાર", "મંગળવાર", "બુધવાર", "ગુરુવાર", "શુક્રવાર", "શનિવાર", "રવિવાર"),
+}
+ALL = {"roman": "saaton din", "en": "all 7 days", "hi": "सातों दिन", "mr": "सातही दिवस", "gu": "સાતેય દિવસ"}
+TO = {"roman": " se ", "en": " to ", "hi": " से ", "mr": " ते ", "gu": "થી "}
+
+Q = {
+    "dates": {"hi": ("Kis tareekh se kis tareekh tak kaam kiya? Jaise 1 July se 14 July.",
+                     "किस तारीख़ से किस तारीख़ तक काम किया? जैसे 1 जुलाई से 14 जुलाई।"),
+              "en-mix": "From which date to which date did you work? For example, 1 July to 14 July.",
+              "mr": "कोणत्या तारखेपासून कोणत्या तारखेपर्यंत काम केलं? जसं 1 जुलै ते 14 जुलै.",
+              "gu": "કઈ તારીખથી કઈ તારીખ સુધી કામ કર્યું? જેમ કે 1 જુલાઈથી 14 જુલાઈ."},
+    "month": {"hi": ("Kaunsa mahina aur saal? Jaise February 2026.", "कौन-सा महीना और साल? जैसे फ़रवरी 2026।"),
+              "en-mix": "Which month and year? For example, February 2026.",
+              "mr": "कोणता महिना आणि वर्ष? जसं फेब्रुवारी 2026.",
+              "gu": "કયો મહિનો અને વર્ષ? જેમ કે ફેબ્રુઆરી 2026."},
+    "months": {"hi": ("Kis mahine se kis mahine tak? Jaise July 2026 se December 2026.",
+                      "किस महीने से किस महीने तक? जैसे जुलाई 2026 से दिसंबर 2026।"),
+               "en-mix": "From which month to which month? For example, July 2026 to December 2026.",
+               "mr": "कोणत्या महिन्यापासून कोणत्या महिन्यापर्यंत? जसं जुलै 2026 ते डिसेंबर 2026.",
+               "gu": "કયા મહિનાથી કયા મહિના સુધી? જેમ કે જુલાઈ 2026થી ડિસેમ્બર 2026."},
+    "weeks": {"hi": ("Hafte mein kitne din kaam kiya, aur kitne hafte kaam kiya?",
+                     "हफ़्ते में कितने दिन काम किया, और कितने हफ़्ते काम किया?"),
+              "en-mix": "How many days a week did you work, and for how many weeks?",
+              "mr": "आठवड्यात किती दिवस काम केलं, आणि किती आठवडे?",
+              "gu": "અઠવાડિયે કેટલા દિવસ કામ કર્યું, અને કેટલા અઠવાડિયા?"},
+    "per_week": {"hi": ("Hafte mein kitne din kaam kiya?", "हफ़्ते में कितने दिन काम किया?"),
+                 "en-mix": "How many days a week did you work?",
+                 "mr": "आठवड्यात किती दिवस काम केलं?",
+                 "gu": "અઠવાડિયે કેટલા દિવસ કામ કર્યું?"},
+    "weekdays": {"hi": ("Hafte mein kaunse din kaam kiya? Somvaar se Shukravaar, ya sab saat din?",
+                        "हफ़्ते में कौन-से दिन काम किया? सोमवार से शुक्रवार, या सब सात दिन?"),
+                 "en-mix": "Which days of the week did you work? Monday to Friday, or all seven days?",
+                 "mr": "आठवड्यात कोणते दिवस काम केलं? सोमवार ते शुक्रवार, की सातही दिवस?",
+                 "gu": "અઠવાડિયામાં કયા દિવસ કામ કર્યું? સોમવારથી શુક્રવાર, કે સાતેય દિવસ?"},
+}
+
+
+def supported(lang):
+    return (lang or "hi") in LANGS
+
+
+def _out(lang, by_lang):
+    lang = "hi" if lang in (None, "hi-roman") else lang
+    v = by_lang[lang]
+    if lang == "hi":
+        return v
+    return _made(v) if lang == "en-mix" else (v, v)
+
+
+def question(lang, kind):
+    """One of Q's questions in the session language, or None for a language without these lines."""
+    return _out(lang, Q[kind]) if supported(lang) else None
+
+
+def _date(iso, key):
+    d = date.fromisoformat(iso)
+    month = MONTHS["roman" if key in ("roman", "en") else key][d.month - 1]
+    return f"{d.day} {month} {d.year}"
+
+
+def _month(year, month, key):
+    return f"{MONTHS['roman' if key in ('roman', 'en') else key][month - 1]} {year}"
+
+
+def _days(days, key):
+    days = sorted(days)
+    if len(days) == 7:
+        return ALL[key]
+    names = DAYS[key]
+    if len(days) > 2 and days == list(range(days[0], days[-1] + 1)):
+        return names[days[0]] + TO[key] + names[days[-1]]
+    return ", ".join(names[d] for d in days)
+
+
+ASK = {"hi": (" Sahi hai?", " सही है?"), "en-mix": " Is that correct?", "mr": " बरोबर आहे?", "gu": " બરાબર છે?"}
+ASK_OR_EXACT = {"hi": (" Sahi hai, ya aap exact bata sakte hain?", " सही है, या आप ठीक-ठीक बता सकते हैं?"),
+                "en-mix": " Is that correct, or can you tell me exactly?", "mr": " बरोबर आहे, की नेमकं सांगू शकता?",
+                "gu": " બરાબર છે, કે ચોક્કસ કહી શકો?"}
+
+
+def _ask(lines, asks, ask):
+    """Each language's statement, with its question when `ask` (the agent's read-back asks once, at its end)."""
+    if not ask:
+        return lines
+    return {k: (v[0] + asks[k][0], v[1] + asks[k][1]) if k == "hi" else v + asks[k] for k, v in lines.items()}
+
+
+def confirm(lang, entry, ask=True):
+    """The read-back for a day count counted on the calendar ("dates" / "month"), or None."""
+    if not supported(lang) or entry.get("path") not in ("dates", "month"):
+        return None
+    cal, v = entry["calendar"], entry["value"]
+    if entry["path"] == "dates":
+        if cal.get("alternate"):
+            w = {"roman": "ek din chhod ke", "en": "every other day", "hi": "एक दिन छोड़ के", "mr": "एक दिवसाआड",
+                 "gu": "એકાંતરે"}
+        else:
+            w = {k: _days(cal["weekdays"], k) for k in DAYS}
+        span = {k: _date(cal["start"], k) + TO[k] + _date(cal["end"], k) for k in DAYS}
+        t = cal["total"]
+        lines = {"hi": (f"{span['roman']} tak, {t} din, {w['roman']} — matlab {v} kaam ke din.",
+                        f"{span['hi']} तक, {t} दिन, {w['hi']} — मतलब {v} काम के दिन।"),
+                 "en-mix": f"{span['en']}: {t} days, {w['en']} — that is {v} working days.",
+                 "mr": f"{span['mr']}: {t} दिवस, {w['mr']} — म्हणजे {v} कामाचे दिवस.",
+                 "gu": f"{span['gu']}: {t} દિવસ, {w['gu']} — એટલે {v} કામના દિવસ."}
+    else:
+        m = {k: _month(cal["year"], cal["month"], k) for k in DAYS}
+        w = {k: _days(cal["weekdays"], k) for k in DAYS}
+        lines = {"hi": (f"{m['roman']} mein {v} kaam ke din ({w['roman']}).",
+                        f"{m['hi']} में {v} काम के दिन ({w['hi']})।"),
+                 "en-mix": f"{m['en']} has {v} working days ({w['en']}).",
+                 "mr": f"{m['mr']} मध्ये {v} कामाचे दिवस ({w['mr']}).",
+                 "gu": f"{m['gu']}માં {v} કામના દિવસ ({w['gu']})."}
+    return _out(lang, _ask(lines, ASK, ask))
+
+
+def assumption(lang, entry, period, freq, ask=True):
+    """The fallback read-back, said only after the worker could not give dates: the assumption out loud, then
+    "is that correct, or can you tell me exactly?". None for other languages or entries."""
+    if not supported(lang) or not entry.get("assumption_used") or not period:
+        return None
+    v = entry["value"]
+    n, _ = derive._period_text(period)
+    unit = period.get("unit")
+    if unit == "month" and freq:
+        d = derive._fmt(freq["days_per_week"])
+        w = derive.WEEKS_PER_MONTH
+        lines = {"hi": (f"Aapne kaha {n} mahine, hafte mein {d} din, par exact tareekh nahi batayi. Main mahine ke "
+                        f"{w} hafte maan raha hoon — matlab kareeb {v} din.",
+                        f"आपने कहा {n} महीने, हफ़्ते में {d} दिन, पर सही तारीख़ नहीं बताई। मैं महीने के {w} हफ़्ते मान रहा "
+                        f"हूँ — मतलब क़रीब {v} दिन।"),
+                 "en-mix": f"You said {n} months, {d} days a week, but not the exact dates. I am taking {w} weeks "
+                           f"a month — that is about {v} days.",
+                 "mr": f"तुम्ही {n} महिने, आठवड्यात {d} दिवस सांगितलं, पण नेमक्या तारखा नाही. मी महिन्याचे {w} आठवडे "
+                       f"धरतो — म्हणजे सुमारे {v} दिवस.",
+                 "gu": f"તમે {n} મહિના, અઠવાડિયે {d} દિવસ કહ્યું, પણ ચોક્કસ તારીખ નહીં. હું મહિનાના {w} અઠવાડિયા "
+                       f"ગણું છું — એટલે આશરે {v} દિવસ."}
+    elif unit == "month":
+        w = derive.WORK_DAYS_PER_MONTH
+        lines = {"hi": (f"Aapne kaha {n} mahine, par exact din nahi bataye. Main {w} kaam ke din per month maan raha "
+                        f"hoon — matlab kareeb {v} din.",
+                        f"आपने कहा {n} महीने, पर सही दिन नहीं बताए। मैं महीने के {w} काम के दिन मान रहा हूँ — मतलब "
+                        f"क़रीब {v} दिन।"),
+                 "en-mix": f"You said {n} months, but not the exact days. I am taking {w} working days a month — "
+                           f"that is about {v} days.",
+                 "mr": f"तुम्ही {n} महिने सांगितलं, पण नेमके दिवस नाही. मी महिन्याचे {w} कामाचे दिवस धरतो — म्हणजे "
+                       f"सुमारे {v} दिवस.",
+                 "gu": f"તમે {n} મહિના કહ્યું, પણ ચોક્કસ દિવસ નહીં. હું મહિનાના {w} કામના દિવસ ગણું છું — એટલે "
+                       f"આશરે {v} દિવસ."}
+    elif unit == "week":
+        w = derive.DEFAULT_DAYS_PER_WEEK
+        lines = {"hi": (f"Aapne kaha {n} hafte, par exact din nahi bataye. Main hafte ke {w} kaam ke din maan raha "
+                        f"hoon — matlab {v} din.",
+                        f"आपने कहा {n} हफ़्ते, पर सही दिन नहीं बताए। मैं हफ़्ते के {w} काम के दिन मान रहा हूँ — मतलब "
+                        f"{v} दिन।"),
+                 "en-mix": f"You said {n} weeks, but not the exact days. I am taking {w} working days a week — "
+                           f"that is {v} days.",
+                 "mr": f"तुम्ही {n} आठवडे सांगितलं, पण नेमके दिवस नाही. मी आठवड्याचे {w} कामाचे दिवस धरतो — म्हणजे "
+                       f"{v} दिवस.",
+                 "gu": f"તમે {n} અઠવાડિયા કહ્યું, પણ ચોક્કસ દિવસ નહીં. હું અઠવાડિયાના {w} કામના દિવસ ગણું છું — એટલે "
+                       f"{v} દિવસ."}
+    else:
+        return None
+    return _out(lang, _ask(lines, ASK_OR_EXACT, ask))

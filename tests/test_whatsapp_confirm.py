@@ -12,7 +12,7 @@ import database
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = (ROOT / "static" / "app.js").read_text(encoding="utf-8")
-ENGLISH_A1 = ["I worked 5-6 months, 5 days a week.", "700 per day.", "No advance.", "90,300 received.", "Yes."]
+ENGLISH_A1 = ["I worked 5-6 months, 5 days a week.", "I don't know the dates.", "I don't know.", "700 per day.", "No advance.", "90,300 received.", "Yes."]
 BAR = {"en": ("Did you send the message on WhatsApp?", "Yes, sent", "No, copy it again"),
        "hi": ("क्या आपने WhatsApp पर मैसेज भेज दिया?", "हाँ, भेज दिया", "नहीं, कॉपी करो"),
        "mr": ("तुम्ही WhatsApp वर मेसेज पाठवला का?", "हो, पाठवला", "नाही, पुन्हा कॉपी करा"),

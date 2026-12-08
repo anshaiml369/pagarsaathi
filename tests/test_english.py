@@ -6,7 +6,7 @@ import i18n
 import language
 from test_gujarati import DEV, GU, has, page_strings
 
-ENGLISH_A1 = ["I worked 5-6 months, 5 days a week.", "700 per day.", "No advance.", "90,300 received.", "Yes."]
+ENGLISH_A1 = ["I worked 5-6 months, 5 days a week.", "I don't know the dates.", "I don't know.", "700 per day.", "No advance.", "90,300 received.", "Yes."]
 
 
 def latin_ok(text):

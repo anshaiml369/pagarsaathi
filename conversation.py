@@ -15,6 +15,8 @@ import uuid
 from datetime import datetime, timedelta, timezone
 
 import audit
+import calendar_utils
+import dates_talk
 import derive
 import logging
 import observe
@@ -1455,8 +1457,10 @@ def local_extract(field, question, text):
 COLLECT = (START, ASK_DAYS, ASK_RATE, ASK_ADVANCE, ASK_PAYMENTS)
 SLOT_OF = {ASK_DAYS: "days", ASK_RATE: "rate", ASK_ADVANCE: "advance", ASK_PAYMENTS: "payments"}
 FACT_TYPES = ("period", "frequency", "explicit_days", "rate", "trips", "advance", "payment", "deduction", "bonus",
-              "month_name", "agreed_days")
-DERIVE_TYPES = ("period", "frequency", "trips", "deduction", "bonus", "month_name", "agreed_days")
+              "month_name", "agreed_days", "date_range", "weekdays")
+DERIVE_TYPES = ("period", "frequency", "trips", "deduction", "bonus", "month_name", "agreed_days", "date_range",
+                "weekdays")
+DATE_TYPES = ("date_range", "weekdays", "month_name", "frequency", "explicit_days")
 
 # One line, before the next question, whenever the worker said something outside the numbers.
 ACKS = {
@@ -1752,7 +1756,7 @@ def _confirm_pending(session, prefix=None, also=None):
     the same breath: "20 din" right after "…577 rupaye roz. Sahi hai?")."""
     p = session["pending_derived"]
     session["pending_derived"] = None
-    kinds = {"days": ("period", "frequency"), "rate": ("rate", "trips")}[p["slot"]]
+    kinds = {"days": ("period", "frequency", "date_range", "weekdays", "month_name"), "rate": ("rate", "trips")}[p["slot"]]
     for o in session["observations"]:
         if o.get("type") in kinds:
             o["confirmed"] = True
@@ -1780,15 +1784,54 @@ def _confirm_pending(session, prefix=None, also=None):
                   parsed={"field": p["slot"], "value": p["value"]}, facts=dict(session["facts"]))
 
 
+def _dates_due(session, slot, entry):
+    """A day count that would rest on an assumption (4.33 weeks or 26 days a month, 6 days a week) is not
+    proposed until the worker has been asked for the dates: two date questions ("pata nahi" to both) and only then
+    the assumption, said out loud. Languages without the date lines keep the stated-assumption read-back."""
+    if slot != "days" or not entry.get("assumption_used") or not dates_talk.supported(session.get("language")):
+        return False
+    d = session.setdefault("dates", {"asked": 0, "unknown": 0})
+    return d["unknown"] < 2 and d["asked"] < 2
+
+
+def _ask_dates(session, prefix=None, period=None):
+    """The next date question: the dates first; then, for a period in months, the month(s) and year; for a
+    period in weeks, the days a week. The worker is never asked for a total or for arithmetic. `period`: the
+    agent path's period (its memory, not the rules' observations)."""
+    d = session.setdefault("dates", {"asked": 0, "unknown": 0})
+    period = period or _latest(session["observations"], "period")
+    if d["unknown"] == 0 and d["asked"] == 0:
+        kind = "dates"
+    elif period and period.get("unit") == "week":
+        kind = "per_week" if derive._span(period)[0] == derive._span(period)[1] else "weeks"
+    elif period and period.get("unit") == "month" and derive._span(period) != (1, 1):
+        kind = "months"
+    else:
+        kind = "month"
+    d["asked"] += 1
+    d["last"] = kind
+    session["pending_derived"] = None
+    session["state"] = ASK_DAYS
+    return _reply(session, _with(prefix, dates_talk.question(session.get("language"), kind)), action="ask_dates",
+                  qtype=f"ask_dates:{kind}")
+
+
 def _present(session, slot, entry, prefix=None):
+    if _dates_due(session, slot, entry):
+        return _ask_dates(session, prefix)
     session["pending_derived"] = {"slot": slot, "value": entry["value"], "formula": entry["formula"]}
     session["state"] = ASK_STATE[slot]
-    line = confirm_line_local(session.get("language"), slot, entry, session["observations"]) or \
-        _confirm_line(slot, entry, session["observations"])
+    lang = session.get("language")
+    obs = session["observations"]
+    fallback = dates_talk.assumption(lang, entry, _latest(obs, "period"), _latest(obs, "frequency")) \
+        if slot == "days" and (session.get("dates") or {}).get("asked") else None
+    line = (dates_talk.confirm(lang, entry) if slot == "days" else None) or fallback or \
+        confirm_line_local(lang, slot, entry, obs) or _confirm_line(slot, entry, obs)
     if session["node_path"][-1] != "DERIVE":
         session["node_path"].append("DERIVE")
     return _reply(session, _with(prefix, line), action="confirm_derived", qtype=f"confirm_derived:{slot}",
-                  derivation={"slot": slot, "formula": entry["formula"], "assumption": entry.get("assumption")})
+                  derivation={"slot": slot, "formula": entry["formula"], "assumption": entry.get("assumption"),
+                              "assumption_used": bool(entry.get("assumption_used")), "path": entry.get("path")})
 
 
 _SLOT_OBS = {"days": "explicit_days", "rate": "rate", "advance": "advance", "payments": "payment"}
@@ -1952,6 +1995,17 @@ def derive_turn(session, text, llm_observations=None):
         session["turns"][-1]["resent"] = True
         return _yes_no_again(session, pend, prefix)
 
+    # the answer to "Kis tareekh se kis tareekh tak?" (or the month, or the days a week)
+    if str(session.get("last_question_type") or "").startswith("ask_dates:") and not pend:
+        for o in facts_new:
+            if o["type"] == "month_name" and not o.get("year"):     # "February": the most recent one that has ended
+                o["year"] = calendar_utils.most_recent(None, o["month"])[0]
+        if not any(o["type"] in DATE_TYPES or (o["type"] == "period" and o.get("unit") == "week") for o in facts_new):
+            session["dates"]["unknown"] += 1              # "pata nahi", or nothing the calendar can count
+            entry = session["derivation"].get("days")
+            if not facts_new and entry and "days" not in session["facts"]:
+                return _present(session, "days", entry, prefix)
+
     # pending "…kareeb 130 din. Sahi hai?"
     if pend and not facts_new:
         yes = parse_yes_no(text)
@@ -2059,7 +2113,8 @@ def derive_turn(session, text, llm_observations=None):
 
     # store: a correction replaces the earlier observation of its type; a repeat is not counted twice
     for o in facts_new:
-        single = o["type"] in ("period", "frequency", "explicit_days", "rate", "trips", "month_name", "agreed_days")
+        single = o["type"] in ("period", "frequency", "explicit_days", "rate", "trips", "month_name", "agreed_days",
+                               "date_range", "weekdays")
         if o.get("correction") or single or said_no and o["type"] in ("advance", "payment"):
             # the new one replaces it (a regular rate never replaces the hourly overtime rate)
             stored[:] = [s for s in stored if s.get("type") != o["type"] or s.get("per") == "hour"]
@@ -2137,7 +2192,9 @@ def derive_turn(session, text, llm_observations=None):
     if amb:
         if amb["slot"] in ASK_STATE:
             session["state"] = ASK_STATE[amb["slot"]]
-        return _reply(session, _with(prefix, amb["question"]), action="clarify", qtype=f"clarify:{amb['kind']}",
+        q = (dates_talk.question(session.get("language"), "weekdays") if amb["kind"] == "weekdays" else None) \
+            or amb["question"]
+        return _reply(session, _with(prefix, q), action="clarify", qtype=f"clarify:{amb['kind']}",
                       clarify=amb["kind"])
     # 3. numbers that need no confirmation go straight into the facts
     stored_now = {}

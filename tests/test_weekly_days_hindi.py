@@ -23,13 +23,17 @@ def cl():
 ])
 def test_days_a_week_over_months(cl, line):
     sid = say(cl, "")["session_id"]
-    assert "130" in say(cl, line, sid)["agent_text"]
+    say(cl, line, sid)                                  # the dates are asked first (exact-dates brief)
+    say(cl, "पता नहीं", sid)
+    assert "130" in say(cl, "पता नहीं", sid)["agent_text"]
 
 
 def test_days_a_week_as_the_second_answer_reaches_the_right_amount(cl):
     sid = say(cl, "")["session_id"]
-    assert "156" in say(cl, "5-6 महीने काम किया, पूरे पैसे नहीं दिए।", sid)["agent_text"]
-    assert "130" in say(cl, "हफ्ते में 5 दिन।", sid)["agent_text"]
+    # no assumed 156 (26 a month) before the dates are asked: the dates first, then the month range
+    assert "तारीख़" in say(cl, "5-6 महीने काम किया, पूरे पैसे नहीं दिए।", sid)["agent_text"]
+    assert "महीने से" in say(cl, "हफ्ते में 5 दिन।", sid)["agent_text"]
+    assert "130" in say(cl, "पता नहीं", sid)["agent_text"]
     for line in ("हाँ, सही है।", "₹700 रोज़।", "₹10,000 एडवांस मिला था।", "उसके बाद ₹70,000 मिले।", "नहीं, एडवांस ₹12,000 था।"):
         say(cl, line, sid)
     assert "9000" in say(cl, "हाँ, सही है।", sid)["agent_text"]

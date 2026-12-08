@@ -6,7 +6,8 @@ counts add up to 115, so the per-class counts are kept and the total is 115.
     python3 scripts/build_corpus.py
 
 Expected numbers are what a careful human would write down from the worker's words, using the stated
-assumptions (26 working days a month, 4.33 weeks a month, 6 days a week when nothing else is said).
+fallback assumptions (26 working days a month, 4.33 weeks a month, 6 days a week when nothing else is said); since
+8 December 2026 the app asks for dates first and uses these only when the worker cannot give them.
 They are not read from the agent's output.
 """
 import json

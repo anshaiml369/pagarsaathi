@@ -6,7 +6,7 @@ import agent_llm
 import app as app_module
 import database
 
-A1 = ["meri pagar poori nahi mili", "kuch 5-6 mahine, hafte mein 5 din", "haan", "roz 700", "advance nahi mila",
+A1 = ["meri pagar poori nahi mili", "kuch 5-6 mahine, hafte mein 5 din", "pata nahi", "pata nahi", "haan", "roz 700", "advance nahi mila",
       "90300 mile", "haan"]
 
 

@@ -74,19 +74,23 @@ From these, `derive.py`, which is pure Python, computes `canonical` (the four nu
 
 The `?debug=1` view shows the formula itself: `5-6 mo (6 used) × 4.33 wk × 5 d/wk ≈ 130`.
 
+Since 8 December 2026 that estimate is a fallback only. For a period with no dates the app first asks for the dates ("Kis tareekh se kis tareekh tak?"), then the month(s) and year, or for a period in weeks the days a week. Exact dates or a named month are counted on the calendar (`calendar_utils.py`: 1 July to 31 December 2026, Monday to Friday, is 132 days). Only after two "pata nahi" does the estimate above come back, said out loud ("Main mahine ke 4.33 hafte maan raha hoon…"), and it counts only after a yes. Every derived entry carries `path` (said / dates / month / weeks / assumption) and `assumption_used`.
+
 ### The rule
 
 **Never ask for a number Python can compute.** Ask only for the one thing it cannot: a range end, a missing period, trips a day, or whether a loan is an advance. Ask that once.
 
 The LLM tags observations. It never converts units or does arithmetic (`prompts/policy.txt`, OBSERVATIONS and DERIVED NUMBERS). Python also drops any LLM observation whose number the worker never said (`_valid_llm_observations`).
 
-### Stated assumptions (said aloud whenever used)
+### Fallback assumptions (used only when the worker cannot give dates; said aloud, and a yes is needed)
 
 | Constant | Value | Used for |
 |---|---|---|
-| `WORK_DAYS_PER_MONTH` | 26 | A period in months with no weekly frequency; a monthly rate ÷ 26 |
-| `WEEKS_PER_MONTH` | 4.33 | months × weeks × days a week |
-| `DEFAULT_DAYS_PER_WEEK` | 6 | A period in weeks with no frequency; a weekly rate ÷ 6 |
+| `WORK_DAYS_PER_MONTH` | 26 | Fallback: a period in months with no dates and no weekly frequency; a monthly rate ÷ 26 (said aloud) |
+| `WEEKS_PER_MONTH` | 4.33 | Fallback: months × weeks × days a week when no dates or months were given |
+| `DEFAULT_DAYS_PER_WEEK` | 6 | Fallback: a period in weeks with no frequency; a weekly rate ÷ 6 (said aloud) |
+
+Each of these sets `assumption_used: true` on the derivation, and the read-back says it out loud. Exact dates, a named month (its weekdays from the calendar) and weeks × days a week use no assumption.
 
 For a range like "5-6 mahine", the first proposal uses the upper end, and the confirmation line names the range. If the worker says "nahi, 5 mahine", that corrects it. A bare "nahi" gets one question: "5 ya 6, kaunsa?"
 

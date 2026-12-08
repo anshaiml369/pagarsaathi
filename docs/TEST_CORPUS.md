@@ -19,7 +19,7 @@ That command runs both backends. `v3-before` is `legacy/v3_current.py`, the code
  "must_pass_hard": true, "scripted_confirm": true, "notes": "..."}
 ```
 
-**How the expected numbers were set.** I wrote each one from the worker's words, using the stated assumptions: 26 working days a month, 4.33 weeks a month, and 6 days a week when the worker gives no other number. None was copied from the agent's output.
+**How the expected numbers were set.** I wrote each one from the worker's words, using the stated fallback assumptions: 26 working days a month, 4.33 weeks a month, and 6 days a week when the worker gives no other number. (Since 8 December 2026 the app asks for dates first and uses these only as a stated fallback.) None was copied from the agent's output.
 
 **When a case passes.** It passes when all three hold:
 - the conversation reaches a result, and the outstanding amount equals `expected_outstanding`;
@@ -27,7 +27,7 @@ That command runs both backends. `v3-before` is `legacy/v3_current.py`, the code
 - no agent line repeats one of the two agent lines before it.
 
 **A1 is `must_pass_hard`.** This is the proof conversation from the brief, word for word. Three turns are added after it: "roz 700", "advance nahi mila" and "nabbe hazaar teen sau mile". The case works out as:
-- 5-6 months × 4.33 weeks × 5 days a week ≈ 130 days;
+- 5-6 months × 4.33 weeks (the fallback, with no dates given) × 5 days a week ≈ 130 days;
 - 130 days × ₹700 = ₹91,000;
 - ₹91,000 − ₹90,300 = ₹700.
 

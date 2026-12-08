@@ -91,6 +91,7 @@ def test_years_is_not_stored_as_days():
 def test_number_not_said_by_worker_is_rejected():
     s = started()
     s["state"] = c.ASK_DAYS
+    s["dates"] = {"asked": 2, "unknown": 2}     # the worker could not give dates: the stated 6-days-a-week estimate
     r = c.step_policy(s, "ek hafta", decided(text="Achha, saat din. Roz kitna milta tha?", extracted=[x("days", 7)]))
     # the model's 7 was never said; Phase 16: Python derives 1 week x 6 days and asks, stating the assumption
     assert "days" not in s["facts"] and r["action"] == "confirm_derived"
@@ -293,8 +294,12 @@ def test_rules_years_and_week_are_clarified_not_stored():
     r = c.step(s, "maine 3 saal kaam kiya", c.local_extract)
     assert "days" not in s["facts"] and "Lamba saath" in r["agent_text"]
     r = c.step(s, "ek hafta", c.local_extract)
-    assert "days" not in s["facts"] and "hafte mein kam din" in r["agent_text"]   # Phase 16: assumption stated
+    assert "days" not in s["facts"] and "tareekh" in r["agent_text"]      # the dates are asked, no assumed day count
+    r = c.step(s, "pata nahi", c.local_extract)
+    assert "days" not in s["facts"] and "Hafte mein kitne din" in r["agent_text"]   # then the days a week
     r = c.step(s, "hafte mein 6 din", c.local_extract)
+    assert "6 din" in r["agent_text"] and r["derivation"]["path"] == "weeks"   # 1 week × 6 days, both said: exact
+    c.step(s, "haan", c.local_extract)
     assert s["facts"]["days"] == 6
 
 

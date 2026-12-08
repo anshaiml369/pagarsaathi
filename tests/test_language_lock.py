@@ -58,7 +58,7 @@ def test_every_agent_line_is_in_the_chosen_language(cl, lang):
 
 
 def test_hindi_chosen_roman_typed_stays_devanagari_with_one_roman_notice(cl):
-    lines = ["meri pagar poori nahi mili", "kuch 5-6 mahine, hafte mein 5 din", "haan", "roz 700",
+    lines = ["meri pagar poori nahi mili", "kuch 5-6 mahine, hafte mein 5 din", "pata nahi", "pata nahi", "haan", "roz 700",
              "advance nahi mila", "90300 mile", "haan"]
     _, d, shown = full_session(cl, "hi", lines)
     assert not [t for _, t in shown if lock.violates(t, "hi")]

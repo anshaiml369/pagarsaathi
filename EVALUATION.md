@@ -1,5 +1,7 @@
 # PagarSaathi: before and after, measured
 
+> **Note (8 December 2026):** the transcripts below were recorded before the exact-dates change. The "…matlab kareeb 130 din" lines and the `× 4.33 wk` formulas show the estimate as it was proposed then. Today the app first asks for the dates and the months, counts them on the calendar (`calendar_utils.py`), and uses 4.33 weeks or 26 days a month only as a fallback assumption after two "pata nahi", said out loud and confirmed.
+
 ## Phase 16: observations and derivation
 
 Every number in this section was printed by `evaluate.py` and is pasted from `eval/results/corpus_summary.txt`, `eval/results/holdout_run1.txt` and `eval/results/summary_phase16_testset.txt`. Transcripts are in `eval/results/corpus_*.json` and `eval/results/corpus_holdout_*.json`. To reproduce:
@@ -1169,7 +1171,7 @@ W: haan
 
 - **One run.** The LLM is not deterministic, so a second run would differ case by case.
 - **The worker is scripted.** It does not adapt when the agent asks something unexpected, and no real worker took part.
-- **The expected amounts and required phrases were written by the same team that wrote the code.** The stated assumptions are 26 working days a month, 4.33 weeks a month, and 6 days a week when none is given.
+- **The expected amounts and required phrases were written by the same team that wrote the code.** The stated fallback assumptions are 26 working days a month, 4.33 weeks a month, and 6 days a week when none is given (since 8 December 2026 used only after the worker cannot give dates).
 - **The 10 s client timeout came from the test brief.** A real browser waits longer, so the 10 timeout cases might have completed for a real user. They were not re-run.
 - **Context acknowledgement is a keyword check** against `conversation.ACK_MARKERS`, not a judgement of meaning.
 

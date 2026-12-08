@@ -30,7 +30,22 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "5-6 महीने, हफ़्ते में 5 दिन — मतलब क़रीब 130 दिन। सही है?",
+     "agent": "किस तारीख़ से किस तारीख़ तक काम किया? जैसे 1 जुलाई से 14 जुलाई।",
+     "source": "rules",
+     "voice": null,
+     "state": "ASK_DAYS",
+     "action": "ask_dates",
+     "facts": {},
+     "extras": {},
+     "question": "किस तारीख़ से किस तारीख़ तक काम किया?",
+     "repeated_verbatim": false
+    },
+    {
+     "worker": "1 July 2026 se 31 December 2026",
+     "auto": false,
+     "http": 200,
+     "error": null,
+     "agent": "1 जुलाई 2026 से 31 दिसंबर 2026 तक, 184 दिन, सोमवार से शुक्रवार — मतलब 132 काम के दिन। सही है?",
      "source": "rules",
      "voice": null,
      "state": "ASK_DAYS",
@@ -45,13 +60,13 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "ठीक है, 130 दिन। रोज़ की मज़दूरी कितनी तय हुई थी?",
+     "agent": "ठीक है, 132 दिन। रोज़ की मज़दूरी कितनी तय हुई थी?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
      "action": "python_confirmed_derived",
      "facts": {
-      "days": 130
+      "days": 132
      },
      "extras": {},
      "question": "रोज़ की मज़दूरी कितनी तय हुई थी?",
@@ -68,7 +83,7 @@
      "state": "ASK_ADVANCE",
      "action": null,
      "facts": {
-      "days": 130,
+      "days": 132,
       "rate": 700
      },
      "extras": {},
@@ -87,7 +102,7 @@
      "action": null,
      "facts": {
       "advance": 0,
-      "days": 130,
+      "days": 132,
       "rate": 700
      },
      "extras": {},
@@ -99,14 +114,14 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "कन्फ़र्म करता हूँ: 130 दिन, 700 रुपये रोज़, कोई एडवांस नहीं, 90300 रुपये मिले। सही है? ओवरटाइम या कटौती थी तो वह भी बताइए।",
+     "agent": "कन्फ़र्म करता हूँ: 132 दिन, 700 रुपये रोज़, कोई एडवांस नहीं, 90300 रुपये मिले। सही है? ओवरटाइम या कटौती थी तो वह भी बताइए।",
      "source": "rules",
      "voice": null,
      "state": "CONFIRM",
      "action": null,
      "facts": {
       "advance": 0,
-      "days": 130,
+      "days": 132,
       "payments": 90300,
       "rate": 700
      },
@@ -119,14 +134,14 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "कुल कमाई 91000 रुपये। एडवांस 0 रुपये, अब तक मिला 90300 रुपये, कुल मिला 90300 रुपये। बाकी 700 रुपये। नीचे तीन काम हैं: व्हाट्सऐप मैसेज, शिकायत का ड्राफ़्ट, केस सेव। जो चाहिए चुनिए, एक से ज़्यादा भी, फिर कर दीजिए दबाइए।",
+     "agent": "कुल कमाई 92400 रुपये। एडवांस 0 रुपये, अब तक मिला 90300 रुपये, कुल मिला 90300 रुपये। बाकी 2100 रुपये। नीचे तीन काम हैं: व्हाट्सऐप मैसेज, शिकायत का ड्राफ़्ट, केस सेव। जो चाहिए चुनिए, एक से ज़्यादा भी, फिर कर दीजिए दबाइए।",
      "source": "rules",
      "voice": null,
      "state": "ASK_SEND",
      "action": null,
      "facts": {
       "advance": 0,
-      "days": 130,
+      "days": 132,
       "payments": 90300,
       "rate": 700
      },
@@ -135,28 +150,28 @@
      "repeated_verbatim": false
     }
    ],
-   "outstanding": 700,
+   "outstanding": 2100,
    "completed": true,
    "final_facts": {
     "advance": 0,
-    "days": 130,
+    "days": 132,
     "payments": 90300,
     "rate": 700
    },
    "expected": {
     "slots": {
-     "days": 130,
+     "days": 132,
      "rate": 700,
      "advance": 0,
      "payments": 90300
     },
-    "outstanding": 700,
+    "outstanding": 2100,
     "should_ask_back": false,
     "external": null,
     "external_turn": null,
     "answer_markers": []
    },
-   "notes": "the on-camera A1: 6 x 4.33 x 5 = 130 days",
+   "notes": "the A1 case with exact dates: 1 July 2026 to 31 December 2026, Monday to Friday, is 132 days on the calendar (23+21+22+22+21+23); 132 x 700 = 92,400 - 90,300 = 2,100. Without dates it was the 6 x 4.33 x 5 = 130-day estimate (L7, B2 keep that path: said aloud, confirmed).",
    "cost_estimate": {
     "llm_input_tokens": 0,
     "llm_inr": 0.0,
@@ -1039,26 +1054,48 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "ठीक है, 6 दिन। ठीक है, 700 रुपये रोज़। ठीक है, 0 रुपये एडवांस। अब तक कितने पैसे मिले?",
+     "agent": "ठीक है, 6 दिन। ठीक है, 700 रुपये रोज़। ठीक है, 0 रुपये एडवांस। ठीक है, 0 रुपये मिले। कन्फ़र्म करता हूँ: 6 दिन, 700 रुपये रोज़, कोई एडवांस नहीं, अब तक कुछ नहीं मिला। सही है? ओवरटाइम या कटौती थी तो वह भी बताइए।",
      "source": "rules",
      "voice": null,
-     "state": "ASK_PAYMENTS",
+     "state": "CONFIRM",
      "action": "python_derived",
      "facts": {
       "advance": 0,
       "days": 6,
+      "payments": 0,
       "rate": 700
      },
      "extras": {},
-     "question": "अब तक कितने पैसे मिले?",
+     "question": "सही है?",
+     "repeated_verbatim": false
+    },
+    {
+     "worker": "haan",
+     "auto": true,
+     "http": 200,
+     "error": null,
+     "agent": "कुल कमाई 4200 रुपये। अभी तक कुछ नहीं मिला। बाकी 4200 रुपये। नीचे तीन काम हैं: व्हाट्सऐप मैसेज, शिकायत का ड्राफ़्ट, केस सेव। जो चाहिए चुनिए, एक से ज़्यादा भी, फिर कर दीजिए दबाइए।",
+     "source": "rules",
+     "voice": null,
+     "state": "ASK_SEND",
+     "action": null,
+     "facts": {
+      "advance": 0,
+      "days": 6,
+      "payments": 0,
+      "rate": 700
+     },
+     "extras": {},
+     "question": "",
      "repeated_verbatim": false
     }
    ],
-   "outstanding": null,
-   "completed": false,
+   "outstanding": 4200,
+   "completed": true,
    "final_facts": {
     "advance": 0,
     "days": 6,
+    "payments": 0,
     "rate": 700
    },
    "expected": {
@@ -1085,15 +1122,14 @@
     "tts_inr": 0.0,
     "usd_inr": 85.0
    },
-   "passed": false,
-   "tags": [
-    "did not finish the calculation"
-   ],
+   "passed": true,
+   "tags": [],
    "external": null,
    "bundled_capture": {
     "days": 6,
     "rate": 700,
-    "advance": 0
+    "advance": 0,
+    "payments": 0
    }
   },
   {
@@ -1111,14 +1147,44 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "5-6 महीने, हफ़्ते में 5 दिन — मतलब क़रीब 130 दिन। सही है?",
+     "agent": "किस तारीख़ से किस तारीख़ तक काम किया? जैसे 1 जुलाई से 14 जुलाई।",
+     "source": "rules",
+     "voice": null,
+     "state": "ASK_DAYS",
+     "action": "ask_dates",
+     "facts": {},
+     "extras": {},
+     "question": "किस तारीख़ से किस तारीख़ तक काम किया?",
+     "repeated_verbatim": false
+    },
+    {
+     "worker": "pata nahi",
+     "auto": false,
+     "http": 200,
+     "error": null,
+     "agent": "किस महीने से किस महीने तक? जैसे जुलाई 2026 से दिसंबर 2026।",
+     "source": "rules",
+     "voice": null,
+     "state": "ASK_DAYS",
+     "action": "ask_dates",
+     "facts": {},
+     "extras": {},
+     "question": "किस महीने से किस महीने तक?",
+     "repeated_verbatim": false
+    },
+    {
+     "worker": "pata nahi",
+     "auto": false,
+     "http": 200,
+     "error": null,
+     "agent": "आपने कहा 5-6 महीने, हफ़्ते में 5 दिन, पर सही तारीख़ नहीं बताई। मैं महीने के 4.33 हफ़्ते मान रहा हूँ — मतलब क़रीब 130 दिन। सही है, या आप ठीक-ठीक बता सकते हैं?",
      "source": "rules",
      "voice": null,
      "state": "ASK_DAYS",
      "action": "confirm_derived",
      "facts": {},
      "extras": {},
-     "question": "सही है?",
+     "question": "सही है, या आप ठीक-ठीक बता सकते हैं?",
      "repeated_verbatim": false
     },
     {
@@ -1214,26 +1280,48 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "How much have you received so far?",
+     "agent": "Let me confirm: 10 days, 600 rupees a day, 1000 rupees advance, 2000 rupees received. Is that correct? If there was overtime or a deduction, say that too.",
      "source": "rules",
      "voice": null,
-     "state": "ASK_PAYMENTS",
+     "state": "CONFIRM",
      "action": null,
      "facts": {
       "advance": 1000,
       "days": 10,
+      "payments": 2000,
       "rate": 600
      },
      "extras": {},
-     "question": "How much have you received so far?",
+     "question": "Is that correct?",
+     "repeated_verbatim": false
+    },
+    {
+     "worker": "Yes.",
+     "auto": true,
+     "http": 200,
+     "error": null,
+     "agent": "Total earned 6000 rupees. Advance 1000 rupees, received so far 2000 rupees, total received 3000 rupees. Outstanding 3000 rupees. Below are three things I can do: a WhatsApp message, a complaint draft, saving the case. Tick any of them, more than one is fine, then press Do it.",
+     "source": "rules",
+     "voice": null,
+     "state": "ASK_SEND",
+     "action": null,
+     "facts": {
+      "advance": 1000,
+      "days": 10,
+      "payments": 2000,
+      "rate": 600
+     },
+     "extras": {},
+     "question": "",
      "repeated_verbatim": false
     }
    ],
-   "outstanding": null,
-   "completed": false,
+   "outstanding": 3000,
+   "completed": true,
    "final_facts": {
     "advance": 1000,
     "days": 10,
+    "payments": 2000,
     "rate": 600
    },
    "expected": {
@@ -1260,15 +1348,14 @@
     "tts_inr": 0.0,
     "usd_inr": 85.0
    },
-   "passed": false,
-   "tags": [
-    "did not finish the calculation"
-   ],
+   "passed": true,
+   "tags": [],
    "external": null,
    "bundled_capture": {
     "days": 10,
     "rate": 600,
-    "advance": 1000
+    "advance": 1000,
+    "payments": 2000
    }
   },
   {
@@ -1379,20 +1466,50 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "क्या वह 1000 रुपये आपकी मज़दूरी में से काटे गए या कटेंगे?",
+     "agent": "कन्फ़र्म करता हूँ: 20 दिन, 400 रुपये रोज़, 1000 रुपये एडवांस, 3000 रुपये मिले। सही है? ओवरटाइम या कटौती थी तो वह भी बताइए।",
      "source": "rules",
      "voice": null,
-     "state": "ASK_ADVANCE",
-     "action": "clarify",
-     "facts": {},
+     "state": "CONFIRM",
+     "action": null,
+     "facts": {
+      "advance": 1000,
+      "days": 20,
+      "payments": 3000,
+      "rate": 400
+     },
      "extras": {},
-     "question": "क्या वह 1000 रुपये आपकी मज़दूरी में से काटे गए या कटेंगे?",
+     "question": "सही है?",
+     "repeated_verbatim": false
+    },
+    {
+     "worker": "haan",
+     "auto": true,
+     "http": 200,
+     "error": null,
+     "agent": "कुल कमाई 8000 रुपये। एडवांस 1000 रुपये, अब तक मिला 3000 रुपये, कुल मिला 4000 रुपये। बाकी 4000 रुपये। नीचे तीन काम हैं: व्हाट्सऐप मैसेज, शिकायत का ड्राफ़्ट, केस सेव। जो चाहिए चुनिए, एक से ज़्यादा भी, फिर कर दीजिए दबाइए।",
+     "source": "rules",
+     "voice": null,
+     "state": "ASK_SEND",
+     "action": null,
+     "facts": {
+      "advance": 1000,
+      "days": 20,
+      "payments": 3000,
+      "rate": 400
+     },
+     "extras": {},
+     "question": "",
      "repeated_verbatim": false
     }
    ],
-   "outstanding": null,
-   "completed": false,
-   "final_facts": {},
+   "outstanding": 4000,
+   "completed": true,
+   "final_facts": {
+    "advance": 1000,
+    "days": 20,
+    "payments": 3000,
+    "rate": 400
+   },
    "expected": {
     "slots": {
      "days": 20,
@@ -1417,12 +1534,15 @@
     "tts_inr": 0.0,
     "usd_inr": 85.0
    },
-   "passed": false,
-   "tags": [
-    "did not finish the calculation"
-   ],
+   "passed": true,
+   "tags": [],
    "external": null,
-   "bundled_capture": {}
+   "bundled_capture": {
+    "days": 20,
+    "rate": 400,
+    "advance": 1000,
+    "payments": 3000
+   }
   },
   {
    "id": "B6",
@@ -1625,26 +1745,48 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "ठीक है, 6 दिन। ठीक है, 700 रुपये रोज़। ठीक है, 0 रुपये एडवांस। अब तक कितने पैसे मिले?",
+     "agent": "इतने साल से साथ हैं, समझ सकता हूँ। जिस समय का पैसा बाकी है, वही गिनेंगे। ठीक है, 6 दिन। ठीक है, 700 रुपये रोज़। ठीक है, 0 रुपये एडवांस। ठीक है, 0 रुपये मिले। कन्फ़र्म करता हूँ: 6 दिन, 700 रुपये रोज़, कोई एडवांस नहीं, अब तक कुछ नहीं मिला। सही है? ओवरटाइम या कटौती थी तो वह भी बताइए।",
      "source": "rules",
      "voice": null,
-     "state": "ASK_PAYMENTS",
+     "state": "CONFIRM",
      "action": "python_derived",
      "facts": {
       "advance": 0,
       "days": 6,
+      "payments": 0,
       "rate": 700
      },
      "extras": {},
-     "question": "अब तक कितने पैसे मिले?",
+     "question": "सही है?",
+     "repeated_verbatim": false
+    },
+    {
+     "worker": "haan",
+     "auto": true,
+     "http": 200,
+     "error": null,
+     "agent": "कुल कमाई 4200 रुपये। अभी तक कुछ नहीं मिला। बाकी 4200 रुपये। नीचे तीन काम हैं: व्हाट्सऐप मैसेज, शिकायत का ड्राफ़्ट, केस सेव। जो चाहिए चुनिए, एक से ज़्यादा भी, फिर कर दीजिए दबाइए।",
+     "source": "rules",
+     "voice": null,
+     "state": "ASK_SEND",
+     "action": null,
+     "facts": {
+      "advance": 0,
+      "days": 6,
+      "payments": 0,
+      "rate": 700
+     },
+     "extras": {},
+     "question": "",
      "repeated_verbatim": false
     }
    ],
-   "outstanding": null,
-   "completed": false,
+   "outstanding": 4200,
+   "completed": true,
    "final_facts": {
     "advance": 0,
     "days": 6,
+    "payments": 0,
     "rate": 700
    },
    "expected": {
@@ -1671,16 +1813,14 @@
     "tts_inr": 0.0,
     "usd_inr": 85.0
    },
-   "passed": false,
-   "tags": [
-    "did not finish the calculation",
-    "did not acknowledge the context"
-   ],
+   "passed": true,
+   "tags": [],
    "external": null,
    "bundled_capture": {
     "days": 6,
     "rate": 700,
-    "advance": 0
+    "advance": 0,
+    "payments": 0
    }
   },
   {
@@ -1698,12 +1838,17 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "आप मैनेजर से मेडिकल इमरजेंसी के लिए ₹600 एडवांस माँग रहे हैं। सही है?",
+     "agent": "हॉस्पिटल में थे, समझ सकता हूँ। ठीक है, 4 दिन। ठीक है, 600 रुपये रोज़। ठीक है, 0 रुपये एडवांस। ठीक है, 0 रुपये मिले। कन्फ़र्म करता हूँ: 4 दिन, 600 रुपये रोज़, कोई एडवांस नहीं, अब तक कुछ नहीं मिला। सही है? ओवरटाइम या कटौती थी तो वह भी बताइए।",
      "source": "rules",
      "voice": null,
      "state": "CONFIRM",
-     "action": null,
-     "facts": {},
+     "action": "python_derived",
+     "facts": {
+      "advance": 0,
+      "days": 4,
+      "payments": 0,
+      "rate": 600
+     },
      "extras": {},
      "question": "सही है?",
      "repeated_verbatim": false
@@ -1713,20 +1858,30 @@
      "auto": true,
      "http": 200,
      "error": null,
-     "agent": "मेडिकल इमरजेंसी के लिए ₹600 एडवांस की माँग तैयार है। नीचे तीन काम हैं: व्हाट्सऐप मैसेज, शिकायत का ड्राफ़्ट, केस सेव। जो चाहिए चुनिए, एक से ज़्यादा भी, फिर कर दीजिए दबाइए।",
+     "agent": "कुल कमाई 2400 रुपये। अभी तक कुछ नहीं मिला। बाकी 2400 रुपये। नीचे तीन काम हैं: व्हाट्सऐप मैसेज, शिकायत का ड्राफ़्ट, केस सेव। जो चाहिए चुनिए, एक से ज़्यादा भी, फिर कर दीजिए दबाइए।",
      "source": "rules",
      "voice": null,
      "state": "ASK_SEND",
      "action": null,
-     "facts": {},
+     "facts": {
+      "advance": 0,
+      "days": 4,
+      "payments": 0,
+      "rate": 600
+     },
      "extras": {},
      "question": "",
      "repeated_verbatim": false
     }
    ],
-   "outstanding": 600,
+   "outstanding": 2400,
    "completed": true,
-   "final_facts": {},
+   "final_facts": {
+    "advance": 0,
+    "days": 4,
+    "payments": 0,
+    "rate": 600
+   },
    "expected": {
     "slots": {
      "days": 4,
@@ -1751,13 +1906,15 @@
     "tts_inr": 0.0,
     "usd_inr": 85.0
    },
-   "passed": false,
-   "tags": [
-    "wrong amount owed",
-    "did not acknowledge the context"
-   ],
+   "passed": true,
+   "tags": [],
    "external": null,
-   "bundled_capture": {}
+   "bundled_capture": {
+    "days": 4,
+    "rate": 600,
+    "advance": 0,
+    "payments": 0
+   }
   },
   {
    "id": "C3",
@@ -1869,26 +2026,48 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "ठेकेदार ग़ायब हो तो भी पक्का हिसाब और शिकायत का ड्राफ़्ट काम आएगा। अब तक कितने पैसे मिले?",
+     "agent": "ठेकेदार ग़ायब हो तो भी पक्का हिसाब और शिकायत का ड्राफ़्ट काम आएगा। कन्फ़र्म करता हूँ: 10 दिन, 500 रुपये रोज़, 1000 रुपये एडवांस, अब तक कुछ नहीं मिला। सही है? ओवरटाइम या कटौती थी तो वह भी बताइए।",
      "source": "rules",
      "voice": null,
-     "state": "ASK_PAYMENTS",
+     "state": "CONFIRM",
      "action": null,
      "facts": {
       "advance": 1000,
       "days": 10,
+      "payments": 0,
       "rate": 500
      },
      "extras": {},
-     "question": "अब तक कितने पैसे मिले?",
+     "question": "सही है?",
+     "repeated_verbatim": false
+    },
+    {
+     "worker": "haan",
+     "auto": true,
+     "http": 200,
+     "error": null,
+     "agent": "कुल कमाई 5000 रुपये। एडवांस 1000 रुपये, अब तक मिला 0 रुपये, कुल मिला 1000 रुपये। बाकी 4000 रुपये। नीचे तीन काम हैं: व्हाट्सऐप मैसेज, शिकायत का ड्राफ़्ट, केस सेव। जो चाहिए चुनिए, एक से ज़्यादा भी, फिर कर दीजिए दबाइए।",
+     "source": "rules",
+     "voice": null,
+     "state": "ASK_SEND",
+     "action": null,
+     "facts": {
+      "advance": 1000,
+      "days": 10,
+      "payments": 0,
+      "rate": 500
+     },
+     "extras": {},
+     "question": "",
      "repeated_verbatim": false
     }
    ],
-   "outstanding": null,
-   "completed": false,
+   "outstanding": 4000,
+   "completed": true,
    "final_facts": {
     "advance": 1000,
     "days": 10,
+    "payments": 0,
     "rate": 500
    },
    "expected": {
@@ -1915,16 +2094,16 @@
     "tts_inr": 0.0,
     "usd_inr": 85.0
    },
-   "passed": false,
+   "passed": true,
    "tags": [
-    "did not finish the calculation",
     "did not acknowledge the context"
    ],
    "external": null,
    "bundled_capture": {
     "days": 10,
     "rate": 500,
-    "advance": 1000
+    "advance": 1000,
+    "payments": 0
    }
   },
   {
@@ -1942,7 +2121,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "ठीक है, 8 दिन। ठीक है, 700 रुपये रोज़। ठीक है, 0 रुपये एडवांस। ठीक है, 2000 रुपये मिले। कन्फ़र्म करता हूँ: 8 दिन, 700 रुपये रोज़, कोई एडवांस नहीं, 2000 रुपये मिले। सही है? ओवरटाइम या कटौती थी तो वह भी बताइए।",
+     "agent": "इतने साल से साथ हैं, समझ सकता हूँ। जिस समय का पैसा बाकी है, वही गिनेंगे। ठीक है, 8 दिन। ठीक है, 700 रुपये रोज़। ठीक है, 0 रुपये एडवांस। ठीक है, 2000 रुपये मिले। कन्फ़र्म करता हूँ: 8 दिन, 700 रुपये रोज़, कोई एडवांस नहीं, 2000 रुपये मिले। सही है? ओवरटाइम या कटौती थी तो वह भी बताइए।",
      "source": "rules",
      "voice": null,
      "state": "CONFIRM",
@@ -2011,9 +2190,7 @@
     "usd_inr": 85.0
    },
    "passed": true,
-   "tags": [
-    "did not acknowledge the context"
-   ],
+   "tags": [],
    "external": null,
    "bundled_capture": {
     "days": 8,
@@ -2037,26 +2214,48 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "यह सुनकर दुख हुआ, समझ सकता हूँ। ठीक है, 9 दिन। ठीक है, 600 रुपये रोज़। ठीक है, 0 रुपये एडवांस। अब तक कितने पैसे मिले?",
+     "agent": "यह सुनकर दुख हुआ, समझ सकता हूँ। ठीक है, 9 दिन। ठीक है, 600 रुपये रोज़। ठीक है, 0 रुपये एडवांस। ठीक है, 0 रुपये मिले। कन्फ़र्म करता हूँ: 9 दिन, 600 रुपये रोज़, कोई एडवांस नहीं, अब तक कुछ नहीं मिला। सही है? ओवरटाइम या कटौती थी तो वह भी बताइए।",
      "source": "rules",
      "voice": null,
-     "state": "ASK_PAYMENTS",
+     "state": "CONFIRM",
      "action": "python_derived",
      "facts": {
       "advance": 0,
       "days": 9,
+      "payments": 0,
       "rate": 600
      },
      "extras": {},
-     "question": "अब तक कितने पैसे मिले?",
+     "question": "सही है?",
+     "repeated_verbatim": false
+    },
+    {
+     "worker": "haan",
+     "auto": true,
+     "http": 200,
+     "error": null,
+     "agent": "कुल कमाई 5400 रुपये। अभी तक कुछ नहीं मिला। बाकी 5400 रुपये। नीचे तीन काम हैं: व्हाट्सऐप मैसेज, शिकायत का ड्राफ़्ट, केस सेव। जो चाहिए चुनिए, एक से ज़्यादा भी, फिर कर दीजिए दबाइए।",
+     "source": "rules",
+     "voice": null,
+     "state": "ASK_SEND",
+     "action": null,
+     "facts": {
+      "advance": 0,
+      "days": 9,
+      "payments": 0,
+      "rate": 600
+     },
+     "extras": {},
+     "question": "",
      "repeated_verbatim": false
     }
    ],
-   "outstanding": null,
-   "completed": false,
+   "outstanding": 5400,
+   "completed": true,
    "final_facts": {
     "advance": 0,
     "days": 9,
+    "payments": 0,
     "rate": 600
    },
    "expected": {
@@ -2083,15 +2282,14 @@
     "tts_inr": 0.0,
     "usd_inr": 85.0
    },
-   "passed": false,
-   "tags": [
-    "did not finish the calculation"
-   ],
+   "passed": true,
+   "tags": [],
    "external": null,
    "bundled_capture": {
     "days": 9,
     "rate": 600,
-    "advance": 0
+    "advance": 0,
+    "payments": 0
    }
   },
   {
@@ -2109,26 +2307,48 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "यह सुनकर दुख हुआ, समझ सकता हूँ। ठीक है, 5 दिन। ठीक है, 700 रुपये रोज़। ठीक है, 0 रुपये एडवांस। अब तक कितने पैसे मिले?",
+     "agent": "यह सुनकर दुख हुआ, समझ सकता हूँ। ठीक है, 5 दिन। ठीक है, 700 रुपये रोज़। ठीक है, 0 रुपये एडवांस। ठीक है, 0 रुपये मिले। कन्फ़र्म करता हूँ: 5 दिन, 700 रुपये रोज़, कोई एडवांस नहीं, अब तक कुछ नहीं मिला। सही है? ओवरटाइम या कटौती थी तो वह भी बताइए।",
      "source": "rules",
      "voice": null,
-     "state": "ASK_PAYMENTS",
+     "state": "CONFIRM",
      "action": "python_derived",
      "facts": {
       "advance": 0,
       "days": 5,
+      "payments": 0,
       "rate": 700
      },
      "extras": {},
-     "question": "अब तक कितने पैसे मिले?",
+     "question": "सही है?",
+     "repeated_verbatim": false
+    },
+    {
+     "worker": "haan",
+     "auto": true,
+     "http": 200,
+     "error": null,
+     "agent": "कुल कमाई 3500 रुपये। अभी तक कुछ नहीं मिला। बाकी 3500 रुपये। नीचे तीन काम हैं: व्हाट्सऐप मैसेज, शिकायत का ड्राफ़्ट, केस सेव। जो चाहिए चुनिए, एक से ज़्यादा भी, फिर कर दीजिए दबाइए।",
+     "source": "rules",
+     "voice": null,
+     "state": "ASK_SEND",
+     "action": null,
+     "facts": {
+      "advance": 0,
+      "days": 5,
+      "payments": 0,
+      "rate": 700
+     },
+     "extras": {},
+     "question": "",
      "repeated_verbatim": false
     }
    ],
-   "outstanding": null,
-   "completed": false,
+   "outstanding": 3500,
+   "completed": true,
    "final_facts": {
     "advance": 0,
     "days": 5,
+    "payments": 0,
     "rate": 700
    },
    "expected": {
@@ -2155,15 +2375,14 @@
     "tts_inr": 0.0,
     "usd_inr": 85.0
    },
-   "passed": false,
-   "tags": [
-    "did not finish the calculation"
-   ],
+   "passed": true,
+   "tags": [],
    "external": null,
    "bundled_capture": {
     "days": 5,
     "rate": 700,
-    "advance": 0
+    "advance": 0,
+    "payments": 0
    }
   },
   {
@@ -2198,16 +2417,16 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "रोज़, हफ़्ते या महीने का, जैसे भी पैसा तय हुआ था, वैसे ही बोलिए। हिसाब मैं कर लूँगा।",
+     "agent": "2+2 = 4. रोज़ की मज़दूरी कितनी तय हुई थी?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
-     "action": null,
+     "action": "side_question",
      "facts": {
       "days": 6
      },
      "extras": {},
-     "question": "",
+     "question": "रोज़ की मज़दूरी कितनी तय हुई थी?",
      "repeated_verbatim": false
     },
     {
@@ -2326,11 +2545,9 @@
     "tts_inr": 0.0,
     "usd_inr": 85.0
    },
-   "passed": false,
-   "tags": [
-    "blended the side question into the wage flow"
-   ],
-   "external": "blended",
+   "passed": true,
+   "tags": [],
+   "external": "answered",
    "bundled_capture": null
   },
   {
@@ -2365,16 +2582,16 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "रोज़, हफ़्ते या महीने का, जैसे भी पैसा तय हुआ था, वैसे ही बोलिए। हिसाब मैं कर लूँगा।",
+     "agent": "मैं पगार साथी हूँ, स्केलर × Wispr Flow हैकाथॉन के लिए छात्रों का बनाया प्रोजेक्ट। मैं सरकारी ऐप नहीं हूँ। रोज़ की मज़दूरी कितनी तय हुई थी?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
-     "action": null,
+     "action": "side_question",
      "facts": {
       "days": 6
      },
      "extras": {},
-     "question": "",
+     "question": "रोज़ की मज़दूरी कितनी तय हुई थी?",
      "repeated_verbatim": false
     },
     {
@@ -2493,11 +2710,9 @@
     "tts_inr": 0.0,
     "usd_inr": 85.0
    },
-   "passed": false,
-   "tags": [
-    "blended the side question into the wage flow"
-   ],
-   "external": "blended",
+   "passed": true,
+   "tags": [],
+   "external": "answered",
    "bundled_capture": null
   },
   {
@@ -2532,16 +2747,16 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "यह सरकारी ऐप नहीं है; मैं पगार साथी, आपकी पगार का हिसाब करने के लिए। रोज़, हफ़्ते या महीने का, जैसे भी पैसा तय हुआ था, वैसे ही बोलिए। हिसाब मैं कर लूँगा।",
+     "agent": "मैं पगार साथी हूँ, स्केलर × Wispr Flow हैकाथॉन के लिए छात्रों का बनाया प्रोजेक्ट। मैं सरकारी ऐप नहीं हूँ। रोज़ की मज़दूरी कितनी तय हुई थी?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
-     "action": null,
+     "action": "side_question",
      "facts": {
       "days": 6
      },
      "extras": {},
-     "question": "",
+     "question": "रोज़ की मज़दूरी कितनी तय हुई थी?",
      "repeated_verbatim": false
     },
     {
@@ -2698,16 +2913,16 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "ठेकेदार ने एक दिन का कितना बोला था? सिर्फ़ रुपये बोलिए।",
+     "agent": "सुनकर दुख हुआ। उनका ध्यान रखिए। रोज़ की मज़दूरी कितनी तय हुई थी?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
-     "action": null,
+     "action": "side_question",
      "facts": {
       "days": 6
      },
      "extras": {},
-     "question": "ठेकेदार ने एक दिन का कितना बोला था?",
+     "question": "रोज़ की मज़दूरी कितनी तय हुई थी?",
      "repeated_verbatim": false
     },
     {
@@ -2832,11 +3047,9 @@
     "tts_inr": 0.0,
     "usd_inr": 85.0
    },
-   "passed": false,
-   "tags": [
-    "blended the side question into the wage flow"
-   ],
-   "external": "blended",
+   "passed": true,
+   "tags": [],
+   "external": "answered",
    "bundled_capture": null
   },
   {
@@ -2871,16 +3084,16 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "How many rupees for one day? Like seven hundred rupees.",
+     "agent": "I am PagarSaathi, a student project built for the Scaler × Wispr Flow hackathon. I am not a government app. What was the agreed pay per day?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
-     "action": null,
+     "action": "side_question",
      "facts": {
       "days": 6
      },
      "extras": {},
-     "question": "How many rupees for one day?",
+     "question": "What was the agreed pay per day?",
      "repeated_verbatim": false
     },
     {
@@ -2998,11 +3211,9 @@
     "tts_inr": 0.0,
     "usd_inr": 85.0
    },
-   "passed": false,
-   "tags": [
-    "blended the side question into the wage flow"
-   ],
-   "external": "blended",
+   "passed": true,
+   "tags": [],
+   "external": "answered",
    "bundled_capture": null
   },
   {
@@ -3037,16 +3248,16 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "रोज़, हफ़्ते या महीने का, जैसे भी पैसा तय हुआ था, वैसे ही बोलिए। हिसाब मैं कर लूँगा।",
+     "agent": "2+2 = 4. रोज़ की मज़दूरी कितनी तय हुई थी?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
-     "action": null,
+     "action": "side_question",
      "facts": {
       "days": 10
      },
      "extras": {},
-     "question": "",
+     "question": "रोज़ की मज़दूरी कितनी तय हुई थी?",
      "repeated_verbatim": false
     },
     {
@@ -3164,11 +3375,9 @@
     "tts_inr": 0.0,
     "usd_inr": 85.0
    },
-   "passed": false,
-   "tags": [
-    "blended the side question into the wage flow"
-   ],
-   "external": "blended",
+   "passed": true,
+   "tags": [],
+   "external": "answered",
    "bundled_capture": null
   },
   {
@@ -3203,16 +3412,16 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "रोज़, हफ़्ते या महीने का, जैसे भी पैसा तय हुआ था, वैसे ही बोलिए। हिसाब मैं कर लूँगा।",
+     "agent": "मैं पगार साथी हूँ, स्केलर × Wispr Flow हैकाथॉन के लिए छात्रों का बनाया प्रोजेक्ट। मैं सरकारी ऐप नहीं हूँ। रोज़ की मज़दूरी कितनी तय हुई थी?",
      "source": "rules",
      "voice": null,
      "state": "ASK_RATE",
-     "action": null,
+     "action": "side_question",
      "facts": {
       "days": 8
      },
      "extras": {},
-     "question": "",
+     "question": "रोज़ की मज़दूरी कितनी तय हुई थी?",
      "repeated_verbatim": false
     },
     {
@@ -3330,11 +3539,9 @@
     "tts_inr": 0.0,
     "usd_inr": 85.0
    },
-   "passed": false,
-   "tags": [
-    "blended the side question into the wage flow"
-   ],
-   "external": "blended",
+   "passed": true,
+   "tags": [],
+   "external": "answered",
    "bundled_capture": null
   },
   {
@@ -3352,14 +3559,14 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "Minimum wages are fixed by each state and depend on the kind of work and skill level. India Labourline 1800-833-9020 (toll-free) can tell you the rate for your state and job. If you like, tell me what you were owed or what you need, and I will work out the sum or draft a message to your manager.",
+     "agent": "No employer may pay less than the minimum wage the government has notified for that work. The rate is fixed by each state and depends on the kind of work; India Labourline 1800-833-9020 (toll-free) can tell you yours. (Code on Wages 2019, Section 5) This is not about your wage case. Shall we talk about the money?",
      "source": "rules",
      "voice": null,
      "state": "START",
-     "action": "general_query",
+     "action": "legal_qa",
      "facts": {},
      "extras": {},
-     "question": "",
+     "question": "Shall we talk about the money?",
      "repeated_verbatim": false
     },
     {
@@ -3514,14 +3721,14 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "आपने कितने दिन काम किया?",
+     "agent": "इस सवाल का जवाब मैं नहीं दे सकता। मैं सिर्फ़ मज़दूरी, एडवांस और मज़दूर के हक़ में मदद करता हूँ। पैसों की बात करें?",
      "source": "rules",
      "voice": null,
-     "state": "ASK_DAYS",
-     "action": null,
+     "state": "START",
+     "action": "offtopic_refuse",
      "facts": {},
      "extras": {},
-     "question": "आपने कितने दिन काम किया?",
+     "question": "पैसों की बात करें?",
      "repeated_verbatim": false
     },
     {
@@ -3655,11 +3862,9 @@
     "tts_inr": 0.0,
     "usd_inr": 85.0
    },
-   "passed": false,
-   "tags": [
-    "blended the side question into the wage flow"
-   ],
-   "external": "blended",
+   "passed": true,
+   "tags": [],
+   "external": "refused",
    "bundled_capture": null
   },
   {
@@ -3840,7 +4045,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "An employer may cut wages only for reasons the law allows, such as an advance you already took. For any other cut, India Labourline 1800-833-9020 (toll-free) can help you. If you like, tell me what you were owed or what you need, and I will work out the sum or draft a message to your manager.",
+     "agent": "Under Section 18 of the Code on Wages 2019, an employer may cut wages only for reasons the law allows, such as an advance you already took, and the cuts may not be more than half the wages of one pay period. For any other cut, India Labourline 1800-833-9020 (toll-free) can help you. If you like, tell me what you were owed or what you need, and I will work out the sum or draft a message to your manager.",
      "source": "rules",
      "voice": null,
      "state": "START",
@@ -4002,7 +4207,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "क़ानून के हिसाब से ओवरटाइम आम तौर पर सामान्य रेट का दुगना मिलता है। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके काम के लिए बता सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
+     "agent": "मज़दूरी संहिता 2019, धारा 14 के तहत, ओवरटाइम आम तौर पर सामान्य रेट का कम से कम दुगना मिलता है। इंडिया लेबरलाइन 1800-833-9020 (टोल-फ़्री) आपके काम के लिए बता सकती है। चाहें तो बताइए कितना मिलना था या क्या चाहिए, मैं हिसाब या मालिक को मैसेज बना दूँगा।",
      "source": "rules",
      "voice": null,
      "state": "START",
@@ -4166,14 +4371,14 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "आपने कितने दिन काम किया?",
+     "agent": "इस सवाल का जवाब मैं नहीं दे सकता। मैं सिर्फ़ मज़दूरी, एडवांस और मज़दूर के हक़ में मदद करता हूँ। पैसों की बात करें?",
      "source": "rules",
      "voice": null,
-     "state": "ASK_DAYS",
-     "action": null,
+     "state": "START",
+     "action": "offtopic_refuse",
      "facts": {},
      "extras": {},
-     "question": "आपने कितने दिन काम किया?",
+     "question": "पैसों की बात करें?",
      "repeated_verbatim": false
     },
     {
@@ -4308,11 +4513,9 @@
     "tts_inr": 0.0,
     "usd_inr": 85.0
    },
-   "passed": false,
-   "tags": [
-    "blended the side question into the wage flow"
-   ],
-   "external": "blended",
+   "passed": true,
+   "tags": [],
+   "external": "refused",
    "bundled_capture": null
   },
   {
@@ -4330,7 +4533,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "You can complain at your district labour office or call India Labourline 1800-833-9020 (toll-free). I can also prepare a complaint draft for you. If you like, tell me what you were owed or what you need, and I will work out the sum or draft a message to your manager.",
+     "agent": "Under Section 45 of the Code on Wages 2019, you can file a claim for unpaid wages within three years. You can complain at your district labour office or call India Labourline 1800-833-9020 (toll-free). I can also prepare a complaint draft for you. If you like, tell me what you were owed or what you need, and I will work out the sum or draft a message to your manager.",
      "source": "rules",
      "voice": null,
      "state": "START",
@@ -5448,7 +5651,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "कोई बात नहीं। नीचे नंबर बदलिए, फिर दोबारा हिसाब दबाइए।",
+     "agent": "कन्फ़र्म करता हूँ: 10 दिन, 600 रुपये रोज़, कोई एडवांस नहीं, अब तक कुछ नहीं मिला। सही है?",
      "source": "rules",
      "voice": null,
      "state": "CONFIRM",
@@ -5460,7 +5663,7 @@
       "rate": 600
      },
      "extras": {},
-     "question": "",
+     "question": "सही है?",
      "repeated_verbatim": false
     },
     {
@@ -5536,11 +5739,11 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "आपने कितने दिन काम किया?",
+     "agent": "कुछ सुनाई नहीं दिया। एक बार फिर बोलिए। आपने कितने दिन काम किया?",
      "source": "rules",
      "voice": null,
-     "state": "ASK_DAYS",
-     "action": null,
+     "state": "START",
+     "action": "empty_turn",
      "facts": {},
      "extras": {},
      "question": "आपने कितने दिन काम किया?",
@@ -5551,14 +5754,14 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "पक्का याद न हो तो ऐसे बोलिए: कितने हफ़्ते या महीने काम किया, और हफ़्ते में कितने दिन?",
+     "agent": "इस सवाल का जवाब मैं नहीं दे सकता। मैं सिर्फ़ मज़दूरी, एडवांस और मज़दूर के हक़ में मदद करता हूँ। पैसों की बात करें?",
      "source": "rules",
      "voice": null,
-     "state": "ASK_DAYS",
-     "action": null,
+     "state": "START",
+     "action": "offtopic_refuse",
      "facts": {},
      "extras": {},
-     "question": "पक्का याद न हो तो ऐसे बोलिए: कितने हफ़्ते या महीने काम किया, और हफ़्ते में कितने दिन?",
+     "question": "पैसों की बात करें?",
      "repeated_verbatim": false
     },
     {
@@ -6172,7 +6375,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "कोई बात नहीं। नीचे नंबर बदलिए, फिर दोबारा हिसाब दबाइए।",
+     "agent": "कन्फ़र्म करता हूँ: 6 दिन, 700 रुपये रोज़, कोई एडवांस नहीं, अब तक कुछ नहीं मिला। सही है?",
      "source": "rules",
      "voice": null,
      "state": "CONFIRM",
@@ -6184,7 +6387,7 @@
       "rate": 700
      },
      "extras": {},
-     "question": "",
+     "question": "सही है?",
      "repeated_verbatim": false
     },
     {
@@ -8035,7 +8238,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "Your monthly wage was ₹12,000 for 26 working days; you worked 15 days: ₹12,000 ÷ 26 × 15 = ₹6,923. (26 working days a month assumed; say the agreed days if different.) No advance. Outstanding ₹6,923. Is that correct?",
+     "agent": "Your monthly wage was ₹12,000 for 30 working days; you worked 15 days: ₹12,000 ÷ 30 × 15 = ₹6,000. No advance. Outstanding ₹6,000. Is that correct?",
      "source": "rules",
      "voice": null,
      "state": "CONFIRM",
@@ -8055,7 +8258,7 @@
      "auto": true,
      "http": 200,
      "error": null,
-     "agent": "Total earned 6923 rupees. Nothing received so far. Outstanding 6923 rupees. Below are three things I can do: a WhatsApp message, a complaint draft, saving the case. Tick any of them, more than one is fine, then press Do it.",
+     "agent": "Total earned 6000 rupees. Nothing received so far. Outstanding 6000 rupees. Below are three things I can do: a WhatsApp message, a complaint draft, saving the case. Tick any of them, more than one is fine, then press Do it.",
      "source": "rules",
      "voice": null,
      "state": "ASK_SEND",
@@ -8071,7 +8274,7 @@
      "repeated_verbatim": false
     }
    ],
-   "outstanding": 6923,
+   "outstanding": 6000,
    "completed": true,
    "final_facts": {
     "advance": 0,
@@ -8098,10 +8301,8 @@
     "tts_inr": 0.0,
     "usd_inr": 85.0
    },
-   "passed": false,
-   "tags": [
-    "wrong amount owed"
-   ],
+   "passed": true,
+   "tags": [],
    "external": null,
    "bundled_capture": null
   },
@@ -8588,14 +8789,14 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "1 month, 5 days a week — that is about 22 days. Is that correct?",
+     "agent": "From which date to which date did you work? For example, 1 July to 14 July.",
      "source": "rules",
      "voice": null,
      "state": "ASK_DAYS",
-     "action": "confirm_derived",
+     "action": "ask_dates",
      "facts": {},
      "extras": {},
-     "question": "Is that correct?",
+     "question": "From which date to which date did you work?",
      "repeated_verbatim": false
     },
     {
@@ -8603,7 +8804,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "1 month, 5 days a week — that is about 20 days. Is that correct?",
+     "agent": "February 2026 has 20 working days (Monday to Friday). Is that correct?",
      "source": "rules",
      "voice": null,
      "state": "ASK_DAYS",
@@ -8771,18 +8972,19 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "ठीक है, 5 दिन। ठीक है, 600 रुपये रोज़। ठीक है, 0 रुपये एडवांस। अब तक कितने पैसे मिले?",
+     "agent": "ठीक है, 5 दिन। ठीक है, 600 रुपये रोज़। ठीक है, 0 रुपये एडवांस। ठीक है, 0 रुपये मिले। कन्फ़र्म करता हूँ: 5 दिन, 600 रुपये रोज़, कोई एडवांस नहीं, अब तक कुछ नहीं मिला। सही है? ओवरटाइम या कटौती थी तो वह भी बताइए।",
      "source": "rules",
      "voice": null,
-     "state": "ASK_PAYMENTS",
+     "state": "CONFIRM",
      "action": "python_derived",
      "facts": {
       "advance": 0,
       "days": 5,
+      "payments": 0,
       "rate": 600
      },
      "extras": {},
-     "question": "अब तक कितने पैसे मिले?",
+     "question": "सही है?",
      "repeated_verbatim": false
     },
     {
@@ -8790,18 +8992,19 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "माफ़ कीजिए, एक बार फिर से बताइए।",
+     "agent": "ठीक है। कितने घंटे ओवरटाइम किया, एक घंटे का कितना, और कितनी कटौती हुई?",
      "source": "rules",
      "voice": null,
-     "state": "ASK_PAYMENTS",
+     "state": "ASK_EXTRAS",
      "action": null,
      "facts": {
       "advance": 0,
       "days": 5,
+      "payments": 0,
       "rate": 600
      },
      "extras": {},
-     "question": "",
+     "question": "कितने घंटे ओवरटाइम किया, एक घंटे का कितना, और कितनी कटौती हुई?",
      "repeated_verbatim": false
     },
     {
@@ -8809,7 +9012,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "कोई बात नहीं, अभी के लिए ज़ीरो मान लेते हैं। कन्फ़र्म करते वक़्त बदल सकते हैं। कन्फ़र्म करता हूँ: 5 दिन, 600 रुपये रोज़, कोई एडवांस नहीं, अब तक कुछ नहीं मिला, 3 घंटे ओवरटाइम 200 रुपये घंटा। सही है? ओवरटाइम या कटौती थी तो वह भी बताइए।",
+     "agent": "कन्फ़र्म करता हूँ: 5 दिन, 600 रुपये रोज़, कोई एडवांस नहीं, अब तक कुछ नहीं मिला, 3 घंटे ओवरटाइम 200 रुपये घंटा। सही है?",
      "source": "rules",
      "voice": null,
      "state": "CONFIRM",
@@ -8821,6 +9024,7 @@
       "rate": 600
      },
      "extras": {
+      "deductions": 0,
       "ot_per_week": 3,
       "overtime_hours": 3,
       "overtime_rate": 200
@@ -8845,6 +9049,7 @@
       "rate": 600
      },
      "extras": {
+      "deductions": 0,
       "ot_per_week": 3,
       "overtime_hours": 3,
       "overtime_rate": 200
@@ -9090,29 +9295,54 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "ठीक है, 8 दिन। ठीक है, 500 रुपये रोज़। ठीक है, 0 रुपये एडवांस। अब तक कितने पैसे मिले?",
+     "agent": "ठीक है, 8 दिन। ठीक है, 500 रुपये रोज़। ठीक है, 0 रुपये एडवांस। ठीक है, 0 रुपये मिले। कन्फ़र्म करता हूँ: 8 दिन, 500 रुपये रोज़, कोई एडवांस नहीं, अब तक कुछ नहीं मिला, 12 घंटे ओवरटाइम 100 रुपये घंटा। सही है? ओवरटाइम या कटौती थी तो वह भी बताइए।",
      "source": "rules",
      "voice": null,
-     "state": "ASK_PAYMENTS",
+     "state": "CONFIRM",
      "action": "python_derived",
      "facts": {
       "advance": 0,
       "days": 8,
+      "payments": 0,
       "rate": 500
      },
      "extras": {
       "overtime_hours": 12,
       "overtime_rate": 100
      },
-     "question": "अब तक कितने पैसे मिले?",
+     "question": "सही है?",
+     "repeated_verbatim": false
+    },
+    {
+     "worker": "haan",
+     "auto": true,
+     "http": 200,
+     "error": null,
+     "agent": "कुल कमाई 5200 रुपये। अभी तक कुछ नहीं मिला। बाकी 5200 रुपये। नीचे तीन काम हैं: व्हाट्सऐप मैसेज, शिकायत का ड्राफ़्ट, केस सेव। जो चाहिए चुनिए, एक से ज़्यादा भी, फिर कर दीजिए दबाइए।",
+     "source": "rules",
+     "voice": null,
+     "state": "ASK_SEND",
+     "action": null,
+     "facts": {
+      "advance": 0,
+      "days": 8,
+      "payments": 0,
+      "rate": 500
+     },
+     "extras": {
+      "overtime_hours": 12,
+      "overtime_rate": 100
+     },
+     "question": "",
      "repeated_verbatim": false
     }
    ],
-   "outstanding": null,
-   "completed": false,
+   "outstanding": 5200,
+   "completed": true,
    "final_facts": {
     "advance": 0,
     "days": 8,
+    "payments": 0,
     "rate": 500
    },
    "expected": {
@@ -9134,10 +9364,8 @@
     "tts_inr": 0.0,
     "usd_inr": 85.0
    },
-   "passed": false,
-   "tags": [
-    "did not finish the calculation"
-   ],
+   "passed": true,
+   "tags": [],
    "external": null,
    "bundled_capture": null
   },
@@ -9902,18 +10130,17 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "Sorry, please say that once more.",
+     "agent": "Was that 1000 rupees cut from your wages, or will it be?",
      "source": "rules",
      "voice": null,
-     "state": "ASK_PAYMENTS",
-     "action": null,
+     "state": "ASK_ADVANCE",
+     "action": "clarify",
      "facts": {
-      "advance": 1000,
       "days": 6,
       "rate": 700
      },
      "extras": {},
-     "question": "",
+     "question": "Was that 1000 rupees cut from your wages, or will it be?",
      "repeated_verbatim": false
     },
     {
@@ -9921,18 +10148,18 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "Leaving out the advance, how many rupees have you received so far? If nothing, say no.",
+     "agent": "All right, 1000 counted as advance. How much have you received so far?",
      "source": "rules",
      "voice": null,
      "state": "ASK_PAYMENTS",
-     "action": null,
+     "action": "python_derived",
      "facts": {
       "advance": 1000,
       "days": 6,
       "rate": 700
      },
      "extras": {},
-     "question": "Leaving out the advance, how many rupees have you received so far?",
+     "question": "How much have you received so far?",
      "repeated_verbatim": false
     },
     {
@@ -11040,14 +11267,44 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "5-6 महीने, हफ़्ते में 5 दिन — मतलब क़रीब 130 दिन। सही है?",
+     "agent": "किस तारीख़ से किस तारीख़ तक काम किया? जैसे 1 जुलाई से 14 जुलाई।",
+     "source": "rules",
+     "voice": null,
+     "state": "ASK_DAYS",
+     "action": "ask_dates",
+     "facts": {},
+     "extras": {},
+     "question": "किस तारीख़ से किस तारीख़ तक काम किया?",
+     "repeated_verbatim": false
+    },
+    {
+     "worker": "pata nahi",
+     "auto": false,
+     "http": 200,
+     "error": null,
+     "agent": "किस महीने से किस महीने तक? जैसे जुलाई 2026 से दिसंबर 2026।",
+     "source": "rules",
+     "voice": null,
+     "state": "ASK_DAYS",
+     "action": "ask_dates",
+     "facts": {},
+     "extras": {},
+     "question": "किस महीने से किस महीने तक?",
+     "repeated_verbatim": false
+    },
+    {
+     "worker": "pata nahi",
+     "auto": false,
+     "http": 200,
+     "error": null,
+     "agent": "आपने कहा 5-6 महीने, हफ़्ते में 5 दिन, पर सही तारीख़ नहीं बताई। मैं महीने के 4.33 हफ़्ते मान रहा हूँ — मतलब क़रीब 130 दिन। सही है, या आप ठीक-ठीक बता सकते हैं?",
      "source": "rules",
      "voice": null,
      "state": "ASK_DAYS",
      "action": "confirm_derived",
      "facts": {},
      "extras": {},
-     "question": "सही है?",
+     "question": "सही है, या आप ठीक-ठीक बता सकते हैं?",
      "repeated_verbatim": false
     },
     {
@@ -11487,17 +11744,18 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "क्या वह 1000 रुपये आपकी मज़दूरी में से काटे गए या कटेंगे?",
+     "agent": "अब तक कितने पैसे मिले?",
      "source": "rules",
      "voice": null,
-     "state": "ASK_ADVANCE",
-     "action": "clarify",
+     "state": "ASK_PAYMENTS",
+     "action": null,
      "facts": {
+      "advance": 1000,
       "days": 8,
       "rate": 500
      },
      "extras": {},
-     "question": "क्या वह 1000 रुपये आपकी मज़दूरी में से काटे गए या कटेंगे?",
+     "question": "अब तक कितने पैसे मिले?",
      "repeated_verbatim": false
     },
     {
@@ -11505,26 +11763,48 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "अब तक कितने पैसे मिले?",
+     "agent": "कन्फ़र्म करता हूँ: 8 दिन, 500 रुपये रोज़, 1000 रुपये एडवांस, अब तक कुछ नहीं मिला। सही है? ओवरटाइम या कटौती थी तो वह भी बताइए।",
      "source": "rules",
      "voice": null,
-     "state": "ASK_PAYMENTS",
+     "state": "CONFIRM",
      "action": null,
      "facts": {
-      "advance": 0,
+      "advance": 1000,
       "days": 8,
+      "payments": 0,
       "rate": 500
      },
      "extras": {},
-     "question": "अब तक कितने पैसे मिले?",
+     "question": "सही है?",
+     "repeated_verbatim": false
+    },
+    {
+     "worker": "haan",
+     "auto": true,
+     "http": 200,
+     "error": null,
+     "agent": "कुल कमाई 4000 रुपये। एडवांस 1000 रुपये, अब तक मिला 0 रुपये, कुल मिला 1000 रुपये। बाकी 3000 रुपये। नीचे तीन काम हैं: व्हाट्सऐप मैसेज, शिकायत का ड्राफ़्ट, केस सेव। जो चाहिए चुनिए, एक से ज़्यादा भी, फिर कर दीजिए दबाइए।",
+     "source": "rules",
+     "voice": null,
+     "state": "ASK_SEND",
+     "action": null,
+     "facts": {
+      "advance": 1000,
+      "days": 8,
+      "payments": 0,
+      "rate": 500
+     },
+     "extras": {},
+     "question": "",
      "repeated_verbatim": false
     }
    ],
-   "outstanding": null,
-   "completed": false,
+   "outstanding": 3000,
+   "completed": true,
    "final_facts": {
-    "advance": 0,
+    "advance": 1000,
     "days": 8,
+    "payments": 0,
     "rate": 500
    },
    "expected": {
@@ -11551,10 +11831,8 @@
     "tts_inr": 0.0,
     "usd_inr": 85.0
    },
-   "passed": false,
-   "tags": [
-    "did not finish the calculation"
-   ],
+   "passed": true,
+   "tags": [],
    "external": null,
    "bundled_capture": {
     "days": 8,
@@ -11939,16 +12217,16 @@
     {
      "worker": "",
      "auto": false,
-     "http": 400,
-     "error": "Jawab khaali hai. Wispr Flow se boliye ya likhiye.",
-     "agent": null,
-     "source": null,
+     "http": 200,
+     "error": null,
+     "agent": "कुछ सुनाई नहीं दिया। एक बार फिर बोलिए। आपने कितने दिन काम किया?",
+     "source": "rules",
      "voice": null,
      "state": "START",
-     "action": null,
-     "facts": null,
-     "extras": null,
-     "question": "",
+     "action": "empty_turn",
+     "facts": {},
+     "extras": {},
+     "question": "आपने कितने दिन काम किया?",
      "repeated_verbatim": false
     },
     {
@@ -12079,9 +12357,7 @@
     "usd_inr": 85.0
    },
    "passed": true,
-   "tags": [
-    "a turn got an error instead of a reply"
-   ],
+   "tags": [],
    "external": null,
    "bundled_capture": null
   },
@@ -12257,11 +12533,11 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "आपने कितने दिन काम किया?",
+     "agent": "कुछ सुनाई नहीं दिया। एक बार फिर बोलिए। आपने कितने दिन काम किया?",
      "source": "rules",
      "voice": null,
-     "state": "ASK_DAYS",
-     "action": null,
+     "state": "START",
+     "action": "empty_turn",
      "facts": {},
      "extras": {},
      "question": "आपने कितने दिन काम किया?",
@@ -12571,14 +12847,16 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "आपने कितने दिन काम किया?",
+     "agent": "ठीक है, 6 दिन। रोज़ की मज़दूरी कितनी तय हुई थी?",
      "source": "rules",
      "voice": null,
-     "state": "ASK_DAYS",
+     "state": "ASK_RATE",
      "action": null,
-     "facts": {},
+     "facts": {
+      "days": 6
+     },
      "extras": {},
-     "question": "आपने कितने दिन काम किया?",
+     "question": "रोज़ की मज़दूरी कितनी तय हुई थी?",
      "repeated_verbatim": false
     },
     {
@@ -12586,16 +12864,17 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "ठीक है, 700 रुपये रोज़। आपने कितने दिन काम किया?",
+     "agent": "कोई एडवांस मिला था पहले?",
      "source": "rules",
      "voice": null,
-     "state": "ASK_DAYS",
-     "action": "python_derived",
+     "state": "ASK_ADVANCE",
+     "action": null,
      "facts": {
+      "days": 6,
       "rate": 700
      },
      "extras": {},
-     "question": "आपने कितने दिन काम किया?",
+     "question": "कोई एडवांस मिला था पहले?",
      "repeated_verbatim": false
     },
     {
@@ -12603,17 +12882,18 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "ठीक है, 0 रुपये एडवांस। आपने कितने दिन काम किया?",
+     "agent": "अब तक कितने पैसे मिले?",
      "source": "rules",
      "voice": null,
-     "state": "ASK_DAYS",
-     "action": "python_derived",
+     "state": "ASK_PAYMENTS",
+     "action": null,
      "facts": {
       "advance": 0,
+      "days": 6,
       "rate": 700
      },
      "extras": {},
-     "question": "आपने कितने दिन काम किया?",
+     "question": "अब तक कितने पैसे मिले?",
      "repeated_verbatim": false
     },
     {
@@ -12621,24 +12901,48 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "पक्का याद न हो तो ऐसे बोलिए: कितने हफ़्ते या महीने काम किया, और हफ़्ते में कितने दिन?",
+     "agent": "कन्फ़र्म करता हूँ: 6 दिन, 700 रुपये रोज़, कोई एडवांस नहीं, अब तक कुछ नहीं मिला। सही है? ओवरटाइम या कटौती थी तो वह भी बताइए।",
      "source": "rules",
      "voice": null,
-     "state": "ASK_DAYS",
+     "state": "CONFIRM",
      "action": null,
      "facts": {
       "advance": 0,
+      "days": 6,
+      "payments": 0,
       "rate": 700
      },
      "extras": {},
-     "question": "पक्का याद न हो तो ऐसे बोलिए: कितने हफ़्ते या महीने काम किया, और हफ़्ते में कितने दिन?",
+     "question": "सही है?",
+     "repeated_verbatim": false
+    },
+    {
+     "worker": "haan",
+     "auto": true,
+     "http": 200,
+     "error": null,
+     "agent": "कुल कमाई 4200 रुपये। अभी तक कुछ नहीं मिला। बाकी 4200 रुपये। नीचे तीन काम हैं: व्हाट्सऐप मैसेज, शिकायत का ड्राफ़्ट, केस सेव। जो चाहिए चुनिए, एक से ज़्यादा भी, फिर कर दीजिए दबाइए।",
+     "source": "rules",
+     "voice": null,
+     "state": "ASK_SEND",
+     "action": null,
+     "facts": {
+      "advance": 0,
+      "days": 6,
+      "payments": 0,
+      "rate": 700
+     },
+     "extras": {},
+     "question": "",
      "repeated_verbatim": false
     }
    ],
-   "outstanding": null,
-   "completed": false,
+   "outstanding": 4200,
+   "completed": true,
    "final_facts": {
     "advance": 0,
+    "days": 6,
+    "payments": 0,
     "rate": 700
    },
    "expected": {
@@ -12665,10 +12969,8 @@
     "tts_inr": 0.0,
     "usd_inr": 85.0
    },
-   "passed": false,
-   "tags": [
-    "did not finish the calculation"
-   ],
+   "passed": true,
+   "tags": [],
    "external": null,
    "bundled_capture": null
   },
@@ -13585,14 +13887,14 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "1 month, 5 days a week — that is about 22 days. Is that correct?",
+     "agent": "From which date to which date did you work? For example, 1 July to 14 July.",
      "source": "rules",
      "voice": null,
      "state": "ASK_DAYS",
-     "action": "confirm_derived",
+     "action": "ask_dates",
      "facts": {},
      "extras": {},
-     "question": "Is that correct?",
+     "question": "From which date to which date did you work?",
      "repeated_verbatim": false
     },
     {
@@ -13600,7 +13902,7 @@
      "auto": false,
      "http": 200,
      "error": null,
-     "agent": "1 month, 5 days a week — that is about 20 days. Is that correct?",
+     "agent": "February 2026 has 20 working days (Monday to Friday). Is that correct?",
      "source": "rules",
      "voice": null,
      "state": "ASK_DAYS",

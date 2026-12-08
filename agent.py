@@ -909,6 +909,70 @@ def _python_period_facts(session, text):
             _store(session, "period_months", 1, text, PRIMARY, "high")["source"] = "python"
 
 
+def _python_calendar(session, text):
+    """Exact dates the worker gave ("1 July se 14 July", "July 2026 se December 2026", "February 2026", "Somvaar se
+    Shukravaar") are read by Python and counted on the calendar (calendar_utils); the count is stored as the
+    regular days, with the dates kept for the read-back. An answer to a date question with no date in it counts
+    as "pata nahi"."""
+    dates = session.setdefault("dates", {"asked": 0, "unknown": 0})
+    seen = observe.read_dates(text)[0]
+    if dates.pop("pending", False):
+        usable = seen or any(o["type"] in ("frequency", "explicit_days") or (o["type"] == "period" and o.get("unit") == "week")
+                             for o in observe.extract(text))
+        if not usable:
+            dates["unknown"] += 1
+    if seen:
+        kinds = {o["type"] for o in seen}
+        dates["obs"] = [o for o in dates.get("obs", []) if o["type"] not in kinds] + seen
+    if not dates.get("obs"):
+        return
+    obs = list(dates["obs"])
+    dpw = _active(session, "days_per_week")
+    if dpw and not any(o["type"] == "weekdays" for o in obs):
+        obs.append({"type": "frequency", "days_per_week": dpw["value"]})
+    entry, amb = derive.calendar_days(obs)
+    dates["need_weekdays"] = bool(amb)
+    if not entry:
+        return
+    old = _active(session, "regular_days")
+    if old and old.get("calendar") == entry["calendar"]:
+        return
+    if old:
+        old["status"] = "superseded"
+    quote = next((w for w in reversed(_worker_words(session, text)) if observe.read_dates(w)[0]), text)
+    e = _store(session, "regular_days", entry["value"], quote, PRIMARY, "high")
+    e.update(source="python_calendar", calendar=entry["calendar"], path=entry["path"])
+
+
+def _ledger_period(session):
+    e = _active(session, "period_months") or _active(session, "period_weeks")
+    if not e:
+        return None
+    return {"type": "period", "value": e["value"], "unit": "month" if e["kind"] == "period_months" else "week",
+            "range": e.get("range")}
+
+
+def _date_question(session, d):
+    """Python asks for the dates before the agent can read back a day count that rests on an assumption
+    (4.33 weeks or 26 days a month, 6 days a week); after two "pata nahi" the read-back says the assumption."""
+    if d.get("wage_plan") or "days" in (session.get("facts") or {}) and not d.get("assumption_used"):
+        return None
+    dates = session.setdefault("dates", {"asked": 0, "unknown": 0})
+    if dates.get("need_weekdays") and not _active(session, "regular_days") and dates.get("asked", 0) < 4:
+        q = c.dates_talk.question(session.get("language"), "weekdays")
+        if q:
+            dates["pending"], dates["asked"] = True, dates.get("asked", 0) + 1
+            session["state"] = c.ASK_DAYS
+            return c._reply(session, q, action="ask_dates", qtype="ask_dates:weekdays", facts=dict(session["facts"]))
+    entry = d.get("days_entry") or {}
+    if not entry.get("assumption_used") or not c._dates_due(session, "days", entry):
+        return None
+    dates["pending"] = True
+    reply = c._ask_dates(session, period=_ledger_period(session))
+    reply["facts"] = dict(session["facts"])
+    return reply
+
+
 def _asks_total_days(line):
     low = (line or "").lower()
     return bool(re.search(r"how many days|kitne din|कितने दिन|किती दिवस|કેટલા દિવસ|total days|days in total", low))
@@ -928,6 +992,7 @@ def turn(session, text, chat=None, log=None):
     adopt_fallback_facts(session)
     _python_period_facts(session, text)
     _python_wage_facts(session, text)
+    _python_calendar(session, text)
     state = session["state"]
     c.record_turn(session, text, state, action="agent")
     session["turn_count"] = session.get("turn_count", 0) + 1
@@ -953,7 +1018,13 @@ def turn(session, text, chat=None, log=None):
     session["turns"][-1]["decision"] = str(final.get("summary") or "")[:200]
     if final.get("note"):
         c._note(session, str(final["note"])[:120])
+    _python_calendar(session, text)        # the dates win over a day count the model took from the same words
     d = sync(session)
+    if final.get("fixed_answer") not in FIXED:
+        asked = _date_question(session, d)
+        if asked is not None:
+            session["turns"][-1]["guarded"] = "dates asked before an assumed day count"
+            return asked
     lang = session.get("language", "hi")
     reply = str(final["reply"]).strip()
     deva = str(final.get("reply_devanagari") or reply).strip()

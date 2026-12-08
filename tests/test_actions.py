@@ -6,7 +6,7 @@ import pytest
 import app as app_module
 import database
 
-A1 = ["meri pagar poori nahi mili", "kuch 5-6 mahine, hafte mein 5 din", "haan", "roz 700", "advance nahi mila",
+A1 = ["meri pagar poori nahi mili", "kuch 5-6 mahine, hafte mein 5 din", "pata nahi", "pata nahi", "haan", "roz 700", "advance nahi mila",
       "90300 mile", "haan"]
 REF = re.compile(r"^PS-20\d\d-\d{4}$")
 
@@ -117,7 +117,7 @@ def test_english_action_intents(said, want):
 
 def english_result(cl):
     sid = cl.post("/turn", json={"language": "en-mix"}).get_json()["session_id"]
-    for text in ["I worked 5-6 months, 5 days a week.", "700 per day.", "No advance.", "90,300 received.", "Yes."]:
+    for text in ["I worked 5-6 months, 5 days a week.", "I don't know the dates.", "I don't know.", "700 per day.", "No advance.", "90,300 received.", "Yes."]:
         r = cl.post("/turn", json={"session_id": sid, "text": text}).get_json()
     assert r["state"] == "ASK_SEND"
     return sid

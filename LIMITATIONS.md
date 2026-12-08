@@ -18,6 +18,7 @@ PagarSaathi works out a number and helps the worker act on it. This page lists w
 
 - **Everything comes from the worker's memory.** There is no attendance record, no contractor data and no document check.
 - **The read-back is the safety net.** The LLM can mishear; Python only accepts numbers the worker said, and the worker confirms all of them before any maths. A worker who says "haan" to a wrong read-back gets a wrong figure.
+- **Days are counted from dates only if the worker gives them.** The app asks for the dates, then the months; after two "pata nahi" it uses a stated estimate (4.33 weeks or 26 working days a month, 6 days a week) and needs a yes. "Hafte mein 5 din" with dates is counted as Monday to Friday, and the read-back says so; a worker who worked other days says which. Holidays inside the dates are not taken out. The five beta languages are not asked for dates yet.
 - **Simple cases only:** one daily rate, plus optional overtime and deductions. Half days, several rates in one week, piece rates and bonuses are not modelled.
 - **Contradictions are caught only on the LLM path,** when a number changes without a word like "nahi" or "galat". The rules path takes the first value it heard.
 

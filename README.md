@@ -138,6 +138,8 @@ These are real replies from live and evaluation runs, so the exact words vary fr
 - After 12 turns the agent stops and points to a union or India Labourline (1800-833-9020).
 - The read-back always comes before the maths.
 
+**Days come from the calendar, not from a rule of thumb.** Date arithmetic uses Python's calendar module — exact days between dates, exact weekdays in a month, exact weeks. The app asks for dates or months, never for arithmetic. When the worker cannot give dates, the app states the assumption out loud and asks for confirmation before calculating. For "5-6 mahine, hafte mein 5 din" it asks "Kis tareekh se kis tareekh tak kaam kiya?", then the months; "1 July 2026 se 31 December 2026" is 132 working days, Monday to Friday ([`calendar_utils.py`](calendar_utils.py), [`dates_talk.py`](dates_talk.py)). Only after two "pata nahi" does it say "Main mahine ke 4.33 hafte maan raha hoon — kareeb 130 din. Sahi hai, ya aap exact bata sakte hain?", and the 130 counts only after a yes.
+
 Each `/turn` reply carries `action` and `policy_source` (`llm` or `fallback`).
 
 ## Run locally

@@ -9,6 +9,9 @@ A1 = ["meri pagar badhao.", "kuch 5-6 mahine", "maine kareeb har hafte ke paanch
 def started():
     s = c.new_session()
     c.opening(s)
+    # these tests cover the stated-assumption path, after the worker could not give dates (asked twice, "pata nahi"
+    # both times); the date questions themselves are in tests/test_exact_dates.py
+    s["dates"] = {"asked": 2, "unknown": 2}
     return s
 
 
