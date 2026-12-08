@@ -194,7 +194,10 @@ def table(summaries):
 # lines left, "haan" (up to twice). Every such "haan" counts as a worker turn. Since 8 December 2026 (exact
 # dates): when the agent asks for the dates (action ask_dates), the worker, whose lines hold no dates, says
 # "pata nahi" (counted in auto_dates); after two, the app states its fallback estimate and the "haan" above
-# confirms it, which is what these cases' expected amounts were written from.
+# confirms it, which is what these cases' expected amounts were written from. Since the wage-type question
+# (8 December 2026, "Mazdoori kaise tay hui thi — mahine ka, hafte ka, ya roz ka?"): these lines were written as
+# answers to "how much per day?", so when the app asks the type of a bare amount (qtype ask_rate_kind), the worker
+# says "roz ka" (counted in auto_kind).
 
 ASK_STATES = {"ASK_DAYS": "days", "ASK_RATE": "rate", "ASK_ADVANCE": "advance", "ASK_PAYMENTS": "payments"}
 CORPUS_TURN_LIMIT = 20
@@ -269,12 +272,14 @@ def run_corpus_case(backend, case):
     s = new_session()
     first = opening(s)
     agent, log, sources = [first["agent_text"]], [], []
-    queue, confirms, auto_yes, auto_dates = list(case["turns"]), 0, 0, 0
+    queue, confirms, auto_yes, auto_dates, auto_kind = list(case["turns"]), 0, 0, 0, 0
     reasks = ctx_turns = ctx_acked = 0
     last_action = last_qtype = None
     while s.get("case") is None and len(log) < CORPUS_TURN_LIMIT and s.get("state") != "ERROR":
         if last_action == "confirm_derived" and not case["scripted_confirm"]:
             text, auto_yes = "haan", auto_yes + 1
+        elif last_qtype == "ask_rate_kind":
+            text, auto_kind = "roz ka", auto_kind + 1
         elif last_action == "ask_dates" or str(last_qtype or "").startswith(PY_ASKS):
             # the dates, or (8 December 2026) the days a week, the month or the overtime weeks: "pata nahi"
             text, auto_dates = "pata nahi", auto_dates + 1
@@ -312,7 +317,7 @@ def run_corpus_case(backend, case):
     return {"id": case["id"], "class": case["class"][0], "hard": case["must_pass_hard"], "passed": passed,
             "completed": result is not None, "correct": correct, "outstanding": outstanding,
             "expected_outstanding": case["expected_outstanding"], "missing": missing, "repeats": repeats,
-            "agent_lines": len(agent) - 1, "worker_turns": len(log), "auto_yes": auto_yes, "auto_dates": auto_dates, "reasks": reasks,
+            "agent_lines": len(agent) - 1, "worker_turns": len(log), "auto_yes": auto_yes, "auto_dates": auto_dates, "auto_kind": auto_kind, "reasks": reasks,
             "unresolved": unresolved, "ctx_turns": ctx_turns, "ctx_acked": ctx_acked, "sources": sources,
             "transcript": [{"agent": agent[0]}] + log}
 

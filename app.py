@@ -1266,7 +1266,7 @@ def reminder_ics(session_id):
 
 app.jinja_env.globals["src_label"] = flow_words.label       # "via Wispr Flow" / "via microphone" on the case pages
 app.jinja_env.filters["inr"] = lambda n: drafts.format_inr(n or 0)
-_PER = {"day": "Daily", "week": "Weekly", "month": "Monthly"}
+_PER = {"day": "Daily", "week": "Weekly", "month": "Monthly", "job": "Whole job"}
 
 
 def _ca():

@@ -120,7 +120,7 @@ def test_remind_me_is_a_week_on_a_saved_case_and_asks_to_save_first_otherwise(cl
 
 def test_a_promise_before_the_sum_is_kept_and_offered_with_the_result(cl):
     r = say(cl, "hi", "6 din kaam kiya", "manager kal dega")
-    assert r["calendar"] is None and r["state"] == "ASK_RATE" and "मज़दूरी कितनी" in r["agent_text"]
+    assert r["calendar"] is None and r["state"] == "ASK_RATE" and "मज़दूरी कैसे तय" in r["agent_text"]
     r = say(cl, "hi", "roz 700", "advance nahi", "3000 mile", "haan", sid=r["session_id"])
     assert r["calendar"]["date"] == (reminders.today() + timedelta(days=1)).isoformat()
 

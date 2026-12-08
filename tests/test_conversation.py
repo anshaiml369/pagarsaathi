@@ -4,8 +4,8 @@ import pytest
 import conversation as c
 from hinglish_numbers import parse_amounts, parse_yes_no, to_words
 
-DEMO = ["Mujhe thekedar ne is hafte poore paise nahi diye.", "Chhe din.", "Saat sau rupaye.",
-        "Paanch sau.", "Teen hazaar.", "Haan.", "Haan."]
+DEMO = ["Mujhe thekedar ne is hafte poore paise nahi diye.", "Chhe din.", "Saat sau rupaye roz.",
+        "Paanch sau.", "Teen hazaar.", "Haan.", "Haan."]   # line 3 says "roz" below (the wage type, asked since 8 Dec)
 
 
 def run(lines, extract=c.local_extract):
@@ -31,7 +31,7 @@ def test_demo_flow():
 
 def test_wispr_style_text():
     # Wispr Flow may write digits, rupee signs or Devanagari instead of words
-    s, _ = run(["paise nahi mile", "6 din", "₹700", "500 rupaye", "3,000", "हाँ"])
+    s, _ = run(["paise nahi mile", "6 din", "₹700 roz", "500 rupaye", "3,000", "हाँ"])
     assert s["case"]["outstanding"] == 700
 
 
@@ -68,7 +68,7 @@ def test_reask_once_then_needs_assistance():
 
 
 def test_unclear_advance_moves_on_as_zero_with_flag():
-    s, out = run(["x", "6", "700", "hmm", "pata nahi"])
+    s, out = run(["x", "6", "700 roz", "hmm", "pata nahi"])
     assert s["state"] == c.ASK_PAYMENTS
     assert s["facts"]["advance"] == 0 and out[-1]["needs_assistance"]
 
@@ -78,12 +78,12 @@ def test_parts_are_added_in_python():
         if f == "payments":
             return {"field": f, "value": None, "parts": [2000, 1000], "confidence": "high"}
         return c.local_extract(f, q, t)
-    s, _ = run(["x", "6", "700", "500", "do hazaar aur ek hazaar", "haan"], extract=ex)
+    s, _ = run(["x", "6", "700 roz", "500", "do hazaar aur ek hazaar", "haan"], extract=ex)
     assert s["case"]["payments"] == 3000 and s["case"]["outstanding"] == 700
 
 
 def test_nothing_due():
-    s, out = run(["x", "5", "800", "nahi", "chaar hazaar", "haan"])
+    s, out = run(["x", "5", "800 roz", "nahi", "chaar hazaar", "haan"])
     assert s["case"]["outstanding"] == 0
     assert "koi paisa baaki nahi" in out[-1]["agent_text"]
     assert out[-1]["done"] and "payment_request" not in s["case"]

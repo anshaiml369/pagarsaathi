@@ -75,7 +75,7 @@ def test_hindi_chosen_roman_typed_stays_devanagari_with_one_roman_notice(cl):
 
 def test_a_reply_that_breaks_the_lock_twice_becomes_the_template_line(monkeypatch):
     import app as A
-    mixed = "आपको रोज़ कितने पैसे मिलते थे?"            # Hindi, while Gujarati was chosen
+    mixed = "आपने कुल कितने हफ़्ते काम किया था?"            # Hindi, while Gujarati was chosen
     model = ScriptedModel([[[say(mixed)], [say(mixed)]]])
     monkeypatch.setenv("PAGARSAATHI_AGENT", "on")
     monkeypatch.setattr(agent_llm, "enabled", lambda: True)

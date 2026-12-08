@@ -293,14 +293,16 @@ def test_agent_is_asked_once_to_ask_one_thing_then_python_trims():
     m = ScriptedModel([[[say(LIVE_MANY[0])], [say(LIVE_MANY[0])]]])
     r = agent.turn(s, "pata nahi", chat=m)
     assert "ONE question" in m.seen[0]["error"]
-    assert r["agent_text"] == "रोज़ की मज़दूरी कितनी थी?" and s["turns"][-1]["guarded"] == "one question (trimmed)"
+    # the trimmed question asked a daily rate with no wage known: Python asks the wage type instead (rate-type fix)
+    assert r["agent_text"] == "Mazdoori kaise tay hui thi — mahine ka, hafte ka, ya roz ka?"
+    assert "roz" not in r["agent_text"].split("—")[0]
 
 
 def test_a_reworded_single_question_passes_first_time():
     s = fresh()
-    m = ScriptedModel([[[say(LIVE_MANY[0])], [say("Theek hai. Roz ki mazdoori kitni thi?")]]])
+    m = ScriptedModel([[[say(LIVE_MANY[0])], [say("Theek hai. Kitne din kaam kiya tha?")]]])
     r = agent.turn(s, "pata nahi", chat=m)
-    assert r["agent_text"] == "Theek hai. Roz ki mazdoori kitni thi?" and "guarded" not in s["turns"][-1]
+    assert r["agent_text"] == "Theek hai. Kitne din kaam kiya tha?" and "guarded" not in s["turns"][-1]
 
 
 def _stall(n):

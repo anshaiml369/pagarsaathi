@@ -257,7 +257,7 @@ def test_commitment_parsing():
 def test_rules_take_a_tagged_correction_of_a_known_number():
     s = c.new_session()
     c.opening(s)
-    for w in ["paise nahi mile", "6 din", "700", "1000 advance"]:
+    for w in ["paise nahi mile", "6 din", "roz 700", "1000 advance"]:
         c.step(s, w, c.local_extract)
     r = c.step(s, "sorry, advance 500 tha", c.local_extract)
     assert s["facts"]["advance"] == 500 and "payments" not in s["facts"] and r["state"] == c.ASK_PAYMENTS
@@ -284,7 +284,7 @@ def test_wrong_script_line_is_replaced_in_marathi():
     s["language"] = "mr"
     c.opening(s)
     r = c.step_policy(s, "मी सहा दिवस काम केलं", decided("Achha, 6 din. Roz kitna milta tha?", [x("days", 6)], target="rate"))
-    assert r["agent_text"] == "रोजची मजुरी किती ठरली होती?" and r["line_lang"] == "mr"
+    assert r["agent_text"] == "मजुरी कशी ठरली होती — महिन्याची, आठवड्याची, की रोजची?" and r["line_lang"] == "mr"
     assert s["turns"][-1]["guarded"] == "wrong language"
 
 

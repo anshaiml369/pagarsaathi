@@ -158,10 +158,21 @@ def work_period(session, case):
         if ym and (case.get("months") or 1) == 1:
             y, m = ym
             out["work_month"] = f"{y}-{m:02d}"
+            rng = _said(session, "date_range")       # the worker's own dates inside that month are kept too
+            if rng and rng["start"][:7] == rng["end"][:7] == out["work_month"]:
+                wd = _said(session, "weekdays")
+                out.update(work_start=rng["start"], work_end=rng["end"], work_weekdays=wd["days"] if wd else None)
             import drafts
             worked = case.get("days_worked") if drafts._part_month(case) else None   # a full month: no day count
             out["period_breakdown"] = [{"month": m, "year": y, "days": worked,
                                         "amount": case.get("base") if case.get("base") is not None else case.get("monthly_wage")}]
+        return out
+    if unit == "job":                             # a lump sum: the worker's dates, no per-month split of the sum
+        rng = _said(session, "date_range")
+        if rng:
+            out.update(work_start=rng["start"], work_end=rng["end"])
+            if rng["start"][:7] == rng["end"][:7]:
+                out["work_month"] = rng["start"][:7]
         return out
     if unit == "week" and (case.get("dispute_scope") or unit) == "week":    # a weekly wage for whole weeks
         rng = _said(session, "date_range")

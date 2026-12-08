@@ -25,6 +25,13 @@ def _monthly(case):
             case.get("monthly_wage") or case.get("weekly_wage") or case.get("wage_amount") or case["rate"])
 
 
+def _job(case):
+    """The lump sum agreed for the whole job (a live case or a saved row), else None."""
+    if case.get("job_total") is not None:
+        return case["job_total"]
+    return case.get("wage_amount") if case.get("wage_unit") == "job" else None
+
+
 def _one_month(case):
     """A monthly wage with the days worked said: one month, and `days` holds the days worked, never a count of months
     ("25 din ka mahina, 25 din kaam kiya" showed as 25 months)."""
@@ -76,6 +83,8 @@ def complaint(case, lang, case_hash, saved, employer=None, period=None, dates=Tr
         return emergency.record_draft(case, lang, case_hash)
     t = load_template()[_lang(lang)]
     days = case.get("days", 0)
+    if _job(case) is not None:                     # a lump sum: no day count was used
+        days = "—"
     if _monthly(case):                             # a monthly case: the days worked, not the month count
         days = case.get("work_days") or "—"
     fields = {"days": days, "outstanding": _n(case.get("outstanding")), "earned": _n(case.get("expected")),
@@ -97,7 +106,7 @@ def complaint(case, lang, case_hash, saved, employer=None, period=None, dates=Tr
 MESSAGE = {
     "en-mix": {"greet": "Hello,", "head": "My wage account:", "work": "• Work: {d} days × {r} = {w}",
                "month": "• Monthly wage: {m}", "months": "• Monthly wage: {m} × {n} months = {t}",
-               "week": "• Weekly wage: {m}", "weeks": "• Weekly wage: {m} × {n} weeks = {t}",
+               "week": "• Weekly wage: {m}", "job": "• Agreed for the whole job: {m}", "weeks": "• Weekly wage: {m} × {n} weeks = {t}",
                "month_part": "• Monthly wage {m} ÷ {a} agreed days × {d} days worked = {t}",
                "ot": "• Overtime: {h} hours × {r} = {o}", "bonus": "• Bonus: {x}", "ded": "• Deductions: {x}",
                "earned": "• Total earned: {x}", "adv": "• Advance received: {x}", "paid": "• Paid so far: {x}",
@@ -106,7 +115,7 @@ MESSAGE = {
                "id": "Case ID (sha256): {x}"},
     "hi": {"greet": "नमस्ते ठेकेदार जी,", "head": "मेरी मज़दूरी का हिसाब:", "work": "• काम: {d} दिन × {r} = {w}",
            "month": "• महीने की मज़दूरी: {m}", "months": "• महीने की मज़दूरी: {m} × {n} महीने = {t}",
-           "week": "• हफ़्ते की मज़दूरी: {m}", "weeks": "• हफ़्ते की मज़दूरी: {m} × {n} हफ़्ते = {t}",
+           "week": "• हफ़्ते की मज़दूरी: {m}", "job": "• पूरे काम के लिए तय: {m}", "weeks": "• हफ़्ते की मज़दूरी: {m} × {n} हफ़्ते = {t}",
            "month_part": "• महीने की मज़दूरी {m} ÷ {a} तय दिन × {d} काम के दिन = {t}",
            "ot": "• ओवरटाइम: {h} घंटे × {r} = {o}", "bonus": "• बोनस: {x}", "ded": "• कटौती: {x}",
            "earned": "• कुल कमाई: {x}", "adv": "• एडवांस मिला: {x}", "paid": "• अब तक मिला: {x}",
@@ -114,7 +123,7 @@ MESSAGE = {
            "by": "(PagarSaathi से हिसाब)", "id": "केस आईडी: {x}"},
     "mr": {"greet": "नमस्कार ठेकेदार साहेब,", "head": "माझ्या मजुरीचा हिशोब:", "work": "• काम: {d} दिवस × {r} = {w}",
            "month": "• महिन्याची मजुरी: {m}", "months": "• महिन्याची मजुरी: {m} × {n} महिने = {t}",
-           "week": "• आठवड्याची मजुरी: {m}", "weeks": "• आठवड्याची मजुरी: {m} × {n} आठवडे = {t}",
+           "week": "• आठवड्याची मजुरी: {m}", "job": "• पूर्ण कामासाठी ठरलेले: {m}", "weeks": "• आठवड्याची मजुरी: {m} × {n} आठवडे = {t}",
            "month_part": "• महिन्याची मजुरी {m} ÷ {a} ठरलेले दिवस × {d} कामाचे दिवस = {t}",
            "ot": "• ओव्हरटाइम: {h} तास × {r} = {o}", "bonus": "• बोनस: {x}", "ded": "• कपात: {x}",
            "earned": "• एकूण कमाई: {x}", "adv": "• ॲडव्हान्स मिळाला: {x}", "paid": "• आतापर्यंत मिळाले: {x}",
@@ -122,7 +131,7 @@ MESSAGE = {
            "by": "(PagarSaathi ने केलेला हिशोब)", "id": "केस आयडी: {x}"},
     "gu": {"greet": "નમસ્તે ઠેકેદાર સાહેબ,", "head": "મારી મજૂરીનો હિસાબ:", "work": "• કામ: {d} દિવસ × {r} = {w}",
            "month": "• મહિનાની મજૂરી: {m}", "months": "• મહિનાની મજૂરી: {m} × {n} મહિના = {t}",
-           "week": "• અઠવાડિયાની મજૂરી: {m}", "weeks": "• અઠવાડિયાની મજૂરી: {m} × {n} અઠવાડિયા = {t}",
+           "week": "• અઠવાડિયાની મજૂરી: {m}", "job": "• આખા કામ માટે નક્કી: {m}", "weeks": "• અઠવાડિયાની મજૂરી: {m} × {n} અઠવાડિયા = {t}",
            "month_part": "• મહિનાની મજૂરી {m} ÷ {a} નક્કી દિવસ × {d} કામના દિવસ = {t}",
            "ot": "• ઓવરટાઇમ: {h} કલાક × {r} = {o}", "bonus": "• બોનસ: {x}", "ded": "• કપાત: {x}",
            "earned": "• કુલ કમાણી: {x}", "adv": "• એડવાન્સ મળ્યો: {x}", "paid": "• અત્યાર સુધી મળ્યા: {x}",
@@ -137,7 +146,9 @@ def whatsapp_message(case, lang, case_hash=None):
         return emergency.whatsapp(case, lang, case_hash)
     w = MESSAGE[_lang(lang)]
     f = format_inr
-    if _monthly(case):                            # FIX C: the monthly wage, never days × a daily rate
+    if _job(case) is not None:                    # a lump sum for the whole job: that sum, never days × a rate
+        work = w["job"].format(m=f(_job(case)))
+    elif _monthly(case):                          # FIX C: the monthly wage, never days × a daily rate
         n, mw = _monthly(case)
         k = "week" if case.get("wage_unit") == "week" else "month"
         part = _part_month(case)
@@ -250,23 +261,23 @@ def page_words(lang):
 # /case/<ref>: the wage as the worker stated it (day, week or month), then the sum in the same terms.
 # A monthly wage for a whole month never shows a day count or a per-day figure.
 CASE_LINES = {
-    "en-mix": {"day": "Days: {d} · Rate: {r}/day", "week": "Weeks: {n} · Rate: {r}/week",
+    "en-mix": {"day": "Days: {d} · Rate: {r}/day", "job": "Whole job: {r}", "week": "Weeks: {n} · Rate: {r}/week",
                "week_days": "Days: {d} · Rate: {r}/week ({p}/day)", "month": "Month: {m} · Monthly wage: {r}",
                "months": "Months: {n} · Monthly wage: {r}", "month_days": "Days: {d} · Monthly wage: {r} ({p}/day)",
                "monthly": "Monthly wage", "weekly": "Weekly wage", "days": "days", "adv": "Advance",
                "rec": "Received", "out": "Outstanding", "ot": "Overtime", "h": "hrs", "ded": "Deductions",
                "earned": "Earned"},
-    "hi": {"day": "दिन: {d} · रेट: {r}/दिन", "week": "हफ़्ते: {n} · रेट: {r}/हफ़्ता",
+    "hi": {"day": "दिन: {d} · रेट: {r}/दिन", "job": "पूरा काम: {r}", "week": "हफ़्ते: {n} · रेट: {r}/हफ़्ता",
            "week_days": "दिन: {d} · रेट: {r}/हफ़्ता ({p}/दिन)", "month": "महीना: {m} · महीने की मज़दूरी: {r}",
            "months": "महीने: {n} · महीने की मज़दूरी: {r}", "month_days": "दिन: {d} · महीने की मज़दूरी: {r} ({p}/दिन)",
            "monthly": "महीने की मज़दूरी", "weekly": "हफ़्ते की मज़दूरी", "days": "दिन", "adv": "एडवांस",
            "rec": "मिला", "out": "बाकी", "ot": "ओवरटाइम", "h": "घंटे", "ded": "कटौती", "earned": "कुल कमाई"},
-    "mr": {"day": "दिवस: {d} · दर: {r}/दिवस", "week": "आठवडे: {n} · दर: {r}/आठवडा",
+    "mr": {"day": "दिवस: {d} · दर: {r}/दिवस", "job": "पूर्ण काम: {r}", "week": "आठवडे: {n} · दर: {r}/आठवडा",
            "week_days": "दिवस: {d} · दर: {r}/आठवडा ({p}/दिवस)", "month": "महिना: {m} · महिन्याचा पगार: {r}",
            "months": "महिने: {n} · महिन्याचा पगार: {r}", "month_days": "दिवस: {d} · महिन्याचा पगार: {r} ({p}/दिवस)",
            "monthly": "महिन्याचा पगार", "weekly": "आठवड्याचा पगार", "days": "दिवस", "adv": "ॲडव्हान्स",
            "rec": "मिळाले", "out": "बाकी", "ot": "ओव्हरटाइम", "h": "तास", "ded": "कपात", "earned": "एकूण कमाई"},
-    "gu": {"day": "દિવસ: {d} · દર: {r}/દિવસ", "week": "અઠવાડિયા: {n} · દર: {r}/અઠવાડિયું",
+    "gu": {"day": "દિવસ: {d} · દર: {r}/દિવસ", "job": "આખું કામ: {r}", "week": "અઠવાડિયા: {n} · દર: {r}/અઠવાડિયું",
            "week_days": "દિવસ: {d} · દર: {r}/અઠવાડિયું ({p}/દિવસ)", "month": "મહિનો: {m} · મહિનાનો પગાર: {r}",
            "months": "મહિના: {n} · મહિનાનો પગાર: {r}", "month_days": "દિવસ: {d} · મહિનાનો પગાર: {r} ({p}/દિવસ)",
            "monthly": "મહિનાનો પગાર", "weekly": "અઠવાડિયાનો પગાર", "days": "દિવસ", "adv": "એડવાન્સ",
@@ -282,6 +293,11 @@ def case_lines(case, lang):
         import emergency
         return emergency.page_lines(case, lang)
     L = CASE_LINES[_lang(lang)]
+    if _job(case) is not None:                    # a lump sum for the whole job
+        basis = L["job"].format(r=format_inr(_job(case)))
+        tail = [f"− {L['adv']} {format_inr(case.get('advance') or 0)}", f"− {L['rec']} {format_inr(case.get('payments') or 0)}",
+                f"= {L['out']} {format_inr(case.get('outstanding') or 0)}"]
+        return basis, " ".join([format_inr(_job(case)), *tail]) if case.get("advance") or case.get("payments") else None
     unit, scope = case.get("wage_unit") or "day", case.get("dispute_scope") or "day"
     days, rate = case.get("days") or 0, case.get("rate") or 0
     amount = case.get("wage_amount") if case.get("wage_amount") is not None else rate

@@ -97,12 +97,12 @@ def test_real_advance_requests_are_still_detected(line):
 # ---------- 3. side questions on the rules path ----------
 
 @pytest.mark.parametrize("lang,question,answer,pending", [
-    ("hi", "What is 2+2?", "2+2 = 4.", "रोज़ की मज़दूरी"),
-    ("hi", "Who built you?", "छात्रों का बनाया प्रोजेक्ट", "रोज़ की मज़दूरी"),
-    ("hi", "Mera beta bimar hai", "सुनकर दुख हुआ", "रोज़ की मज़दूरी"),
-    ("en-mix", "Are you a government app?", "I am not a government app", "pay per day"),
-    ("en-mix", "Tell me a joke", "I only help with wages", "pay per day"),
-    ("hi", "Aaj mausam kaisa hai?", "मैं सिर्फ़ मज़दूरी", "रोज़ की मज़दूरी"),
+    ("hi", "What is 2+2?", "2+2 = 4.", "मज़दूरी कैसे तय हुई थी"),
+    ("hi", "Who built you?", "छात्रों का बनाया प्रोजेक्ट", "मज़दूरी कैसे तय हुई थी"),
+    ("hi", "Mera beta bimar hai", "सुनकर दुख हुआ", "मज़दूरी कैसे तय हुई थी"),
+    ("en-mix", "Are you a government app?", "I am not a government app", "per month, per week, or per day"),
+    ("en-mix", "Tell me a joke", "I only help with wages", "per month, per week, or per day"),
+    ("hi", "Aaj mausam kaisa hai?", "मैं सिर्फ़ मज़दूरी", "मज़दूरी कैसे तय हुई थी"),
 ])
 def test_side_question_is_answered_then_the_pending_question_returns(cl, lang, question, answer, pending):
     first = "I worked 6 days" if lang == "en-mix" else "6 din kaam kiya"

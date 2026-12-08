@@ -90,7 +90,7 @@ LABOUR_QUESTIONS = ["Who is the labour commissioner?", "Labour commissioner kaun
                     "Labour rights kya hain?", "Where do I complain about my wages?", "Maalik paise kaat sakta hai?",
                     "Can the contractor keep my wages?", "Is overtime paid double?", "Kya overtime ka double milta hai?"]
 FIRST = {"hi": "8 din kaam kiya", "en-mix": "I worked 8 days"}
-PENDING = {"hi": "रोज़ की मज़दूरी कितनी तय हुई थी?", "en-mix": "What was the agreed pay per day?"}
+PENDING = {"hi": "मज़दूरी कैसे तय हुई थी — महीने का, हफ़्ते का, या रोज़ का?", "en-mix": "How was the wage fixed — per month, per week, or per day?"}
 
 
 @pytest.mark.parametrize("lang", ["hi", "en-mix"])
@@ -269,7 +269,7 @@ LINES = ["Kya woh 1000 rupaye aapki mazdoori mein se kaate gaye ya katenge?", "T
          "To mazdoori ka advance 0 likhta hoon. ", "Theek hai, koi advance nahi. ", "200 rupaye katauti note kar li. ",
          "300 rupaye bonus note kar liya. ", "Haan ya nahi boliye: kareeb 130 din, sahi hai?", "Pehle 700 rupaye roz likhe the. ",
          "Aapne pehle 5000 hafte ke kaha, ab 700 roz — kaunsa sahi hai?", "Overtime ke ek ghante ka kitna milna tha?",
-         "Theek hai. Ek din ke kitne rupaye bante the?",
+         "Theek hai. Mazdoori kaise tay hui thi — mahine ka, hafte ka, ya roz ka?",
          "Note kar liya. Unhone 5 December tak dene ko kaha hai. Card par yaad dila dunga. "]
 
 

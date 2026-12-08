@@ -44,24 +44,50 @@ TYPES = ("period", "frequency", "explicit_days", "rate", "trips", "advance", "pa
 MONTH_WEEKS = 4.3       # fallback assumption for a month with no name (about 30/7); said aloud whenever used
 
 
-def weeks_in_month(month=None, year=None):
-    """A named month's exact length in weeks from the calendar (February 2026: 28/7 = 4.0; July: 31/7 = 4.43). A month
-    with no name has no calendar: the fallback assumption MONTH_WEEKS, said aloud."""
+class DatesKnown(AssertionError):
+    """A month assumption was reached while the worker's exact dates are known: a bug, never a fallback."""
+
+
+def weeks_in_month(month=None, year=None, dates=None):
+    """A named month's exact length in weeks from the calendar (February 2026: 28/7 = 4.0; July: 31/7 = 4.43). With the
+    worker's dates, the weeks of those dates. A month with no name and no dates has no calendar: the fallback
+    assumption MONTH_WEEKS, said aloud. That fallback is unreachable when dates are known (guard below)."""
+    if dates and dates[0] and dates[1]:
+        start, end = date.fromisoformat(str(dates[0])), date.fromisoformat(str(dates[1]))
+        if not month:
+            return round(cu.days_in_range(start, end) / 7, 2)
+        return round(cu.weeks_in_month(start.year if start.month == month else end.year, month), 2)
     if not month:
-        return MONTH_WEEKS
+        return _month_assumption(dates)
     return round(cu.weeks_in_month(*cu.most_recent(year, month)), 2)
 
 
-def monthly_plan(monthly, months=None, days_per_week=None, month=None, days_worked=None, agreed_days=None, year=None):
+def _month_days(year, month, days_per_week, weekdays=None):
+    """(working days of a month, how known): the named weekdays or a standard set counted on the calendar; days a
+    week with no set named: (days in the month ÷ 7) × days a week, "approx" (said aloud with "kareeb"); neither:
+    Monday to Friday on the calendar."""
+    days = weekdays or (cu.weekdays_for(days_per_week) if days_per_week else None)
+    if days:
+        return cu.count_weekdays_in_month(year, month, days), "calendar", days
+    if days_per_week:
+        return round(cu.days_in_month(year, month) / 7 * days_per_week), "approx", None
+    return cu.count_weekdays_in_month(year, month, cu.MON_FRI), "calendar", cu.MON_FRI
+
+
+def monthly_plan(monthly, months=None, days_per_week=None, month=None, days_worked=None, agreed_days=None, year=None,
+                 dates=None, weekdays=None):
     """The monthly-wage case. Full month(s): expected = months × monthly wage (days a week × weeks in the
     month are context for the read-back, never a multiplier). A stated day count in one month (Fix 3):
     expected = monthly ÷ agreed days × days worked (agreed days 26 when unsaid, and said aloud).
     `count` / `amount` are what the facts hold (days, rate): months and the monthly wage, or days worked
     and the monthly wage; the calculation always goes through plan_case(), never days × rate."""
     months = 1 if months is None else months
-    weeks = weeks_in_month(month, year)
+    if dates and dates[0] and not month:                 # the worker's dates name the month: never a 4.3 month
+        start = date.fromisoformat(str(dates[0]))
+        month, year = start.month, start.year
+    weeks = weeks_in_month(month, year, dates)
     work_days = round(days_per_week * weeks * months) if days_per_week else None
-    named = cu.weekdays_for(days_per_week) if days_per_week and month and months == 1 else None
+    named = (weekdays or cu.weekdays_for(days_per_week)) if days_per_week and month and months == 1 else None
     if named:                                            # one named month: its weekdays counted on the calendar
         work_days = cu.count_weekdays_in_month(*cu.most_recent(year, month), named)
     plan = {"unit": "month", "monthly": round(monthly), "months": months, "month": month,
@@ -71,14 +97,19 @@ def monthly_plan(monthly, months=None, days_per_week=None, month=None, days_work
         agreed, source = (round(agreed_days), "said") if agreed_days else (DEFAULT_AGREED_DAYS, "assumed")
         if not agreed_days and month:                  # a named month: its working days from the calendar, not 26
             y, m = cu.most_recent(year, month)
-            days = cu.weekdays_for(days_per_week) or cu.MON_FRI
-            agreed, source = cu.count_weekdays_in_month(y, m, days), "calendar"
-            plan.update(agreed_year=y, agreed_weekdays=days)
+            agreed, source, days = _month_days(y, m, days_per_week, weekdays)
+            plan.update(agreed_year=y, agreed_weekdays=days, agreed_month_days=cu.days_in_month(y, m))
         d = round(days_worked)
         plan.update(agreed_days=agreed, agreed_assumed=source == "assumed", agreed_source=source, days_worked=d,
                     count=d, partial=d != agreed, work_days=d,
                     earned=wage_math.monthly_earned(round(monthly), agreed, d))
     return plan
+
+
+def job_plan(total):
+    """A lump sum agreed for the whole job ("10,000 poore kaam ka"): the earning is that sum, never split into days."""
+    return {"unit": "job", "total": round(total), "count": 1, "amount": round(total),
+            "formula": f"₹{round(total):,} for the whole job", "conversion": "none"}
 
 
 def plan_base(plan):
@@ -99,11 +130,20 @@ def plan_case(plan, advance=0, payments=0, overtime_hours=0, overtime_rate=0, de
                                      overtime_rate, deductions, bonus)
 
 
-def monthly_overtime_hours(per_week, month=None, months=1, year=None):
+def _month_assumption(dates=None):
+    """The 4.3-weeks month (MONTH_WEEKS): the only door to it. Raises when the worker's dates are known."""
+    if dates and any(dates):
+        raise DatesKnown("4.3 weeks a month with dates known")
+    return MONTH_WEEKS
+
+
+def monthly_overtime_hours(per_week, month=None, months=1, year=None, dates=None):
     """Overtime said per week, for a dispute that is a month: per week × weeks in the month (a named month from
     the calendar, February 2026 4.0; with no month named, the fallback 4.3) × months. Returns (total hours,
     weeks used); the read-back says the weeks."""
-    weeks = weeks_in_month(month, year)
+    weeks = weeks_in_month(month, year, dates)
+    if dates and dates[0] and not month:          # the worker's own dates: their weeks, once (not × months)
+        return round(per_week * weeks), weeks
     return round(per_week * weeks * (months or 1)), weeks
 
 
@@ -226,6 +266,14 @@ def calendar_days(observations):
                 v = (total + 1) // 2
                 return _cal_entry(v, "dates", f"{start} to {end}: {total} days, alternate days = {v}",
                                   {"start": rng["start"], "end": rng["end"], "total": total, "alternate": True}), []
+            if freq and 0 < _num(freq["days_per_week"]) < 7:
+                # days a week with no days named: which days is not known, so (days ÷ 7) × days a week, said with
+                # "kareeb" and confirmed ("5 November se 20 November, 16 din, hafte mein 4 din — kareeb 9 din")
+                dpw = _num(freq["days_per_week"])
+                v = round(total / 7 * dpw)
+                return _cal_entry(v, "dates", f"{start} to {end}: {total} days ÷ 7 × {_fmt(dpw)} d/wk ≈ {v}",
+                                  {"start": rng["start"], "end": rng["end"], "total": total, "approx": True,
+                                   "days_per_week": dpw}), []
             return None, [_ask_weekdays()]
         v = cu.count_weekdays_in_range(start, end, days)
         return _cal_entry(v, "dates", f"{start} to {end}: {total} days, {days_text(days)} = {v} (calendar)",
@@ -263,6 +311,8 @@ def derive_days(observations):
     entry, amb = calendar_days(observations)
     if entry or amb:
         return entry, amb
+    if _last(observations, "date_range"):        # dates known: the calendar decides; the 4.33 month is unreachable
+        return None, amb
     period, freq = _last(observations, "period"), _last(observations, "frequency")
     if not period:
         if freq:
@@ -290,6 +340,8 @@ def derive_days(observations):
         dpw = _num(freq["days_per_week"])
         if unit_full == "month":
             # fallback assumption: a month with no dates is WEEKS_PER_MONTH weeks; said aloud, asked after the dates
+            if _last(observations, "date_range"):
+                raise DatesKnown("4.33 weeks a month with dates known")
             v = round(used * WEEKS_PER_MONTH * dpw)
             return {"value": v, "formula": f"{n} mo{used_note} × {WEEKS_PER_MONTH} wk × {_fmt(dpw)} d/wk ≈ {v}",
                     "source": "period × frequency", "path": "assumption", "confirmed": False,
@@ -311,6 +363,12 @@ def derive_days(observations):
             "assumption_used": True}, amb
 
 
+RANGE_WORDS = {"day": ("roz ke kitne tay hue the?", "रोज़ के कितने तय हुए थे?"),
+               "week": ("hafte ke kitne tay hue the?", "हफ़्ते के कितने तय हुए थे?"),
+               "month": ("mahine ke kitne tay hue the?", "महीने के कितने तय हुए थे?"),
+               "trip": ("ek trip ke kitne tay hue the?", "एक ट्रिप के कितने तय हुए थे?")}
+
+
 def derive_rate(observations):
     amb = []
     # an hourly (overtime) rate is never the regular rate: the last regular rate decides
@@ -320,8 +378,8 @@ def derive_rate(observations):
     lo, hi = _span(rate)
     if lo != hi:
         amb.append({"slot": "rate", "kind": "range", "blocking": True, "options": [lo, hi],
-                    "question": (f"{_fmt(lo)} ya {_fmt(hi)}: roz ke kitne tay hue the?",
-                                 f"{_fmt(lo)} या {_fmt(hi)}: रोज़ के कितने तय हुए थे?")})
+                    "question": (f"{_fmt(lo)} ya {_fmt(hi)}: {RANGE_WORDS.get(rate.get('per', 'day'), RANGE_WORDS['day'])[0]}",
+                                 f"{_fmt(lo)} या {_fmt(hi)}: {RANGE_WORDS.get(rate.get('per', 'day'), RANGE_WORDS['day'])[1]}")})
         return None, amb
     per = rate.get("per", "day")
     v = _num(lo)
@@ -384,15 +442,34 @@ def derive(observations):
     if not months and said_days and p and not p.get("range") and not isinstance(p.get("value"), str) and (
             p.get("unit") == "week" or (p.get("unit") == "month" and _num(p["value"]) < 1)):
         months = 1           # "aadha mahina" / "2 hafte" with the days worked said: a part of one month
+    rng = _last(observations, "date_range")
+    worked, cal = (_num(said_days["value"]) if said_days else None), None
+    if rng and rate_o and rate_o.get("per") == "month" and not rate_o.get("range"):
+        # the worker's dates decide the months, never an assumed month: whole calendar months are months × the
+        # monthly wage; part of one month is ÷ that month's working days × the days worked (both on the calendar)
+        start, end = date.fromisoformat(rng["start"]), date.fromisoformat(rng["end"])
+        if start.day == 1 and end == cu.month_end(end.year, end.month):
+            months, worked = (end.year - start.year) * 12 + end.month - start.month + 1, None
+        elif (start.year, start.month) == (end.year, end.month) and (derivation.get("days") or {}).get("calendar"):
+            cal = derivation["days"]["calendar"]
+            months, worked = 1, worked if worked is not None else derivation["days"]["value"]
+        else:
+            months = None    # part of several months: no monthly plan (the daily figure, said aloud)
     if rate_o and rate_o.get("per") == "month" and not rate_o.get("range") and months and \
             (not said_days or months == 1):
         freq, mname = _last(observations, "frequency"), _last(observations, "month_name")
         agreed = _last(observations, "agreed_days")
+        named = _last(observations, "weekdays")
         plan = monthly_plan(_num(rate_o["value"]), months, _num(freq["days_per_week"]) if freq else None,
                             mname["month"] if mname else None,
-                            days_worked=_num(said_days["value"]) if said_days else None,
+                            days_worked=worked,
                             agreed_days=_num(agreed["value"]) if agreed else None,
-                            year=mname.get("year") if mname else None)
+                            year=mname.get("year") if mname else None,
+                            dates=(rng["start"], rng["end"]) if rng else None,
+                            weekdays=sorted(named["days"]) if named else None)
+        if cal and cal.get("approx"):            # which days was not said: the days worked are "kareeb", said aloud
+            plan["worked_approx"] = {"start": cal["start"], "end": cal["end"], "total": cal["total"],
+                                     "days_per_week": cal["days_per_week"]}
         ambiguity = [a for a in ambiguity if a["slot"] not in ("days", "rate")]
         canonical.update(days=plan["count"], rate=plan["monthly"], wage_plan=plan)
         derivation["days"] = {"value": plan["count"], "formula": (
@@ -416,6 +493,15 @@ def derive(observations):
         ambiguity.append({"slot": "days", "kind": "months_range", "blocking": True, "options": [lo, hi],
                           "question": (f"{lo} ya {hi} mahine — kitne mahine ka paisa baaki hai?",
                                        f"{lo} या {hi} महीने — कितने महीने का पैसा बाकी है?")})
+    if rate_o and rate_o.get("per") == "job" and not rate_o.get("range"):
+        # a lump sum for the whole job ("10,000 poore kaam ka"): the earning is that sum; no days, no daily rate
+        plan = job_plan(_num(rate_o["value"]))
+        ambiguity = [a for a in ambiguity if a["slot"] not in ("days", "rate")]
+        canonical.update(days=1, rate=plan["total"], wage_plan=plan)
+        derivation["days"] = {"value": 1, "formula": "the whole job (lump sum, not split into days)", "source": "job total",
+                              "confirmed": True, "assumption": None, "path": "said", "assumption_used": False}
+        derivation["rate"] = {"value": plan["total"], "formula": plan["formula"], "source": "worker said",
+                              "confirmed": True, "assumption": None, "assumption_used": False}
     # a weekly wage for whole weeks with no day count said: the earning is the weekly wage itself.
     # "4 days this week" (a day count) keeps the daily path, with its assumption said aloud.
     weeks = _whole_weeks(_last(observations, "period"))
@@ -510,7 +596,7 @@ def describe(o):
 # week is never taken as ₹5,000 a day. The agent (agent.py) records facts with the worker's own
 # words; this function turns them into the numbers wage_math.calculate_wages() takes.
 
-SINGLE = ("regular_days", "overtime_days", "overtime_hours", "daily_rate", "weekly_rate", "monthly_rate",
+SINGLE = ("regular_days", "overtime_days", "overtime_hours", "daily_rate", "weekly_rate", "monthly_rate", "job_total",
           "overtime_rate_per_hour", "days_per_week", "period_months", "period_weeks", "dispute_month", "agreed_days")
 SUMMED = ("advance", "payment", "deduction", "bonus")
 KINDS = SINGLE + SUMMED
@@ -518,6 +604,7 @@ KINDS = SINGLE + SUMMED
 # ("₹1 crore a day" is a mishearing or a test, not a wage).
 PLAUSIBLE = {"regular_days": (1, 366), "overtime_days": (1, 366), "overtime_hours": (1, 2000),
              "daily_rate": (50, 20_000), "weekly_rate": (300, 150_000), "monthly_rate": (1_000, 600_000),
+             "job_total": (100, 10_000_000),
              "overtime_rate_per_hour": (10, 5_000), "days_per_week": (1, 7), "period_months": (0.5, 36),
              "period_weeks": (1, 160), "dispute_month": (1, 12), "agreed_days": (20, 31), "advance": (0, 10_000_000), "payment": (0, 10_000_000),
              "deduction": (0, 1_000_000), "bonus": (0, 1_000_000)}
@@ -546,11 +633,29 @@ def derive_ledger(ledger):
     months = 1 if val["period_months"] is None else (int(val["period_months"])
                                                       if float(val["period_months"]).is_integer() else None)
     plan = None
-    if val["monthly_rate"] is not None and val["daily_rate"] is None and val["weekly_rate"] is None and \
-            val["period_weeks"] is None and months and (val["regular_days"] is None or months == 1):
-        plan = monthly_plan(val["monthly_rate"], months, val["days_per_week"],
+    # the worker's dates (a calendar count Python stored as the regular days): they decide the months, never 4.3
+    cal = (got["regular_days"] or {}).get("calendar") or {}
+    worked, dates, weekdays = val["regular_days"], None, cal.get("weekdays")
+    if cal.get("start") and val["monthly_rate"] is not None:
+        start, end = date.fromisoformat(cal["start"]), date.fromisoformat(cal["end"])
+        dates = (cal["start"], cal["end"])
+        if start.day == 1 and end == cu.month_end(end.year, end.month):
+            months, worked = (end.year - start.year) * 12 + end.month - start.month + 1, None
+        elif (start.year, start.month) != (end.year, end.month):
+            months = None                    # part of several months: no monthly plan (the daily figure, said aloud)
+        else:
+            months = 1
+    if val["job_total"] is not None and val["daily_rate"] is None and val["weekly_rate"] is None and \
+            val["monthly_rate"] is None:            # a lump sum for the whole job: that sum, never split into days
+        plan = job_plan(val["job_total"])
+        facts["days"], facts["rate"] = 1, plan["total"]
+    if not plan and val["monthly_rate"] is not None and val["daily_rate"] is None and val["weekly_rate"] is None and \
+            val["period_weeks"] is None and months and (worked is None or months == 1):
+        plan = monthly_plan(val["monthly_rate"], months, val["days_per_week"] or cal.get("days_per_week"),
                             int(val["dispute_month"]) if val["dispute_month"] else None,
-                            days_worked=val["regular_days"], agreed_days=val["agreed_days"])
+                            days_worked=worked, agreed_days=val["agreed_days"], dates=dates, weekdays=weekdays)
+        if cal.get("approx") and worked is not None:
+            plan["worked_approx"] = {k: cal[k] for k in ("start", "end", "total", "days_per_week")}
         facts["days"], facts["rate"] = plan["count"], plan["monthly"]
     weeks = 1 if val["period_weeks"] is None else (int(val["period_weeks"])
                                                     if float(val["period_weeks"]).is_integer() else None)

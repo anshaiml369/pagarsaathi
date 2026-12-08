@@ -66,6 +66,18 @@ Q = {
 
 # Wage questions asked instead of assumed (a weekly wage's days a week, a month's working days, overtime weeks)
 Q.update({
+    "rate_amount_month": {"hi": ("Mahine ki mazdoori kitni thi?", "महीने की मज़दूरी कितनी थी?"),
+                          "en-mix": "How much was the monthly wage?", "mr": "महिन्याची मजुरी किती होती?",
+                          "gu": "મહિનાની મજૂરી કેટલી હતી?"},
+    "rate_amount_week": {"hi": ("Hafte ki mazdoori kitni thi?", "हफ़्ते की मज़दूरी कितनी थी?"),
+                         "en-mix": "How much was the weekly wage?", "mr": "आठवड्याची मजुरी किती होती?",
+                         "gu": "અઠવાડિયાની મજૂરી કેટલી હતી?"},
+    "rate_amount_day": {"hi": ("Roz ki mazdoori kitni thi?", "रोज़ की मज़दूरी कितनी थी?"),
+                        "en-mix": "How much was the pay per day?", "mr": "रोजची मजुरी किती होती?",
+                        "gu": "રોજની મજૂરી કેટલી હતી?"},
+    "rate_amount_job": {"hi": ("Poore kaam ke kitne tay hue the?", "पूरे काम के कितने तय हुए थे?"),
+                        "en-mix": "How much was agreed for the whole job?", "mr": "पूर्ण कामाचे किती ठरले होते?",
+                        "gu": "આખા કામના કેટલા નક્કી થયા હતા?"},
     "week_days": {"hi": ("Aapke hafte mein normally kitne din kaam hota hai?",
                          "आपके हफ़्ते में आम तौर पर कितने दिन काम होता है?"),
                   "en-mix": "In a normal week, how many days do you work?",
@@ -134,6 +146,26 @@ def _out(lang, by_lang):
     return _made(v) if lang == "en-mix" else (v, v)
 
 
+def rate_kind(lang, v):
+    """"10,000 mahine ka hai, hafte ka, roz ka, ya poore kaam ka total?" for an amount said with no type."""
+    from wage_math import format_inr
+    m = format_inr(v)
+    return _out(lang, {"hi": (f"{m} mahine ka hai, hafte ka, roz ka, ya poore kaam ka total?",
+                              f"{m} महीने का है, हफ़्ते का, रोज़ का, या पूरे काम का टोटल?"),
+                       "en-mix": f"Is {m} per month, per week, per day, or the total for the whole job?",
+                       "mr": f"{m} महिन्याचे आहेत, आठवड्याचे, रोजचे, की पूर्ण कामाचे एकूण?",
+                       "gu": f"{m} મહિનાના છે, અઠવાડિયાના, રોજના, કે આખા કામના કુલ?"})
+
+
+def daily_taken(lang, v):
+    """"Theek hai, ₹700 roz. " after "roz" answered the type of an amount said the turn before."""
+    from wage_math import format_inr
+    m = format_inr(v)
+    return tuple(x + " " for x in _out(lang, {"hi": (f"Theek hai, {m} roz.", f"ठीक है, {m} रोज़।"),
+                                               "en-mix": f"Okay, {m} a day.", "mr": f"ठीक आहे, {m} रोज.",
+                                               "gu": f"ઠીક છે, {m} રોજ."}))
+
+
 def question(lang, kind):
     """One of Q's questions in the session language, or None for a language without these lines."""
     return _out(lang, Q[kind]) if supported(lang) else None
@@ -177,6 +209,16 @@ def confirm(lang, entry, ask=True):
     if not supported(lang) or entry.get("path") not in ("dates", "month"):
         return None
     cal, v = entry["calendar"], entry["value"]
+    if entry["path"] == "dates" and cal.get("approx"):
+        # days a week but not which days: (days ÷ 7) × days a week, "kareeb" ("…16 din, hafte mein 4 din — kareeb 9 din")
+        span = {k: _date(cal["start"], k) + TO[k] + _date(cal["end"], k) for k in DAYS}
+        t, p = cal["total"], derive._fmt(cal["days_per_week"])
+        lines = {"hi": (f"{span['roman']}, {t} din, hafte mein {p} din — kareeb {v} din.",
+                        f"{span['hi']}, {t} दिन, हफ़्ते में {p} दिन — क़रीब {v} दिन।"),
+                 "en-mix": f"{span['en']}: {t} days, {p} days a week — about {v} days.",
+                 "mr": f"{span['mr']}: {t} दिवस, आठवड्यात {p} दिवस — साधारण {v} दिवस.",
+                 "gu": f"{span['gu']}: {t} દિવસ, અઠવાડિયે {p} દિવસ — આશરે {v} દિવસ."}
+        return _out(lang, _ask(lines, ASK, ask))
     if entry["path"] == "dates":
         if cal.get("alternate"):
             w = {"roman": "ek din chhod ke", "en": "every other day", "hi": "एक दिन छोड़ के", "mr": "एक दिवसाआड",

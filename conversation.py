@@ -51,11 +51,13 @@ STATES = {
     },
     ASK_RATE: {
         "extract_field": "rate",
-        "question_hi": ("Roz ki mazdoori kitni tay hui thi?", "रोज़ की मज़दूरी कितनी तय हुई थी?"),
-        "simpler": ("Ek din ke kitne rupaye tay hue the? Jaise saat sau rupaye.",
-                    "एक दिन के कितने रुपये तय हुए थे? जैसे सात सौ रुपये।"),
-        "example": ("Thekedar ne ek din ka kitna bola tha? Sirf rupaye boliye.",
-                    "ठेकेदार ने एक दिन का कितना बोला था? सिर्फ़ रुपये बोलिए।"),
+        # the wage type first, never "how much per day" (a monthly or weekly wage is never asked as a daily one)
+        "question_hi": ("Mazdoori kaise tay hui thi — mahine ka, hafte ka, ya roz ka?",
+                        "मज़दूरी कैसे तय हुई थी — महीने का, हफ़्ते का, या रोज़ का?"),
+        "simpler": ("Paisa mahine ka tay tha, hafte ka, ya roz ka? Aur kitna? Jaise mahine ke das hazaar.",
+                    "पैसा महीने का तय था, हफ़्ते का, या रोज़ का? और कितना? जैसे महीने के दस हज़ार।"),
+        "example": ("Thekedar ne paisa kaise bola tha: mahine ka, hafte ka, ya roz ka? Rupaye bhi boliye.",
+                    "ठेकेदार ने पैसा कैसे बोला था: महीने का, हफ़्ते का, या रोज़ का? रुपये भी बोलिए।"),
         "angle": ("Roz, hafte ya mahine ka, jaise bhi paisa tay hua tha, waise hi boliye. Hisaab main kar lunga.",
                   "रोज़, हफ़्ते या महीने का, जैसे भी पैसा तय हुआ था, वैसे ही बोलिए। हिसाब मैं कर लूँगा।"),
     },
@@ -974,6 +976,8 @@ def calculate(session):
                                    agreed_assumed=plan["agreed_assumed"])
         if plan["unit"] == "month":
             session["case"].update(months=plan["months"], monthly_wage=plan["monthly"])
+        elif plan["unit"] == "job":                # a lump sum for the whole job
+            session["case"].update(job_total=plan["total"])
         else:
             session["case"].update(weeks=plan["count"], weekly_wage=plan["weekly"])
         session["case"]["breakdown"] = i18n.monthly_breakdown(session["case"], plan, session.get("language", "hi"))
@@ -1741,8 +1745,11 @@ def weekly_overtime(session):
         return
     year = next((o.get("year") for o in reversed(session.get("observations") or [])
                  if o.get("type") == "month_name" and o.get("month") == scope[1]), None)
-    x["overtime_hours"], x["ot_weeks"] = derive.monthly_overtime_hours(pw, scope[1], scope[0], year)
-    if not scope[1]:
+    rng = _latest(session.get("observations") or [], "date_range") or \
+        next((o for o in reversed((session.get("dates") or {}).get("obs") or []) if o.get("type") == "date_range"), None)
+    dates = (rng["start"], rng["end"]) if rng else None     # the worker's dates: their weeks, never 4.3
+    x["overtime_hours"], x["ot_weeks"] = derive.monthly_overtime_hours(pw, scope[1], scope[0], year, dates)
+    if not scope[1] and not dates:
         x["ot_weeks_assumed"] = True
 
 
@@ -1986,6 +1993,80 @@ def _extra_day_answer(session, text, prefix):
                   facts=dict(session["facts"]), qtype=f"ask_number:{SLOT_OF.get(session['state'], '')}")
 
 
+_KIND_WORDS = {
+    "job": re.compile(r"\b(?:poore|pure|pura|poora|puri|poori|whole|entire)\s+(?:kaam|job|work|kam)|\bkaam ka total\b|"
+                      r"\btotal (?:kaam|job|work)\b|\b(?:theka|thekedari|lump ?sum)\b|पूरे काम|पूरा काम|पूर्ण काम|आख[ाे] काम|આખા કામ", re.I),
+    "month": re.compile(r"\b(?:mahin\w*|mahine|month\w*|salary|pagaar|pagar)\b|महीन|महिन|મહિન", re.I),
+    "week": re.compile(r"\b(?:haft\w*|week\w*)\b|हफ़्त|हफ्त|आठवड|અઠવાડ", re.I),
+    "day": re.compile(r"\b(?:roz\w*|daily|dihadi|dehadi|diyadi|per day|a day|din ka|din ke)\b|रोज़|रोज|दिहाड़ी|રોજ", re.I),
+}
+
+
+def rate_kind(text):
+    """The wage type the worker named ("mahine ka", "roz ka", "poore kaam ka"), or None (none or more than one)."""
+    found = [k for k, rx in _KIND_WORDS.items() if rx.search(text or "")]
+    if "job" in found:
+        return "job"
+    return found[0] if len(found) == 1 else None
+
+
+def month_in_play(session):
+    """A month is the period: months said, a month named, the agreed days of a month, or dates over whole months."""
+    obs = session.get("observations") or []
+    p = _latest(obs, "period")
+    if (p and p.get("unit") == "month") or _latest(obs, "month_name") or _latest(obs, "agreed_days"):
+        return True
+    rng = _latest(obs, "date_range")
+    if rng:
+        s, e = (calendar_utils.date.fromisoformat(rng[k]) for k in ("start", "end"))
+        return s.day == 1 and e == calendar_utils.month_end(e.year, e.month)
+    return False
+
+
+def _rate_type_turn(session, text, facts_new, prefix):
+    """(reply or None, extra observations). The answer to "Mazdoori kaise tay hui thi — mahine ka, hafte ka, ya roz
+    ka?": a type alone asks that type's amount; an amount alone is that type, or monthly when a month is in play, or
+    asks its type once ("10,000 mahine ka hai, hafte ka, roz ka, ya poore kaam ka total?"). Never a daily rate the
+    worker did not choose. Languages without these lines (the beta five) keep the plain number."""
+    if not dates_talk.supported(session.get("language")) or \
+            any(o["type"] == "rate" and o.get("per") != "hour" for o in facts_new):
+        session.pop("rate_ask", None)
+        return None, []
+    if facts_new or tagged_facts(text) or observe.extract(text):   # an advance, a loan, days said instead: their own path
+        return None, []
+    ra = session.setdefault("rate_ask", {})
+    kind = rate_kind(text)
+    not_mine = {o.get("value") for o in observe.extract(text)
+                if o["type"] in ("overtime_hours", "overtime_days") or o.get("per") == "hour"}
+    amounts = [v for v, *_ in amount_groups(text) if v not in not_mine and v >= 10]
+    obs = lambda k, v: [{"type": "rate", "value": v, "per": k, "range": None, "confirmed": True}]   # noqa: E731
+    if ra.get("pending") and kind:                    # the answer to "10,000 mahine ka hai, … ya poore kaam ka total?"
+        v = ra.pop("pending")
+        if kind == "day" and len(amounts) != 1:       # "roz": the amount was said last turn, so Python stores it here
+            session["observations"].append(obs("day", v)[0])
+            _refresh(session)
+            session["facts"]["rate"] = v
+            said = dates_talk.daily_taken(session.get("language"), v)
+            return _reply(session, _ask_next(session, prefix=_with(prefix, said)), action="python_derived",
+                          facts=dict(session["facts"]), parsed={"field": "rate", "value": v}), []
+        return None, obs(kind, amounts[0] if len(amounts) == 1 else v)
+    if kind and len(amounts) == 1:
+        ra.pop("pending", None)
+        return None, obs(kind, amounts[0])
+    if kind and not amounts:                          # "mahine ka": that type's amount, next
+        ra["kind"] = kind
+        return _ask_python(session, "rate_amount_" + kind, ASK_RATE, prefix), []
+    if len(amounts) == 1:
+        k = ra.get("kind") or ("month" if month_in_play(session) else None)
+        if k:
+            return None, obs(k, amounts[0])
+        if not ra.get("asked_kind"):                  # one clarifying question, never an assumption
+            ra.update(pending=amounts[0], asked_kind=True)
+            return _ask_python(session, "rate_kind", ASK_RATE, prefix, dates_talk.rate_kind(session.get("language"),
+                                                                                            amounts[0])), []
+    return None, []
+
+
 def _pyq_answer(session, kind, text, facts_new, prefix):
     """The month ("February 2026"), the month's working days ("25"), or the overtime weeks ("4 hafte"), then the
     read-back; anything else ("pata nahi") and the read-back says the fallback out loud and waits for a yes. None
@@ -2026,9 +2107,20 @@ def _present(session, slot, entry, prefix=None):
             and dates_talk.supported(session.get("language")) and "month_days_worked" not in session.setdefault("pyq_done", []):
         session["pyq_done"].append("month_days_worked")  # a monthly wage over part of a month: the days worked, asked
         return _ask_python(session, "month_days_worked", ASK_DAYS, prefix)
+    lang = session.get("language")
+    if slot == "days" and (entry.get("calendar") or {}).get("approx") and dates_talk.supported(lang):
+        # dates and days a week, but not which days: "…16 din, hafte mein 4 din — kareeb 9 din." said, then the next
+        # question; the read-back confirms it with everything else (no separate yes for an estimate of which days)
+        for o in session["observations"]:
+            if o.get("type") == "frequency":
+                o["confirmed"] = True
+        _refresh(session)
+        session["facts"]["days"] = entry["value"]
+        said = tuple(x + " " for x in dates_talk.confirm(lang, entry, ask=False))
+        return _reply(session, _ask_next(session, prefix=_with(prefix, said)),
+                      action="python_derived", facts=dict(session["facts"]), parsed={"field": "days", "value": entry["value"]})
     session["pending_derived"] = {"slot": slot, "value": entry["value"], "formula": entry["formula"]}
     session["state"] = ASK_STATE[slot]
-    lang = session.get("language")
     obs = session["observations"]
     fallback = dates_talk.assumption(lang, entry, _latest(obs, "period"), _latest(obs, "frequency")) \
         if slot == "days" and (session.get("dates") or {}).get("asked") else None
@@ -2202,6 +2294,14 @@ def derive_turn(session, text, llm_observations=None):
         session["turns"][-1]["resent"] = True
         return _yes_no_again(session, pend, prefix)
 
+    # the wage type: "mahine ka" (then the amount), "10,000" (its type, asked once unless a month is in play)
+    if state == ASK_RATE and not pend and llm_observations is None and str(session.get("last_question_type") or "").startswith(
+            ("ask_number:rate", "ask_rate_", "angle:rate", "simpler:rate", "example:rate")):
+        r, extra = _rate_type_turn(session, text, facts_new, prefix)
+        if r is not None:
+            return r
+        facts_new += extra
+
     # the answer to a question Python asked instead of the read-back (the month, its working days, overtime weeks)
     pyq = session.pop("pyq", None)
     if pyq and not pend:
@@ -2243,7 +2343,8 @@ def derive_turn(session, text, llm_observations=None):
                 return _reply(session, _with(prefix, rng["question"]), action="clarify", qtype="clarify:range",
                               clarify="range")
             q = ("Theek hai. To kul kitne din kaam kiya, andaaz se boliye?", "ठीक है। तो कुल कितने दिन काम किया, अंदाज़ से बोलिए?") \
-                if pend["slot"] == "days" else ("Theek hai. Ek din ke kitne rupaye bante the?", "ठीक है। एक दिन के कितने रुपये बनते थे?")
+                if pend["slot"] == "days" else ("Theek hai. " + STATES[ASK_RATE]["question_hi"][0],
+                                                 "ठीक है। " + STATES[ASK_RATE]["question_hi"][1])
             return _reply(session, _with(prefix, q), action="clarify", qtype=f"ask_number:{pend['slot']}")
         if not contexts and not parse_amounts(text):
             return _yes_no_again(session, pend, prefix)
@@ -2498,7 +2599,8 @@ def _question_only(line):
 
 
 _SLOT_ASKS = {"days": re.compile(r"kitne din|kitne dino|कितने दिन"),
-              "rate": re.compile(r"\broz(ana)?\b[^?]*kit?n|mazdoori kitni|ek din ke kitne|din ka kitna|रोज़?[^?]*कितन"),
+              "rate": re.compile(r"\broz(ana)?\b[^?]*kit?n|mazdoori kitni|mazdoori kaise|ek din ke kitne|din ka kitna|"
+                                 r"रोज़?[^?]*कितन|मज़दूरी कैसे"),
               "advance": re.compile(r"advance|एडवांस"),
               "payments": re.compile(r"kitne paise mile|kitna paisa mila|ab tak kitn|kitne rupaye mile|अब तक कितन")}
 

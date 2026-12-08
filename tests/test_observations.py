@@ -217,7 +217,7 @@ def test_private_loan_is_not_the_advance():                             # held-o
 def test_private_loan_mid_way_stores_nothing():
     s, out = _play(["10 din", "bhai se 1000 udhaar liya, woh alag hai"])
     assert "rate" not in s["facts"] and s["state"] == c.ASK_RATE
-    assert out[-1]["agent_text"].endswith("Roz ki mazdoori kitni tay hui thi?")
+    assert out[-1]["agent_text"].endswith("Mazdoori kaise tay hui thi — mahine ka, hafte ka, ya roz ka?")
 
 
 def test_context_phrases_missed_in_held_out_run_1():                      # X13, X14, X19, X20

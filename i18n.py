@@ -127,9 +127,9 @@ def _MR_LINES(c):
         c.STATES[c.ASK_DAYS]["question_hi"]: "तुम्ही किती दिवस काम केलं?",
         c.STATES[c.ASK_DAYS]["simpler"]: "किती दिवस काम केलं? फक्त आकडा सांगा, जसं सहा दिवस.",
         c.STATES[c.ASK_DAYS]["example"]: "आठवड्याचा विचार करा: ज्या आठवड्याचे पैसे बाकी आहेत, त्यात किती दिवस कामाला गेलात?",
-        c.STATES[c.ASK_RATE]["question_hi"]: "रोजची मजुरी किती ठरली होती?",
-        c.STATES[c.ASK_RATE]["simpler"]: "एका दिवसाचे किती रुपये ठरले होते? जसं सातशे रुपये.",
-        c.STATES[c.ASK_RATE]["example"]: "ठेकेदाराने एका दिवसाचे किती सांगितले होते? फक्त रुपये सांगा.",
+        c.STATES[c.ASK_RATE]["question_hi"]: "मजुरी कशी ठरली होती — महिन्याची, आठवड्याची, की रोजची?",
+        c.STATES[c.ASK_RATE]["simpler"]: "पैसे महिन्याचे ठरले होते, आठवड्याचे, की रोजचे? आणि किती? जसं महिन्याचे दहा हजार.",
+        c.STATES[c.ASK_RATE]["example"]: "ठेकेदाराने पैसे कसे सांगितले होते: महिन्याचे, आठवड्याचे, की रोजचे? रुपयेही सांगा.",
         c.STATES[c.ASK_ADVANCE]["question_hi"]: "आधी काही ॲडव्हान्स मिळाला होता का?",
         c.STATES[c.ASK_ADVANCE]["simpler"]: "कामाच्या आधी किती पैसे मिळाले होते? नसतील तर नाही म्हणा.",
         c.STATES[c.ASK_ADVANCE]["example"]: "काम सुरू होण्याआधी किंवा मध्ये, मजुरीतून कापले जाणारे किती पैसे घेतले होते?",
@@ -169,9 +169,9 @@ def _GU_LINES(c):
         c.STATES[c.ASK_DAYS]["question_hi"]: "તમે કેટલા દિવસ કામ કર્યું?",
         c.STATES[c.ASK_DAYS]["simpler"]: "કેટલા દિવસ કામ કર્યું? ફક્ત આંકડો કહો, જેમ કે છ દિવસ.",
         c.STATES[c.ASK_DAYS]["example"]: "અઠવાડિયાનો વિચાર કરો: જે અઠવાડિયાના પૈસા બાકી છે, તેમાં કેટલા દિવસ કામે ગયા?",
-        c.STATES[c.ASK_RATE]["question_hi"]: "રોજની મજૂરી કેટલી નક્કી થઈ હતી?",
-        c.STATES[c.ASK_RATE]["simpler"]: "એક દિવસના કેટલા રૂપિયા નક્કી થયા હતા? જેમ કે સાતસો રૂપિયા.",
-        c.STATES[c.ASK_RATE]["example"]: "ઠેકેદારે એક દિવસના કેટલા કહ્યા હતા? ફક્ત રૂપિયા કહો.",
+        c.STATES[c.ASK_RATE]["question_hi"]: "મજૂરી કેવી રીતે નક્કી થઈ હતી — મહિનાની, અઠવાડિયાની, કે રોજની?",
+        c.STATES[c.ASK_RATE]["simpler"]: "પૈસા મહિનાના નક્કી હતા, અઠવાડિયાના, કે રોજના? અને કેટલા? જેમ કે મહિનાના દસ હજાર.",
+        c.STATES[c.ASK_RATE]["example"]: "ઠેકેદારે પૈસા કેવી રીતે કહ્યા હતા: મહિનાના, અઠવાડિયાના, કે રોજના? રૂપિયા પણ કહો.",
         c.STATES[c.ASK_ADVANCE]["question_hi"]: "પહેલાં કોઈ એડવાન્સ મળ્યો હતો?",
         c.STATES[c.ASK_ADVANCE]["simpler"]: "કામ પહેલાં કેટલા પૈસા મળ્યા હતા? ન મળ્યા હોય તો ના કહો.",
         c.STATES[c.ASK_ADVANCE]["example"]: "કામ શરૂ થતાં પહેલાં કે વચ્ચે, મજૂરીમાંથી કપાવાના કેટલા પૈસા લીધા હતા?",
@@ -211,9 +211,9 @@ def _EN_LINES(c):
         c.STATES[c.ASK_DAYS]["question_hi"]: "How many days did you work?",
         c.STATES[c.ASK_DAYS]["simpler"]: "How many days did you work? Just say the number, like six days.",
         c.STATES[c.ASK_DAYS]["example"]: "Think of one week: in the week you were not paid for, how many days did you go to work?",
-        c.STATES[c.ASK_RATE]["question_hi"]: "What was the agreed pay per day?",
-        c.STATES[c.ASK_RATE]["simpler"]: "How many rupees for one day? Like seven hundred rupees.",
-        c.STATES[c.ASK_RATE]["example"]: "What did the contractor say he would pay for one day? Just the rupees.",
+        c.STATES[c.ASK_RATE]["question_hi"]: "How was the wage fixed — per month, per week, or per day?",
+        c.STATES[c.ASK_RATE]["simpler"]: "Was the pay fixed per month, per week, or per day? And how much? Like ten thousand a month.",
+        c.STATES[c.ASK_RATE]["example"]: "How did the contractor fix the pay: per month, per week, or per day? Say the rupees too.",
         c.STATES[c.ASK_ADVANCE]["question_hi"]: "Did you get any advance before?",
         c.STATES[c.ASK_ADVANCE]["simpler"]: "How much money did you get before the work? If none, say no.",
         c.STATES[c.ASK_ADVANCE]["example"]: "Before or during the work, how much money did you take that comes out of your wages?",
@@ -310,8 +310,9 @@ _MORE = tuple((_re.compile(rx), {"en-mix": en, "mr": mr, "gu": gu}) for rx, en, 
      "ओव्हरटाइमच्या एका तासाचे किती मिळणार होते?", "ઓવરટાઇમના એક કલાકના કેટલા મળવાના હતા?"),
     (r"Theek hai\. To kul kitne din kaam kiya, andaaz se boliye\? ?", "All right. Then roughly how many days did you work in all?",
      "ठीक आहे. मग एकूण अंदाजे किती दिवस काम केलं?", "ઠીક છે. તો કુલ અંદાજે કેટલા દિવસ કામ કર્યું?"),
-    (r"Theek hai\. Ek din ke kitne rupaye bante the\? ?", "All right. How many rupees was it for one day?",
-     "ठीक आहे. एका दिवसाचे किती रुपये होत होते?", "ઠીક છે. એક દિવસના કેટલા રૂપિયા થતા હતા?"),
+    (r"Theek hai\. Mazdoori kaise tay hui thi — mahine ka, hafte ka, ya roz ka\? ?",
+     "All right. How was the wage fixed — per month, per week, or per day?",
+     "ठीक आहे. मजुरी कशी ठरली होती — महिन्याची, आठवड्याची, की रोजची?", "ઠીક છે. મજૂરી કેવી રીતે નક્કી થઈ હતી — મહિનાની, અઠવાડિયાની, કે રોજની?"),
     (rf"Haan ya nahi boliye: kareeb {_V} din, sahi hai\? ?", "Please say yes or no: about {0} days, is that right?",
      "हो किंवा नाही म्हणा: अंदाजे {0} दिवस, बरोबर आहे का?", "હા કે ના કહો: આશરે {0} દિવસ, બરાબર છે?"),
     (rf"Haan ya nahi boliye: kareeb {_V} rupaye roz, sahi hai\? ?", "Please say yes or no: about {0} rupees a day, is that right?",
@@ -757,6 +758,23 @@ _WEEKLY = {
 }
 
 
+_JOB = {   # a lump sum for the whole job
+    "en-mix": {"wage": "The agreed amount for the whole job was {m}.", "card0": "Whole job"},
+    "hi": {"wage": "पूरे काम के {m} तय थे।", "card0": "पूरे काम का"},
+    "hi-roman": {"wage": "Poore kaam ke {m} tay the.", "card0": "Poore kaam ka"},
+    "mr": {"wage": "पूर्ण कामाचे {m} ठरले होते.", "card0": "पूर्ण कामाचे"},
+    "gu": {"wage": "આખા કામના {m} નક્કી થયા હતા.", "card0": "આખા કામના"},
+}
+
+# days worked and the month's working days when the worker gave days a week but not which days: "kareeb", said aloud
+_APPROX = {
+    "en-mix": "({s} to {e}: {t} days, {p} days a week — about {d} days worked; {mn}: {mt} days, {p} days a week — about {a} working days.)",
+    "hi-roman": "({s} se {e}: {t} din, hafte mein {p} din — kareeb {d} din kaam; {mn}: {mt} din, hafte mein {p} din — kareeb {a} kaam ke din.)",
+    "hi": "({s} से {e}: {t} दिन, हफ़्ते में {p} दिन — क़रीब {d} दिन काम; {mn}: {mt} दिन, हफ़्ते में {p} दिन — क़रीब {a} काम के दिन।)",
+    "mr": "({s} ते {e}: {t} दिवस, आठवड्यात {p} दिवस — साधारण {d} दिवस काम; {mn}: {mt} दिवस, आठवड्यात {p} दिवस — साधारण {a} कामाचे दिवस.)",
+    "gu": "({s} થી {e}: {t} દિવસ, અઠવાડિયે {p} દિવસ — આશરે {d} દિવસ કામ; {mn}: {mt} દિવસ, અઠવાડિયે {p} દિવસ — આશરે {a} કામના દિવસ.)",
+}
+
 _PART = {
     "en-mix": {"part": "Your monthly wage was {m} for {a} working days; you worked {d} days: {m} ÷ {a} × {d} = {e}.",
                "assumed": "(I am taking {a} working days in the month; say the agreed days if different.)",
@@ -778,6 +796,9 @@ _PART = {
 
 def _words(lang, plan):
     w = _MONTHLY.get(lang, _MONTHLY["hi"])
+    if plan.get("unit") == "job":
+        jb = _JOB.get(lang, _JOB["en-mix"])
+        return {**w, "wage": jb["wage"], "wage_n": jb["wage"], "card": (jb["card0"], *w.get("card", _MONTHLY["hi"]["card"])[1:])}
     if plan.get("unit") == "week":
         wk = _WEEKLY.get(lang, _WEEKLY["hi"])
         w = {**w, "wage": wk["wage"], "wage_n": wk["wage_n"],
@@ -818,6 +839,16 @@ def _monthly_text(w, plan, f, extras, lang):
                                       e=r(plan["earned"])))
         if plan.get("agreed_assumed"):
             parts.append(p["assumed"].format(a=plan["agreed_days"]))
+        elif plan.get("agreed_source") == "approx" or plan.get("worked_approx"):
+            import dates_talk
+            key = {"en-mix": "en", "hi-roman": "roman"}.get(lang, lang if lang in ("hi", "mr", "gu") else "en")
+            wa = plan.get("worked_approx") or {}
+            g = lambda v: f"{v:g}"                                          # noqa: E731
+            if wa:
+                parts.append(_APPROX.get(lang, _APPROX["en-mix"]).format(
+                    s=dates_talk._date(wa["start"], key), e=dates_talk._date(wa["end"], key), t=wa["total"],
+                    p=g(wa["days_per_week"]), d=plan["days_worked"], mn=dates_talk._month(plan["agreed_year"], plan["month"], key),
+                    mt=plan["agreed_month_days"], a=plan["agreed_days"]))
         elif plan.get("agreed_source") == "calendar":    # the named month's working days, counted on the calendar
             import dates_talk
             key = {"en-mix": "en", "hi-roman": "roman"}.get(lang, lang if lang in ("hi", "mr", "gu") else "en")

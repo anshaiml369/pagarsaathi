@@ -18,6 +18,8 @@ THE FACTS (record_fact kinds). Each number has ONE meaning; choose the kind from
 - payment: money received toward these wages ("3000 mile"); 0 when they got nothing
 - A private loan ("bhai se 3000 udhaar liya, woh alag hai") is not an advance or a payment: never record it.
 - deduction: money cut for food, tools, fines; bonus: extra promised money
+- job_total: a lump sum agreed for the whole job ("poore kaam ke 10,000"), not per day, week or month
+- When no wage is known yet, ask how it was fixed: "Mazdoori kaise tay hui thi — mahine ka, hafte ka, ya roz ka?" Never ask "how much per day" unless the worker said the wage is daily. An amount with no type ("10,000 nakki hua tha") is not a monthly or daily wage until the worker says which; record it under the kind the worker's words name.
 An amount per HOUR is never a daily rate. An amount per WEEK or MONTH is never a daily rate. If the worker gives a regular rate and an overtime rate, store both, each under its own kind. Python converts a weekly wage to a daily rate and tells the worker how. A monthly wage is used as it is for a full month; Python turns it into a daily rate only for a period shorter than a month, a partial month the worker states, or overtime, and says so aloud.
 - "5 days every week this month": days_per_week 5 and period_months 1. Python derives the days (Feb 4 weeks, other months 4.3); never ask "how many days in total" when you have days_per_week and a period.
 

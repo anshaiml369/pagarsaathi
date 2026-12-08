@@ -60,7 +60,7 @@ def test_gujarati_page_labels_are_gujarati_script():
 def test_the_check_catches_hindi_posing_as_gujarati():
     assert not gujarati_ok("रोज की मजदूरी कितनी तय हुई थी?")
     assert not gujarati_ok("Roz ki mazdoori kitni thi?")
-    assert gujarati_ok("રોજની મજૂરી કેટલી નક્કી થઈ હતી?")
+    assert gujarati_ok("મજૂરી કેવી રીતે નક્કી થઈ હતી — મહિનાની, અઠવાડિયાની, કે રોજની?")
 
 
 def test_marathi_strings_are_devanagari():

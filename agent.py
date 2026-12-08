@@ -26,12 +26,13 @@ import os
 import re
 import time
 import unicodedata
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 import httpx
 
 import agent_llm
 import amount_model
+import calendar_utils
 import conversation as c
 import derive
 import feedback
@@ -56,7 +57,7 @@ PRIMARY = "worker"                                        # the person this conv
 UNIT = {"regular_days": "days", "overtime_days": "days", "overtime_hours": "hours", "daily_rate": "INR/day",
         "weekly_rate": "INR/week", "monthly_rate": "INR/month", "overtime_rate_per_hour": "INR/hour",
         "days_per_week": "days/week", "period_months": "months", "period_weeks": "weeks", "dispute_month": "month",
-        "agreed_days": "days/month",
+        "agreed_days": "days/month", "job_total": "INR for the whole job",
         "advance": "INR",
         "payment": "INR", "deduction": "INR", "bonus": "INR"}
 
@@ -829,7 +830,7 @@ def sync(session):
 
 # which ledger kinds decide which session slot (a slot with no ledger fact keeps the rules' value)
 LEDGER_SLOTS = ({"days": ("regular_days", "period_months", "period_weeks", "days_per_week"),
-                 "rate": ("daily_rate", "weekly_rate", "monthly_rate"), "advance": ("advance",),
+                 "rate": ("daily_rate", "weekly_rate", "monthly_rate", "job_total"), "advance": ("advance",),
                  "payments": ("payment",)},
                 {"overtime_hours": ("overtime_hours", "overtime_rate_per_hour", "overtime_days"),
                  "overtime_rate": ("overtime_hours", "overtime_rate_per_hour", "overtime_days"),
@@ -926,6 +927,14 @@ def _python_calendar(session, text):
         dates["obs"] = [o for o in dates.get("obs", []) if o["type"] not in kinds] + seen
     if not dates.get("obs"):
         return
+    freq = [o["days_per_week"] for o in observe.extract(text) if o["type"] == "frequency"]
+    if freq and any(o["type"] == "date_range" for o in dates["obs"]) and \
+            (_active(session, "days_per_week") or {}).get("value") != freq[0]:
+        # dates known, then "har hafte chaar din": the days come from that range, never 4 × 4.3 weeks
+        old = _active(session, "days_per_week")
+        if old:
+            old["status"] = "superseded"
+        _store(session, "days_per_week", freq[0], text, PRIMARY, "high")["source"] = "python"
     obs = list(dates["obs"])
     dpw = _active(session, "days_per_week")
     if dpw and not any(o["type"] == "weekdays" for o in obs):
@@ -942,6 +951,8 @@ def _python_calendar(session, text):
     quote = next((w for w in reversed(_worker_words(session, text)) if observe.read_dates(w)[0]), text)
     e = _store(session, "regular_days", entry["value"], quote, PRIMARY, "high")
     e.update(source="python_calendar", calendar=entry["calendar"], path=entry["path"])
+    if entry["calendar"].get("approx"):           # the estimate is said aloud: "…, 16 din, hafte mein 4 din — kareeb 9 din."
+        dates["say"] = c.dates_talk.confirm(session.get("language"), entry, ask=False)
 
 
 def _python_week_days(session, text):
@@ -1042,6 +1053,73 @@ def _python_pyq(session, text):
     return c._reply(session, rb, line_lang=rb_lang, action="agent_readback", facts=dict(session["facts"]))
 
 
+RATE_KINDS = {"month": "monthly_rate", "week": "weekly_rate", "day": "daily_rate", "job": "job_total"}
+_DAILY_ASK = re.compile(r"\broz(ana)?\b[^?]*kit|din ki mazdoori|din ki majdoori|ek din ke|din ka kitna|per day|a day\?|"
+                        r"daily (?:wage|rate|pay)|each day|every day|har din|हर दिन|रोज़?[^?]*कितन|एक दिन|दिन की मज़दूरी|"
+                        r"दिन की मजदूरी|दिवसाची|રોજના|રોજની|દિવસના", re.I)
+
+
+def _no_wage(session):
+    return not any(_active(session, k) for k in RATE_KINDS.values())
+
+
+def _rate_type_line(session, line):
+    """The agent's line with its daily-rate question replaced by Python's wage-type question, when no wage is
+    known yet ("Mazdoori kaise tay hui thi — mahine ka, hafte ka, ya roz ka?"); None when nothing changes."""
+    if not c.dates_talk.supported(session.get("language")) or not _no_wage(session):
+        return None
+    if not any(_DAILY_ASK.search(x or "") and "?" in (x or "") for x in line):
+        return None
+    keep = lambda t: " ".join(p for p in re.split(r"(?<=[.?!।])\s+", (t or "").strip()) if p and not p.endswith("?"))  # noqa: E731
+    q = c.localise(session, c.STATES[c.ASK_RATE]["question_hi"])[0]
+    return tuple((keep(a) + " " + b).strip() for a, b in zip(line, q))
+
+
+def _month_in_play(session):
+    if any(_active(session, k) for k in ("period_months", "dispute_month", "agreed_days")):
+        return True
+    cal = (_active(session, "regular_days") or {}).get("calendar") or {}
+    if cal.get("start"):
+        s, e = date.fromisoformat(cal["start"]), date.fromisoformat(cal["end"])
+        return s.day == 1 and e == calendar_utils.month_end(e.year, e.month)
+    return False
+
+
+def _rate_kind_question(session, text):
+    """A wage the model filed with no type in the worker's words ("kuch total 10,000 nakki hua tha") is not assumed
+    monthly: unless a month is in play, Python asks once "10,000 mahine ka hai, hafte ka, roz ka, ya poore kaam ka
+    total?"; the answer is stored by Python (_python_rate_kind)."""
+    ra = session.setdefault("rate_ask", {})
+    if ra.get("asked_kind") or not c.dates_talk.supported(session.get("language")):
+        return None
+    for kind in RATE_KINDS.values():
+        e = _active(session, kind)
+        if not e or str(e.get("source", "")).startswith("python"):
+            continue
+        said = next((w for w in reversed(_worker_words(session, text)) if e.get("quote") and e["quote"] in w), e.get("quote") or "")
+        typed = c.rate_kind(said) or any(o["type"] == "rate" and o.get("per") not in (None, "hour") for o in observe.extract(said))
+        if typed or (kind == "monthly_rate" and _month_in_play(session)):
+            return None
+        e["status"] = "superseded"
+        ra.update(pending=e["value"], asked_kind=True)
+        sync(session)
+        reply = c._ask_python(session, "rate_kind", c.ASK_RATE, None, c.dates_talk.rate_kind(session.get("language"), e["value"]))
+        reply["facts"] = dict(session["facts"])
+        return reply
+    return None
+
+
+def _python_rate_kind(session, text):
+    """The answer to Python's wage-type questions: the type of a pending amount, or "mahine ka" alone."""
+    ra = session.get("rate_ask") or {}
+    kind = c.rate_kind(text)
+    if ra.get("pending") is not None and kind:
+        amounts = [v for v, *_ in c.amount_groups(text) if v >= 10]
+        v = amounts[0] if len(amounts) == 1 else ra.pop("pending")
+        ra.pop("pending", None)
+        _store(session, RATE_KINDS[kind], v, text, PRIMARY, "high")["source"] = "python_rate_kind"
+
+
 def _ledger_period(session):
     e = _active(session, "period_months") or _active(session, "period_weeks")
     if not e:
@@ -1092,6 +1170,7 @@ def turn(session, text, chat=None, log=None):
     _python_wage_facts(session, text)
     _python_calendar(session, text)
     _python_week_days(session, text)
+    _python_rate_kind(session, text)
     state = session["state"]
     c.record_turn(session, text, state, action="agent")
     session["turn_count"] = session.get("turn_count", 0) + 1
@@ -1132,6 +1211,10 @@ def turn(session, text, chat=None, log=None):
         if asked is not None:
             session["turns"][-1]["guarded"] = "dates asked before an assumed day count"
             return asked
+        asked = _rate_kind_question(session, text)
+        if asked is not None:
+            session["turns"][-1]["guarded"] = "a wage with no type: its type asked, not assumed"
+            return asked
     lang = session.get("language", "hi")
     reply = str(final["reply"]).strip()
     deva = str(final.get("reply_devanagari") or reply).strip()
@@ -1149,10 +1232,17 @@ def turn(session, text, chat=None, log=None):
         session["turns"][-1]["guarded"] = "one question (trimmed)"
     line = (reply, deva if lang == "hi" else reply)
     if final.get("fixed_answer") not in FIXED and not (final.get("ready_for_readback") and d["complete"]):
+        typed = _rate_type_line(session, line)
+        if typed:                                  # never "how much per day?" before the wage type is known
+            line = typed
+            session["turns"][-1]["guarded"] = "wage type asked, not a daily rate"
         one = _split_money_question(session, line)
         if one:
             line = one
             session["turns"][-1]["guarded"] = "advance and payment asked apart"
+    say = (session.get("dates") or {}).pop("say", None)
+    if say and final.get("fixed_answer") not in FIXED:
+        line = (say[0] + " " + line[0], say[1] + " " + line[1])
     extra = {"facts": dict(session["facts"]), "agent_tools": [t["tool"] for t in trace],
              "decision": session["turns"][-1]["decision"]}
     if final.get("ready_for_readback") and d["complete"] and final.get("fixed_answer") not in FIXED:
