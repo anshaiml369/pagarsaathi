@@ -1,0 +1,18 @@
+{
+ "invariant": "I10",
+ "expected": "",
+ "observed": "a wage said at the menu was dropped",
+ "kind": "walk",
+ "language": "en-mix",
+ "workers": [
+  "I want to contact the government",
+  "My monthly wage is ₹12,000, a 30-day month"
+ ],
+ "transcript": [
+  {
+   "worker": null,
+   "status": 200,
+   "resp": {}
+  }
+ ]
+}

@@ -211,7 +211,9 @@ def extract(text, frame=None):
             obs.append({"type": "period", "value": val, "unit": "month" if mm.group(1) in MONTH else "week",
                         "range": None})
     if re.search(r"pichhle mahine se|pichle mahine se|पिछले महीने से|last month se", t):
-        obs.append({"type": "period", "value": "1-2", "unit": "month", "range": [1, 2]})
+        # the worker's own words are quoted back, never "1-2 mahine", which they did not say (fuzz I5)
+        obs.append({"type": "period", "value": "1-2", "unit": "month", "range": [1, 2],
+                    "said": ("pichhle mahine se", "पिछले महीने से")})
 
     # Fix 3: the agreed working days in a month ("26 din ka mahina", "a 30-day month", "agreement of 30 days")
     m = re.search(r"(\d{2})\s*(?:-|\s)?\s*(?:din|days?|दिन|दिवस|દિવસ)\s*(?:ka|ki|का|की|चा|ची|નો|ના)?\s*"

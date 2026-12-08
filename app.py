@@ -402,6 +402,7 @@ def respond(session, reply, scripted, heard=None, text_source="rules"):
         reply["agent_text"] = reply["speak_text"] = line or lock.template_line(held)
         if line:
             reply["lock_readback"] = True
+    never_verbatim(session, reply)
     citations = cite(session, reply, confirmed)
     # evaluation runs carry X-PagarSaathi-Eval: <EVAL_TOKEN>: no voice, so a regression run spends no Sarvam credits
     audio_url, audio_source = agent_audio(reply["agent_text"], reply["speak_text"], scripted or is_eval_request(), lang,
@@ -702,7 +703,14 @@ def run_turn(data):
     # two-strike menu or on "Hisaab poora karein" is read here too. Never over a danger line (112 / 108 first).
     pick = escalate.menu_choice(text) if session.pop("path_menu", False) else None
     if pick == "hisaab":
-        return respond(session, back_to_wage(session, text), scripted, heard=text, text_source="rules")
+        import observe
+        if any(o["type"] in ("rate", "explicit_days", "advance", "payment", "period", "frequency")
+               for o in observe.extract(text)):
+            # "My monthly wage is ₹12,000" on the menu: back to the wage, and those numbers are read as usual (fuzz I10)
+            if session["state"] in ladder.STATES:
+                session["state"] = session.get("_before_ladder") or conversation.DONE
+        else:
+            return respond(session, back_to_wage(session, text), scripted, heard=text, text_source="rules")
     session.pop("agentic_turn", None)
     first = ("escalate", None) if pick in ("ngo", "shikayat") else \
         (conversation.dispatch(session, text) if not danger.detect(text) else ("continue", None))
@@ -1120,6 +1128,30 @@ def offer_contacts(session, reply, heard):
     return reply
 
 
+# fuzz I1: the line shown is never word for word either of the two before it, whichever path wrote it
+ONCE_MORE = {"hi": [("Ek baar phir:", "एक बार फिर:"), ("Jaisa maine kaha:", "जैसा मैंने कहा:")],
+             "en-mix": [("Once more:", "Once more:"), ("As I said:", "As I said:")],
+             "mr": [("पुन्हा एकदा:", "पुन्हा एकदा:"), ("मी सांगितल्याप्रमाणे:", "मी सांगितल्याप्रमाणे:")],
+             "gu": [("ફરી એક વાર:", "ફરી એક વાર:"), ("મેં કહ્યું તેમ:", "મેં કહ્યું તેમ:")]}
+
+
+def never_verbatim(session, reply):
+    norm = lambda t: " ".join((t or "").split())  # noqa: E731
+    shown = session.setdefault("_shown", [])
+    lang = session.get("language", "hi")
+    if norm(reply.get("agent_text")) in shown[-2:] and lang in ONCE_MORE:
+        deva = lang == "hi" and any("\u0900" <= ch <= "\u097f" for ch in reply["agent_text"])
+        for lead in ONCE_MORE[lang]:
+            text = (lead[1] if deva else lead[0]) + " " + reply["agent_text"]
+            if norm(text) not in shown[-2:]:
+                reply["agent_text"] = text
+                reply["speak_text"] = lead[1 if lang == "hi" else 0] + " " + (reply.get("speak_text") or "")
+                session["last_agent_text"] = text
+                break
+    shown.append(norm(reply.get("agent_text")))
+    del shown[:-3]
+
+
 def back_to_wage(session, text):
     """"Paise ka hisaab" on the three-way menu: the wage flow again, from where it was."""
     if session["state"] in ladder.STATES:      # from Stage Two: back to where the conversation was
@@ -1146,6 +1178,13 @@ def back_to_wage(session, text):
         line = conversation.result_line(session["case"], session.get("language", "hi"))
     else:
         line = conversation.DONE_LINE
+    back = conversation.BACK_TO_WAGE.get(session.get("language", "hi"))
+    if back and isinstance(line, tuple) and len(line) == 2 and state in conversation.COLLECT:
+        # "Hisaab par lautte hain." first, so the way back is never the question before the menu word for word (fuzz I1)
+        (q, q_spoken), q_lang = conversation.localise(session, line)
+        b = back if isinstance(back, tuple) else (back, back)
+        return conversation._reply(session, (b[0] + " " + q, b[1] + " " + q_spoken), line_lang=q_lang,
+                                   action="path_menu_hisaab", intentional_repeat=True)
     return conversation._reply(session, line, action="path_menu_hisaab", intentional_repeat=True)
 
 

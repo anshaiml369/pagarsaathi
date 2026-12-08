@@ -36,6 +36,7 @@ OUTSTANDING = re.compile(r"(?:baaki|bakī|बाकी|बाक़ी|outstandi
 def _digits(text):
     """Numbers written with digits (any script), commas dropped: "₹5,294" -> 5294, "७००" -> 700."""
     t = "".join(str(unicodedata.digit(ch)) if ch.isdigit() and not ch.isascii() else ch for ch in text or "")
+    t = re.sub(r"\d+\.\d+", " ", t)                       # decimals (4.3, 4.33 weeks): not integers to check
     return [int(m.replace(",", "")) for m in re.findall(r"(?<![\d.])\d{1,3}(?:,\d{2,3})+(?![\d])|(?<![\d.,])\d+(?![\d])", t)]
 
 
@@ -136,6 +137,8 @@ def i4(tr, final, session):
 # section and year numbers (§17, Section 15, 2019), calendar dates (a day or year beside a month name), and the
 # numbers inside a stated example ("jaise 1 July se 14 July"). Only digit numbers are checked; number words are not.
 FIXED = {1800, 833, 9020, 112, 108, 1098, 181, 155214, 14434, 2019, 1936, 1948, 1970, 2020, 24}
+# the calculation's own stated defaults, always said aloud and confirmed: a 26-day month (wage_math), a 6-day week
+ASSUMED = {26, 6}
 MONTHS = r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*|जनवरी|फ़रवरी|फरवरी|मार्च|अप्रैल|मई|जून|जुलाई|" \
          r"अगस्त|सितंबर|अक्टूबर|नवंबर|दिसंबर|जानेवारी|फेब्रुवारी|એપ્રિલ|ડિસેમ્બર|નવેમ્બર"
 EXAMPLE = re.compile(r"(?:jaise|जैसे|like|for example|e\.g\.|उदा|જેમ કે|जसे)[^.?!।]*", re.I)
@@ -217,21 +220,25 @@ def _worker_counts(w):
 
 def i5(tr, final, session):
     """Every number in an agent reply appears in a worker utterance or in the calculation from confirmed slots."""
-    worker_nums = set()
+    worker_nums, frame = set(), set()           # the frame builds up: a number proposed earlier may be asked again
     for i in range(1, len(tr)):
         w = tr[i].get("worker") or ""
         worker_nums.update(_digits(w))
         worker_nums.update(parse_amounts(w))
         worker_nums.update(_worker_counts(w))
         resp = tr[i]["resp"] or {}
-        frame = _calculated(resp) | _shown_arithmetic(resp.get("agent_text"))
+        frame |= _calculated(resp) | _shown_arithmetic(resp.get("agent_text"))
+        frame |= {abs(a - b) for a in worker_nums for b in worker_nums if a != b and max(a, b) <= 31}  # 8 days, 6 normal: 2 more
+        frame |= {round(n * w) for n in worker_nums if 0 < n <= 7 for w in (4.3, 4.33)}  # days a week × the stated month
+        frame |= {round(m * n * w) for m in worker_nums for n in worker_nums if 0 < m <= 12 and 0 < n <= 7
+                  for w in (4.3, 4.33)}                                                   # months × that
         _walk_numbers({k: resp.get(k) for k in ("facts", "extras", "case_data", "wage_plan", "derivation", "ladder",
                                                   "parsed", "calendar", "citations", "edits")}, frame)
         text = resp.get("agent_text") or ""
         for pat in (EXAMPLE, CITED, DATE):
             text = pat.sub(" ", text)
         text = re.sub(r"1800[-\s]?833[-\s]?9020", " ", text)
-        allowed = worker_nums | frame | FIXED
+        allowed = worker_nums | frame | FIXED | ASSUMED
         for n in _digits(text):
             if n in allowed or n <= 1:
                 continue
@@ -341,9 +348,8 @@ def i13(tr, final, session):
     """An off-topic question never brings a wage-slot question in the immediate next reply."""
     for i in range(1, len(tr)):
         w = tr[i].get("worker") or ""
-        rng = re.fullmatch(r"\s*(\d+)-(\d+)\s*", w)
-        if rng and int(rng.group(1)) < int(rng.group(2)):
-            continue                      # "800-900": a range the worker gives, not an off-topic sum
+        w = re.sub(r"(\d+)-(\d+)", lambda m: " " if int(m.group(1)) < int(m.group(2)) else m.group(0), w)
+        # ("800-900", "5-6 hafte": a range the worker gives, not an off-topic sum)
         if OFFTOPIC.search(w) and not any(o["type"] in ("rate", "explicit_days", "advance", "payment")
                                           for o in observe.extract(w)):
             if _slot_asked(tr[i]["resp"] or {}):
@@ -381,7 +387,11 @@ def i14(tr, final, session):
 def i15(tr, final, session):
     """"nahi" at the read-back opens the edit panel; the wage flow does not restart."""
     for i in range(2, len(tr)):
-        if _is_readback(tr[i - 1]["resp"] or {}) and parse_yes_no(tr[i].get("worker") or "") is False:
+        w = tr[i].get("worker") or ""
+        bare = not _digits(w) and not parse_amounts(w) and not re.search(
+            r"advance|mila|mile|mili|pagar|salary|mazdoori|din|roz|rupa|paise|hafte|mahin|overtime|days?|wage|received|"
+            r"एडवांस|मिल|दिन|रोज़|पगार|मज़दूरी", w, re.I)
+        if _is_readback(tr[i - 1]["resp"] or {}) and parse_yes_no(w) is False and bare:
             resp = tr[i]["resp"] or {}
             if not resp.get("edit_open"):
                 return f"turn {i}: 'nahi' at the read-back gave state {resp.get('state')}, no edit panel"

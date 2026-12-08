@@ -568,6 +568,8 @@ def contradiction(stored, new):
 
 def describe(o):
     """Short Hinglish words for an observation, for "Aapne pehle X kaha, ab Y"."""
+    if o.get("said"):                     # an inferred number ("pichhle mahine se"): the worker's words, not ours
+        return tuple(o["said"])
     kind = o.get("type")
     if kind == "explicit_days":
         return (f"{_fmt(o['value'])} din", f"{_fmt(o['value'])} दिन")
@@ -578,7 +580,8 @@ def describe(o):
         lo, hi = _span(o)
         n = _fmt(lo) if lo == hi else f"{_fmt(lo)}-{_fmt(hi)}"
         per = {"day": ("roz", "रोज़"), "week": ("hafte ke", "हफ़्ते के"), "month": ("mahine ke", "महीने के"),
-               "trip": ("trip ke", "ट्रिप के"), "hour": ("ghante ke", "घंटे के")}[o.get("per", "day")]
+               "trip": ("trip ke", "ट्रिप के"), "hour": ("ghante ke", "घंटे के"),
+               "job": ("poore kaam ke", "पूरे काम के")}.get(o.get("per") or "day", ("", ""))   # fuzz I7: a lump sum
         return (f"{n} {per[0]}", f"{n} {per[1]}")
     if kind == "period":
         n, _ = _period_text(o)

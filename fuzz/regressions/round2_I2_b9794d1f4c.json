@@ -1,0 +1,21 @@
+{
+ "invariant": "I2",
+ "expected": "",
+ "observed": "a sidestepped conflict re-asked the rate",
+ "kind": "walk",
+ "language": "hi",
+ "workers": [
+  "800-900",
+  "roz 900",
+  "roz 550",
+  "4 din",
+  "contractor manna kare to kya"
+ ],
+ "transcript": [
+  {
+   "worker": null,
+   "status": 200,
+   "resp": {}
+  }
+ ]
+}

@@ -25,7 +25,7 @@ def test_there_are_regressions():
     assert len(CASES) >= 20
 
 
-@pytest.mark.parametrize("path", CASES, ids=[os.path.basename(p)[16:-5] for p in CASES])
+@pytest.mark.parametrize("path", CASES, ids=[os.path.basename(p)[:-5].split("_", 1)[-1] for p in CASES])
 def test_fixed_violation_stays_fixed(cl, path):
     with open(path, encoding="utf-8") as f:
         d = json.load(f)

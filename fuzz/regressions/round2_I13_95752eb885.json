@@ -1,0 +1,18 @@
+{
+ "invariant": "I13",
+ "expected": "",
+ "observed": "a beta language kept the wage question after an off-topic answer",
+ "kind": "walk",
+ "language": "kn",
+ "workers": [
+  "ನಮಸ್ಕಾರ",
+  "What is 2+2?"
+ ],
+ "transcript": [
+  {
+   "worker": null,
+   "status": 200,
+   "resp": {}
+  }
+ ]
+}

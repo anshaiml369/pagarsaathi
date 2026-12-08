@@ -1,0 +1,21 @@
+{
+ "invariant": "I7",
+ "expected": "",
+ "observed": "a lump sum in a wage conflict crashed derive.describe (HTTP 500)",
+ "kind": "walk",
+ "language": "hi",
+ "workers": [
+  "6 din",
+  "advance 1000 mila tha",
+  "poore kaam ke 12000",
+  "nahi, advance nahi tha",
+  "रोज़ ७००"
+ ],
+ "transcript": [
+  {
+   "worker": null,
+   "status": 200,
+   "resp": {}
+  }
+ ]
+}

@@ -1,0 +1,21 @@
+{
+ "invariant": "I7",
+ "expected": "",
+ "observed": "a sidestepped conflict with no other number crashed (HTTP 500)",
+ "kind": "walk",
+ "language": "mr",
+ "workers": [
+  "रोज ७०० रुपये",
+  "pichhle mahine November mein kaam kiya",
+  "500 advance",
+  "roz paanch sau",
+  "paise nahi mile, police mein jaunga"
+ ],
+ "transcript": [
+  {
+   "worker": null,
+   "status": 200,
+   "resp": {}
+  }
+ ]
+}

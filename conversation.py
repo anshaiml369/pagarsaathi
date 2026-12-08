@@ -1840,6 +1840,13 @@ def _confirm_pending(session, prefix=None, also=None):
     for slot, v in (also or {}).items():
         session["facts"][slot] = v
         said = _with(said, (f"{SLOT_HI[slot][0].capitalize()} {v}. ", f"{v} {SLOT_HI[slot][1]}। "))
+    for slot in ("rate", "days"):
+        e = session["derivation"].get(slot)
+        if slot != p["slot"] and slot not in session["facts"] and e and not e["confirmed"] and \
+                not said_local(session.get("language"), p["slot"], p["value"], also or {}):
+            # "mahine ka 12000" said while "…12 din. Sahi hai?" waited: the wage is proposed next, never asked again
+            # as a type (fuzz I10)
+            return _present(session, slot, e, _join(prefix, said) if prefix else said)
     local = said_local(session.get("language"), p["slot"], p["value"], also or {})
     if local:                    # Marathi / Gujarati: the acknowledgement and the next question both localised
         nxt = _join(local, localise(session, _ask_next(session))[0])
@@ -1922,6 +1929,43 @@ def _local(session, table, **kw):
     if lang == "hi":
         return (v[0].format(**kw), v[1].format(**kw))
     return dates_talk._out(lang, {lang: v.format(**kw)})
+
+
+def _refines(old_v, new_v):
+    """The new number lies inside the range said before ("5-6 mahine", then "6 mahine")."""
+    if not old_v.get("range") or new_v.get("range"):
+        return False
+    try:
+        lo, hi = derive._span(old_v)
+        return lo <= derive._num(_obs_number(new_v)) <= hi
+    except (TypeError, ValueError, KeyError):
+        return False
+
+
+def _conflict_sidestep(session, pc, text, facts_new, words, said, prefix):
+    """"900 roz or 550 roz?" answered with another number ("4 din"): that number is kept and the choice asked once
+    more, instead of taking the new one silently and asking the wage again (fuzz I2). None: the worker chose."""
+    old_v, new_v = pc["old"], pc["new"]
+    if _refines(old_v, new_v):
+        return None                                 # "6 mahine" after "5-6 mahine": an update, taken as before
+    chose = words & _OLD or _obs_number(old_v) in said or _obs_number(new_v) in said   # "haan" picks neither (fuzz I10)
+    others = [o for o in facts_new if _OBS_SLOT.get(o["type"]) and o["type"] != pc["slot"] and o.get("value") is not None
+              and not o.get("ambiguous") and not o.get("range") and o.get("per") != "hour"]
+    if chose or pc.get("reasked") or not (others or parse_yes_no(text) is not None):
+        return None
+    ack = None
+    for o in others:
+        slot = _OBS_SLOT[o["type"]]
+        v = session["facts"][slot] = round(derive._num(o["value"]))
+        session["observations"].append({**o, "confirmed": True})
+        ack = _with(ack, (f"Theek hai, {SLOT_HI[slot][0]} {v}. ", f"ठीक है, {v} {SLOT_HI[slot][1]}। "))
+    _refresh(session)
+    session["pending_obs_conflict"] = {**pc, "reasked": True}
+    old, new_ = derive.describe(old_v), derive.describe(new_v)
+    lead = _with(prefix, ack) if ack else prefix
+    return _reply(session, _with(lead, (f"Aapne pehle {old[0]} kaha, ab {new_[0]} — kaunsa sahi hai?",
+                                                      f"आपने पहले {old[1]} कहा, अब {new_[1]} — कौन-सा सही है?")),
+                  action="python_conflict", qtype="clarify:conflict", clarify="conflict")
 
 
 def _typed_elsewhere(session, facts_new, asking, pend, rules_path, prefix):
@@ -2317,6 +2361,13 @@ def derive_turn(session, text, llm_observations=None):
         session["pending_obs_conflict"] = None
         words, said = set(tokens(text)), _heard_numbers(text)
         old_v, new_v = pc["old"], pc["new"]
+        sidestep = _conflict_sidestep(session, pc, text, facts_new, words, said, prefix)
+        if sidestep is not None:
+            return sidestep
+        if pc.get("reasked") and not _refines(old_v, new_v) and \
+                not (words & _OLD or _obs_number(old_v) in said or _obs_number(new_v) in said):
+            pc = None          # asked twice and never chosen: what was said first stands; nothing changes silently
+    if pc:
         pick = old_v if (words & _OLD or (_obs_number(old_v) in said and _obs_number(new_v) not in said)) else new_v
         session["observations"] = [o for o in stored if o is not old_v and o.get("type") != pc["slot"]] + [pick]
         session["turns"][-1]["conflict"] = {"slot": pc["slot"], "old": old_v, "new": new_v, "chosen": pick}
@@ -2389,6 +2440,14 @@ def derive_turn(session, text, llm_observations=None):
                 session["asked"].append(key)
                 return _reply(session, _with(prefix, rng["question"]), action="clarify", qtype="clarify:range",
                               clarify="range")
+            monthly = _latest([o for o in stored if o.get("per") != "hour"], "rate")
+            if pend["slot"] == "rate" and (monthly or {}).get("per") == "month" and dates_talk.supported(session.get("language")) \
+                    and "month_days_worked" not in session.setdefault("pyq_done", []):
+                # "no" to "₹10,000 a month = ₹385 a day?": the monthly amount is asked again as a monthly amount,
+                # never the wage type with "roz ka" in it (fuzz I10)
+                session["pyq_done"].append("month_days_worked")
+                session.setdefault("rate_ask", {})["kind"] = "month"
+                return _ask_python(session, "rate_amount_month", ASK_RATE, prefix)
             q = ("Theek hai. To kul kitne din kaam kiya, andaaz se boliye?", "ठीक है। तो कुल कितने दिन काम किया, अंदाज़ से बोलिए?") \
                 if pend["slot"] == "days" else ("Theek hai. " + STATES[ASK_RATE]["question_hi"][0],
                                                  "ठीक है। " + STATES[ASK_RATE]["question_hi"][1])
@@ -2697,7 +2756,8 @@ def _post(session, text, reply, before_state, policy=False):
         # "…52 din. Sahi hai?" then "…26 din. Sahi hai?" is a new number, not a repeat
         new_number = reply.get("action") == "confirm_derived" and \
             set(re.findall(r"\d+", reply["agent_text"])) != set(re.findall(r"\d+", prev))
-        repeated = prev and not new_number and _similar(reply["agent_text"], prev) > 0.8
+        repeated = prev and not new_number and _similar(reply["agent_text"], prev) > 0.8 and \
+            reply.get("action") != "python_conflict"    # the choice asked once more, after another number was kept
         same_type = reply.get("reasked") and qtype == session.get("last_question_type")
         if repeated or same_type:
             used = session.setdefault("angles_used", {}).setdefault(st, [])
@@ -2868,6 +2928,9 @@ def with_pending_question(session, line):
     return f"{line[0]} {q[0]}", f"{line[1]} {q[1]}"
 
 
+BACK_TO_WAGE = {"hi": ("Theek hai, hisaab par lautte hain.", "ठीक है, हिसाब पर लौटते हैं।"),   # app.back_to_wage
+                "en-mix": "All right, back to your wages.", "mr": "ठीक आहे, हिशोबाकडे परत जाऊ.",
+                "gu": "ઠીક છે, હિસાબ પર પાછા જઈએ."}
 # after a side answer ("2+2 = 4."), in place of the pending wage question (fuzz I13); the question still waits
 BACK_TO_MONEY = {"hi": ("Jab tayyar hon, paison ka hisaab wahin se aage badhayenge.",
                         "जब तैयार हों, पैसों का हिसाब वहीं से आगे बढ़ाएँगे।"),
@@ -2908,13 +2971,15 @@ def general_step(session, text):
         waiting = session.get("last_question_type")
         # an off-topic question (a sum, who built you, the weather, a joke): never a wage question right after it;
         # empathy (family illness) and a hostile line keep the pending question
-        back = BACK_TO_MONEY.get(lang) if state != START and side[0] in ("calc", "identity", "offtopic") else None
+        offq = state != START and side[0] in ("calc", "identity", "offtopic")
+        back = BACK_TO_MONEY.get(lang) if offq else None
         if back:     # fuzz I13: the answer, never a wage question right after it; the pending one still waits
             if not re.search(r"lautte|लौटते|back to|परत|પાછા", line[0] + line[1], re.I):
                 b = back if isinstance(back, tuple) else (back, back)
                 line = (f"{line[0]} {b[0]}", f"{line[1]} {b[1]}")
-        else:
+        elif not offq:
             line = with_pending_question(session, line)
+        back = back or offq          # the beta languages: the answer alone (no line of ours to add in them)
         text = (text or "").strip()
         record_turn(session, text, state, action="side_question")
         reply = _post(session, text, _reply(session, line, action="side_question"), state)

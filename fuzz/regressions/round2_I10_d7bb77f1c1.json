@@ -1,0 +1,21 @@
+{
+ "invariant": "I10",
+ "expected": "",
+ "observed": "no to the monthly split asked the wage type with roz ka",
+ "kind": "walk",
+ "language": "hi",
+ "workers": [
+  "एडवांस नहीं",
+  "1 July se 14 July tak kaam kiya",
+  "   ",
+  "mahine ke 10000",
+  "नहीं"
+ ],
+ "transcript": [
+  {
+   "worker": null,
+   "status": 200,
+   "resp": {}
+  }
+ ]
+}

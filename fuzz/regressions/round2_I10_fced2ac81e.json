@@ -1,0 +1,21 @@
+{
+ "invariant": "I10",
+ "expected": "",
+ "observed": "yes to which-wage picked the new one",
+ "kind": "walk",
+ "language": "en-mix",
+ "workers": [
+  "nahi, din 5 the",
+  "My monthly wage is ₹12,000.",
+  "Yes, and I also did overtime.",
+  "I worked 4 days this week, ₹5,000 a week",
+  "yes and overtime too"
+ ],
+ "transcript": [
+  {
+   "worker": null,
+   "status": 200,
+   "resp": {}
+  }
+ ]
+}

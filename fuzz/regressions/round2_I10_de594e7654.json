@@ -1,0 +1,21 @@
+{
+ "invariant": "I10",
+ "expected": "",
+ "observed": "a monthly wage said while days waited was dropped",
+ "kind": "walk",
+ "language": "hi",
+ "workers": [
+  "do hafte",
+  "nahi, woh alag hai",
+  "सोमवार से शनिवार तक",
+  "10000",
+  "mahine ka 12000"
+ ],
+ "transcript": [
+  {
+   "worker": null,
+   "status": 200,
+   "resp": {}
+  }
+ ]
+}

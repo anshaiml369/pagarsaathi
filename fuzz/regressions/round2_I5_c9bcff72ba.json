@@ -1,0 +1,19 @@
+{
+ "invariant": "I5",
+ "expected": "",
+ "observed": "an inferred 1-2 months was quoted as said",
+ "kind": "walk",
+ "language": "hi",
+ "workers": [
+  "chhe din kaam kiya",
+  "pichhle mahine se",
+  "4 hafte, hafte mein 5 din"
+ ],
+ "transcript": [
+  {
+   "worker": null,
+   "status": 200,
+   "resp": {}
+  }
+ ]
+}
