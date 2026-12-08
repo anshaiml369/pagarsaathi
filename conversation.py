@@ -79,7 +79,7 @@ STATES = {
         "example": ("Is kaam ke liye haath mein kitne rupaye aa chuke hain? Kuch nahi aaya to boliye kuch nahi.",
                     "इस काम के लिए हाथ में कितने रुपये आ चुके हैं? कुछ नहीं आया तो बोलिए कुछ नहीं।"),
         "angle": ("Cash ya UPI, jitna bhi ab tak mila, andaaz se jod ke boliye. Kuch nahi to boliye nahi.",
-                  "कैश या UPI, जितना भी अब तक मिला, अंदाज़ से जोड़ के बोलिए। कुछ नहीं तो बोलिए नहीं।"),
+                  "कैश या यूपीआई, जितना भी अब तक मिला, अंदाज़ से जोड़ के बोलिए। कुछ नहीं तो बोलिए नहीं।"),
     },
     CONFIRM: {
         "extract_field": "confirm",
@@ -2680,15 +2680,31 @@ def derive_turn(session, text, llm_observations=None):
         said.append((f"{extras_now['deductions']} rupaye katauti note kar li. ", f"{extras_now['deductions']} रुपये कटौती नोट कर ली। "))
     if extras_now.get("bonus"):
         said.append((f"{extras_now['bonus']} rupaye bonus note kar liya. ", f"{extras_now['bonus']} रुपये बोनस नोट कर लिया। "))
+    # a daily rate worked out from a monthly or weekly wage ("10,000 a month ≈ 385 a day") is kept for the next
+    # question only: it is never said or shown as the worker's daily rate, which he may just have refused ("नहीं" to
+    # "…रोज़ के क़रीब 385 रुपये?", then "10000" again); the monthly or weekly plan replaces it once the days are known
+    split = "rate" in stored_now and (out["derivation"]["rate"].get("source") in ("per month", "per week"))
     for slot, v in stored_now.items():
-        said.append((f"Theek hai, {SLOT_HI[slot][0]} {v}. ", f"ठीक है, {v} {SLOT_HI[slot][1]}। "))
+        if not (slot == "rate" and split):
+            said.append((f"Theek hai, {SLOT_HI[slot][0]} {v}. ", f"ठीक है, {v} {SLOT_HI[slot][1]}। "))
     line = prefix
     for x in said:
         line = _with(line, x)
     nxt = _ask_next(session, prefix=line)
-    return _reply(session, nxt, action="python_derived", facts=dict(session["facts"]),
+    if split:
+        session["rate_unshown"] = stored_now.pop("rate")
+    return _reply(session, nxt, action="python_derived", facts=shown_facts(session),
                   qtype=f"ask_number:{SLOT_OF.get(session['state'], '')}",
                   **({"parsed": {"field": list(stored_now)[-1], "value": list(stored_now.values())[-1]}} if stored_now else {}))
+
+
+def shown_facts(session):
+    """The facts the page shows: without a daily rate that only splits a monthly or weekly wage for the next question
+    (derive_turn sets it aside; the plan's amount replaces it once the days are known)."""
+    f = dict(session["facts"])
+    if session.get("rate_unshown") is not None and f.get("rate") == session["rate_unshown"] and not current_plan(session):
+        f.pop("rate")
+    return f
 
 
 def _obs_number(o):

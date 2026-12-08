@@ -42,3 +42,18 @@ def test_days_a_week_under_a_monthly_wage_changes_nothing(cl):
     assert out[1]["state"] == "CONFIRM" and out[1]["facts"] == out[0]["facts"]
     assert "385" not in out[1]["agent_text"]
     assert out[2]["case_data"]["outstanding"] == 16000
+
+
+def test_a_refused_daily_split_of_a_monthly_wage_is_never_said_or_shown(cl):
+    # "नहीं" to "10000 महीने के — मतलब रोज़ के क़रीब 385 रुपये?", then "10000" again: no "385 रोज़", no ₹385 chip
+    out = play(cl, "hi", ["एडवांस नहीं", "1 July se 14 July tak kaam kiya", "mahine ke 10000", "नहीं", "10000",
+                          "Somvaar se Shanivaar", "kuch nahi mila", "haan"])
+    assert "385" in out[2]["speak_text"]
+    for r in out[4:]:
+        assert "385" not in r["agent_text"] and "385" not in r["speak_text"] and r["facts"].get("rate") != 385
+    assert out[5]["facts"]["rate"] == 10000 and out[5]["wage_plan"]["unit"] == "month"
+
+
+def test_the_payments_angle_keeps_the_hindi_lock(cl):
+    out = play(cl, "hi", ["20 din, 400 roz, advance nahi", "haan"])
+    assert "एक बार फिर से बताइए" not in out[-1]["agent_text"]

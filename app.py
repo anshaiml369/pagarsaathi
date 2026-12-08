@@ -446,7 +446,7 @@ def respond(session, reply, scripted, heard=None, text_source="rules"):
         "parsed": reply.get("parsed"),
         "reasked": reply.get("reasked", False),
         "needs_assistance": reply.get("needs_assistance", False),
-        "facts": dict(session["facts"]),
+        "facts": conversation.shown_facts(session),
         "cost_estimate": cost.estimate(session),    # ₹ per conversation so far (LLM tokens + new Sarvam clips)
         "followup_draft": reply.get("followup_draft"),   # Fix 8: the escalation draft after "he refused"
         # a monthly or full-week wage: the page labels the days and rate chips as months / monthly wage
