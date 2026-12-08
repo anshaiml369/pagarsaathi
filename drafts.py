@@ -68,8 +68,9 @@ def _n(x):
     return format_inr(x or 0)[1:]          # "₹5,498" -> "5,498"; the template writes the ₹
 
 
-def complaint(case, lang, case_hash, saved, employer=None, period=None):
-    """The 7-line draft (plus the unsaved line when the case is not saved)."""
+def complaint(case, lang, case_hash, saved, employer=None, period=None, dates=True):
+    """The 7-line draft (plus the unsaved line when the case is not saved). With the work period after the Period line
+    ("Kaam ki tareekh", one line per month) and "Yeh raashi … ke kaam ki hai." when the dates are known."""
     if case.get("intent") == "advance_request":   # the formal record of an advance request
         import emergency
         return emergency.record_draft(case, lang, case_hash)
@@ -83,6 +84,11 @@ def complaint(case, lang, case_hash, saved, employer=None, period=None):
     fields["employer"] = employer or t["not_stated"]
     fields["period"] = period or t["this_period"]
     lines = [line.format(**fields) for line in t["lines"]]
+    if dates:
+        import bill_dates
+        extra = bill_dates.date_lines(case, lang)
+        said = bill_dates.complaint_sentence(case, lang)
+        lines[4:4] = extra + ([said] if said else [])     # after "Period: N working days"
     if not saved:
         lines.append(t["unsaved"].format(**fields))
     return "\n".join(lines)
@@ -141,7 +147,8 @@ def whatsapp_message(case, lang, case_hash=None):
             work = (w[k].format(m=f(mw)) if n == 1 else w[k + "s"].format(m=f(mw), n=n, t=f(n * mw)))
     else:
         work = w["work"].format(d=case["days"], r=f(case["rate"]), w=f(case["days"] * case["rate"]))
-    lines = [w["greet"], w["head"], work]
+    import bill_dates
+    lines = [w["greet"], w["head"], work, *bill_dates.date_lines(case, lang)]   # the work period, after the day count
     if case.get("overtime"):
         lines.append(w["ot"].format(h=case["overtime_hours"], r=f(case["overtime_rate"]), o=f(case["overtime"])))
     if case.get("bonus"):
@@ -374,12 +381,17 @@ def labour_complaint(row):
     record, case = json.loads(row["case_json"]), audit.case_from_row(row)
     lang = _lang(row.get("language") or "hi")
     to, subject, calc_h, law_h, rec_h, ask, id_l, hash_l, who, employer = OFFICE[lang]
-    facts = complaint(case, lang, row["case_hash"], saved=True).split("\n")
+    facts = complaint(case, lang, row["case_hash"], saved=True, dates=False).split("\n")
     basis, calc = case_lines(case, lang)
+    import bill_dates
     out = [("b", DRAFT_HEADER), ("p", to), ("b", f"{subject}: {format_inr(row['outstanding'])}"), ("p", facts[1]), ("p", facts[4]),
            ("h", calc_h), ("p", basis)]
     if calc:
         out.append(("p", calc))
+    out += [("p", x) for x in bill_dates.bill_lines(case, lang)]       # the dates, a line per month, payments, the sum
+    for x in (bill_dates.complaint_sentence(case, lang), bill_dates.due_line(case, lang), bill_dates.deadline_line(case, lang)):
+        if x:
+            out.append(("p", x))
     out.append(("h", law_h))
     out += [("link", (f"{c['act']}, Section {c['section']}: {c['title']}", c["source_url"])) for c in record["citations"]]
     out += [("h", rec_h), ("p", f"{id_l}: {row['reference_id']}"), ("p", f"{hash_l}:"), ("p", row["case_hash"]), ("p", ask), ("p", employer + " ____________________"),

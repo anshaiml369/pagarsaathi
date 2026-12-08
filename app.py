@@ -1206,8 +1206,12 @@ def case_page(reference_id):
     msg = row.get("payment_request") or drafts.whatsapp_message(case, lang, row.get("case_hash"))
     draft = row.get("escalation_draft") or drafts.complaint(case, lang, row.get("case_hash"), saved=True)
     basis_line, calc_line = drafts.case_lines(case, lang)
+    import bill_dates             # the work period, a line per month, payments, the sum; §17 due and §45 deadline
+    date_lines = bill_dates.bill_lines(case, lang) + [x for x in (bill_dates.due_line(case, lang),
+                                                                  bill_dates.deadline_line(case, lang)) if x]
     return render_template("case.html", row=row, record=record, transcript=record.get("transcript", []),
-                           basis_line=basis_line, calc_line=calc_line,
+                           basis_line=basis_line, calc_line=calc_line, date_lines=date_lines,
+                           followup_line=bill_dates.followup_line(row, _log(row), lang),
                            whatsapp=whatsapp_link(msg), message=msg, draft=draft, labourline=audit.LABOURLINE,
                            w=drafts.page_words(lang), helpline=drafts.HELPLINE.get(lang, drafts.HELPLINE["hi"]),
                            lang=lang, draft_ready=not drafts.draft_gate(row))

@@ -13,6 +13,8 @@
     <h2>{{ w.calc }}</h2>
     <p class="basis" id="case-basis">{{ basis_line }}</p>
     {% if calc_line %}<p class="calc" id="case-calc">{{ calc_line }}</p>{% endif %}
+    {% if date_lines %}<ul class="calc" id="case-dates">{% for x in date_lines %}<li>{{ x }}</li>{% endfor %}</ul>{% endif %}
+    {% if followup_line %}<p class="meta" id="case-followup">{{ followup_line }}</p>{% endif %}
     <dl class="nums">
       <dt>{{ w.advance }}</dt><dd>₹{{ "{:,}".format(row.advance) }}</dd>
       <dt>{{ w.paid }}</dt><dd>₹{{ "{:,}".format(row.payments) }}</dd>

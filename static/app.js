@@ -542,6 +542,16 @@
       row.append(dt, dd);
       el.calc.append(row);
     }
+    // the work period the worker gave, a line per month, the payments and the sum (bill_dates.py, as text)
+    for (const text of c.bill_dates || []) {
+      const row = document.createElement('div');
+      row.className = 'row bill-date';
+      row.insertAdjacentHTML('afterbegin', ICONS.calendar);
+      const dt = document.createElement('dt');
+      dt.textContent = text;
+      row.append(dt, document.createElement('dd'));
+      el.calc.append(row);
+    }
     show(el.nodue, c.outstanding <= 0);
     const key = sessionId + '|' + c.outstanding + '|' + c.breakdown.map((l) => l.amount).join(',');
     const entering = el.result.classList.contains('hidden');
@@ -1248,6 +1258,8 @@
       box.appendChild(node('p', 'ladder-draft', w.draft_header));
       box.appendChild(node('p', 'caption ladder-wrap', p.authority_shown || p.authority));
     }
+    // the §17 due date and the §45 filing deadline, only when the worker's dates give them (bill_dates.py)
+    [p.due, p.deadline].filter(Boolean).forEach((x) => box.appendChild(node('p', 'ladder-draft', x)));
     if (p.law && p.law.length) {
       const law = node('p', 'ladder-row');
       law.appendChild(node('span', 'caption', w.law + ': '));

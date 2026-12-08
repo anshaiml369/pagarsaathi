@@ -173,6 +173,12 @@ def case_record(row, audit_copy=False):
              ("h", "Calculation"), ("p", v["basis"])]
     if v["calc"]:
         parts.append(("p", v["calc"]))
+    import bill_dates
+    case = audit.case_from_row(row)
+    parts += [("p", x) for x in bill_dates.bill_lines(case, v["lang"])]
+    for x in (bill_dates.due_line(case, v["lang"]), bill_dates.deadline_line(case, v["lang"])):
+        if x:
+            parts.append(("p", x))
     parts.append(("kv", [("Total earned", inr(row["expected"])), ("Advance", inr(row["advance"])), ("Received", inr(row["payments"])),
                          ("Outstanding", inr(row["outstanding"]))]))
     if v["notes"]:

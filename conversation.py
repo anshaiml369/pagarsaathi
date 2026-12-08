@@ -977,6 +977,9 @@ def calculate(session):
         else:
             session["case"].update(weeks=plan["count"], weekly_wage=plan["weekly"])
         session["case"]["breakdown"] = i18n.monthly_breakdown(session["case"], plan, session.get("language", "hi"))
+    import bill_dates                              # the work period the worker gave, and a line per month (calendar)
+    session["case"].update(bill_dates.work_period(session, session["case"]))
+    session["case"]["bill_dates"] = bill_dates.bill_lines(session["case"], session.get("language", "hi"))
     _advance_to(session, READ_RESULT)
     line = result_line(session["case"], session.get("language", "hi"))
     owed = session["case"]["outstanding"] > 0

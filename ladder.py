@@ -227,7 +227,17 @@ def stage_two(row, lang, district=None):
             "helpline": _contact(line, lang) if line else {"name": "India Labourline", "phone": HELPLINE, "tel": "tel:18008339020",
                                                            "source_url": "https://aajeevika.org/what-we-do-program/"},
             "ngo": _contact(ngo, lang) if ngo else None, "complaint": complaint_two(row, law, dept), "portal": portal(lang),
-            "calendar": {"days": FOLLOW_DAYS, "ask": word("cal7", lang)}, "words": words(lang)}
+            "calendar": {"days": FOLLOW_DAYS, "ask": word("cal7", lang)}, "words": words(lang), **_date_words(row, lang)}
+
+
+def _date_words(row, lang):
+    """The §45 filing deadline and the §17 due date, in the worker's language, for the Stage Two / Three card
+    (a key only when its dates exist; nothing is assumed)."""
+    import audit
+    import bill_dates
+    case = audit.case_from_row(row)
+    out = {"deadline": bill_dates.deadline_line(case, lang), "due": bill_dates.due_line(case, lang)}
+    return {k: v for k, v in out.items() if v}
 
 
 def stage_two_open(session, lang, district=None):
@@ -237,7 +247,9 @@ def stage_two_open(session, lang, district=None):
     facts = {**(session.get("facts") or {}), **{k: case[k] for k in ("days", "rate", "advance", "payments") if k in case}}
     row = {"days": facts.get("days"), "rate": facts.get("rate"), "advance": facts.get("advance"),
            "payments": facts.get("payments"), "expected": case.get("expected") or case.get("total_earned"),
-           "outstanding": case.get("outstanding"), "reference_id": "not saved yet", "case_hash": "not sealed yet"}
+           "outstanding": case.get("outstanding"), "reference_id": "not saved yet", "case_hash": "not sealed yet",
+           **{k: case.get(k) for k in ("received", "wage_unit", "dispute_scope", "work_start", "work_end", "work_month",
+                                       "period_breakdown", "work_weekdays") if k in case}}
     pack = stage_two(row, lang, district)
     done = row["outstanding"] is not None
     if not done:
@@ -263,12 +275,23 @@ def stage_three(row, lang, district=None):
     shown = word("authority", lang).format(d=where, u=LABOUR_DEPT_URL)
     return {"stage": 3, "district": district, "law": law, "authority": authority, "authority_shown": shown, "header": DRAFT_HEADER,
             "complaint": court_draft(row, law, authority),
-            "calendar": {"days": FILING_DAYS, "ask": word("cal30", lang), "assumed": word("assumed", lang)}, "words": words(lang)}
+            "calendar": {"days": FILING_DAYS, "ask": word("cal30", lang), "assumed": word("assumed", lang)}, "words": words(lang),
+            **_date_words(row, lang)}
 
 
 def _money(n):
     from wage_math import format_inr
     return format_inr(n or 0)
+
+
+def _dates(case):
+    """The English date lines for the office: the work period, a line per month, the payments and the sum, "This
+    amount is for work from … to …", the §17 due date and the §45 filing deadline (each only when its dates exist)."""
+    import bill_dates
+    out = bill_dates.bill_lines(case, key="en")
+    out += [x for x in (bill_dates.complaint_sentence(case, key="en"), bill_dates.due_line(case, key="en"),
+                        bill_dates.deadline_line(case, key="en")) if x]
+    return out
 
 
 def _facts(row):
@@ -284,7 +307,7 @@ def complaint_two(row, law, dept):
     to = dept["name"] + (f", {dept['address']}" if dept and dept.get("address") else "") if dept else "The Commissioner of Labour, Maharashtra"
     lines = [f"To: {to}", f"Subject: Unpaid wages of {_money(case.get('outstanding'))}", "",
              "I worked for the employer / contractor named below and have not been paid in full. The account below was confirmed by me "
-             "and sealed in a tamper-evident record.", facts, "", "Law referred to:"]
+             "and sealed in a tamper-evident record.", facts, *_dates(case), "", "Law referred to:"]
     lines += [f"- {c['act']}, Section {c['section']}: {c['title']} ({c['source_url']})" for c in law]
     lines += ["", f"Case ID: {row.get('reference_id')}", f"Case hash (SHA-256): {row.get('case_hash')}",
               "I request that my unpaid wages be recovered.", "", "Name, address and signature of the worker: ____________________",
@@ -299,7 +322,7 @@ def court_draft(row, law, authority):
     case, facts = _facts(row)
     record = json.loads(row["case_json"]) if row.get("case_json") else {}
     lines = [DRAFT_HEADER, "", f"Before: {authority}", "Application for recovery of unpaid wages (draft)", "",
-             "Calculation confirmed by the worker:", facts, "", "Law referred to:"]
+             "Calculation confirmed by the worker:", facts, *_dates(case), "", "Law referred to:"]
     lines += [f"- {c['act']}, Section {c['section']}: {c['title']} ({c['source_url']})" for c in law]
     lines += ["", f"Case ID: {row.get('reference_id')}", f"Case hash (SHA-256): {row.get('case_hash')}",
               "The hash shows whether this record was changed after it was sealed; it is not proof of the facts by itself.", "",

@@ -6,6 +6,7 @@ import pytest
 
 import agent_llm
 import database
+import bill_dates
 import drafts
 from scripts.live_e2e import CASES
 
@@ -61,6 +62,8 @@ def test_iii_the_draft_matches_the_template_line_by_line(cl, lang, key):
     d = act(cl, sid, ["save", "complaint"])
     template = drafts.load_template()[lang]["lines"]
     lines = d["escalation_draft"].split("\n")
+    # 8 December 2026: the work period (bill_dates.py) follows the Period line; here no date was given, so one line
+    assert lines.pop(4) == bill_dates.period_line({}, bill_dates.key_for(lang))
     assert len(template) == 7 and len(lines) == 7
     for want, got in zip(template, lines):
         pattern = re.escape(want)
@@ -78,6 +81,7 @@ def test_english_draft_text(cl):
         "Worker statement: I worked 130 days and ₹700 of my wages is still unpaid.",
         "Employer / contractor: not stated",
         "Period: 130 working days, this period",
+        "Work period: the worker did not give exact dates",
         "Amount outstanding: ₹700 (earned ₹91,000, received ₹90,300)",
         f"Case hash: {h[:16]}",
         "Prepared with PagarSaathi. Labour helpline: India Labourline 1800-833-9020.",

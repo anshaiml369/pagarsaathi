@@ -41,6 +41,8 @@ def case_record(session, policy_source):
         "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "policy_source": policy_source,
         "node_path": list(session.get("node_path", [])),
+        # the work period the worker gave and one line per month (bill_dates.py); None / [] when no date was given
+        **{k: case.get(k) for k in ("work_start", "work_end", "work_month", "period_breakdown", "work_weekdays") if k in case},
         # the sections of law the reply or the result pointed to (none: no key, record unchanged)
         **({"citations": [dict(c) for c in session["case_citations"]]} if session.get("case_citations") else {}),
         # an emergency advance request: what was asked for and why (wage cases: no key, record unchanged)
@@ -102,6 +104,8 @@ def escalation_draft(case, case_hash, followup_log=(), sent_at=None):
         "Mahoday,",
         f"Maine {case['days']} din kaam kiya. Roz ki mazdoori {format_inr(case['rate'])} tay hui thi.",
     ]
+    import bill_dates
+    lines += bill_dates.date_lines(case, key="roman")       # Kaam ki tareekh, and a line per month
     if case.get("overtime_hours"):
         lines.append(f"Overtime: {case['overtime_hours']} ghante × {format_inr(case['overtime_rate'])}.")
     if case.get("deductions"):
@@ -111,6 +115,9 @@ def escalation_draft(case, case_hash, followup_log=(), sent_at=None):
         f"Ab tak mila: {format_inr(case['payments'])}.",
         f"Baaki: {format_inr(case['outstanding'])}.",
     ]
+    said = bill_dates.complaint_sentence(case, key="roman")
+    if said:
+        lines.append(said)
     if sent_at:
         lines.append(f"Thekedar ko {sent_at[:10]} ko WhatsApp par hisaab bheja gaya.")
     for f in followup_log:
@@ -130,7 +137,8 @@ def escalation_draft(case, case_hash, followup_log=(), sent_at=None):
 def case_from_row(row):
     """A database row with the sealed slots merged in (overtime and deductions live only in the JSON)."""
     record = json.loads(row["case_json"]) if row.get("case_json") else {}
-    return {**row, **record.get("slots", {})}
+    work = {k: record[k] for k in ("work_start", "work_end", "work_month", "period_breakdown", "work_weekdays") if k in record}
+    return {**row, **record.get("slots", {}), **work}
 
 
 def share_text(row):

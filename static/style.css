@@ -252,6 +252,8 @@ dl.calc { display: flex; flex-direction: column; }
 .calc dd { font-size: 16px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .calc .total dt { font-weight: 700; }
 .calc .total dd { font-size: 18px; font-weight: 700; }
+.calc .bill-date { min-height: 0; }
+.calc .bill-date dt { font-size: 14px; color: var(--muted); }
 .nodue { border: 2px solid var(--teal); color: var(--teal); border-radius: var(--r-btn); padding: 10px 14px; font-weight: 600; }
 
 .preview-title { font-size: 14px; font-weight: 600; color: var(--muted); }
