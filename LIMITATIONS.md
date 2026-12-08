@@ -24,7 +24,7 @@ PagarSaathi works out a number and helps the worker act on it. This page lists w
 ## Measured, but small
 
 - The before/after numbers in [EVALUATION.md](EVALUATION.md) come from **32 scripted cases written by us**. That is a small set, and the scripted worker does not adapt. The first held-out v3 run was 97.7% slot accuracy and 90.6% maths correctness; later runs, after one round of fixes, were higher.
-- **Field test results not written down.** Eight workers, all students at Universal University, were tested in December 2026 at Dadar (4) and Kalyan (2) on 5 December and Karjat (2) on 8 December, on video with consent. [docs/FIELD_TEST_LOG.md](docs/FIELD_TEST_LOG.md) indexes the recordings by site and file; each worker's words and the amount the app showed are in the videos only, so no result from them is claimed. The testers were students, not daily-wage workers. Real dictation will bring phrasings we have not seen.
+- **Field test results not written down.** Eight testers (contract workers under contractors and domestic staff (maids) from the college) were tested in December 2026 at Kabutar Khana, Dadar West (4) and Shivaji Park, Kalyan (2) on 5 December, and near Universal University village, Karjat (2) on 8 December, on video with consent. [docs/FIELD_TEST_LOG.md](docs/FIELD_TEST_LOG.md) indexes the recordings by site and file; each worker's words and the amount the app showed are in the videos only, so no result from them is claimed. Real dictation will bring phrasings we have not seen.
 
 ## Languages
 

@@ -178,9 +178,9 @@ A finished case is a **tamper-evident record** that a union volunteer or a labou
 - **Share with a union or legal aid.** `GET /case/<id>/share` is one printable page (Print → PDF) with the case, the hash, the calculation, the transcript, follow-ups and the draft, plus a copy button.
 
 ## Field test
-Eight workers across three sites — Dadar (4), Kalyan (2), Karjat (2) — tested PagarSaathi in December 2026. Every conversation was recorded on video with verbal consent. The videos and photos are on the founder's device and are not in this repository. The field log, docs/FIELD_TEST_LOG.md, indexes each recording by site and file name. Names and exact times were not recorded; the videos are the primary evidence.
+Eight testers across three sites — Kabutar Khana, Dadar West (4); Shivaji Park, Kalyan (2); near Universal University village, Karjat (2) — tested PagarSaathi in December 2026. The testers were contract workers under contractors and domestic staff from the college, not students. Every conversation was recorded on video with verbal consent. The videos and photos are on the founder's device and are not in this repository. The field log, docs/FIELD_TEST_LOG.md, indexes each recording by site and file name. Names and exact times were not recorded; the videos are the primary evidence.
 
-- All eight were students at Universal University, not daily-wage workers. No result from the videos is claimed until it is written into the log.
+- No result from the videos is claimed until it is written into the log.
 - What is in this repo: the code, the tests, the written corpora, the field log. What is not in this repo: the recordings, the worker names, the phone numbers, any face or voice of a worker.
 - Consent was taken verbally before each conversation. Workers can ask for their row to be removed, and it will be.
 
@@ -352,7 +352,7 @@ The **Hugging Face Inference API** is a documented alternative LLM provider: any
 - **Simple cases only:** one daily rate. Overtime and deductions are optional extras at the read-back; half days and a bonus are not handled.
 - **No accounts.** Conversations in progress live in server memory (one gunicorn worker); finished cases go to SQLite. The follow-up depends on the same browser keeping the case id.
 - More in [`LIMITATIONS.md`](LIMITATIONS.md).
-- **Field test results not written down.** Eight workers (students at Universal University) were tested in December 2026; [docs/FIELD_TEST_LOG.md](docs/FIELD_TEST_LOG.md) indexes the recordings, and each worker's words and result are in the videos only. Real dictation will bring new phrasings. The LLM handles more of them than the built-in rules, and the read-back catches what either gets wrong.
+- **Field test results not written down.** Eight testers (contract workers under contractors and domestic staff (maids) from the college) were tested in December 2026; [docs/FIELD_TEST_LOG.md](docs/FIELD_TEST_LOG.md) indexes the recordings, and each worker's words and result are in the videos only. Real dictation will bring new phrasings. The LLM handles more of them than the built-in rules, and the read-back catches what either gets wrong.
 - **Cost per case, measured:** one full on-camera conversation (the ₹5,498 case, live, 2026-12-01) cost **₹13.08**: ₹11.29 of LLM (`gpt-4.1`, 62,503 input + 971 output tokens over the agent's tool rounds) and ₹1.79 of Sarvam voice (895 characters). Rates: gpt-4.1 $2 / $8 per 1M tokens, Sarvam ₹2 per 1,000 characters, $1 = ₹85 (assumption). Every reply carries `cost_estimate`; `GET /state` shows it too. Most of it is the agent re-reading its prompt each tool round.
 - **Voice fallback.** If Sarvam fails (no credits / 402, a 5xx, a timeout, no key) the reply has no audio and the page speaks it with the browser voice for the session language (`hi-IN`, `en-IN`, `mr-IN`, `gu-IN`); no error is shown and the turn is not blocked. With no voice for the language, the line stays on screen, silent.
 

@@ -31,9 +31,9 @@ Read this once. Then answer from the rules, not from memory. Every claim points 
 
 ### Q4. Have you tested with real users?
 
-- **Framing that wins:** "Tested heavily on cases, and with eight workers, students at Universal University, at Dadar, Kalyan and Karjat in December." 871 automated tests pass. The 100-case and 1,000-case rules sets pass in full. A live AI run on 100 cases scored 69/100, and the failures are published (`DOCS/ROUND3_RESULTS.md`).
-- **Name the limit first:** "Eight students is a field check, not a study." `docs/FIELD_TEST_LOG.md` indexes the eight recordings by site and file; the words and amounts are in the videos only. Quote a result only once it is taken from a video into the log.
-- **Push-back:** *"Eight students proves nothing."* → "Agreed, it's a first check. Each worker's exact words go into the held-out test set with `scripts/add_field_phrasings.py`, and the score is reported whether it goes up or down. The first new-wording test scored 19 of 38, which is why we don't call 100/100 real-world accuracy." (`SCALING.md` §3.)
+- **Framing that wins:** "Tested heavily on cases, and with eight testers, contract workers under contractors and domestic staff from the college, at Dadar, Kalyan and Karjat in December." 871 automated tests pass. The 100-case and 1,000-case rules sets pass in full. A live AI run on 100 cases scored 69/100, and the failures are published (`DOCS/ROUND3_RESULTS.md`).
+- **Name the limit first:** "Eight testers is a field check, not a study." `docs/FIELD_TEST_LOG.md` indexes the eight recordings by site and file; the words and amounts are in the videos only. Quote a result only once it is taken from a video into the log.
+- **Push-back:** *"Eight testers proves nothing."* → "Agreed, it's a first check. Each worker's exact words go into the held-out test set with `scripts/add_field_phrasings.py`, and the score is reported whether it goes up or down. The first new-wording test scored 19 of 38, which is why we don't call 100/100 real-world accuracy." (`SCALING.md` §3.)
 
 ### Q5. What happens at lakhs of users?
 
@@ -64,8 +64,8 @@ Pick by the room: one line in a hallway, 20 seconds for a busy judge, 90 seconds
 - **3 minutes:** The 90-second version, plus the projection table in `SCALING.md` §6 and its assumptions (50% rules share, 10% cache), each marked **[ASSUMED]**.
 
 ### Q4. Real users
-- **One line:** "Eight workers, students at Universal University, at three sites in December, all on video."
-- **20 seconds:** "871 tests, a published 100-case live run at 69/100, and eight workers, students at Universal University, at Dadar, Kalyan and Karjat in December, all on video."
+- **One line:** "Eight testers, contract workers and domestic staff, at three sites in December, all on video."
+- **20 seconds:** "871 tests, a published 100-case live run at 69/100, and eight testers, contract workers and domestic staff, at Dadar, Kalyan and Karjat in December, all on video."
 - **90 seconds:** The 20-second version, plus 19 of 38 on new wording (`SCALING.md` §3), and what we fixed after the 100-case run (`DOCS/ROUND3_RESULTS.md`).
 - **3 minutes:** The 90-second version, plus what happens to the field test: each worker's exact words go into the test set, and the score is reported whether it goes up or down. Then a longer pilot with an NGO.
 
@@ -98,7 +98,7 @@ If anything stalls, open `/?mode=scripted` and say: "This is the same app on the
 
 1. **Repealed acts.** Say it when the citation chip opens: "Three of the four wage laws in our corpus — the 1936, 1948 and 1970 acts — were repealed on 21 November 2025, so we cite only the Code on Wages that replaced them." (`RAG.md`)
 2. **Section 59.** Say it when someone asks "why would the contractor pay?": "Under Section 59 of the Code on Wages, once a claim is filed, the employer has to prove he paid." (`DOCS/JUDGE_QA.md` Q12)
-3. **Field test.** Say it when asked about real users: "In December we tested with eight workers, all students at Universal University, at Dadar, Kalyan and Karjat, each on video." Add results (X of 8 correct, the phrasings that failed, the fix for each) only once they are taken from the videos into `docs/FIELD_TEST_LOG.md`. Today none are, so say no number yet.
+3. **Field test.** Say it when asked about real users: "In December we tested with eight people, contract workers under contractors and domestic staff from the college, at Dadar, Kalyan and Karjat, each on video." Add results (X of 8 correct, the phrasings that failed, the fix for each) only once they are taken from the videos into `docs/FIELD_TEST_LOG.md`. Today none are, so say no number yet.
 
 ## 6. What not to say
 
