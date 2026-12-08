@@ -227,7 +227,10 @@ def i5(tr, final, session):
         worker_nums.update(parse_amounts(w))
         worker_nums.update(_worker_counts(w))
         resp = tr[i]["resp"] or {}
-        frame |= _calculated(resp) | _shown_arithmetic(resp.get("agent_text"))
+        shown = _shown_arithmetic(resp.get("agent_text"))
+        f = resp.get("facts") or {}
+        got = (f.get("advance") or 0) + (f.get("payments") or 0)
+        frame |= _calculated(resp) | shown | {max(0, x - got) for x in shown}   # a sum shown, less what was received
         frame |= {abs(a - b) for a in worker_nums for b in worker_nums if a != b and max(a, b) <= 31}  # 8 days, 6 normal: 2 more
         frame |= {round(n * w) for n in worker_nums if 0 < n <= 7 for w in (4.3, 4.33)}  # days a week × the stated month
         frame |= {round(m * n * w) for m in worker_nums for n in worker_nums if 0 < m <= 12 and 0 < n <= 7
