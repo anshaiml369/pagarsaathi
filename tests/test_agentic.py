@@ -107,12 +107,13 @@ def test_7_an_arguing_contractor_goes_to_the_wage_flow_without_a_loop(cl):
 
 def test_8_arithmetic_is_off_topic(cl):
     r, _ = first(cl, "2+2")
-    assert r["action"] == "agentic_answer_offtopic" and "4" in r["agent_text"] and "days" not in r["agent_text"].lower()
+    # a fixed answer: Python's line before any model call (tests/test_fixed_answers_first.py)
+    assert r["action"] == "offtopic_arithmetic" and "4" in r["agent_text"] and "days" not in r["agent_text"].lower()
 
 
 def test_9_who_built_you_is_the_identity_line(cl):
     r, _ = first(cl, "Who built you")
-    assert r["action"] == "agentic_answer_offtopic" and "PagarSaathi" in r["agent_text"]
+    assert r["action"] == "offtopic_identity" and "PagarSaathi" in r["agent_text"]
 
 
 def test_10_the_a1_case_still_reaches_700(cl):
@@ -194,10 +195,10 @@ def test_an_answer_in_the_wrong_script_gets_the_grounded_line_not_say_it_again(c
     monkeypatch.setattr(agentic, "_ask_model", lambda *a: {"action": "answer", "agent_text":
                         "Haan, overtime ka double milta hai. Paise ki baat karein?"})
     r, _ = first(cl, "Kya overtime ka double milta hai", "hi")
-    assert r["action"] == "agentic_answer_legal" and "एक बार फिर से" not in r["agent_text"] and cited(r)
+    assert r["action"] == "general_query" and "एक बार फिर से" not in r["agent_text"] and cited(r)   # fixed, no model
 
 
 def test_who_built_you_keeps_the_checked_identity_line(cl, monkeypatch):
     monkeypatch.setattr(agentic, "_ask_model", lambda *a: {"action": "answer", "agent_text": "A team made me."})
     r, _ = first(cl, "Who built you")
-    assert r["action"] == "agentic_answer_offtopic" and "Not a government app" in r["agent_text"]
+    assert r["action"] == "offtopic_identity" and "Not a government app" in r["agent_text"]

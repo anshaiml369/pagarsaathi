@@ -800,6 +800,11 @@ def run_turn(data):
     import worker_help
     if danger.detect(text):
         python_only = True     # someone is hurt or in danger: 112 / 108 first, never the agent
+    # the fixed answers come before any LLM call (the escalation check above runs first): "2+2", "are you government",
+    # the minimum wage, the weather. Python's checked line in milliseconds; the agentic frame read took 3-5 s live
+    # a genuine law question ("not given leave though I am sick") still goes to the agentic layer below
+    if worker_help.fixed_answer(text) or conversation.routed(session, text) == "offtopic":
+        python_only = True     # Fixes 4/5: "who built you", "minimum wage", "2+2": one checked answer, never improvised
     import emergency
     if not scripted and not python_only and session.get("intent") != emergency.INTENT:
         # agentic.py reads the frame first: legal, off-topic and escalation turns get a grounded reply; a wage turn
@@ -810,8 +815,6 @@ def run_turn(data):
             return respond(session, escalate_reply(session, saved, text), scripted, heard=text, text_source="agentic")
         if kind == "reply":
             return respond(session, out, scripted, heard=text, text_source="agentic")
-    if worker_help.fixed_answer(text):
-        python_only = True     # Fixes 4/5: "who built you", "minimum wage": one checked answer, never improvised
     if session.get("pending_return") or conversation.routed(session, text) in ("legal", "offtopic"):
         python_only = True     # router.py: a law question or an off-topic first line, answered from fixed text
     import emergency
@@ -1151,6 +1154,12 @@ def escalate_reply(session, row, text):
     session["state"] = conversation.STAGE_TWO_OFFERED
     session["reask"] = {}
     say = escalate.understood(lang)[1] + " " + ladder.word("s2_say", lang)
+    import worker_help
+    side = worker_help.side_topic(text)
+    if side and side[0] == "identity":          # "Are you a government app?" after the result: the true answer first
+        line = worker_help.side_answer(lang, side)
+        if line:
+            say = line[1] + " " + ladder.word("s2_say", lang)
     if row:
         say += " " + ladder.word("send_line", lang)
     if pack.get("portal"):                      # never "we will send it": he sends it himself, here is the link
