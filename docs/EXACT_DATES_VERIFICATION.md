@@ -106,6 +106,7 @@ Agent lines are as shown on screen (Hindi in Devanagari). "haan" answers a propo
 
 ## 3. Where the claim is weaker than it sounds
 
+- The Bengali, Kannada, Punjabi, Tamil and Telugu UI lines are unreviewed by native speakers.
 - **Five languages get no date questions.** Bengali, Kannada, Punjabi, Tamil and Telugu go straight to the old estimate read-back. For "months plus days a week" that read-back does not name the 4.33 assumption.
 - **The 4.3-weeks overtime fallback is said aloud but not flagged.** For a month with no name, weekly overtime uses 4.3 weeks a month ("3 hours of overtime a week × 4.3 weeks = about 13 hours"). That changes the amount, it is not marked `assumption_used`, and no month or date question comes first.
 - **The weekly wage is still divided by 6.** ₹5,000 a week becomes ₹833 a day on an assumed 6-day week. This is said aloud and needs a yes, but it is never asked. The compound case (₹5,498) depends on it.

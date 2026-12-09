@@ -32,6 +32,7 @@ PagarSaathi works out a number and helps the worker act on it. This page lists w
 
 - **Full:** Hindi / Hinglish and Marathi.
 - **Beta languages:** the five named in the dates line above.
+- The Bengali, Kannada, Punjabi, Tamil and Telugu UI lines are unreviewed by native speakers.
 - Language detection reads text only (the script and a few common words). It can be wrong on short or mixed messages; it falls back to Hindi, and the toggle overrides it.
 
 ## Voice
