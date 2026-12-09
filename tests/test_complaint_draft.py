@@ -69,6 +69,7 @@ def test_iii_the_draft_matches_the_template_line_by_line(cl, lang, key):
         pattern = re.escape(want)
         for field in re.findall(r"\{(\w+)\}", want):
             pattern = pattern.replace(re.escape("{%s}" % field), r"(.+)")
+        got = got.replace("\xa0", "")       # textsep.py: "9020 ." on screen; the template's words are unchanged
         assert re.fullmatch(pattern, got), (want, got)
 
 
@@ -76,7 +77,7 @@ def test_english_draft_text(cl):
     sid, _ = result_card(cl)
     d = act(cl, sid, ["save", "complaint"])
     h = database.get_case(sid)["case_hash"]
-    assert d["escalation_draft"].split("\n") == [
+    assert d["escalation_draft"].replace("\xa0", "").split("\n") == [
         "Complaint — wage dispute (draft)",
         "Worker statement: I worked 130 days and ₹700 of my wages is still unpaid.",
         "Employer / contractor: not stated",

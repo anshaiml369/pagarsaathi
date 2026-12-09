@@ -357,3 +357,8 @@ def calendar_file(row, stage):
             "Filing reminder (assumed: 30 days; no deadline was found in the sources)")
     note = f"{what}. PagarSaathi case {row.get('reference_id')}. Outstanding {_money(row.get('outstanding'))}. India Labourline (toll-free): {HELPLINE}"
     return day, reminders.ics(row.get("reference_id") or "case", day, note)
+
+
+# a number never touches the danda or full stop that ends its sentence ("बाकी ₹8,000 ।"): textsep.py
+import textsep as _textsep  # noqa: E402
+_textsep.wrap(__import__(__name__), ("stage_two", "stage_three", "stage_two_open", "complaint_two", "court_draft"))

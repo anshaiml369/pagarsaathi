@@ -73,6 +73,6 @@ def test_an_english_session_speaks_exactly_what_it_shows(monkeypatch):
     for text in ENGLISH_A1:
         seen.append(cl.post("/turn", json={"session_id": sid, "text": text}).get_json())
     for r in seen:
-        assert r["voice_lang"] == "en-mix" and r["speak_text"] == r["agent_text"], r["agent_text"]
+        assert r["voice_lang"] == "en-mix" and r["speak_text"] == r["agent_text"].replace("\xa0", ""), r["agent_text"]   # the shown line only adds textsep's no-break space
         assert not has(r["speak_text"], DEV) and not has(r["speak_text"], GU), r["speak_text"]
     assert "700 rupees" in seen[-1]["agent_text"]

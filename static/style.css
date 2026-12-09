@@ -429,3 +429,76 @@ body.voice .bolo-caption { font-size: 14px; font-weight: 500; }
 .ladder.outside, #draft-wrap.outside { margin-top: 14px; }
 .ladder-draft { overflow-wrap: anywhere; white-space: normal; }
 #ladder pre { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; }
+
+/* ---------- status line under the question (one at a time, spoken too: status_lines.py) ---------- */
+.q .q-status {
+  display: block; width: 100%; box-sizing: border-box; margin: 10px 0 0; padding: 8px 12px;
+  min-height: 0; font-size: 14px; font-weight: 600; line-height: 1.4; color: var(--teal);
+  background: var(--teal-tint); border-radius: var(--r-btn);
+  box-shadow: 0 0 8px rgba(3, 79, 70, 0.3);
+  animation: status-glow 2s ease-in-out infinite alternate;
+}
+.q .q-status.err { color: var(--ember-ink); display: flex; }
+.q .q-status.hidden { display: none; }
+@keyframes status-glow { from { opacity: 0.6; } to { opacity: 1; } }
+
+/* ---------- every button that takes voice in: one red animation, learnt once ----------
+   flash: 0.4 s red on tap · rec: a red ring expanding every 1.2 s while the voice comes in · fail: two red flashes */
+.vbtn { position: relative; }
+.vbtn[data-v='flash'] { animation: v-flash 0.4s ease-out 1; }
+.vbtn[data-v='rec'] { animation: v-ring 1.2s ease-out infinite; }
+.vbtn[data-v='fail'] { animation: v-flash 0.4s ease-out 2; }
+@keyframes v-flash {
+  0% { box-shadow: 0 0 0 0 rgba(200, 30, 30, 0.9); background-color: #fde8e8; }
+  100% { box-shadow: 0 0 0 6px rgba(200, 30, 30, 0); }
+}
+@keyframes v-ring {
+  0% { box-shadow: 0 0 0 0 rgba(200, 30, 30, 0.7); }
+  100% { box-shadow: 0 0 0 14px rgba(200, 30, 30, 0); }
+}
+.bolo[data-state='recording']::after { animation: none; opacity: 0; }   /* the shared ring above, not a second one */
+
+@media (prefers-reduced-motion: reduce) {
+  .q .q-status { animation: none; opacity: 1; }                 /* the glow stays, the pulse goes */
+  .vbtn[data-v='rec'] { animation: none; box-shadow: 0 0 0 4px rgba(200, 30, 30, 0.7); }
+  .vbtn[data-v='flash'], .vbtn[data-v='fail'] { animation: none; box-shadow: 0 0 0 4px rgba(200, 30, 30, 0.9); }
+}
+
+/* ---------- the amount to claim: one highlighted bar (result card, bill, WhatsApp preview; the PDF draws the same) ---------- */
+.claim-bar {
+  display: block; width: 100%; box-sizing: border-box; margin: 12px 0;
+  padding: 10px 14px; border: 2px solid var(--teal); border-radius: var(--r-btn);
+  background: rgba(3, 79, 70, 0.15); color: var(--ink);
+}
+.claim-bar.hidden { display: none; }
+.claim-label { margin: 0 0 4px; font-size: 13px; font-weight: 700; letter-spacing: 0.02em; color: var(--teal); }
+.claim-line { margin: 0; font-size: 16px; line-height: 1.45; }
+.claim-amount { font-weight: 800; font-size: 1.4em; }
+.claim-inline { margin: 6px 0; padding: 6px 10px; font-weight: 800; font-size: 1.15em; white-space: normal; }
+
+/* ---------- the two buttons below the bill: same size, side by side; stacked at 360 px ---------- */
+.bill-buttons { grid-template-columns: 1fr 1fr; }
+.bill-buttons .btn { min-height: var(--tap); width: 100%; justify-content: center; text-align: center; }
+@media (max-width: 360px) { .bill-buttons { grid-template-columns: 1fr; } }
+
+/* ---------- a resource you can tap is a solid button; a line you cannot tap stays plain text ---------- */
+.link-btn-solid {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-sizing: border-box;
+  min-height: 44px; padding: 8px 14px; border: 1px solid #022f2a; border-radius: var(--r-btn);
+  background: var(--teal); color: #fff; font-weight: 700; font-size: 15px; line-height: 1.3; text-decoration: none;
+  box-shadow: 0 2px 0 #022f2a; transition: transform 0.06s ease, background-color 0.06s ease, box-shadow 0.06s ease;
+}
+.link-btn-solid::after {            /* the small external-link icon */
+  content: ''; flex: none; width: 14px; height: 14px;
+  background: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5'/%3E%3C/svg%3E");
+}
+.link-btn-solid:hover { background: #023b34; color: #fff; }
+.link-btn-solid:active { transform: translateY(2px); background: #022f2a; box-shadow: none; }
+.link-btn-solid:focus-visible { outline: 3px solid var(--ember); outline-offset: 2px; }
+.help .link-btn-solid { width: 100%; font-size: 14px; }
+.help-top { font-size: 18px; font-weight: 700; margin: 8px 0 12px; }
+.help-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.help-item { padding: 12px 14px; border: 2px solid var(--ink); border-radius: var(--r-btn); background: #fff; }
+.help-name { margin: 0 0 6px; font-weight: 700; }
+.help-item .link-btn-solid { margin: 6px 0; }
+@media (prefers-reduced-motion: reduce) { .link-btn-solid, .link-btn-solid:active { transition: none; } }

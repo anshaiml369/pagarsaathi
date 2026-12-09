@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="{{ 'en' if lang in ('en', 'en-mix') else lang }}">
+<head>
+<title>{{ w[0] }} · PagarSaathi</title>
+{% include "_case_head.html" %}
+</head>
+<body>
+<main class="page">
+  <nav class="crumbs"><a href="/">{{ w[4] }}</a></nav>
+  <h1>{{ w[0] }}</h1>
+  <!-- resources_corpus.json, through rag.resources() and ladder._contact(): the same entries Stage Two uses -->
+  <p class="help-top" id="help-top">{{ top }}</p>
+  <ul class="help-list" id="help-list">
+    {% for p in people %}
+    <li class="help-item">
+      <p class="help-name">{{ p.name }}</p>
+      {% if p.address %}<p class="meta">{{ p.address }}</p>{% endif %}
+      {% if p.tel %}
+      <a class="link-btn-solid" href="{{ p.tel }}"><span>{{ w[1] }} {{ p.phone }}</span></a>
+      {% else %}
+      <p class="meta">{{ w[3] }}</p>
+      {% endif %}
+      <p class="meta"><a href="{{ p.source_url }}" target="_blank" rel="noopener">{{ w[2] }} ↗</a></p>
+    </li>
+    {% endfor %}
+  </ul>
+</main>
+</body>
+</html>

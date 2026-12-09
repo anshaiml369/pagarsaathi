@@ -42,7 +42,7 @@
       continue: 'आगे', hisaab: 'हिसाब', baaki: 'बाकी', confirmed: 'पक्का',
       nodue: 'हिसाब के हिसाब से कोई पैसा बाकी नहीं है।', case_id: 'केस आईडी',
       hash_caption: 'यह हैश केस की पहचान है। केस में कोई बदलाव हुआ तो हैश मेल नहीं खाएगा, इससे बदलाव पकड़ा जा सकता है।',
-      escalate: 'शिकायत: मसौदा', share: 'यूनियन / कानूनी मदद', delete: 'केस डिलीट', safety: 'यह ऐप पैसे नहीं भेजती। सिर्फ़ हिसाब और मैसेज बनाती है।', thinking: 'सोच रहा हूँ…', draft: 'शिकायत का मसौदा (कॉपी करके समाधान पोर्टल पर दीजिए)',
+      escalate: 'शिकायत: मसौदा', share: 'यूनियन / कानूनी मदद', delete_confirm: 'यह केस हमेशा के लिए डिलीट करें? इसका कोई रिकॉर्ड नहीं बचेगा।', delete_done: 'केस डिलीट हो गया।', delete: 'केस डिलीट', safety: 'यह ऐप पैसे नहीं भेजती। सिर्फ़ हिसाब और मैसेज बनाती है।', thinking: 'सोच रहा हूँ…', draft: 'शिकायत का मसौदा (कॉपी करके समाधान पोर्टल पर दीजिए)',
       copy: 'कॉपी करें', copied: 'कॉपी हो गया', msg: 'ठेकेदार को मैसेज', send: 'WhatsApp पर भेजें', again: 'नया हिसाब', log: 'बातचीत',
       notes: 'आपने बताया', f_days: 'दिन', f_rate: 'रोज़', f_advance: 'एडवांस', f_payments: 'मिला', sent: 'भेजा गया',
       f_months: 'महीने', f_monthly: 'मासिक', f_weeks: 'हफ़्ते', f_weekly: 'साप्ताहिक',
@@ -62,7 +62,7 @@
       continue: 'पुढे', hisaab: 'हिशोब', baaki: 'बाकी', confirmed: 'निश्चित',
       nodue: 'हिशोबानुसार कोणतेही पैसे बाकी नाहीत.', case_id: 'केस आयडी',
       hash_caption: 'हा हॅश केसचा फिंगरप्रिंट आहे. केसमध्ये बदल झाला तर हॅश जुळणार नाही, त्यामुळे बदल पकडता येतो.',
-      escalate: 'तक्रार: मसुदा', share: 'युनियन / कायदेशीर मदत', delete: 'केस डिलीट', safety: 'हे ॲप पैसे पाठवत नाही. फक्त हिशोब आणि मेसेज बनवते.', thinking: 'विचार करतोय…', draft: 'तक्रारीचा मसुदा (कॉपी करून समाधानवर द्या)',
+      escalate: 'तक्रार: मसुदा', share: 'युनियन / कायदेशीर मदत', delete_confirm: 'हा केस कायमचा डिलीट करायचा? त्याचा कोणताही रेकॉर्ड राहणार नाही.', delete_done: 'केस डिलीट झाला.', delete: 'केस डिलीट', safety: 'हे ॲप पैसे पाठवत नाही. फक्त हिशोब आणि मेसेज बनवते.', thinking: 'विचार करतोय…', draft: 'तक्रारीचा मसुदा (कॉपी करून समाधानवर द्या)',
       copy: 'कॉपी करा', copied: 'कॉपी झाले', msg: 'ठेकेदाराला मेसेज', send: 'व्हॉट्सॲपवर पाठवा', again: 'नवीन हिशोब', log: 'संवाद',
       notes: 'तुम्ही सांगितले', f_days: 'दिवस', f_rate: 'रोज', f_advance: 'ॲडव्हान्स', f_payments: 'मिळाले', sent: 'पाठवले',
       f_months: 'महिने', f_monthly: 'मासिक', f_weeks: 'आठवडे', f_weekly: 'साप्ताहिक',
@@ -82,7 +82,7 @@
       continue: 'આગળ', hisaab: 'હિસાબ', baaki: 'બાકી', confirmed: 'નક્કી',
       nodue: 'હિસાબ મુજબ કોઈ પૈસા બાકી નથી.', case_id: 'કેસ આઈડી',
       hash_caption: 'આ હેશ કેસની ફિંગરપ્રિન્ટ છે. કેસમાં ફેરફાર થાય તો હેશ મળશે નહીં, તેથી ફેરફાર પકડાઈ જાય છે.',
-      escalate: 'ફરિયાદ: મુસદ્દો', share: 'યુનિયન / કાનૂની મદદ', delete: 'કેસ ડિલીટ', safety: 'આ એપ પૈસા મોકલતી નથી. ફક્ત હિસાબ અને મેસેજ બનાવે છે.', thinking: 'વિચારું છું…', draft: 'ફરિયાદનો મુસદ્દો (કૉપી કરીને સમાધાન પર આપો)',
+      escalate: 'ફરિયાદ: મુસદ્દો', share: 'યુનિયન / કાનૂની મદદ', delete_confirm: 'આ કેસ કાયમ માટે ડિલીટ કરવો છે? તેનો કોઈ રેકોર્ડ નહીં રહે.', delete_done: 'કેસ ડિલીટ થઈ ગયો.', delete: 'કેસ ડિલીટ', safety: 'આ એપ પૈસા મોકલતી નથી. ફક્ત હિસાબ અને મેસેજ બનાવે છે.', thinking: 'વિચારું છું…', draft: 'ફરિયાદનો મુસદ્દો (કૉપી કરીને સમાધાન પર આપો)',
       copy: 'કૉપી કરો', copied: 'કૉપી થયું', msg: 'ઠેકેદારને મેસેજ', send: 'વોટ્સએપ પર મોકલો', again: 'નવો હિસાબ', log: 'વાતચીત',
       notes: 'તમે કહ્યું', f_days: 'દિવસ', f_rate: 'રોજ', f_advance: 'એડવાન્સ', f_payments: 'મળ્યા', sent: 'મોકલ્યો',
       f_months: 'મહિના', f_monthly: 'માસિક', f_weeks: 'અઠવાડિયા', f_weekly: 'સાપ્તાહિક',
@@ -102,7 +102,7 @@
       continue: 'Continue', hisaab: 'Calculation', baaki: 'Owed', confirmed: 'Confirmed',
       nodue: 'By this calculation nothing is owed.', case_id: 'Case ID',
       hash_caption: "This hash is the case's fingerprint. If the case is changed, the hash will no longer match, so the change can be detected.",
-      escalate: 'Escalate: complaint draft', share: 'Union / legal aid', delete: 'Delete case', safety: 'This app does not send money. It only works out the sum and writes the message.', thinking: 'thinking…', draft: 'Complaint draft (copy it to SAMADHAN)',
+      escalate: 'Escalate: complaint draft', share: 'Union / legal aid', delete_confirm: 'Delete this case for good? No record of it will be kept.', delete_done: 'The case is deleted.', delete: 'Delete case', safety: 'This app does not send money. It only works out the sum and writes the message.', thinking: 'thinking…', draft: 'Complaint draft (copy it to SAMADHAN)',
       copy: 'Copy', copied: 'Copied', msg: 'Message to contractor', send: 'Send on WhatsApp', again: 'New calculation', log: 'Conversation',
       notes: 'You told us', f_days: 'Days', f_rate: 'Daily', f_advance: 'Advance', f_payments: 'Paid', sent: 'Sent',
       f_months: 'Months', f_monthly: 'Monthly', f_weeks: 'Weeks', f_weekly: 'Weekly',
@@ -189,6 +189,7 @@
 
   function applyLang() {
     document.documentElement.lang = lang === 'en-mix' ? 'en' : lang;
+    if (started) loadStatusVoice();
     document.querySelectorAll('[data-i18n]').forEach((n) => {
       if (n.id === 'agent-text' && started) return;        // the agent's line, not the idle label
       const v = t(n.dataset.i18n); if (v) n.textContent = v;
@@ -243,8 +244,19 @@
   let started = false;
   let recorder = null;         // the MediaRecorder while the worker is speaking
   let listenTimer = null;
+  // the shared voice-button animation (style.css .vbtn): a 0.4 s red flash on tap, the red ring while the voice comes in,
+  // two red flashes when sending failed; waiting for the reply is the glowing status line under the question
+  function vflash(btn, kind = 'flash') {
+    if (!btn) return;
+    btn.dataset.v = kind;
+    clearTimeout(btn._vt);
+    btn._vt = setTimeout(() => { if (btn.dataset.v === kind) btn.dataset.v = ''; }, kind === 'fail' ? 800 : 400);
+  }
+  const failFlash = (btn) => vflash(btn, 'fail');
   function setBolo(state) {
     el.bolo.dataset.state = state;
+    if (state === 'recording') { clearTimeout(el.bolo._vt); el.bolo.dataset.v = 'rec'; }
+    else if (el.bolo.dataset.v === 'rec') el.bolo.dataset.v = '';
     el.bolo.setAttribute('aria-disabled', state === 'disabled' ? 'true' : 'false');
     // once the case is done there is nothing to answer: no greyed-out Bolo that does nothing
     el.bolo.closest('.bolo-wrap').classList.toggle('hidden', state === 'disabled');
@@ -252,8 +264,12 @@
   function listening() {            // Wispr Flow text is arriving in the box
     if (el.bolo.dataset.state === 'processing' || el.bolo.dataset.state === 'disabled') return;
     setBolo('listening');
+    el.cont.dataset.v = 'rec';                      // Wispr Flow is typing into the box: the same red ring on Continue
     clearTimeout(listenTimer);
-    listenTimer = setTimeout(() => { if (el.bolo.dataset.state === 'listening') setBolo('idle'); }, 1000);
+    listenTimer = setTimeout(() => {
+      if (el.cont.dataset.v === 'rec') el.cont.dataset.v = '';
+      if (el.bolo.dataset.state === 'listening') setBolo('idle');
+    }, 1000);
   }
 
   // ---------- the question: fade out, swap, fade in ----------
@@ -361,15 +377,53 @@
   }
 
   // ---------- status and errors ----------
-  function setStatus(text) { el.status.textContent = text || ''; }
+  // One line at a time, directly under the question, in the session language, and spoken: the worker may not read
+  // (status_lines.py; GET /status-voice gives each line and its clip, if any).
+  let statusVoice = { lang: null, lines: {} };
+  let statusSayTimer = null;
+  async function loadStatusVoice() {
+    if (statusVoice.lang === lang) return;
+    statusVoice = { lang, lines: {} };
+    try {
+      const d = await (await fetch('/status-voice?lang=' + encodeURIComponent(lang))).json();
+      if (statusVoice.lang === lang && d && d.lines) statusVoice.lines = d.lines;
+    } catch { /* offline: the UI strings are shown, not spoken */ }
+  }
+  const statusText = (kind, fallback) => (statusVoice.lines[kind] || {}).text || fallback;
+  // Speak a status line, never over the agent's own voice. A clip when the server has one, else the browser voice.
+  async function sayStatus(text, kind) {
+    if (!text || !started) return;
+    if (!el.speaking.classList.contains('hidden') || (window.speechSynthesis && speechSynthesis.speaking)) return;
+    window.__statusSaid = { kind, text };                    // read by the browser check
+    const clip = kind && (statusVoice.lines[kind] || {}).url;
+    if (clip && await playClip(clip)) return;
+    const bcp = VOICE_BCP[lang] || 'hi-IN';
+    const own = window.speechSynthesis && (voiceFor(bcp.slice(0, 2)) || (['hi-IN', 'mr-IN'].includes(bcp) && hindiVoice()));
+    if (own) await utter(text, own, own.lang || bcp);
+  }
+  function setStatus(text, kind) {
+    clearTimeout(statusSayTimer);
+    el.status.textContent = text || '';
+    el.status.dataset.kind = kind || '';
+    show(el.status, !!text);
+    if (text) { el.error.textContent = ''; show(el.error, false); }       // never two at once
+  }
+  // "Ek minute, main dekh raha hoon." at once on screen; said aloud only if the reply is slow (a rules reply comes
+  // in well under a second, and its own voice follows)
+  function setThinking() {
+    setStatus(statusText('thinking', t('thinking')), 'thinking');
+    statusSayTimer = setTimeout(() => { if (busy && el.status.dataset.kind === 'thinking') sayStatus(el.status.textContent, 'thinking'); }, 1500);
+  }
   function clearError() { el.error.textContent = ''; show(el.error, false); }
-  // Never JSON: the server's own message, or "Sun nahi paya…" in the page language.
-  function showError(text, { inLog = false } = {}) {
+  // Never JSON: the server's own message, or a status line ("Aapki awaaz nahi aayi. Phir se boliye.") by kind.
+  function showError(text, { inLog = false, kind = null } = {}) {
     const heard = t('err_heard');
-    const line = text && text !== heard ? heard + ' ' + text : heard;
+    const line = kind ? statusText(kind, text || heard) : (text && text !== heard ? heard + ' ' + text : statusText('again', heard));
     setStatus('');
     el.error.textContent = line;
+    el.error.dataset.kind = kind || 'again';
     show(el.error, true);
+    sayStatus(line, kind || (text && text !== heard ? null : 'again'));
     anim(el.error, { opacity: [0, 1] }, { duration: 0.2 });
     anim(el.bolo, { x: [0, -6, 6, -3, 0] }, { duration: 0.3, ease: 'easeOut' });
     if (el.bolo.dataset.state !== 'disabled') setBolo('idle');
@@ -522,8 +576,30 @@
   };
   const DOT = SVG('<circle cx="12" cy="12" r="3"/>');
 
+  // the amount to claim: label above, the line with the amount bold and larger (built from text, never HTML)
+  function renderClaim(box, claim) {
+    show(box, !!claim);
+    if (!claim) return;
+    box.querySelector('.claim-label').textContent = claim.label;
+    const line = box.querySelector('.claim-line');
+    const b = document.createElement('b');
+    b.className = 'claim-amount';
+    b.textContent = claim.amount;
+    line.replaceChildren(claim.before, b, claim.after);
+  }
+  // the WhatsApp preview: the one *bold* line (the amount owed) drawn as the same highlighted bar
+  function renderPreview(pre, text) {
+    pre.replaceChildren();
+    for (const [i, raw] of text.split('\n').entries()) {
+      const m = raw.match(/^\*(.+)\*$/);
+      if (m) { const s = document.createElement('span'); s.className = 'claim-bar claim-inline'; s.textContent = m[1]; pre.append(s); }
+      else pre.append(raw + (i < text.split('\n').length - 1 ? '\n' : ''));
+    }
+  }
   function renderCase(c) {
     el.calc.replaceChildren();
+    renderClaim($('claim-bar'), c.claim);
+    $('share').href = '/help?lang=' + encodeURIComponent(lang);
     const out = $('outstanding');
     out.classList.toggle('zero', c.outstanding <= 0);
     for (const line of c.breakdown) {
@@ -569,7 +645,7 @@
     show($('audit'), true);
     $('hash').textContent = d.case_hash_short;
     $('hash').title = d.case_hash;
-    $('share').href = '/case/' + d.session_id + '/share';
+    $('share').href = '/help?lang=' + encodeURIComponent(lang);
     if (d.sent_at) {
       const line = t('sent') + ': ' + when(d.sent_at);
       $('sent-at').textContent = '✓ ' + line;
@@ -658,6 +734,7 @@
     ...(!sessionId && langChosen ? { language: lang } : {}) });
 
   async function handle(data, saidText) {
+    setStatus('');                                  // the reply replaces the status line
     if (data.error) { showError(data.error, { inLog: true }); return false; }
     clearError();
     sessionId = data.session_id;
@@ -739,14 +816,14 @@
 
   let queued = false;
   async function submit(text, source) {
-    if (!text) { showError(t('err_empty')); el.answer.focus(); return; }
-    if (busy) { queued = true; setStatus(t('thinking')); return; }   // sent when the current reply arrives
+    if (!text) { showError(t('err_empty'), { kind: 'no_input' }); el.answer.focus(); return; }
+    if (busy) { queued = true; setThinking(); return; }   // sent when the current reply arrives
     busy = true;
     el.cont.disabled = true;
     setBolo('processing');
     stopSpeaking();
     clearError();
-    setStatus(t('thinking'));
+    setThinking();
     const pending = thinking(text);
     try {
       const data = await post({ text, ...(source ? { input_source: source } : {}) });
@@ -760,7 +837,8 @@
       await handled;
     } catch {
       pending.remove();
-      showError(t('err_server'), { inLog: true });
+      failFlash(el.cont);
+      showError(t('err_server'), { inLog: true, kind: 'server' });
     } finally {
       busy = false;
       el.cont.disabled = false;
@@ -840,8 +918,8 @@
       dlog('recorded', seconds.toFixed(1) + 's', 'heard', heard, 'tap', byTap);
       const clip = new Blob(chunks, { type: rec.mimeType || 'audio/webm' });
       if ((!heard && !byTap) || clip.size < 500) {         // silence is never sent: the worker hears the question again
-        showError(t('err_heard'));
-        if (last) speak(last, { force: true });
+        showError(t('err_heard'), { kind: 'no_input' });
+        if (last) setTimeout(() => speak(last, { force: true }), 2600);   // the status line first, then the question
         return;
       }
       sendVoice(clip, seconds);
@@ -861,7 +939,7 @@
   async function sendVoice(blob, seconds) {
     busy = true;
     setBolo('processing');
-    setStatus(t('thinking'));
+    setThinking();
     const pending = thinking('…');
     const body = new FormData();
     body.append('audio', blob, 'answer');
@@ -872,12 +950,13 @@
     let data;
     try {
       data = await (await fetch('/voice', { method: 'POST', body })).json();
-    } catch { data = { error: t('err_server') }; }
+    } catch { data = { error: t('err_server'), upload_failed: true }; }
     pending.remove();
     busy = false;
     setStatus('');
+    if (data.upload_failed) { failFlash(el.bolo); showError(t('err_server'), { kind: 'no_input' }); return; }
     if (data.voice_error === 'off') { setBolo('idle'); micHelp('voice_off'); return; }
-    if (data.error) { showError(data.voice_error ? t('err_heard') : data.error); return; }
+    if (data.error) { if (data.voice_error) showError(t('err_heard'), { kind: 'again' }); else showError(data.error); return; }
     await handle(data, data.transcript || '…');
   }
 
@@ -912,6 +991,7 @@
     anim(el.form, { opacity: [0, 1], y: [8, 0] }, { duration: 0.2, ease: 'easeOut' });
     show($('wispr-hint'), false);   // the answer box carries the Wispr Flow label from here on
     setBolo('processing');
+    loadStatusVoice();
     setStatus('Shuru ho raha hai…');
     try {
       let prior = null;
@@ -925,12 +1005,13 @@
     } catch {
       started = false;
       applyLang();
-      showError(t('err_server'));
+      showError(t('err_server'), { kind: 'server' });
     }
   }
 
   el.bolo.addEventListener('click', () => {
     anim(el.bolo, { scale: [1, 0.97, 1] }, { duration: 0.12 });
+    if (!recorder) vflash(el.bolo);
     if (!started) { start(); return; }
     if (el.bolo.dataset.state === 'disabled') return;
     if (voiceMode) { if (recorder) stopRecording(); else record(); return; }
@@ -938,9 +1019,9 @@
     el.form.scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', block: 'nearest' });
   });
 
-  el.form.addEventListener('submit', (e) => { e.preventDefault(); submit(el.answer.value.trim(), scripted ? undefined : 'wispr_flow'); });
+  el.form.addEventListener('submit', (e) => { e.preventDefault(); vflash(el.cont); submit(el.answer.value.trim(), scripted ? undefined : 'wispr_flow'); });
   el.answer.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(el.answer.value.trim(), scripted ? undefined : 'wispr_flow'); }
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); vflash(el.cont); submit(el.answer.value.trim(), scripted ? undefined : 'wispr_flow'); }
   });
   el.answer.addEventListener('input', () => { if (el.answer.value) { stopSpeaking(); listening(); } });
   el.replay.addEventListener('click', () => last && speak(last, { force: true }));
@@ -1044,7 +1125,20 @@
   });
   $('copy-draft').addEventListener('click', () => copyFrom($('draft'), $('copy-draft')));
   // Delete goes through the agent: it asks "Pakka?" and deletes only after a spoken (dictated) yes.
-  $('delete').addEventListener('click', () => { show(el.form, true); setBolo('idle'); submit('mera case delete karo'); });
+  // Case delete: the browser's confirm dialog, then a hard delete of the saved row (POST /case/delete), then the start screen
+  $('delete').addEventListener('click', async () => {
+    if (!sessionId || !window.confirm(t('delete_confirm'))) return;
+    let d;
+    try { d = await postJSON('/case/delete', { session_id: sessionId }); } catch { d = { error: t('err_server') }; }
+    if (d.error) { showError(d.error); return; }
+    try { localStorage.removeItem('ps_last_case'); } catch { /* storage blocked */ }
+    const done = $('delete-done');
+    done.textContent = d.line || t('delete_done');
+    show(done, true);
+    window.__deleted = d;                                   // read by the browser check
+    sayStatus(done.textContent, null);
+    setTimeout(() => { window.location.href = '/' + (scripted ? '?mode=scripted' : ''); }, 2500);
+  });
 
   // ---------- the language chooser: the first screen, and the header's Language link ----------
   document.querySelectorAll('.lang-pick').forEach((b) => b.addEventListener('click', async () => {
@@ -1071,7 +1165,7 @@
       $('act-status').textContent = '';
       show(box, true);
     }
-    if (data.message_draft) { $('act-text').value = data.message_draft; $('act-preview').textContent = data.message_draft; }
+    if (data.message_draft) { $('act-text').value = data.message_draft; renderPreview($('act-preview'), data.message_draft); }
     for (const a of data.actions_checked || []) if (acts[a]) acts[a].checked = true;   // ticked by voice
     show($('send'), false); show(el.previewWrap, false);
   }
@@ -1137,7 +1231,7 @@
     const picked = Object.entries(acts).filter(([, c]) => c.checked).map(([a]) => a);
     const err = $('act-error');
     show(err, false);
-    if (!picked.length) { err.textContent = t('act_none'); show(err, true); return; }
+    if (!picked.length) { err.textContent = t('act_none'); show(err, true); showError('', { kind: 'wrong' }); return; }
     // FIX A: the wa.me link is built here, from the message box, and opened on this same click: a popup
     // opened later (after a fetch) is blocked by browsers. The server still records the actions.
     const message = $('act-text').value.trim();
@@ -1215,9 +1309,9 @@
     card.appendChild(node('b', null, c.name));
     if (c.address) card.appendChild(node('p', 'caption', c.address));
     const row = node('p', 'ladder-row');
-    if (c.tel) row.appendChild(linkTo(c.tel, '📞 ' + w.call + ' ' + c.phone, 'btn btn-teal ladder-call'));
+    if (c.tel) row.appendChild(linkTo(c.tel, w.call + ' ' + c.phone, 'link-btn-solid ladder-call'));
     else row.appendChild(node('span', 'caption', c.phone));
-    row.appendChild(linkTo(c.source_url, w.open + ' ↗', 'ladder-link'));
+    row.appendChild(linkTo(c.source_url, w.open, 'link-btn-solid ladder-link'));
     card.appendChild(row);
     return card;
   }
@@ -1290,7 +1384,7 @@
     if (p.complaint) copies.appendChild(copyBtn(w.copy_complaint, p.complaint, w.copied_complaint));
     if (p.portal && p.portal.url) {
       copies.appendChild(copyBtn(w.copy_portal, p.portal.url, w.copied_portal));
-      copies.appendChild(linkTo(p.portal.url, p.portal.name + ' ↗', 'ladder-link'));
+      copies.appendChild(linkTo(p.portal.url, p.portal.name, 'link-btn-solid ladder-link'));
     }
     if (copies.childNodes.length) box.appendChild(copies);
     if (p.unsaved) {                       // no saved case yet: the draft as text to copy, no files or calendar

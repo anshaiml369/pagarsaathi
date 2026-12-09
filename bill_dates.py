@@ -145,7 +145,22 @@ def _split_by_month(start, end, weekdays):
 
 
 def work_period(session, case):
-    """The case fields for the bill. Unknown dates stay None; period_breakdown is [] when no month is known."""
+    """The case fields for the bill. The dates the worker gave are always kept (the bill, the WhatsApp message, the
+    complaint, the PDF and Stage Two all read these fields), even when the confirmed day count did not come from them
+    (a corrected count, "12 din" said before the dates): only the per-month day split needs the counts to agree.
+    Unknown dates stay None; period_breakdown is [] when no month is known."""
+    out = _work_period(session, case)
+    if not case or case.get("intent") == "advance_request" or out["work_start"]:
+        return out
+    rng = _said(session, "date_range")
+    if rng and rng.get("start") and rng.get("end"):
+        out.update(work_start=rng["start"], work_end=rng["end"])
+        if not out["work_month"] and rng["start"][:7] == rng["end"][:7]:
+            out["work_month"] = rng["start"][:7]
+    return out
+
+
+def _work_period(session, case):
     out = {"work_start": None, "work_end": None, "work_month": None, "period_breakdown": [], "work_weekdays": None}
     if not case or case.get("intent") == "advance_request":
         return out
@@ -378,3 +393,9 @@ def followup_line(row, log=(), lang=None, key=None, today=None):
     if n == 0:
         return _say("follow_today", key, d=_d(day, key))
     return _say("follow_past", key, d=_d(day, key), n=-n)
+
+
+# a number never touches the danda or full stop that ends its sentence ("बाकी ₹8,000 ।"): textsep.py
+import textsep as _textsep  # noqa: E402
+_textsep.wrap(__import__(__name__), ("bill_lines", "date_lines", "complaint_sentence", "deadline_line", "due_line",
+                                     "followup_line", "period_line", "breakdown_lines", "payment_lines"))

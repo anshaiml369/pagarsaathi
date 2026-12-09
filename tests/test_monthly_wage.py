@@ -108,7 +108,7 @@ def test_a_weekly_wage_for_a_week_is_not_turned_into_a_monthly_wage():
 
 def test_the_exact_bug_transcript_reaches_8000_on_the_rules_path(cl):
     r, said = run(cl, "en-mix", BUG)
-    assert r["state"] == "CONFIRM" and said[-1].endswith(EN_READBACK)
+    assert r["state"] == "CONFIRM" and said[-1].replace("\xa0", "").endswith(EN_READBACK)
     assert days_questions(said) <= 1
     r2 = cl.post("/turn", json={"session_id": r["session_id"], "text": "Yes."}).get_json()
     case = r2["case_data"]

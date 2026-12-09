@@ -119,6 +119,8 @@ LANG_WORDS = {"hi": "Hindi", "mr": "Marathi", "gu": "Gujarati", "en-mix": "Engli
 
 def _build(title, parts, footer):
     """parts: ("h", text) | ("p", text) | ("b", text) bold | ("kv", [(label, value)]) | ("link", text, url)."""
+    import textsep                 # a number never touches its sentence's danda or full stop ("₹8,000 ।")
+    parts = [(p[0], textsep.sep(p[1]), *p[2:]) if len(p) >= 2 and isinstance(p[1], str) else p for p in parts]
     from reportlab.lib.pagesizes import A4
     from reportlab.lib.styles import ParagraphStyle
     from reportlab.lib.units import mm
@@ -145,6 +147,19 @@ def _build(title, parts, footer):
             t.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("LEFTPADDING", (0, 0), (-1, -1), 0),
                                    ("TOPPADDING", (0, 0), (-1, -1), 1), ("BOTTOMPADDING", (0, 0), (-1, -1), 1)]))
             flow.append(t)
+        elif p[0] == "claim":       # the amount to claim: teal at 15% behind it, a 2 pt teal border, the amount bold 1.4x
+            from reportlab.lib.colors import Color
+            c = p[1]
+            teal = Color(3 / 255, 79 / 255, 70 / 255)
+            amt = f'<font size="{round(body.fontSize * 1.4)}">{markup(c["amount"], True)}</font>'
+            label = "".join(markup(x, True) for x in re.split(r"(\s*/\s*)", c["label"]) if x)   # each script in its own font
+            cell = [para(c["label"], body, html=label),
+                    para(c["line"], body, html=markup(c["before"]) + amt + markup(c["after"]))]
+            t = Table([[cell]], colWidths=[170 * mm])
+            t.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, -1), Color(3 / 255, 79 / 255, 70 / 255, alpha=0.15)),
+                                   ("BOX", (0, 0), (-1, -1), 2, teal), ("LEFTPADDING", (0, 0), (-1, -1), 8),
+                                   ("TOPPADDING", (0, 0), (-1, -1), 6), ("BOTTOMPADDING", (0, 0), (-1, -1), 8)]))
+            flow += [Spacer(1, 4), t, Spacer(1, 4)]
         elif p[0] == "link":
             flow.append(para(p[1], body, html=f'{markup(p[1])}<br/><link href="{escape(p[2])}" color="#034f46">{markup(p[2])}</link>'))
         else:
@@ -179,6 +194,9 @@ def case_record(row, audit_copy=False):
     for x in (bill_dates.due_line(case, v["lang"]), bill_dates.deadline_line(case, v["lang"])):
         if x:
             parts.append(("p", x))
+    claim = drafts.claim(audit.case_from_row(row), v["lang"])
+    if claim:
+        parts.append(("claim", claim))
     parts.append(("kv", [("Total earned", inr(row["expected"])), ("Advance", inr(row["advance"])), ("Received", inr(row["payments"])),
                          ("Outstanding", inr(row["outstanding"]))]))
     if v["notes"]:

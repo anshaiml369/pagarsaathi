@@ -49,6 +49,7 @@ import providers
 import rag
 import reminders
 import sarvam_tts
+import textsep
 
 load_dotenv()
 
@@ -414,7 +415,7 @@ def respond(session, reply, scripted, heard=None, text_source="rules"):
     prior = database.get_case(session["followup_of"]) if session.get("followup_of") else None
     return jsonify({
         "session_id": session["id"],
-        "agent_text": reply["agent_text"],         # the mismatch notice is its own field, never spoken
+        "agent_text": textsep.sep(reply["agent_text"]),   # on screen: "₹8,000 ।", never "₹8,000।" (speak_text unchanged)
         "speak_text": reply["speak_text"],
         "language_notice": notice,
         "language_chosen": bool(session.get("language_locked")),
@@ -525,6 +526,9 @@ CHOOSER = (("hi", "हिन्दी"), ("en-mix", "English"), ("mr", "मर�
            ("pa", "ਪੰਜਾਬੀ"), ("ta", "தமிழ்"), ("te", "తెలుగు"))
 
 
+app.jinja_env.filters["sep"] = textsep.sep      # "₹8,000 ।" in saved transcripts too
+
+
 @app.route("/")
 def index():
     chooser = [(code, label) for code, label in CHOOSER if code in OFFERED_CODES] \
@@ -589,6 +593,65 @@ def health():
                     "router": "on", "agentic": "on" if agentic.enabled() else "off", "legal_qa_entries": router.entries(), "offtopic_rules": len(router.RULES),
                     "missing": [k for k, ok in (("OPENAI_API_KEY or OPENROUTER_API_KEY", llm),
                                                 ("SARVAM_API_KEY", voice)) if not ok]})
+
+
+HELP_TOP = {"hi": "ये लोग आपकी मदद कर सकते हैं।", "en-mix": "These people can help you.",
+            "mr": "हे लोक तुमची मदत करू शकतात.", "gu": "આ લોકો તમારી મદદ કરી શકે છે."}
+HELP_WORDS = {"hi": ("यूनियन / कानूनी मदद", "कॉल करें", "स्रोत", "नंबर जाँचा नहीं गया — वेबसाइट देखिए", "← वापस"),
+              "en-mix": ("Union / legal aid", "Call", "Source", "number not checked — see the website", "← Back"),
+              "mr": ("युनियन / कायदेशीर मदत", "कॉल करा", "स्रोत", "नंबर तपासलेला नाही — वेबसाइट पाहा", "← मागे"),
+              "gu": ("યુનિયન / કાનૂની મદદ", "કૉલ કરો", "સ્રોત", "નંબર ચકાસાયો નથી — વેબસાઇટ જુઓ", "← પાછા")}
+
+
+@app.route("/help")
+def help_page():
+    """Union / kanooni madad: the helpline, legal aid and the worker organisations from resources_corpus.json, the same
+    entries Stage Two uses (rag.resources, ladder._contact), each with a tel: link when its number was checked."""
+    lang = request.args.get("lang") or "hi"
+    key = lang if lang in HELP_TOP else "hi"
+    found = rag.resources("union legal aid unpaid wages", request.args.get("district") or None)
+    people = [ladder._contact(r, lang) for kind in ("helpline", "legal_aid", "ngo", "department") for r in found[kind]]
+    return render_template("help.html", lang=lang, top=HELP_TOP[key], w=HELP_WORDS[key], people=people)
+
+
+@app.route("/case/delete", methods=["POST"])
+def delete_case_route():
+    """{session_id} -> the saved case row is hard-deleted (and any unsaved draft), after the page's confirm dialog."""
+    data = _json()
+    session = get_session(data.get("session_id"))
+    lang = (session or {}).get("language") or "hi"
+    if session is None or (session.get("owner") and session["owner"] != g.owner):
+        return jsonify({"error": i18n.action_error("not_found", lang)}), 404
+    target = session["id"] if database.get_case(session["id"]) else session.get("followup_of")
+    gone = bool(target and database.delete_case(target))
+    draft = database.delete_draft(session["id"])
+    session.update(case=None, case_hash=None, case_id=None, seal=None, facts={}, extras={}, reminder_date=None,
+                   promise_date=None, deleted=gone or draft, state=conversation.DONE)
+    line = i18n.localise(session, conversation.DELETED)[0]
+    if isinstance(line, (tuple, list)):          # (Roman, Devanagari): the page shows the script, as every reply does
+        line = line[1]
+    return jsonify({"deleted": gone or draft, "line": line})
+
+
+_STATUS_VOICE = {}        # lang -> (time, {kind: {"text", "url"}}); a failed Sarvam call is retried after 10 minutes
+
+
+@app.route("/status-voice")
+def status_voice():
+    """The status lines under the question ("Ek minute, main dekh raha hoon." …) in the session language, each with
+    a clip when one exists: recorded (static/demo), or Sarvam once and cached. No clip: the page speaks the line with
+    the browser's own voice. The words on screen are the words spoken."""
+    import status_lines
+    lang = request.args.get("lang") or "hi"
+    lang = lang if lang in status_lines.LINES else "hi"
+    at, kept = _STATUS_VOICE.get(lang, (0, None))
+    if kept is None or (time.time() - at > 600 and not all(v["url"] for v in kept.values())):
+        kept = {}
+        for kind, text in status_lines.lines(lang).items():
+            url, source = agent_audio(text, text, False, lang)
+            kept[kind] = {"text": text, "url": url, "source": source}
+        _STATUS_VOICE[lang] = (time.time(), kept)
+    return jsonify({"lang": lang, "voice_lang": lang, "lines": kept})
 
 
 @app.route("/turn", methods=["POST"])
@@ -1273,7 +1336,7 @@ def case_page(reference_id):
                            followup_line=bill_dates.followup_line(row, _log(row), lang),
                            whatsapp=whatsapp_link(msg), message=msg, draft=draft, labourline=audit.LABOURLINE,
                            w=drafts.page_words(lang), helpline=drafts.HELPLINE.get(lang, drafts.HELPLINE["hi"]),
-                           lang=lang, draft_ready=not drafts.draft_gate(row))
+                           lang=lang, draft_ready=not drafts.draft_gate(row), claim=drafts.claim(case, lang))
 
 
 # ---------- documents a worker can take along ----------

@@ -30,7 +30,7 @@ def finish(cl, lines, lang="en-mix"):
             break
         text = pending.pop(0) if pending else ("Yes." if r.get("state") == "CONFIRM" else "No, nothing else.")
         r = cl.post("/turn", json={"session_id": sid, "text": text}).get_json()
-        said.append(r["agent_text"])
+        said.append(r["agent_text"].replace("\xa0", ""))      # textsep.py adds a no-break space before "."
     assert r["state"] == "ASK_SEND", said
     return r, said
 

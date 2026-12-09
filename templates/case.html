@@ -15,6 +15,7 @@
     {% if calc_line %}<p class="calc" id="case-calc">{{ calc_line }}</p>{% endif %}
     {% if date_lines %}<ul class="calc" id="case-dates">{% for x in date_lines %}<li>{{ x }}</li>{% endfor %}</ul>{% endif %}
     {% if followup_line %}<p class="meta" id="case-followup">{{ followup_line }}</p>{% endif %}
+    {% if claim %}<div class="claim-bar" id="case-claim" role="note"><p class="claim-label">{{ claim.label }}</p><p class="claim-line">{{ claim.before }}<b class="claim-amount">{{ claim.amount }}</b>{{ claim.after }}</p></div>{% endif %}
     <dl class="nums">
       <dt>{{ w.advance }}</dt><dd>₹{{ "{:,}".format(row.advance) }}</dd>
       <dt>{{ w.paid }}</dt><dd>₹{{ "{:,}".format(row.payments) }}</dd>
@@ -40,7 +41,7 @@
   <section class="case-row transcript">
     <h2>{{ w.talk }}</h2>
     {% for t in transcript %}
-      {% if t.agent %}<p><b>PagarSaathi:</b> {{ t.agent }}</p>{% endif %}
+      {% if t.agent %}<p><b>PagarSaathi:</b> {{ t.agent | sep }}</p>{% endif %}
       {% if t.worker %}<p><b>{{ w.you }}:</b> {{ t.worker }}{% if t.input_source %} <span class="src-badge" data-source="{{ t.input_source }}">{{ src_label(t.input_source, lang) }}</span>{% endif %}</p>{% endif %}
     {% endfor %}
   </section>

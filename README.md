@@ -263,6 +263,8 @@ Everything in the core flow works:
 - `?debug=1` (with any mode): shows the `node_path` (the states this conversation went through), the policy source, the language and the full hash under the card, and logs every audio event in the console.
 - `/?mode=scripted`: the backup demo. It types each demo answer into the box as Wispr Flow would and presses Continue by itself, playing the compound case: 6 days this week, ₹5,000 a week, "6 days a week normally" (the answer to Python's days-a-week question), 7 hours of overtime at ₹500 an hour, a ₹3,000 advance and nothing else, then "Yes". It ends at ₹5,498 (6 × ₹833 + 7 × ₹500 − ₹3,000) in Hindi, English, Marathi and Gujarati. It always uses the built-in rules and the browser's own voice, so it sends nothing to an LLM or voice service and runs the same every time (the page still loads its fonts and Motion from CDNs). The recorded clips in `static/demo` were made for the earlier script; `scripts/make_demo_audio.py` re-records them for these lines when a Sarvam key is set.
 
+The rules path responds in under 100 ms. The LLM path is a network call and takes 3–8 seconds; the demo uses the rules path for speed.
+
 ## API
 
 `POST /turn` with JSON `{session_id, text}` returns `{agent_text, speak_text, state, done, case_data, facts, context_notes, citations, calendar, action, policy_source, node_path, language, voice_lang, case_hash, case_hash_short, sent_at, choice, conflict, prior_case}`.

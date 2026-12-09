@@ -26,7 +26,7 @@ def first(cl, lang, text):
 
 def test_two_plus_two(cl):
     r = first(cl, "hi", "2+2")
-    assert r["action"] == "offtopic_arithmetic" and r["agent_text"].startswith("2 + 2 = 4.")
+    assert r["action"] == "offtopic_arithmetic" and r["agent_text"].replace("\xa0", "").startswith("2 + 2 = 4.")
     assert r["agent_text"].endswith("पैसों की बात करें?")
 
 

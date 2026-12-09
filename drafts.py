@@ -140,6 +140,29 @@ MESSAGE = {
 }
 
 
+# The amount to claim, as one highlighted bar on the result card, the bill and the PDF: the label above, then the line
+# with the amount in it (drawn bold and larger). "बाकी ₹8,000 — यह आपको मैनेजर से माँगना है।"
+CLAIM = {"hi": ("बाकी", "बाकी ", " — यह आपको मैनेजर से माँगना है।"),
+         "en-mix": ("Outstanding", "Outstanding ", " — this is what you ask the contractor for."),
+         "mr": ("बाकी", "बाकी ", " — हे पैसे तुम्हाला मॅनेजरकडून मागायचे आहेत."),
+         "gu": ("બાકી", "બાકી ", " — આ પૈસા તમારે મેનેજર પાસેથી માગવાના છે."),
+         # the beta five: written by the build, no native review yet (as lang5/)
+         "bn": ("বাকি", "বাকি ", " — এই টাকা আপনাকে ম্যানেজারের কাছে চাইতে হবে।"),
+         "kn": ("ಬಾಕಿ", "ಬಾಕಿ ", " — ಈ ಹಣವನ್ನು ನೀವು ಮ್ಯಾನೇಜರ್‌ ಬಳಿ ಕೇಳಬೇಕು."),
+         "pa": ("ਬਾਕੀ", "ਬਾਕੀ ", " — ਇਹ ਪੈਸੇ ਤੁਸੀਂ ਮੈਨੇਜਰ ਤੋਂ ਮੰਗਣੇ ਹਨ।"),
+         "ta": ("பாக்கி", "பாக்கி ", " — இந்தப் பணத்தை நீங்கள் மேனேஜரிடம் கேட்க வேண்டும்."),
+         "te": ("బాకీ", "బాకీ ", " — ఈ డబ్బును మీరు మేనేజర్‌ను అడగాలి.")}
+
+
+def claim(case, lang):
+    """{"label", "before", "amount", "after", "line"} for the amount still owed, or None when nothing is owed."""
+    if not case or (case.get("outstanding") or 0) <= 0 or case.get("intent") == "advance_request":
+        return None
+    label, before, after = CLAIM.get(_lang(lang)) or CLAIM["hi"]
+    amount = format_inr(case["outstanding"])
+    return {"label": label, "before": before, "amount": amount, "after": after, "line": before + amount + after}
+
+
 def whatsapp_message(case, lang, case_hash=None):
     if case.get("intent") == "advance_request":   # a request for money now, not a wage account
         import emergency
@@ -169,7 +192,7 @@ def whatsapp_message(case, lang, case_hash=None):
     if case.get("overtime") or case.get("deductions") or case.get("bonus"):
         lines.append(w["earned"].format(x=f(case["expected"])))
     lines += [w["adv"].format(x=f(case["advance"])), w["paid"].format(x=f(case["payments"])),
-              w["recv"].format(x=f(case["received"])), w["out"].format(x=f(case["outstanding"])), "",
+              w["recv"].format(x=f(case["received"])), "*" + w["out"].format(x=f(case["outstanding"])) + "*", "",   # the one bold line: WhatsApp shows *…* in bold
               w["ask"].format(x=f(case["outstanding"])), w["by"]]
     if case_hash:
         lines.append(w["id"].format(x=case_hash[:12]))
@@ -429,3 +452,8 @@ lang5.merge("helpline", HELPLINE)
 lang5.merge("page", PAGE)
 lang5.merge("case_lines", CASE_LINES)
 lang5.merge("office", OFFICE)
+
+
+# a number never touches the danda or full stop that ends its sentence ("बाकी ₹8,000 ।"): textsep.py
+import textsep as _textsep  # noqa: E402
+_textsep.wrap(__import__(__name__), ("whatsapp_message", "complaint", "case_lines", "labour_complaint_text", "claim"))

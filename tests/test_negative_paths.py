@@ -142,7 +142,7 @@ def test_18_ten_seconds_of_silence_gets_the_question_again(talk):
     out = talk("hi", "6 din kaam kiya", "...")                       # what a silent answer is on the server
     assert out[0]["agent_text"] in out[1]["agent_text"] and out[1]["state"] == "ASK_RATE"
     js = (ROOT / "static" / "app.js").read_text(encoding="utf-8")    # the page: silence is not sent, the question is spoken again
-    assert "const NO_SPEECH_MS = 10000;" in js and "const IDLE_MS = 10000;" in js and "if (last) speak(last, { force: true });" in js
+    assert "const NO_SPEECH_MS = 10000;" in js and "const IDLE_MS = 10000;" in js and "if (last) setTimeout(() => speak(last, { force: true }), 2600);" in js
 
 
 def test_19_is_my_data_safe(talk):
