@@ -249,12 +249,13 @@ def result_line(case, lang="hi"):
         return result_gu(case)
     if lang == "en-mix":
         return result_en(case)
-    shown = [f"Kul kamaai {to_words(case['expected'])}."]
-    spoken = [f"कुल कमाई {format_money(case['expected'])}।"]
+    r = format_inr                     # ₹ digits throughout, as on the read-back and the bill: never words and digits mixed
+    shown = [f"Kul kamaai {r(case['expected'])}."]
+    spoken = [f"कुल कमाई {r(case['expected'])}।"]
     if case["received"]:
-        shown.append(f"Advance {to_words(case['advance'])}, ab tak mila {to_words(case['payments'])}, "
-                     f"kul mila {to_words(case['received'])}.")
-        spoken.append(f"एडवांस {format_money(case['advance'])}, अब तक मिला {format_money(case['payments'])}, कुल मिला {format_money(case['received'])}।")
+        shown.append(f"Advance {r(case['advance'])}, ab tak mila {r(case['payments'])}, "
+                     f"kul mila {r(case['received'])}.")
+        spoken.append(f"एडवांस {r(case['advance'])}, अब तक मिला {r(case['payments'])}, कुल मिला {r(case['received'])}।")
     else:
         shown.append("Abhi tak kuch nahi mila.")
         spoken.append("अभी तक कुछ नहीं मिला।")
@@ -267,8 +268,8 @@ def result_line(case, lang="hi"):
             shown.append("Hisaab ke hisaab se koi paisa baaki nahi hai. Case save ho gaya.")
             spoken.append("हिसाब के हिसाब से कोई पैसा बाकी नहीं है। केस सेव हो गया।")
     else:
-        shown.append(f"Baaki {to_words(case['outstanding'])} rupaye. {CHOICES[0]}")
-        spoken.append(f"बाकी {format_money(case['outstanding'])}। {CHOICES[1]}")
+        shown.append(f"Baaki {r(case['outstanding'])}. {CHOICES[0]}")
+        spoken.append(f"बाकी {r(case['outstanding'])}। {CHOICES[1]}")
     return (" ".join(shown), " ".join(spoken))
 
 

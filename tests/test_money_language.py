@@ -52,7 +52,7 @@ def test_marathi_and_gujarati_number_lines_use_their_own_words(lang, fn, word):
 
 def test_hindi_number_lines_are_devanagari():
     spoken = conversation.result_line(CASE, "hi")[1]
-    assert "बाकी 5498 रुपये" in spoken and "rupees" not in spoken
+    assert "बाकी ₹5,498" in spoken and "rupees" not in spoken
 
 
 def test_english_is_spoken_by_the_english_voice():

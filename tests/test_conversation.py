@@ -19,11 +19,11 @@ def test_demo_flow():
     assert out[0]["agent_text"] == "Aapne kitne din kaam kiya?"
     assert out[4]["agent_text"] == ("Confirm karta hoon: chhe din, saat sau roz, paanch sau advance, "
                                     "teen hazaar paid. Sahi hai? Overtime ya katauti thi to woh bhi bataiye.")
-    assert out[5]["agent_text"] == ("Kul kamaai chaar hazaar do sau. Advance paanch sau, ab tak mila teen hazaar, "
-                                    "kul mila teen hazaar paanch sau. Baaki saat sau rupaye. "
+    assert out[5]["agent_text"] == ("Kul kamaai ₹4,200. Advance ₹500, ab tak mila ₹3,000, "
+                                    "kul mila ₹3,500. Baaki ₹700. "
                                     "Neeche teen kaam hain: WhatsApp message, shikayat ka draft, case save. Jo "
                                     "chahiye chuniye, ek se zyada bhi, phir Kar dijiye dabaiye.")
-    assert out[5]["speak_text"].startswith("कुल कमाई 4200 रुपये।") and "बाकी 700 रुपये" in out[5]["speak_text"]
+    assert out[5]["speak_text"].startswith("कुल कमाई ₹4,200।") and "बाकी ₹700" in out[5]["speak_text"]
     assert s["case"]["outstanding"] == 700
     assert out[-1]["state"] == c.ASK_SEND and out[-1]["reasked"]     # "haan" names no action: asked which
     assert "Baaki: ₹700" in out[5]["message_draft"]

@@ -186,7 +186,8 @@ _NOT_REASK = ("legal_qa", "offtopic", "route_", "note_saved", "ladder", "escalat
 def progress(session):
     """What a turn can change. The same value before and after means nothing new was understood."""
     import json
-    keys = ("facts", "extras", "context_notes", "emergency", "pending_conflict", "case", "pending_return", "note")
+    keys = ("facts", "extras", "context_notes", "emergency", "pending_conflict", "case", "pending_return", "note",
+            "pending_derived")   # a number proposed for a yes is progress, not the same question again
     return json.dumps([session.get(k) for k in keys], sort_keys=True, default=str)
 
 

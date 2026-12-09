@@ -36,7 +36,7 @@ def test_days_a_week_as_the_second_answer_reaches_the_right_amount(cl):
     assert "130" in say(cl, "पता नहीं", sid)["agent_text"]
     for line in ("हाँ, सही है।", "₹700 रोज़।", "₹10,000 एडवांस मिला था।", "उसके बाद ₹70,000 मिले।", "नहीं, एडवांस ₹12,000 था।"):
         say(cl, line, sid)
-    assert "9000" in say(cl, "हाँ, सही है।", sid)["agent_text"]
+    assert "9,000" in say(cl, "हाँ, सही है।", sid)["agent_text"]
 
 
 @pytest.mark.parametrize("line", ["एक हफ्ते में 6 दिन काम किया", "इस हफ्ते में 4 दिन काम किया", "पिछले हफ्ते में 4 दिन काम किया",
