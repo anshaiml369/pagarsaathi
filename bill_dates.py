@@ -35,6 +35,8 @@ W = {
                  "mr": "{m}: {d} दिवस × {r} = {a}", "gu": "{m}: {d} દિવસ × {r} = {a}"},
     "month_line": {"en": "{m}: monthly wage {a}", "roman": "{m}: mahine ki mazdoori {a}", "hi": "{m}: महीने की मज़दूरी {a}",
                    "mr": "{m}: महिन्याची मजुरी {a}", "gu": "{m}: મહિનાની મજૂરી {a}"},
+    "week_line": {"en": "{m}: weekly wage {a}", "roman": "{m}: hafte ki mazdoori {a}", "hi": "{m}: हफ़्ते की मज़दूरी {a}",
+                  "mr": "{m}: आठवड्याची मजुरी {a}", "gu": "{m}: અઠવાડિયાની મજૂરી {a}"},
     "month_part": {"en": "{m}: {d} days worked, {a}", "roman": "{m}: {d} din kaam, {a}", "hi": "{m}: {d} दिन काम, {a}",
                    "mr": "{m}: {d} दिवस काम, {a}", "gu": "{m}: {d} દિવસ કામ, {a}"},
     "payments": {"en": "All payments (the worker did not say which period they were for): received {x}",
@@ -199,7 +201,7 @@ def _work_period(session, case):
                 wd = _said(session, "weekdays")
                 worked = cu.count_weekdays_in_range(start, end, wd["days"]) if wd else None
                 out["work_weekdays"] = wd["days"] if wd else None
-                out["period_breakdown"] = [{"month": start.month, "year": start.year, "days": worked,
+                out["period_breakdown"] = [{"month": start.month, "year": start.year, "days": worked, "unit": "week",
                                             "amount": case.get("weekly_wage") or case.get("wage_amount") or rate}]
         return out
     cal = _calendar_entry(session, days)
@@ -254,7 +256,10 @@ def breakdown_lines(case, key):
         elif p.get("days") is not None and p.get("amount") is not None:
             out.append(_say("month_part", key, m=m, d=p["days"], a=format_inr(p["amount"])))
         elif p.get("amount") is not None:
-            out.append(_say("month_line", key, m=m, a=format_inr(p["amount"])))
+            # a weekly wage is never called a monthly one ("हफ़्ते की मज़दूरी"); a case saved before the unit was kept
+            # on the line still has it in wage_unit
+            weekly = (p.get("unit") or case.get("wage_unit")) == "week"
+            out.append(_say("week_line" if weekly else "month_line", key, m=m, a=format_inr(p["amount"])))
     return out
 
 

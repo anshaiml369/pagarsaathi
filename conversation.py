@@ -2686,8 +2686,22 @@ def derive_turn(session, text, llm_observations=None):
     # question only: it is never said or shown as the worker's daily rate, which he may just have refused ("नहीं" to
     # "…रोज़ के क़रीब 385 रुपये?", then "10000" again); the monthly or weekly plan replaces it once the days are known
     split = "rate" in stored_now and (out["derivation"]["rate"].get("source") in ("per month", "per week"))
+    # ...unless no plan will replace it: a weekly wage over dates that are not whole weeks (5-20 November) is paid by
+    # the day, so the split is said aloud and shown, never first heard as "2500 रुपये रोज़" at the read-back
+    weekly_by_day = None
+    if split and out["derivation"]["rate"].get("source") == "per week" and "days" in session["facts"] \
+            and not current_plan(session):
+        wk = _latest([o for o in session["observations"] if o.get("per") == "week"], "rate")
+        per = re.search(r"÷ (\d+(?:\.\d+)?) d", out["derivation"]["rate"].get("formula") or "")
+        if wk and per:
+            weekly_by_day = (round(derive._num(wk["value"])), derive._fmt(float(per.group(1))), stored_now["rate"])
+            split = False
     for slot, v in stored_now.items():
-        if not (slot == "rate" and split):
+        if slot == "rate" and weekly_by_day:
+            w, d, r = weekly_by_day
+            said.append((f"Theek hai, {w} hafte ke, hafte mein {d} din: roz ke {r}. ",
+                         f"ठीक है, {w} हफ़्ते के, हफ़्ते में {d} दिन: रोज़ के {r}। "))
+        elif not (slot == "rate" and split):
             said.append((f"Theek hai, {SLOT_HI[slot][0]} {v}. ", f"ठीक है, {v} {SLOT_HI[slot][1]}। "))
     line = prefix
     for x in said:

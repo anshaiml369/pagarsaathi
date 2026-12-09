@@ -90,3 +90,33 @@ def test_the_claim_bar_and_the_one_bold_whatsapp_line(cl):
     assert [x for x in text.split("\n") if "*" in x] == ["*बाकी: ₹8,000*"]
     page = cl.get(f"/case/{d['reference_id']}").get_data(as_text=True)
     assert 'id="case-claim"' in page and "मैनेजर से माँगना" in page
+
+
+# ---------- a weekly wage: never labelled monthly, and the worker's dates decide the weeks ----------
+
+def test_a_weekly_wage_line_is_never_called_monthly():
+    case = {"wage_unit": "week", "period_breakdown": [{"month": 11, "year": 2026, "days": None, "amount": 10000, "unit": "week"}]}
+    assert bill_dates.breakdown_lines(case, "hi") == ["नवंबर 2026: हफ़्ते की मज़दूरी ₹10,000"]
+    assert bill_dates.breakdown_lines(case, "en") == ["November 2026: weekly wage ₹10,000"]
+    old = {"wage_unit": "week", "period_breakdown": [{"month": 11, "year": 2026, "days": None, "amount": 10000}]}   # saved before
+    assert bill_dates.breakdown_lines(old, "hi") == ["नवंबर 2026: हफ़्ते की मज़दूरी ₹10,000"]
+    monthly = {"wage_unit": "month", "period_breakdown": [{"month": 11, "year": 2026, "days": None, "amount": 10000}]}
+    assert bill_dates.breakdown_lines(monthly, "hi") == ["नवंबर 2026: महीने की मज़दूरी ₹10,000"]
+
+
+@pytest.mark.parametrize("lang,yes", [("hi", "haan"), ("en-mix", "yes")])
+def test_a_weekly_wage_over_dates_that_are_not_whole_weeks_is_paid_by_the_day(cl, lang, yes):
+    # 5-20 November, 4 days a week: about 9 days; ₹10,000 a week ÷ 4 = ₹2,500 a day, said aloud, not "one week"
+    out = play(cl, lang, [DATES, "maine har hafte chaar din kaam kiya.", "kuch total 10,000 nakki hua tha.",
+                          "ji, ₹2,000 advance bhej dein.", "hafte ka", "kuch nahi mila", yes])
+    said = next(r["speak_text"] for r in out if "2500" in r["speak_text"])
+    assert ("10000 हफ़्ते के, हफ़्ते में 4 दिन: रोज़ के 2500" in said) if lang == "hi" else ("10000 a week, 4 days a week: 2500 a day" in said)
+    case = out[-1]["case_data"]
+    assert (case["expected"], case["outstanding"]) == (22500, 20500)
+    assert (case["work_start"], case["work_end"]) == ("2026-11-05", "2026-11-20")
+
+
+@pytest.mark.parametrize("dates,owed", [("1 July se 14 July tak kaam kiya", 10000), ("1 July se 7 July tak kaam kiya", 5000)])
+def test_whole_weeks_of_dates_keep_the_weekly_wage(cl, dates, owed):
+    case = play(cl, "hi", [dates, "sab saat din", "hafte ke 5000", "advance nahi", "kuch nahi mila", "haan"])[-1]["case_data"]
+    assert case["outstanding"] == owed

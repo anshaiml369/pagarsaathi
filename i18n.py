@@ -339,6 +339,11 @@ _MORE = tuple((_re.compile(rx), {"en-mix": en, "mr": mr, "gu": gu}) for rx, en, 
      "दिले नाहीत तर एस्कलेट बटणाने तक्रारीचा मसुदा बनवू शकता. नवीन हिशोब करायचा असेल तर सांगा, काय अडचण आहे?",
      "ન આપે તો એસ્કેલેટ બટનથી ફરિયાદનો મુસદ્દો બનાવી શકો છો. નવો હિસાબ કરવો હોય તો કહો, શું તકલીફ છે?"),
     (r"Theek hai\. ?", "All right.", "ठीक आहे.", "ઠીક છે."),
+    # a weekly wage paid by the day (dates that are not whole weeks): the split said aloud (conversation.derive_turn)
+    (rf"Theek hai, {_V} hafte ke, hafte mein {_V} din: roz ke {_V}\. ?",
+     "All right, {0} a week, {1} days a week: {2} a day.",
+     "ठीक आहे, आठवड्याचे {0}, आठवड्यात {1} दिवस: रोजचे {2}.",
+     "ઠીક છે, અઠવાડિયાના {0}, અઠવાડિયામાં {1} દિવસ: રોજના {2}."),
     # days a week with no period: derive asks this (a "har hafte chaar din" at the read-back reaches it too)
     (rf"Hafte mein {_V} din\. Aise kitne hafte ya mahine kaam kiya\? ?",
      "{0} days a week. For how many weeks or months did you work like that?",

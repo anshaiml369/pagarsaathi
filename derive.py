@@ -505,6 +505,13 @@ def derive(observations):
     # a weekly wage for whole weeks with no day count said: the earning is the weekly wage itself.
     # "4 days this week" (a day count) keeps the daily path, with its assumption said aloud.
     weeks = _whole_weeks(_last(observations, "period"))
+    rng = _last(observations, "date_range")
+    if weeks == 1 and not _last(observations, "period") and rng and rng.get("start") and rng.get("end"):
+        # the worker's own dates decide the weeks, never "one week" by default: 1-14 July is 2 whole weeks; 5-20
+        # November (16 days) is not whole weeks, so the daily path counts the days worked on the calendar
+        from datetime import date as _date
+        span = (_date.fromisoformat(rng["end"]) - _date.fromisoformat(rng["start"])).days + 1
+        weeks = span // 7 if span % 7 == 0 else (1 if span <= 7 else None)
     if rate_o and rate_o.get("per") == "week" and not rate_o.get("range") and weeks and \
             not _last(observations, "explicit_days"):
         freq = _last(observations, "frequency")
