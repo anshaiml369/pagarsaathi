@@ -44,12 +44,13 @@ def test_days_a_week_under_a_monthly_wage_changes_nothing(cl):
     assert out[2]["case_data"]["outstanding"] == 16000
 
 
-def test_a_refused_daily_split_of_a_monthly_wage_is_never_said_or_shown(cl):
-    # "नहीं" to "10000 महीने के — मतलब रोज़ के क़रीब 385 रुपये?", then "10000" again: no "385 रोज़", no ₹385 chip
+def test_a_monthly_wage_is_never_split_into_a_daily_rate(cl):
+    # "mahine ke 10000" over 1–14 July: the monthly wage is said back as monthly and the days are asked; the
+    # ₹385-a-day split is never proposed at all (the live July bug: "2000 mahine ka" read as "₹77 roz")
     out = play(cl, "hi", ["एडवांस नहीं", "1 July se 14 July tak kaam kiya", "mahine ke 10000", "नहीं", "10000",
                           "Somvaar se Shanivaar", "kuch nahi mila", "haan"])
-    assert "385" in out[2]["speak_text"]
-    for r in out[4:]:
+    assert "महीने की मज़दूरी ₹10,000" in out[2]["speak_text"] and "कितने दिन" in out[2]["speak_text"]
+    for r in out:
         assert "385" not in r["agent_text"] and "385" not in r["speak_text"] and r["facts"].get("rate") != 385
     assert out[5]["facts"]["rate"] == 10000 and out[5]["wage_plan"]["unit"] == "month"
 

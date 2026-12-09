@@ -31,9 +31,10 @@ def test_dates_with_days_a_week_are_counted_on_the_calendar():
     assert s["facts"]["days"] == 10
 
 
-def test_dates_without_the_week_ask_which_days_then_count():
+def test_dates_without_the_week_ask_how_many_days_then_count_the_named_week():
+    # a date range with no weekdays and no day count asks HOW MANY days, never which weekdays (the live July bug)
     s, out = play(["kuch mahine kaam kiya", "1 se 14 July 2026", "Somvaar se Shukravaar"])
-    assert "kaunse din" in out[1]["agent_text"].lower()            # which days, never a total
+    assert "kitne din" in out[1]["agent_text"].lower() and "kaunse din" not in out[1]["agent_text"].lower()
     assert "10 kaam ke din" in out[2]["agent_text"] and out[2]["derivation"]["path"] == "dates"
 
 

@@ -24,7 +24,7 @@ from i18n import (format_money, confirm_line_local, localise, readback_en, readb
                   result_mr, said_local)
 
 from hinglish_numbers import amount_groups, parse_amounts, parse_yes_no, says_none, says_nothing, to_words, tokens
-from wage_math import calculate_wages, payment_request
+from wage_math import calculate_wages, format_inr, payment_request
 
 START, ASK_DAYS, ASK_RATE, ASK_ADVANCE, ASK_PAYMENTS = "START", "ASK_DAYS", "ASK_RATE", "ASK_ADVANCE", "ASK_PAYMENTS"
 CONFIRM, CALCULATE, READ_RESULT, ASK_SEND = "CONFIRM", "CALCULATE", "READ_RESULT", "ASK_SEND"
@@ -259,8 +259,13 @@ def result_line(case, lang="hi"):
         shown.append("Abhi tak kuch nahi mila.")
         spoken.append("अभी तक कुछ नहीं मिला।")
     if case["outstanding"] <= 0:
-        shown.append("Hisaab ke hisaab se koi paisa baaki nahi hai. Case save ho gaya.")
-        spoken.append("हिसाब के हिसाब से कोई पैसा बाकी नहीं है। केस सेव हो गया।")
+        if (case.get("advance") or 0) > (case.get("expected") or 0):
+            ex = format_inr(case["advance"] - case["expected"])
+            shown.append(f"Baaki ₹0, lekin advance {ex} zyada hai. Case save ho gaya.")
+            spoken.append(f"बाकी ₹0, लेकिन एडवांस {ex} ज़्यादा है। केस सेव हो गया।")
+        else:
+            shown.append("Hisaab ke hisaab se koi paisa baaki nahi hai. Case save ho gaya.")
+            spoken.append("हिसाब के हिसाब से कोई पैसा बाकी नहीं है। केस सेव हो गया।")
     else:
         shown.append(f"Baaki {to_words(case['outstanding'])} rupaye. {CHOICES[0]}")
         spoken.append(f"बाकी {format_money(case['outstanding'])}। {CHOICES[1]}")
@@ -295,6 +300,16 @@ def _advance_to(session, state):
     session["failures"] = 0
 
 
+def _plan_earnings(session, plan):
+    """What the plan earns before any advance (bonus and deductions in): the number the advance is checked against."""
+    x = session.get("extras") or {}
+    return derive.plan_base(plan) + (x.get("bonus") or 0) - (x.get("deductions") or 0)
+
+
+def _advance_over_plan(session, plan):
+    return (session["facts"].get("advance") or 0) > _plan_earnings(session, plan)
+
+
 def pre_readback_question(session):
     """The question Python asks before a read-back that would rest on a number the worker never said: a part
     month divided by an unstated 26 ("Kaunsa mahina tha?"), or weekly overtime in a month with no name (the month,
@@ -308,6 +323,9 @@ def pre_readback_question(session):
             and "work_month" not in done:
         done.append("work_month")
         return "work_month"
+    if plan and "advance_exceeds" not in done and _advance_over_plan(session, plan):
+        done.append("advance_exceeds")
+        return "advance_exceeds"
     x = session.get("extras") or {}
     scope = _month_scope(session)
     if x.get("ot_per_week") and scope and not scope[1] and not x.get("ot_weeks_said"):
@@ -327,7 +345,12 @@ def _ask(session, state, prefix=None):
         if kind:                                     # asked instead of the read-back; the answer comes back here
             session["pyq"] = kind
             _advance_to(session, ASK_PAYMENTS)
-            line = dates_talk.question(session.get("language"), kind)
+            if kind == "advance_exceeds":
+                plan = current_plan(session) if session.get("facts") else session.get("wage_plan")
+                line = dates_talk.advance_exceeds_q(session.get("language"), session["facts"].get("advance") or 0,
+                                                    _plan_earnings(session, plan))
+            else:
+                line = dates_talk.question(session.get("language"), kind)
             return _join(prefix, line) if prefix else line
     _advance_to(session, state)
     if state == CONFIRM:
@@ -999,7 +1022,8 @@ def calculate(session):
                                work_days=plan.get("work_days"), base=derive.plan_base(plan))
         if plan.get("days_worked") is not None:   # Fix 3: monthly ÷ agreed days × days worked
             session["case"].update(agreed_days=plan["agreed_days"], days_worked=plan["days_worked"],
-                                   agreed_assumed=plan["agreed_assumed"])
+                                   agreed_assumed=plan["agreed_assumed"],
+                                   days_said=bool(plan.get("days_said") and plan.get("partial")))
         if plan["unit"] == "month":
             session["case"].update(months=plan["months"], monthly_wage=plan["monthly"])
         elif plan["unit"] == "job":                # a lump sum for the whole job
@@ -2190,6 +2214,11 @@ def _pyq_answer(session, kind, text, facts_new, prefix):
     """The month ("February 2026"), the month's working days ("25"), or the overtime weeks ("4 hafte"), then the
     read-back; anything else ("pata nahi") and the read-back says the fallback out loud and waits for a yes. None
     when the worker changed a wage number instead (the usual path takes it)."""
+    if kind == "advance_exceeds":            # "the advance is more than the earnings — is that right?"
+        if parse_yes_no(text) is False:
+            session["state"] = CONFIRM
+            return _reply(session, _with(prefix, EDIT_OPEN), edit_open=True, facts=dict(session["facts"]))
+        return _reply(session, _ask(session, CONFIRM, prefix), action="python_derived")
     stored = session["observations"]
     month = next((o for o in facts_new if o["type"] == "month_name"), None)
     if month and not month.get("year"):
@@ -2222,6 +2251,15 @@ def _present(session, slot, entry, prefix=None):
         session.setdefault("week_days", {})["asked"] = True
         return _ask_python(session, "week_days", ASK_RATE, prefix)
     rate = _latest([o for o in session["observations"] if o.get("per") != "hour"], "rate")
+    if slot == "rate" and rate and rate.get("per") == "month" and _latest(session["observations"], "date_range") \
+            and "days" not in session["facts"] and dates_talk.supported(session.get("language")):
+        # a monthly wage over the worker's own dates stays monthly: say it as it was said and ask how many
+        # days were worked in the range, never "₹2,000 a month ≈ ₹77 a day" (the live July bug)
+        session["pending_derived"] = None
+        session["state"] = ASK_DAYS
+        said = dates_talk.monthly_said(session.get("language"), derive._num(rate["value"]))
+        return _reply(session, _with(_with(prefix, said), dates_talk.question(session.get("language"), "range_days")),
+                      action="clarify", qtype="clarify:range_days", clarify="range_days")
     if slot == "days" and entry.get("assumption_used") and rate and rate.get("per") == "month" \
             and dates_talk.supported(session.get("language")) and "month_days_worked" not in session.setdefault("pyq_done", []):
         session["pyq_done"].append("month_days_worked")  # a monthly wage over part of a month: the days worked, asked
@@ -2435,6 +2473,24 @@ def derive_turn(session, text, llm_observations=None):
         if r is not None:
             return r
 
+    # "how many days did you work in this period?" answered with "pata nahi": ask once more in simpler words,
+    # then state the calendar days in the range (not the month's weekdays) and wait for a yes
+    if not pend and not facts_new and _WONT_SAY.search(text) and \
+            str(session.get("last_question_type") or "").startswith("clarify:range_days"):
+        rng = _latest(session["observations"], "date_range")
+        if rng:
+            n = calendar_utils.days_in_range(calendar_utils.date.fromisoformat(rng["start"]),
+                                             calendar_utils.date.fromisoformat(rng["end"]))
+            tries = session.get("range_days_unknown", 0) + 1
+            session["range_days_unknown"] = tries
+            if tries == 1:
+                return _reply(session, _with(prefix, dates_talk.question(session.get("language"), "range_days_simple")),
+                              action="clarify", qtype="clarify:range_days_simple", clarify="range_days")
+            session["pending_derived"] = {"slot": "days", "value": n, "formula": f"{n} calendar days in the date range"}
+            session["state"] = ASK_DAYS
+            return _reply(session, _with(prefix, dates_talk.range_fallback(session.get("language"), n)),
+                          action="confirm_derived", qtype="yes_no:days")
+
     # the answer to "In a normal week, how many days do you work?" and to the extra-day question
     if session.get("last_question_type") == "ask_week_days" and not pend:
         r = _week_days_answer(session, text, facts_new, prefix)
@@ -2506,9 +2562,18 @@ def derive_turn(session, text, llm_observations=None):
     rules_path = llm_observations is None
     # "dost se 2000 udhaar liya, woh alag hai, advance nahi mila": no advance, though a number was said
     zero_adv = any(o["type"] == "advance" and o.get("value") == 0 for o in facts_new) and bool(parse_amounts(text))
+    monthly_on_books = any(x.get("type") == "rate" and x.get("per") == "month" for x in stored + new)
+    # a day count only goes through derive for a monthly wage over PART of a month: a whole named month stays one
+    # month, and a full month with its days said is never shown as "÷ 25 × 25" (tests/test_post_run_fixes.py)
+    _rng = _latest(stored + new, "date_range")
+    _partial_month = bool(_rng) and not (
+        calendar_utils.date.fromisoformat(_rng["start"]).day == 1
+        and calendar_utils.date.fromisoformat(_rng["end"]) == calendar_utils.month_end(
+            calendar_utils.date.fromisoformat(_rng["end"]).year, calendar_utils.date.fromisoformat(_rng["end"]).month))
     relevant = [o for o in facts_new if zero_adv and o["type"] == "advance"] + [o for o in facts_new if o["type"] in DERIVE_TYPES
                 or (o["type"] == "rate" and (o.get("per", "day") != "day" or o.get("range")))
                 or (o["type"] == "period")
+                or (rules_path and o["type"] == "explicit_days" and monthly_on_books and _partial_month)
                 or (o["type"] == "advance" and o.get("ambiguous"))
                 or (rules_path and o.get("correction")) or o.get("value_correction")
                 or (rules_path and _OBS_SLOT.get(o["type"]) in ("days", "rate") and not o.get("correction")
@@ -3069,6 +3134,17 @@ def detect_escalation(text):
     return escalate.matches(text)
 
 
+_MENU_WORDS = re.compile(r"escalat|एस्केलेट|draft|drafat|ड्राफ़्ट|ड्राफ्ट|ड्राफ़्ट|मसौदा|masauda|message|मैसेज|save|सेव|teeno|tino|all three|तीनों|"
+                         r"मसुदा|મુસદ્દો|ડ્રાફ્ટ", re.I)
+
+
+def menu_pick(text):
+    """True when the line picks from the action menu: two or more of its actions, or one named as the draft
+    ("shikayat ka draft"); "shikayat karni hai" alone is a request for outside help."""
+    acts = parse_actions(text)
+    return bool(acts) and (len(acts) > 1 or bool(_MENU_WORDS.search(text or "")))
+
+
 def escalation_applies(session, text):
     """detect_escalation, minus three lines that already have their own checked reply: a question about us or the
     labour office ("Are you a government app?", "Who is the labour commissioner?"), "shikayat" naming the complaint
@@ -3077,12 +3153,17 @@ def escalation_applies(session, text):
     import worker_help
     if not detect_escalation(text):
         return False
-    question = bool(worker_help._QUESTION.search(text or ""))
-    if question and worker_help.fixed_answer(text):
-        return False
     state = session["state"]
     if state in (STAGE_ONE_OFFERED, STAGE_TWO_OFFERED, STAGE_THREE_OFFERED):
         state = session.get("_before_ladder") or DONE       # the ladder answers as the state before it was offered
+    if state in (ASK_SEND, SHOW_PREVIEW, DONE) and session.get("case"):
+        # after the result (the action menu, or done): an escalation word opens Stage Two, never the menu again (fuzz
+        # I8: "Are you a government app?" at the menu got the menu). Only a line that picks drafts from the menu
+        # ("shikayat ka draft", "message aur shikayat") ticks them, as before.
+        return not menu_pick(text)
+    question = bool(worker_help._QUESTION.search(text or ""))
+    if question and worker_help.fixed_answer(text):
+        return False
     if escalate.only_complaint(text) and (question or (state == ASK_SEND and parse_actions(text))):
         return False
     return True

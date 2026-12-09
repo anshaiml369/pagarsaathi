@@ -175,6 +175,10 @@ def whatsapp_message(case, lang, case_hash=None):
         n, mw = _monthly(case)
         k = "week" if case.get("wage_unit") == "week" else "month"
         part = _part_month(case)
+        if not part and case.get("days_said") and case.get("agreed_days") and case.get("days_worked") is not None:
+            import wage_math
+            part = (mw, case["agreed_days"], case["days_worked"],
+                    wage_math.monthly_earned(mw, case["agreed_days"], case["days_worked"]))
         if part:
             work = w["month_part"].format(m=f(part[0]), a=part[1], d=part[2], t=f(part[3]))
         else:
@@ -192,8 +196,20 @@ def whatsapp_message(case, lang, case_hash=None):
     if case.get("overtime") or case.get("deductions") or case.get("bonus"):
         lines.append(w["earned"].format(x=f(case["expected"])))
     lines += [w["adv"].format(x=f(case["advance"])), w["paid"].format(x=f(case["payments"])),
-              w["recv"].format(x=f(case["received"])), "*" + w["out"].format(x=f(case["outstanding"])) + "*", "",   # the one bold line: WhatsApp shows *…* in bold
-              w["ask"].format(x=f(case["outstanding"])), w["by"]]
+              w["recv"].format(x=f(case["received"])), "*" + w["out"].format(x=f(case["outstanding"])) + "*"]
+    if (case.get("advance") or 0) > (case.get("expected") or 0):
+        ex = f(case["advance"] - case["expected"])
+        lines.append({"hi": f"एडवांस कमाई से {ex} ज़्यादा है।",
+                      "en-mix": f"Advance exceeds earnings by {ex}.",
+                      "mr": f"ॲडव्हान्स कमाईपेक्षा {ex} जास्त आहे.",
+                      "gu": f"એડવાન્સ કમાણી કરતાં {ex} વધારે છે."}.get(_lang(lang), f"एडवांस कमाई से {ex} ज़्यादा है।"))
+    if case["outstanding"] <= 0 and (case.get("advance") or 0) > (case.get("expected") or 0):
+        lines += ["",   # nothing is owed: never "please pay ₹0"
+                  {"hi": "हिसाब जाँच लीजिए।", "en-mix": "Please check this account.",
+                   "mr": "हिशोब तपासा.", "gu": "હિસાબ તપાસો."}.get(_lang(lang), "हिसाब जाँच लीजिए।"), w["by"]]
+    else:
+        lines += ["",   # the one bold line: WhatsApp shows *…* in bold
+                  w["ask"].format(x=f(case["outstanding"])), w["by"]]
     if case_hash:
         lines.append(w["id"].format(x=case_hash[:12]))
     return "\n".join(lines)
@@ -338,6 +354,10 @@ def case_lines(case, lang):
         names = i18n.MONTHS.get(_lang(lang), i18n.MONTHS["en-mix"])
         m = case.get("dispute_month")
         part = _part_month(case)
+        if not part and case.get("days_said") and case.get("agreed_days") and case.get("days_worked") is not None:
+            import wage_math
+            part = (amount, case["agreed_days"], case["days_worked"],
+                    wage_math.monthly_earned(amount, case["agreed_days"], case["days_worked"]))
         if part:                   # Fix 3: monthly ÷ agreed days × days worked
             basis = (L["month"].format(m=names[m - 1], r=format_inr(amount)) if m else
                      L["months"].format(n=1, r=format_inr(amount)))

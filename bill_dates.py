@@ -33,12 +33,19 @@ W = {
                    "mr": "तारीख सांगितली नाही", "gu": "તારીખ જણાવી નથી"},
     "day_line": {"en": "{m}: {d} days × {r} = {a}", "roman": "{m}: {d} din × {r} = {a}", "hi": "{m}: {d} दिन × {r} = {a}",
                  "mr": "{m}: {d} दिवस × {r} = {a}", "gu": "{m}: {d} દિવસ × {r} = {a}"},
-    "month_line": {"en": "{m}: monthly wage {a}", "roman": "{m}: mahine ki mazdoori {a}", "hi": "{m}: महीने की मज़दूरी {a}",
-                   "mr": "{m}: महिन्याची मजुरी {a}", "gu": "{m}: મહિનાની મજૂરી {a}"},
-    "week_line": {"en": "{m}: weekly wage {a}", "roman": "{m}: hafte ki mazdoori {a}", "hi": "{m}: हफ़्ते की मज़दूरी {a}",
-                  "mr": "{m}: आठवड्याची मजुरी {a}", "gu": "{m}: અઠવાડિયાની મજૂરી {a}"},
+    "wage_line": {"en": "{m}: {w} {a}", "roman": "{m}: {w} {a}", "hi": "{m}: {w} {a}", "mr": "{m}: {w} {a}", "gu": "{m}: {w} {a}"},
     "month_part": {"en": "{m}: {d} days worked, {a}", "roman": "{m}: {d} din kaam, {a}", "hi": "{m}: {d} दिन काम, {a}",
                    "mr": "{m}: {d} दिवस काम, {a}", "gu": "{m}: {d} દિવસ કામ, {a}"},
+    "worked_said": {"en": "You worked {d} days (as you stated)",
+                    "roman": "Aapne {d} din kaam kiya (jaisa aapne bataya)",
+                    "hi": "आपने {d} दिन काम किया (जैसा आपने बताया)",
+                    "mr": "तुम्ही {d} दिवस काम केले (तुम्ही सांगितल्याप्रमाणे)",
+                    "gu": "તમે {d} દિવસ કામ કર્યું (તમે જણાવ્યા મુજબ)"},
+    "advance_exceeds": {"en": "Advance {a} − earned {e} = outstanding {o}, advance exceeds by {ex}",
+                        "roman": "Advance {a} − kamaai {e} = baaki {o}, advance {ex} zyada",
+                        "hi": "एडवांस {a} − कमाई {e} = बाकी {o}, एडवांस {ex} ज़्यादा",
+                        "mr": "ॲडव्हान्स {a} − कमाई {e} = बाकी {o}, ॲडव्हान्स {ex} जास्त",
+                        "gu": "એડવાન્સ {a} − કમાણી {e} = બાકી {o}, એડવાન્સ {ex} વધારે"},
     "payments": {"en": "All payments (the worker did not say which period they were for): received {x}",
                  "roman": "Sab payments (kis period ke the, worker ne nahi bataya): mila {x}",
                  "hi": "सब भुगतान (किस अवधि के थे, मज़दूर ने नहीं बताया): मिला {x}",
@@ -84,6 +91,24 @@ W = {
 def key_for(lang):
     """The text key for a session language; None for a language without these lines (the beta five)."""
     return KEYS.get(lang or "hi")
+
+
+# The wage label, from the case's wage_unit and nothing else: month, week, day, or no period word when the unit is
+# not known (never a guess). The beta five have no bill text of their own: Hindi, not reviewed by a native speaker.
+WAGE_LABEL = {
+    "month": {"en": "monthly wage", "roman": "mahine ki mazdoori", "hi": "महीने की मज़दूरी", "mr": "महिन्याची मजुरी",
+              "gu": "મહિનાની મજૂરી"},
+    "week": {"en": "weekly wage", "roman": "hafte ki mazdoori", "hi": "हफ़्ते की मज़दूरी", "mr": "आठवड्याची मजुरी",
+             "gu": "અઠવાડિયાની મજૂરી"},
+    "day": {"en": "daily wage", "roman": "roz ki mazdoori", "hi": "रोज़ की मज़दूरी", "mr": "रोजची मजुरी", "gu": "રોજની મજૂરી"},
+    None: {"en": "wage", "roman": "mazdoori", "hi": "मज़दूरी", "mr": "मजुरी", "gu": "મજૂરી"},
+}
+
+
+def wage_label(unit, key):
+    """The one label for a wage line: wage_label("week", "hi") -> "हफ़्ते की मज़दूरी"; an unknown unit -> "मज़दूरी"."""
+    by = WAGE_LABEL.get(unit if unit in WAGE_LABEL else None)
+    return by.get(key) or by["hi"]
 
 
 def _say(name, key, **kw):
@@ -180,8 +205,11 @@ def _work_period(session, case):
                 wd = _said(session, "weekdays")
                 out.update(work_start=rng["start"], work_end=rng["end"], work_weekdays=wd["days"] if wd else None)
             import drafts
-            worked = case.get("days_worked") if drafts._part_month(case) else None   # a full month: no day count
+            worked = case.get("days_worked") if (drafts._part_month(case) or case.get("days_said")) else None   # a full month: no day count unless stated/confirmed
+            monthly_amt = case.get("monthly_wage") or case.get("wage_amount") or rate
             out["period_breakdown"] = [{"month": m, "year": y, "days": worked,
+                                        "agreed_days": case.get("agreed_days") if worked is not None else None,
+                                        "monthly": monthly_amt if worked is not None else None,
                                         "amount": case.get("base") if case.get("base") is not None else case.get("monthly_wage")}]
         return out
     if unit == "job":                             # a lump sum: the worker's dates, no per-month split of the sum
@@ -254,12 +282,16 @@ def breakdown_lines(case, key):
         if p.get("days") and p.get("amount") is not None and case.get("rate") and p["amount"] == p["days"] * case["rate"]:
             out.append(_say("day_line", key, m=m, d=p["days"], r=format_inr(case["rate"]), a=format_inr(p["amount"])))
         elif p.get("days") is not None and p.get("amount") is not None:
-            out.append(_say("month_part", key, m=m, d=p["days"], a=format_inr(p["amount"])))
+            if p.get("agreed_days") and p.get("monthly"):
+                out.append(_say("worked_said", key, d=p["days"]))
+                out.append(f"{format_inr(p['monthly'])} ÷ {p['agreed_days']} × {p['days']} = {format_inr(p['amount'])}")
+            else:
+                out.append(_say("month_part", key, m=m, d=p["days"], a=format_inr(p["amount"])))
         elif p.get("amount") is not None:
-            # a weekly wage is never called a monthly one ("हफ़्ते की मज़दूरी"); a case saved before the unit was kept
-            # on the line still has it in wage_unit
-            weekly = (p.get("unit") or case.get("wage_unit")) == "week"
-            out.append(_say("week_line" if weekly else "month_line", key, m=m, a=format_inr(p["amount"])))
+            # the label comes from the unit (the line's own, else the case's wage_unit): a weekly wage is never
+            # called a monthly one, and an unknown unit gets no period word
+            out.append(_say("wage_line", key, m=m, w=wage_label(p.get("unit") or case.get("wage_unit"), key),
+                            a=format_inr(p["amount"])))
     return out
 
 
@@ -279,8 +311,15 @@ def payment_lines(case, key):
     """The payment line ("all payments": the worker never ties a payment to a period) and the summary line."""
     received = case.get("received") if case.get("received") is not None else \
         (case.get("advance") or 0) + (case.get("payments") or 0)
+    adv = case.get("advance") or 0
+    exp = case.get("expected") or 0
+    if adv > exp:
+        lines = [_say("payments", key, x=format_inr(received))] if case.get("payments") else []
+        lines.append(_say("advance_exceeds", key, a=format_inr(adv), e=format_inr(exp),
+                          o=format_inr(case.get("outstanding") or 0), ex=format_inr(adv - exp)))
+        return lines
     return [_say("payments", key, x=format_inr(received)),
-            _say("summary", key, e=format_inr(case.get("expected") or 0), p=_short(case, key), r=format_inr(received),
+            _say("summary", key, e=format_inr(exp), p=_short(case, key), r=format_inr(received),
                  o=format_inr(case.get("outstanding") or 0), t=_d(as_of(case), key))]
 
 

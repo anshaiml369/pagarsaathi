@@ -142,7 +142,8 @@ def test_agent_path_live_transcript():
     assert out[1]["agent_text"].endswith(RATE_Q)
     assert out[2]["action"] == "ask_rate_kind"
     rb = out[4]["agent_text"]
-    assert "₹10,000 ÷ 17 × 9 = ₹5,294" in rb and "4.3" not in rb and "₹5,294" in rb.split("÷")[-1]
+    # a date range: the denominator is the calendar days in it (5–20 November = 16), never the month's weekdays
+    assert "₹10,000 ÷ 16 × 9 = ₹5,625" in rb and "4.3" not in rb and "₹5,625" in rb.split("÷")[-1]
 
 
 def test_agent_daily_question_is_kept_once_the_wage_type_is_known():

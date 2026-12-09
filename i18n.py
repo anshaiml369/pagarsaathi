@@ -536,7 +536,11 @@ def result_mr(case):
     else:
         parts.append("आतापर्यंत काही मिळाले नाही.")
     if case["outstanding"] <= 0:
-        parts.append("हिशोबानुसार कोणतेही पैसे बाकी नाहीत. केस सेव्ह झाली.")
+        if (case.get("advance") or 0) > (case.get("expected") or 0):
+            excess = case["advance"] - case["expected"]
+            parts.append(f"बाकी ₹0, पण ॲडव्हान्स {_inr(excess)} जास्त आहे. केस सेव्ह झाली.")
+        else:
+            parts.append("हिशोबानुसार कोणतेही पैसे बाकी नाहीत. केस सेव्ह झाली.")
     else:
         parts.append(f"बाकी {_inr(case['outstanding'])}. खाली तीन कामं आहेत: व्हॉट्सॲप मेसेज, तक्रारीचा मसुदा, केस सेव्ह. हवी ती निवडा, एकापेक्षा जास्तही, मग करून द्या दाबा.")
     text = " ".join(parts)
@@ -569,7 +573,11 @@ def result_gu(case):
     else:
         parts.append("અત્યાર સુધી કંઈ મળ્યું નથી.")
     if case["outstanding"] <= 0:
-        parts.append("હિસાબ મુજબ કોઈ પૈસા બાકી નથી. કેસ સેવ થયો.")
+        if (case.get("advance") or 0) > (case.get("expected") or 0):
+            excess = case["advance"] - case["expected"]
+            parts.append(f"બાકી ₹0, પણ એડવાન્સ {_inr_gu(excess)} વધારે છે. કેસ સેવ થયો.")
+        else:
+            parts.append("હિસાબ મુજબ કોઈ પૈસા બાકી નથી. કેસ સેવ થયો.")
     else:
         parts.append(f"બાકી {_inr_gu(case['outstanding'])}. નીચે ત્રણ કામ છે: વોટ્સએપ મેસેજ, ફરિયાદનો મુસદ્દો, કેસ સેવ. જે જોઈએ તે પસંદ કરો, એકથી વધુ પણ, પછી કરી આપો દબાવો.")
     text = " ".join(parts)
@@ -602,7 +610,11 @@ def result_en(case):
     else:
         parts.append("Nothing received so far.")
     if case["outstanding"] <= 0:
-        parts.append("By this account no money is outstanding. The case is saved.")
+        if (case.get("advance") or 0) > (case.get("expected") or 0):
+            excess = case["advance"] - case["expected"]
+            parts.append(f"Outstanding ₹0, and advance exceeds earnings by {_inr_en(excess)}. The case is saved.")
+        else:
+            parts.append("By this account no money is outstanding. The case is saved.")
     else:
         parts.append(f"Outstanding {_inr_en(case['outstanding'])}. Below are three things I can do: a WhatsApp "
                      f"message, a complaint draft, saving the case. Tick any of them, more than one is fine, then press "
@@ -803,6 +815,37 @@ _PART = {
            "calendar": "({mn}માં {a} કામના દિવસ, {wd}, કેલેન્ડર પ્રમાણે.)"},
 }
 
+_RANGE_PART = {
+    "en-mix": {
+        "range": "From {s} to {e}, you worked {d} days. Monthly wage {m}, {d} of {a} calendar days: {m} ÷ {a} × {d} = {ev}.",
+        "range_weekdays": "From {s} to {e}, {d} of {a} working days ({wd}): {m} ÷ {a} × {d} = {ev}.",
+    },
+    "hi-roman": {
+        "range": "{s} se {e} tak, aapne {d} din kaam kiya. Mahine ki mazdoori {m}, {a} calendar dino mein se {d} din: {m} ÷ {a} × {d} = {ev}.",
+        "range_weekdays": "{s} se {e} tak, {a} kaam ke dino ({wd}) mein se {d} din: {m} ÷ {a} × {d} = {ev}.",
+    },
+    "hi": {
+        "range": "{s} से {e} तक, आपने {d} दिन काम किया। महीने की मज़दूरी {m}, {a} कैलेंडर दिनों में से {d} दिन: {m} ÷ {a} × {d} = {ev}।",
+        "range_weekdays": "{s} से {e} तक, {a} काम के दिनों ({wd}) में से {d} दिन: {m} ÷ {a} × {d} = {ev}।",
+    },
+    "mr": {
+        "range": "{s} ते {e} पर्यंत, तुम्ही {d} दिवस काम केले. महिन्याची मजुरी {m}, {a} कॅलेंडर दिवसांपैकी {d} दिवस: {m} ÷ {a} × {d} = {ev}.",
+        "range_weekdays": "{s} ते {e} पर्यंत, {a} कामाच्या दिवसांपैकी ({wd}) {d} दिवस: {m} ÷ {a} × {d} = {ev}.",
+    },
+    "gu": {
+        "range": "{s} થી {e} સુધી, તમે {d} દિવસ કામ કર્યું. મહિનાની મજૂરી {m}, {a} કેલેન્ડર દિવસોમાંથી {d} દિવસ: {m} ÷ {a} × {d} = {ev}.",
+        "range_weekdays": "{s} થી {e} સુધી, {a} કામના દિવસોમાંથી ({wd}) {d} દિવસ: {m} ÷ {a} × {d} = {ev}.",
+    },
+}
+
+_ADV_EXCEEDS = {
+    "en-mix": "Outstanding {o}, and the advance exceeds earnings by {ex}.",
+    "hi-roman": "Baaki {o}, lekin advance kamaai se {ex} zyada hai.",
+    "hi": "बाकी {o}, लेकिन एडवांस कमाई से {ex} ज़्यादा है।",
+    "mr": "बाकी {o}, पण ॲडव्हान्स कमाईपेक्षा {ex} जास्त आहे.",
+    "gu": "બાકી {o}, પણ એડવાન્સ કમાણી કરતાં {ex} વધારે છે.",
+}
+
 
 def _words(lang, plan):
     w = _MONTHLY.get(lang, _MONTHLY["hi"])
@@ -843,27 +886,41 @@ def _monthly_text(w, plan, f, extras, lang):
                                           t=plan["work_days"]))
         else:
             parts.append(w["days_n"].format(d=g(plan["days_per_week"]), w=g(plan["weeks"]), t=plan["work_days"]))
-    if plan.get("days_worked") is not None and plan.get("partial"):
-        p = _PART.get(lang, _PART["en-mix"])            # Fix 3: monthly ÷ agreed days × days worked, said aloud
-        parts.append(p["part"].format(m=r(plan["monthly"]), a=plan["agreed_days"], d=plan["days_worked"],
-                                      e=r(plan["earned"])))
-        if plan.get("agreed_assumed"):
-            parts.append(p["assumed"].format(a=plan["agreed_days"]))
-        elif plan.get("agreed_source") == "approx" or plan.get("worked_approx"):
+    if plan.get("days_worked") is not None and (plan.get("partial") or plan.get("agreed_source") in ("range", "range_weekdays")):
+        if plan.get("agreed_source") in ("range", "range_weekdays") and plan.get("agreed_range") and lang in _RANGE_PART:
             import dates_talk
             key = {"en-mix": "en", "hi-roman": "roman"}.get(lang, lang if lang in ("hi", "mr", "gu") else "en")
-            wa = plan.get("worked_approx") or {}
-            g = lambda v: f"{v:g}"                                          # noqa: E731
-            if wa:
-                parts.append(_APPROX.get(lang, _APPROX["en-mix"]).format(
-                    s=dates_talk._date(wa["start"], key), e=dates_talk._date(wa["end"], key), t=wa["total"],
-                    p=g(wa["days_per_week"]), d=plan["days_worked"], mn=dates_talk._month(plan["agreed_year"], plan["month"], key),
-                    mt=plan["agreed_month_days"], a=plan["agreed_days"]))
-        elif plan.get("agreed_source") == "calendar":    # the named month's working days, counted on the calendar
-            import dates_talk
-            key = {"en-mix": "en", "hi-roman": "roman"}.get(lang, lang if lang in ("hi", "mr", "gu") else "en")
-            parts.append(p["calendar"].format(a=plan["agreed_days"], mn=dates_talk._month(plan["agreed_year"], plan["month"], key),
-                                              wd=dates_talk._days(plan["agreed_weekdays"], key)))
+            rs, re_ = plan["agreed_range"]
+            if plan["agreed_source"] == "range_weekdays":
+                parts.append(_RANGE_PART[lang]["range_weekdays"].format(
+                    s=dates_talk._date(rs, key), e=dates_talk._date(re_, key),
+                    wd=dates_talk._days(plan["agreed_weekdays"], key),
+                    d=plan["days_worked"], m=r(plan["monthly"]), a=plan["agreed_days"], ev=r(plan["earned"])))
+            else:
+                parts.append(_RANGE_PART[lang]["range"].format(
+                    s=dates_talk._date(rs, key), e=dates_talk._date(re_, key),
+                    d=plan["days_worked"], m=r(plan["monthly"]), a=plan["agreed_days"], ev=r(plan["earned"])))
+        else:
+            p = _PART.get(lang, _PART["en-mix"])            # Fix 3: monthly ÷ agreed days × days worked, said aloud
+            parts.append(p["part"].format(m=r(plan["monthly"]), a=plan["agreed_days"], d=plan["days_worked"],
+                                          e=r(plan["earned"])))
+            if plan.get("agreed_assumed"):
+                parts.append(p["assumed"].format(a=plan["agreed_days"]))
+            elif plan.get("agreed_source") == "approx" or plan.get("worked_approx"):
+                import dates_talk
+                key = {"en-mix": "en", "hi-roman": "roman"}.get(lang, lang if lang in ("hi", "mr", "gu") else "en")
+                wa = plan.get("worked_approx") or {}
+                g = lambda v: f"{v:g}"                                          # noqa: E731
+                if wa:
+                    parts.append(_APPROX.get(lang, _APPROX["en-mix"]).format(
+                        s=dates_talk._date(wa["start"], key), e=dates_talk._date(wa["end"], key), t=wa["total"],
+                        p=g(wa["days_per_week"]), d=plan["days_worked"], mn=dates_talk._month(plan["agreed_year"], plan["month"], key),
+                        mt=plan["agreed_month_days"], a=plan["agreed_days"]))
+            elif plan.get("agreed_source") == "calendar":    # the named month's working days, counted on the calendar
+                import dates_talk
+                key = {"en-mix": "en", "hi-roman": "roman"}.get(lang, lang if lang in ("hi", "mr", "gu") else "en")
+                parts.append(p["calendar"].format(a=plan["agreed_days"], mn=dates_talk._month(plan["agreed_year"], plan["month"], key),
+                                                  wd=dates_talk._days(plan["agreed_weekdays"], key)))
     elif _periods(plan) == 1:
         parts.append(w["wage"].format(m=r(plan["amount"])))
     else:
@@ -877,7 +934,10 @@ def _monthly_text(w, plan, f, extras, lang):
     parts.append(w["adv"].format(a=r(f["advance"])) if f.get("advance") else w["no_adv"])
     if f.get("payments"):
         parts.append(w["paid"].format(p=r(f["payments"])))
-    parts.append(w["out"].format(o=r(c["outstanding"])))
+    if (f.get("advance") or 0) > c["expected"] and lang in _ADV_EXCEEDS:
+        parts.append(_ADV_EXCEEDS[lang].format(o=r(c["outstanding"]), ex=r(f["advance"] - c["expected"])))
+    else:
+        parts.append(w["out"].format(o=r(c["outstanding"])))
     parts.append(w["q"])
     return " ".join(parts)
 

@@ -267,8 +267,9 @@ def extract(text, frame=None):
             if (nxt & MONTH or nxt & WEEK) and hi <= 36:
                 obs.append({"type": "period", "value": val, "unit": "month" if nxt & MONTH else "week", "range": rng})
                 continue
-            if (prv & MONTH or nxt & MONTH or "month" in cw or cw & N("monthly", "masik", "मासिक")) and lo >= 500 \
-                    and not (cw & PAID or cw & ADVANCE):
+            if (prv & MONTH or set(after[:4]) & MONTH or cw & MONTH or "month" in cw or cw & N("monthly", "masik", "मासिक")) \
+                    and lo >= 500 and not (cw & PAID or cw & ADVANCE) \
+                    and not (nxt & (RATE_DAY - N("rate")) or nxt & WEEK or prv & WEEK):
                 obs.append({"type": "rate", "value": val, "per": "month", "range": rng})
                 continue
             if ((prv & WEEK or nxt & WEEK or cw & WEEKLY_WAGE) and lo >= 200 or cw & WEEK and lo >= 1000 and cw & N("का", "के", "ka", "ke")
@@ -476,7 +477,14 @@ def read_dates(text, today=None):
     def resolve(y, mo):
         return cu.most_recent(y, mo, today)[0]
 
-    m = _DATE_RANGE.search(t)
+    # Hindi number words as the day of a date ("ek july se 20 july", "paanch July", "das se 15 August")
+    _DAY_WORDS = {"ek": 1, "एक": 1, "do": 2, "दो": 2, "teen": 3, "तीन": 3, "chaar": 4, "चार": 4,
+                  "paanch": 5, "पाँच": 5, "पांच": 5, "chhe": 6, "chhah": 6, "छह": 6, "छे": 6,
+                  "saat": 7, "सात": 7, "aath": 8, "आठ": 8, "nau": 9, "नौ": 9, "das": 10, "दस": 10}
+    _word_date = re.compile(
+        rf"(?<!\w)({'|'.join(map(re.escape, _DAY_WORDS))})(?=\s*(?:(?:{_MW})\b|{_TO}\s*\d{{1,2}}\s*(?:{_MW})\b))")
+    td = _word_date.sub(lambda m: str(_DAY_WORDS[m.group(1)]), t)
+    m = _DATE_RANGE.search(td)
     if m:
         g = m.groups()
         if g[0]:                                   # "1 July [2026] se 14 July [2026]" / "1 se 14 July"
@@ -493,6 +501,7 @@ def read_dates(text, today=None):
             if start <= end:
                 obs.append({"type": "date_range", "start": start.isoformat(), "end": end.isoformat(),
                             "said": m.group(0).strip()})
+                t = td
                 blank(m)
         except ValueError:                         # "31 February": not a date, left to the other readers
             pass

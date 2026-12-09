@@ -61,6 +61,16 @@ Q = {
                  "en-mix": "Which days of the week did you work? Monday to Friday, or all seven days?",
                  "mr": "आठवड्यात कोणते दिवस काम केलं? सोमवार ते शुक्रवार, की सातही दिवस?",
                  "gu": "અઠવાડિયામાં કયા દિવસ કામ કર્યું? સોમવારથી શુક્રવાર, કે સાતેય દિવસ?"},
+    "range_days": {"hi": ("Is avadhi mein aapne kitne din kaam kiya?",
+                          "इस अवधि में आपने कितने दिन काम किया?"),
+                   "en-mix": "How many days did you actually work in this period?",
+                   "mr": "या कालावधीत तुम्ही किती दिवस काम केलं?",
+                   "gu": "આ સમયગાળામાં તમે કેટલા દિવસ કામ કર્યું?"},
+    "range_days_simple": {"hi": ("Kul kitne din? Jaise 10, 12, 14.",
+                                 "कुल कितने दिन? जैसे 10, 12, 14।"),
+                          "en-mix": "How many days in total? For example, 10, 12, or 14.",
+                          "mr": "एकूण किती दिवस? जसं 10, 12, 14.",
+                          "gu": "કુલ કેટલા દિવસ? જેમ કે 10, 12, 14."},
 }
 
 
@@ -169,6 +179,48 @@ def daily_taken(lang, v):
 def question(lang, kind):
     """One of Q's questions in the session language, or None for a language without these lines."""
     return _out(lang, Q[kind]) if supported(lang) else None
+
+
+def range_fallback(lang, n):
+    """Fallback read-back after two 'pata nahi' on a date range: states the calendar days N and asks for a yes."""
+    if not supported(lang):
+        return (f"Main {n} din maan raha hoon. Sahi hai?", f"मैं {n} दिन मान रहा हूँ। सही है?")
+    return _out(lang, {
+        "hi": (f"Main {n} din maan raha hoon. Sahi hai?", f"मैं {n} दिन मान रहा हूँ। सही है?"),
+        "en-mix": f"I am taking {n} days. Is that correct?",
+        "mr": f"मी {n} दिवस धरतो. बरोबर आहे?",
+        "gu": f"હું {n} દિવસ ગણું છું. બરાબર છે?",
+    })
+
+
+def monthly_said(lang, amount):
+    """"Aapki mahine ki mazdoori ₹2,000 thi. " for a monthly wage, never the ₹77 a day it would split into."""
+    from wage_math import format_inr
+    m = format_inr(amount)
+    if not supported(lang):
+        return (f"Aapki mahine ki mazdoori {m} thi. ", f"आपकी महीने की मज़दूरी {m} थी। ")
+    return tuple(x + " " for x in _out(lang, {
+        "hi": (f"Aapki mahine ki mazdoori {m} thi.", f"आपकी महीने की मज़दूरी {m} थी।"),
+        "en-mix": f"Your monthly wage was {m}.",
+        "mr": f"तुमची महिन्याची मजुरी {m} होती.",
+        "gu": f"તમારી મહિનાની મજૂરી {m} હતી.",
+    }))
+
+
+def advance_exceeds_q(lang, adv, expected):
+    """Warning question before read-back when advance exceeds total expected earnings."""
+    from wage_math import format_inr
+    a, e = format_inr(adv), format_inr(expected)
+    if not supported(lang):
+        return (f"Aapka advance {a} aapki kamaai {e} se zyada hai. Kya yeh sahi hai?",
+                f"आपका एडवांस {a} आपकी कमाई {e} से ज़्यादा है। क्या यह सही है?")
+    return _out(lang, {
+        "hi": (f"Aapka advance {a} aapki kamaai {e} se zyada hai. Kya yeh sahi hai?",
+               f"आपका एडवांस {a} आपकी कमाई {e} से ज़्यादा है। क्या यह सही है?"),
+        "en-mix": f"Your advance {a} is more than your earnings {e}. Is that correct?",
+        "mr": f"तुमचा ॲडव्हान्स {a} तुमच्या कमाईपेक्षा {e} जास्त आहे. हे बरोबर आहे का?",
+        "gu": f"તમારો એડવાન્સ {a} તમારી કમાણી {e} કરતાં વધારે છે. શું આ સાચું છે?",
+    })
 
 
 def _date(iso, key):
