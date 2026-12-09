@@ -1,20 +1,19 @@
-"""A number never touches the danda or full stop that ends its sentence. In Devanagari type "।" looks like "1", so
-"बाकी ₹8,000।" was read as "₹8,0001" (the founder's report). The convention, everywhere text is shown or sent: the
-number, a non-breaking space, then the danda or full stop ("बाकी ₹8,000 ।", "Advance 3000 ."), so the mark is its
-own token and never wraps onto a line by itself. Not touched: decimals ("4.3"), dates ("20.11.2026") and a numbered
-list item at the start of a line ("1. Naam").
+"""A number never touches the danda that ends its sentence. In Devanagari type "।" looks like "1", so "बाकी ₹8,000।"
+was read as "₹8,0001" (the founder's report). The convention, everywhere text is shown or sent: the number, a
+non-breaking space, then the danda ("बाकी ₹8,000 ।"), so the mark is its own token and never wraps onto a line by
+itself. A full stop is never confused with a digit, so English keeps its normal spelling: "Advance 3000.".
 
 Display text only: the spoken text (speak_text, TTS) is never changed.
 """
 import re
 
 NBSP = " "
-# a number that does not start its line, then "।" or a sentence-ending "." (space, end, quote, bracket, * after it)
-_JOIN = re.compile(r"(?m)(?<=[^\n])(?<![\d,])(\d[\d,]*)(।|\.(?=\s|$|[\"'”’)*\]]))")
+# a number that does not start its line, then the danda "।" (U+0964); a full stop is left alone
+_JOIN = re.compile(r"(?m)(?<=[^\n])(?<![\d,])(\d[\d,]*)(।)")
 
 
 def sep(text):
-    """The text with a non-breaking space between a number and the danda or full stop that ends its sentence."""
+    """The text with a non-breaking space between a number and the danda that ends its sentence."""
     if not isinstance(text, str) or not text:
         return text
     return _JOIN.sub(lambda m: m.group(1) + NBSP + m.group(2), text)

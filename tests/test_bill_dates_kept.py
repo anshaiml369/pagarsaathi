@@ -44,16 +44,17 @@ def test_the_agent_paths_monthly_wage_keeps_its_dates():
     assert (out["work_start"], out["work_end"], out["work_month"]) == ("2026-11-05", "2026-11-20", "2026-11")
 
 
-# ---------- a number never touches the danda or full stop that ends its sentence (textsep.py) ----------
+# ---------- a number never touches the danda that ends its sentence (textsep.py); a full stop is left alone ----------
 import re  # noqa: E402
 
 import textsep  # noqa: E402
 
-JOINED = re.compile(r"\d(?:।|\.(?=\s|$))")
+JOINED = re.compile(r"\d।")
 
 
 @pytest.mark.parametrize("text,want", [
-    ("बाकी ₹8,000।", "बाकी ₹8,000 ।"), ("Outstanding ₹8,000. Is that correct?", "Outstanding ₹8,000 . Is that correct?"),
+    ("बाकी ₹8,000।", "बाकी ₹8,000 ।"), ("Outstanding ₹8,000. Is that correct?", "Outstanding ₹8,000. Is that correct?"),
+    ("Advance 3000.", "Advance 3000."), ("Call 1800-833-9020.", "Call 1800-833-9020."),
     ("1800-833-9020।", "1800-833-9020 ।"), ("4.3 hafte", "4.3 hafte"), ("20.11.2026 ko", "20.11.2026 ko"),
     ("1. Naam\n2. Pata", "1. Naam\n2. Pata"),
 ])
@@ -120,3 +121,15 @@ def test_a_weekly_wage_over_dates_that_are_not_whole_weeks_is_paid_by_the_day(cl
 def test_whole_weeks_of_dates_keep_the_weekly_wage(cl, dates, owed):
     case = play(cl, "hi", [dates, "sab saat din", "hafte ke 5000", "advance nahi", "kuch nahi mila", "haan"])[-1]["case_data"]
     assert case["outstanding"] == owed
+
+
+def test_the_wage_label_comes_from_wage_unit_and_never_guesses():
+    line = lambda unit, key: bill_dates.breakdown_lines(
+        {"wage_unit": unit, "period_breakdown": [{"month": 11, "year": 2026, "days": None, "amount": 10000}]}, key)[0]
+    assert line("week", "hi") == "नवंबर 2026: हफ़्ते की मज़दूरी ₹10,000" and "महीने" not in line("week", "hi")
+    assert line("week", "en") == "November 2026: weekly wage ₹10,000"
+    assert line("month", "hi") == "नवंबर 2026: महीने की मज़दूरी ₹10,000"
+    assert line("day", "hi") == "नवंबर 2026: रोज़ की मज़दूरी ₹10,000"
+    assert line(None, "hi") == "नवंबर 2026: मज़दूरी ₹10,000" and line(None, "en") == "November 2026: wage ₹10,000"
+    assert (bill_dates.wage_label("week", "mr"), bill_dates.wage_label("week", "gu")) == ("आठवड्याची मजुरी", "અઠવાડિયાની મજૂરી")
+    assert bill_dates.wage_label("week", "bn") == "हफ़्ते की मज़दूरी"        # the beta five: Hindi
