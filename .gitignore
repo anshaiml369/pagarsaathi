@@ -34,3 +34,15 @@ Video/
 /*.mov
 /*.MP4
 /*.mp4
+# field-test media and audio, any case, anywhere: raw recordings stay on the device
+*.MOV
+*.mov
+*.MP4
+*.mp4
+*.m4a
+*.M4A
+*.HEIC
+*.heic
+*.wav
+field_media/
+field_preview/

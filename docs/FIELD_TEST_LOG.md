@@ -1,6 +1,6 @@
 # Field test log
 
-Field test — December 2026. Sites: Kabutar Khana, Dadar West (4); Shivaji Park, Kalyan (2); near Universal University village, Karjat (2). Eight testers: contract workers under contractors and domestic staff (maids) from the college. Every conversation recorded on video. Consent taken verbally before each conversation. Names and exact times were not recorded; the videos are the evidence.
+Field test — December 2026. Sites: Kabutar Khana, Dadar West (4); Shivaji Park, Kalyan (2); near Universal University village, Karjat (2). Eight testers, all real workers and none of them students: contract workers employed under contractors, and domestic staff (maids) from the college. Dates: Dadar West and Kalyan on 5 December 2026, Karjat on 8 December 2026. Every conversation recorded on video. Consent taken verbally before each conversation. Names, exact times and exact payout amounts were left out of this log for privacy; the videos, kept on the founder's device, are the evidence.
 
 | # | Site | Worker | Video file | Worker's phrase | App's result | Correct yes/no | Notes |
 |---|---|---|---|---|---|---|---|
