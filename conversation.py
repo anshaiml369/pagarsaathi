@@ -311,6 +311,18 @@ def _advance_over_plan(session, plan):
     return (session["facts"].get("advance") or 0) > _plan_earnings(session, plan)
 
 
+def _has_dates_or_month(session):
+    """True when the agent's or the rules' memory carries the dates or the month the worker is claiming for:
+    a date_range or month_name observation, or a dispute_month ledger entry still active."""
+    for o in session.get("observations") or []:
+        if o.get("type") in ("date_range", "month_name"):
+            return True
+    for e in session.get("ledger") or []:
+        if e.get("kind") == "dispute_month" and e.get("status", "active") not in ("superseded", "removed"):
+            return True
+    return False
+
+
 def pre_readback_question(session):
     """The question Python asks before a read-back that would rest on a number the worker never said: a part
     month divided by an unstated 26 ("Kaunsa mahina tha?"), or weekly overtime in a month with no name (the month,
@@ -322,6 +334,14 @@ def pre_readback_question(session):
     plan = current_plan(session) if session.get("facts") else session.get("wage_plan")
     if plan and plan.get("unit") == "month" and plan.get("partial") and plan.get("agreed_assumed") \
             and "work_month" not in done:
+        done.append("work_month")
+        return "work_month"
+    # the date question before the read-back: a monthly wage with no dates and no month. The agent would
+    # otherwise read back and save a case with "the worker did not give exact dates" on the bill (live transcript:
+    # "I didn't get the monthly amount" -> readback ₹7,000, no month). Agent path only (ledger has entries); a
+    # weekly or daily wage without a month does not need one to be valid ("one week's work" is a complete case).
+    if plan and plan.get("unit") == "month" and not plan.get("partial") and "work_month" not in done \
+            and session.get("ledger") and not _has_dates_or_month(session):
         done.append("work_month")
         return "work_month"
     if plan and "advance_exceeds" not in done and _advance_over_plan(session, plan):

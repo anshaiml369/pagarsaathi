@@ -1032,6 +1032,16 @@ def _python_pyq(session, text):
     if any(o["type"] in ("rate", "advance", "payment") and (o.get("value") or 0) > 31 for o in obs):
         return None
     month = next((o for o in obs if o["type"] == "month_name"), None)
+    if not month and kind in ("work_month", "ot_month"):
+        # "this month" / "last month" answers to "which month?": resolve to a specific month; the read-back says it
+        # back for the worker to confirm with yes/no
+        import re as _re, reminders as _rm
+        _tl = (text or "").lower()
+        if _re.search(r"\b(this|current)\s+month\b|\bis\s+mahine\b|\biss\s+mahine\b|इस\s+महीने|ह्या\s+महिन्यात|या\s+महिन्यात|આ\s+મહિને", _tl):
+            _n = _rm.today(); month = {"month": _n.month, "year": _n.year}
+        elif _re.search(r"\blast\s+month\b|\bpichhle\s+mahine\b|\bpichle\s+mahine\b|पिछले\s+महीने|गेल्या\s+महिन्यात|ગયા\s+મહિને", _tl):
+            _n = _rm.today(); _y, _m = (_n.year - 1, 12) if _n.month == 1 else (_n.year, _n.month - 1)
+            month = {"month": _m, "year": _y}
     groups = [v for v, *_ in c.amount_groups(text)]
     if kind in ("work_month", "ot_month") and month:
         old = _active(session, "dispute_month")
