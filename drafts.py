@@ -203,12 +203,14 @@ def whatsapp_message(case, lang, case_hash=None):
                       "en-mix": f"Advance exceeds earnings by {ex}.",
                       "mr": f"ॲडव्हान्स कमाईपेक्षा {ex} जास्त आहे.",
                       "gu": f"એડવાન્સ કમાણી કરતાં {ex} વધારે છે."}.get(_lang(lang), f"एडवांस कमाई से {ex} ज़्यादा है।"))
+    extra_lines = [x for x in (bill_dates.complaint_sentence(case, lang),
+                                               bill_dates.due_line(case, lang)) if x]
     if case["outstanding"] <= 0 and (case.get("advance") or 0) > (case.get("expected") or 0):
-        lines += ["",   # nothing is owed: never "please pay ₹0"
+        lines += ["", *extra_lines,     # nothing is owed: never "please pay ₹0"
                   {"hi": "हिसाब जाँच लीजिए।", "en-mix": "Please check this account.",
                    "mr": "हिशोब तपासा.", "gu": "હિસાબ તપાસો."}.get(_lang(lang), "हिसाब जाँच लीजिए।"), w["by"]]
     else:
-        lines += ["",   # the one bold line: WhatsApp shows *…* in bold
+        lines += ["", *extra_lines,     # the one bold line: WhatsApp shows *…* in bold
                   w["ask"].format(x=f(case["outstanding"])), w["by"]]
     if case_hash:
         lines.append(w["id"].format(x=case_hash[:12]))

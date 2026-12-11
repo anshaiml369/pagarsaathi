@@ -38,7 +38,7 @@ def test_wispr_style_text():
 def test_spoken_actions_only_tick_boxes():
     s, _ = run(DEMO)
     r = c.step(s, "teeno karo", c.local_extract)
-    assert r["actions_checked"] == ["save", "message", "complaint"] and s["state"] == c.ASK_SEND
+    assert r["actions_checked"] == ["save", "complaint", "message"] and s["state"] == c.ASK_SEND
     assert c.mark_sent(s) is None                        # nothing is sent by words alone
 
 

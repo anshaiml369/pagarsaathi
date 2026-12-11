@@ -1108,7 +1108,9 @@ _CHOICE_WORDS = {
 
 
 log = logging.getLogger("conversation")
-ACTIONS = ("save", "message", "complaint")          # the order /actions runs them in
+ACTIONS = ("save", "complaint", "message")          # the order /actions runs them in: the save
+# comes first so the complaint and the WhatsApp message carry the case ID and the sealed hash; message last so
+# it reflects both (it is the one the worker sends).
 _ACTION_WORDS = {
     "save": _CHOICE_WORDS["save"] | {"सेव", "सेव्ह", "સેવ", "store", "keep"},
     "message": _CHOICE_WORDS["send"] | {"व्हाट्सऐप", "व्हाट्सएप", "વોટ્સએપ", "મેસેજ", "मेसेज", "मैसेज"},
@@ -3212,6 +3214,9 @@ def dispatch(session, text, llm=False):
             return "reply", reply
     if not session["facts"] and not session.get("emergency") and emergency.detect(text):
         return "continue", None                      # "₹2,000 advance chahiye": Python's advance request and its draft
+    if llm and state == ASK_SEND and menu_pick(text):
+        return "continue", None              # action menu: Python ticks the boxes, never the LLM (which was
+                                              # calling the word "complaint" an escalation and skipping the save)
     if not (llm and agentic.enabled() and state in COLLECT + (CONFIRM, ASK_SEND, DONE)):
         return "continue", None              # no model, or a Python-only step (follow-up, extras)
     out = agentic.respond(agentic_frame(session), session["turns"], text, lang, session=session)

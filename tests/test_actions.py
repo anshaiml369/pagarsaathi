@@ -35,17 +35,17 @@ def act(cl, sid, actions, **kw):
 def test_all_three_together(cl):
     sid, _ = result_card(cl)
     d = act(cl, sid, ["message", "complaint", "save"])
-    assert [r["action"] for r in d["results"]] == ["save", "message", "complaint"]     # save runs first
+    assert [r["action"] for r in d["results"]] == ["save", "complaint", "message"]     # save runs first
     assert all(r["ok"] for r in d["results"])
     assert REF.match(d["reference_id"]) and d["results"][0]["status"] == f"केस सेव हो गया: {d['reference_id']}"
     assert d["whatsapp_url"].startswith("https://wa.me/?text=") and "%E2%82%B9700" in d["whatsapp_url"]
     row = database.get_case(sid)
     assert row["case_hash"][:16] in d["escalation_draft"] and row["case_hash"][:12] in d["message"]
-    assert row["actions_taken"] == ["save", "message", "complaint"]
+    assert row["actions_taken"] == ["save", "complaint", "message"]
     assert row["sent_at"] is None and "sent_at" not in d or d["sent_at"] is None    # not "sent" until the tab opens
     at = cl.post("/mark-sent", json={"session_id": sid}).get_json()["sent_at"]     # the page calls this once it opened
     assert at and database.get_case(sid)["sent_at"] == at
-    assert "1800-833-9020" in d["results"][2]["status"]
+    assert "1800-833-9020" in d["results"][1]["status"]  # complaint now runs after save, before message
 
 
 def test_save_only_is_visible_in_cases_and_its_page(cl):
@@ -73,7 +73,7 @@ def test_message_and_complaint_without_save_write_no_row(cl):
 
 def test_a_failed_action_does_not_block_the_others(cl):
     sid, _ = result_card(cl)
-    d = act(cl, sid, ["save", "message", "complaint"], message="   ")     # a message that cannot become a link
+    d = act(cl, sid, ["save", "complaint", "message"], message="   ")     # a message that cannot become a link
     ok = {r["action"]: r for r in d["results"]}
     assert ok["save"]["ok"] and ok["complaint"]["ok"] and not ok["message"]["ok"]
     assert ok["message"]["status"] == "व्हाट्सऐप मैसेज नहीं हुआ: मैसेज खाली है, इसलिए WhatsApp लिंक नहीं बना"
@@ -93,8 +93,8 @@ def test_cases_are_scoped_to_the_browser(cl):
 
 def test_voice_ticks_boxes_python_decides(cl):
     sid, _ = result_card(cl)
-    for text, want in [("teeno karo", ["save", "message", "complaint"]), ("message aur save", ["save", "message"]),
-                       ("sirf save", ["save"]), ("sab chahiye", ["save", "message", "complaint"])]:
+    for text, want in [("teeno karo", ["save", "complaint", "message"]), ("message aur save", ["save", "message"]),
+                       ("sirf save", ["save"]), ("sab chahiye", ["save", "complaint", "message"])]:
         r = cl.post("/turn", json={"session_id": sid, "text": text}).get_json()
         assert r["actions_checked"] == want and r["state"] == "ASK_SEND"
     assert database.get_case(sid) is None                          # words tick boxes; only Do it acts
@@ -102,12 +102,12 @@ def test_voice_ticks_boxes_python_decides(cl):
 
 # ---------- BUG 4: the actions are ticked from the spoken intent, never offered as a menu ----------
 
-@pytest.mark.parametrize("said,want", [("Do three of them", ["save", "message", "complaint"]),
-                                       ("all three", ["save", "message", "complaint"]),
-                                       ("all of them", ["save", "message", "complaint"]),
-                                       ("everything", ["save", "message", "complaint"]),
+@pytest.mark.parametrize("said,want", [("Do three of them", ["save", "complaint", "message"]),
+                                       ("all three", ["save", "complaint", "message"]),
+                                       ("all of them", ["save", "complaint", "message"]),
+                                       ("everything", ["save", "complaint", "message"]),
                                        ("save and message", ["save", "message"]),
-                                       ("message and complaint", ["message", "complaint"]),
+                                       ("message and complaint", ["complaint", "message"]),
                                        ("Message and save", ["save", "message"]),
                                        ("just save", ["save"]), ("Only save", ["save"])])
 def test_english_action_intents(said, want):
@@ -124,7 +124,7 @@ def english_result(cl):
 
 
 @pytest.mark.parametrize("said,ticked,line", [
-    ("Do three of them", ["save", "message", "complaint"], "Ticked: message, complaint, save. Press Do it."),
+    ("Do three of them", ["save", "complaint", "message"], "Ticked: message, complaint, save. Press Do it."),
     ("Message and save", ["save", "message"], "Ticked: message, save. Press Do it."),
     ("Only save", ["save"], "Ticked: save. Press Do it."),
     ("None", [], "All right, nothing ticked. You can tick a box yourself."),

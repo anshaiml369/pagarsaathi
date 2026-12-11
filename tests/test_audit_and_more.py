@@ -79,12 +79,12 @@ def test_three_actions_are_offered_together_and_parsed(client):
     cl, db = client
     sid, r = finished_case(cl, save=False)
     assert "ek se zyada bhi" in r["agent_text"] and db.get_case(sid) is None      # nothing saved yet
-    assert c.parse_actions("teeno karo") == ["save", "message", "complaint"]
-    assert c.parse_actions("sab chahiye") == ["save", "message", "complaint"]
+    assert c.parse_actions("teeno karo") == ["save", "complaint", "message"]
+    assert c.parse_actions("sab chahiye") == ["save", "complaint", "message"]
     assert c.parse_actions("message aur save") == ["save", "message"]
     assert c.parse_actions("sirf save") == ["save"]
     assert c.parse_actions("message nahi, sirf save") == ["save"]
-    assert c.parse_actions("shikayat ka draft aur message") == ["message", "complaint"]
+    assert c.parse_actions("shikayat ka draft aur message") == ["complaint", "message"]
     assert c.parse_actions("haan") == []
     r = turn(cl, session_id=sid, text="message aur save", mode="scripted")
     assert r["actions_checked"] == ["save", "message"] and r["state"] == c.ASK_SEND
