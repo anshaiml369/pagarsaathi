@@ -105,6 +105,15 @@ def test_06_every_fact_in_one_message(cl):
     r, said = rules(cl, "en-mix", ["This week I worked 6 days, they pay me ₹5,000 a week, 6 days a week, 7 hours "
                                    "overtime at ₹500 per hour, I took ₹3,000 advance and got nothing else"])
     assert owed(r) == 5500
+    assert not any("how many days do you work" in s.lower() for s in said), said   # days a week was said: never asked
+    assert len(said) == 3, said                                                    # greeting, read-back, result
+    clean(said)
+
+
+def test_06b_every_fact_in_one_hinglish_message(cl):
+    r, said = rules(cl, "hi", ["is hafte 6 din kaam kiya, hafte ke 5000, hafte mein 6 din, 7 ghante overtime 500 rupaye "
+                               "ghanta, 3000 advance liya aur kuch nahi mila"])
+    assert owed(r) == 5500 and len(said) == 3, said
     clean(said)
 
 
