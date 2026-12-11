@@ -152,3 +152,11 @@ def test_the_whatsapp_tool_does_not_hand_the_model_the_link(run):
     msgs = app.SESSIONS[sid]["loop"]["messages"]
     assert out[-1]["whatsapp_url"].startswith("https://wa.me/")
     assert not any("wa.me" in str(m.get("content")) for m in msgs if m["role"] == "tool")
+
+
+def test_hindi_contact_names_carry_no_english_gloss():
+    s = {"language": "hi", "loop": {"facts": {}, "messages": [], "said": []}}
+    out = agent_loop.search_law(s, "sarkar se shikayat", "contacts", "Karjat")
+    assert "रायगड" in out["contacts"][0]["name"]
+    assert not any("YUVA" in c["name"] for c in out["contacts"])
+    assert "Devanagari only" in out["next"]

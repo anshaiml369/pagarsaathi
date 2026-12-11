@@ -199,6 +199,12 @@ def calculate(session):
                     "for a WhatsApp message, a complaint or a saved case, do it now with its tool. Otherwise offer them."}
 
 
+def _deva(name):
+    """A Devanagari name without its English gloss in brackets ("युवा (YUVA): …" → "युवा: …"), for the language lock."""
+    import re
+    return re.sub(r"\s*\([A-Za-z .'-]+\)", "", name)
+
+
 def search_law(session, query, want="law", district=""):
     """want="law": up to 3 sections (rag.retrieve). want="contacts": a labour office, India Labourline and an NGO
     (rag.resources, the worker's district first when one was said). Every result carries its source URL."""
@@ -210,14 +216,17 @@ def search_law(session, query, want="law", district=""):
         picks = [(kind, (res.get(kind) or [None])[0]) for kind in ("department", "helpline", "ngo")]
         deva = session.get("language") in ("hi", "mr")   # the page shows hi / mr in Devanagari only (lock.py)
         out = [{"kind": kind, **{k: r.get(k) for k in keep if r.get(k)},
-                **({"name": r["name_deva"], "title": r["name_deva"]} if deva and r.get("name_deva") else {})}
+                **({"name": _deva(r["name_deva"]), "title": _deva(r["name_deva"])} if deva and r.get("name_deva") else {})}
                for kind, r in picks if r]
         if not any(r["kind"] == "helpline" for r in out):
             out.insert(1, {"kind": "helpline", "name": "India Labourline (toll-free)", "phone": audit.LABOURLINE})
         loop(session)["contacts"] = out[:3]
+        deva = session.get("language") in ("hi", "mr")
         return {"ok": True, "contacts": out[:3],
                 "next": "Tell the worker these names and phone numbers now, in their language (ask with about='other' "
-                        "or done), before any wage question; then you may offer to work out the money owed."}
+                        "or done), before any wage question; then you may offer to work out the money owed."
+                        + (" Write the names exactly as given, in Devanagari only: no English words or letters, "
+                           "not even in brackets." if deva else "")}
     found = rag.retrieve(query, k=3)
     return {"ok": True, "law": [{k: r.get(k) for k in keep if r.get(k)} for r in found]}
 
