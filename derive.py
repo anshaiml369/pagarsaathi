@@ -540,8 +540,18 @@ def derive(observations):
         from datetime import date as _date
         span = (_date.fromisoformat(rng["end"]) - _date.fromisoformat(rng["start"])).days + 1
         weeks = span // 7 if span % 7 == 0 else (1 if span <= 7 else None)
+    # whole weeks of days at a weekly wage ("6 days" of a 6-day week): the weekly wage itself, never weekly ÷ days ×
+    # days (₹5,000 / 6 = ₹833, × 6 = ₹4,998 loses ₹2). Needs the days a week said; other day counts stay daily.
+    freq_o, days_o = _last(observations, "frequency"), _last(observations, "explicit_days")
+    if rate_o and rate_o.get("per") == "week" and not rate_o.get("range") and freq_o and days_o and \
+            not days_o.get("range") and isinstance(days_o.get("value"), (int, float)):
+        # the days a week the worker said (or the 6-day week conversation.py assumes out loud when they cannot say)
+        n, said = _num(freq_o["days_per_week"]), _num(days_o["value"])
+        if n and float(n).is_integer() and float(said).is_integer() and said >= n and said % n == 0:
+            weeks = int(said // n)
+            days_o = None                             # the plan below takes it as whole weeks
     if rate_o and rate_o.get("per") == "week" and not rate_o.get("range") and weeks and \
-            not _last(observations, "explicit_days"):
+            not days_o:
         freq = _last(observations, "frequency")
         plan = weekly_plan(_num(rate_o["value"]), weeks, _num(freq["days_per_week"]) if freq else None)
         ambiguity = [a for a in ambiguity if a["slot"] not in ("days", "rate")]
@@ -701,6 +711,15 @@ def derive_ledger(ledger):
             and val["regular_days"] is None and val["period_months"] is None and weeks:
         plan = weekly_plan(val["weekly_rate"], weeks, val["days_per_week"])
         facts["days"], facts["rate"] = weeks, plan["weekly"]
+    # whole weeks worked at a weekly wage (6 days of a 6-day week): the full weekly wage, never weekly ÷ days × days
+    # (₹5,000 / 6 = ₹833, × 6 = ₹4,998 loses ₹2). The same rule monthly_earned uses for a full month.
+    dpw_full = val["days_per_week"] or DEFAULT_DAYS_PER_WEEK
+    if not plan and val["weekly_rate"] is not None and val["daily_rate"] is None and val["monthly_rate"] is None \
+            and val["regular_days"] is not None and val["period_months"] is None \
+            and float(val["regular_days"]).is_integer() and float(dpw_full).is_integer() \
+            and round(val["regular_days"]) >= dpw_full and round(val["regular_days"]) % round(dpw_full) == 0:
+        plan = weekly_plan(val["weekly_rate"], round(val["regular_days"]) // round(dpw_full), round(dpw_full))
+        facts["days"], facts["rate"] = plan["count"], plan["weekly"]
     # days: a stated count of regular days wins; else period × days a week (the A1 rule).
     # Overtime days are never added to regular days.
     days_entry, need_weekdays = None, False

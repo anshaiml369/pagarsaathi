@@ -72,7 +72,7 @@ def load_template(path=TEMPLATE_PATH):
 
 
 def _n(x):
-    return format_inr(x or 0)[1:]          # "₹5,498" -> "5,498"; the template writes the ₹
+    return format_inr(x or 0)[1:]          # "₹5,500" -> "5,500"; the template writes the ₹
 
 
 def complaint(case, lang, case_hash, saved, employer=None, period=None, dates=True, ref=None):

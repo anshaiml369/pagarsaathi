@@ -55,7 +55,7 @@ def test_compliance_lists_samples_and_this_browsers_cases_only(cl):
     cl.post("/compliance/login", data=LOGIN)
     page = cl.get("/compliance").get_data(as_text=True)
     assert ref in page and row["case_hash"][:16] in page and "Daily ₹700" in page and "₹1,200" in page and "Name not collected" in page
-    assert {"SAMPLE-1", "SAMPLE-2", "SAMPLE-3"} <= set(re.findall(r"SAMPLE-\d", page)) and "₹5,498" in page
+    assert {"SAMPLE-1", "SAMPLE-2", "SAMPLE-3"} <= set(re.findall(r"SAMPLE-\d", page)) and "₹5,500" in page
     cl.get("/compliance")
     assert len(database.list_cases(compliance.SAMPLES)) == 3                    # made once
     other = A.app.test_client()                                                # the same public password, another browser
@@ -164,7 +164,7 @@ def test_every_letter_the_app_says_has_a_glyph_and_a_word_never_changes_font():
         for ch in text:
             said.setdefault("hi" if "\u0900" <= ch <= "\u097F" else "gu" if "\u0A80" <= ch <= "\u0AFF" else None, set()).add(ch)
     assert "?" not in re.sub(r"<[^>]+>", "", case_pdf.markup("".join(said["hi"]))) and "?" not in re.sub(r"<[^>]+>", "", case_pdf.markup("".join(said["gu"])))
-    for text in ("हफ़्ते: 1 · रेट: ₹5,000/हफ़्ता, 7 × ₹500 − ₹3,000 = ₹5,498; व्हॉट्सॲप।", "હક્ક: સ્ક્રીનશૉટ, ₹700/દિવસ × 6 − ₹500.", "Section 17 — ₹1,200 × 6 ÷ 25 · §"):
+    for text in ("हफ़्ते: 1 · रेट: ₹5,000/हफ़्ता, 7 × ₹500 − ₹3,000 = ₹5,500; व्हॉट्सॲप।", "હક્ક: સ્ક્રીનશૉટ, ₹700/દિવસ × 6 − ₹500.", "Section 17 — ₹1,200 × 6 ÷ 25 · §"):
         out = case_pdf.markup(text)
         assert out.count("<font") == 1 and "?" not in re.sub(r"<[^>]+>", "", out), out
 

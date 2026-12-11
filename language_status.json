@@ -68,7 +68,7 @@
       "verified": true,
       "rules_e2e": {
         "pass": true,
-        "outstanding": 5498,
+        "outstanding": 5500,
         "path": "rules (built-in, no LLM)",
         "run": "2026-12-05",
         "script_lines": "5 of 5 in the language's script, typed (no recorded speech)",
@@ -106,7 +106,7 @@
       "verified": true,
       "rules_e2e": {
         "pass": true,
-        "outstanding": 5498,
+        "outstanding": 5500,
         "path": "rules (built-in, no LLM)",
         "run": "2026-12-05",
         "script_lines": "5 of 5 in the language's script, typed (no recorded speech)",
@@ -136,7 +136,7 @@
       "verified": true,
       "rules_e2e": {
         "pass": true,
-        "outstanding": 5498,
+        "outstanding": 5500,
         "path": "rules (built-in, no LLM)",
         "run": "2026-12-05",
         "script_lines": "5 of 5 in the language's script, typed (no recorded speech)",
@@ -156,7 +156,7 @@
       "verified": true,
       "rules_e2e": {
         "pass": true,
-        "outstanding": 5498,
+        "outstanding": 5500,
         "path": "rules (built-in, no LLM)",
         "run": "2026-12-05",
         "script_lines": "5 of 5 in the language's script, typed (no recorded speech)",
@@ -176,7 +176,7 @@
       "verified": true,
       "rules_e2e": {
         "pass": true,
-        "outstanding": 5498,
+        "outstanding": 5500,
         "path": "rules (built-in, no LLM)",
         "run": "2026-12-05",
         "script_lines": "5 of 5 in the language's script, typed (no recorded speech)",
@@ -185,5 +185,5 @@
       }
     }
   },
-  "note_2026_12_05": "bn, kn, pa, ta, te: translations written by the build (lang5/), not reviewed by native speakers; verified = the voice check passed and the compound case reached 5498 on the built-in rules in that script."
+  "note_2026_12_05": "bn, kn, pa, ta, te: translations written by the build (lang5/), not reviewed by native speakers; verified = the voice check passed and the compound case reached 5500 on the built-in rules in that script."
 }

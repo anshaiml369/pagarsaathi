@@ -61,11 +61,12 @@ def test_day_case_page_shows_the_daily_rate(cl):
     assert "Days: 6 · Rate: ₹700/day" in page and "₹4,200" in page
 
 
-def test_compound_overtime_case_page_shows_5498_and_the_breakdown(cl):
+def test_compound_overtime_case_page_shows_5500_and_the_breakdown(cl):
     row, page = saved_page(cl, COMPOUND)
-    assert row["outstanding"] == 5498 and row["wage_unit"] == "week"
-    assert ("Weekly wage ₹5,000 (6 days × ₹833 = ₹4,998) + Overtime: 7 hrs × ₹500 = ₹3,500 = Earned ₹8,498 "
-            "− Advance ₹3,000 − Received ₹0 = Outstanding ₹5,498") in page
+    assert row["outstanding"] == 5500 and row["wage_unit"] == "week"
+    assert ("Weekly wage ₹5,000 + Overtime: 7 hrs × ₹500 = ₹3,500 = Earned ₹8,500 "
+            "− Advance ₹3,000 − Received ₹0 = Outstanding ₹5,500") in page
+    assert "₹833" not in page and "4,998" not in page and "5,498" not in page   # a full week is never split into days
 
 
 def test_hindi_monthly_case_page_is_in_hindi(cl):

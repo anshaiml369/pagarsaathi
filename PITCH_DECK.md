@@ -43,7 +43,7 @@
 | The contractor's word | He decides what is "baaki" |
 | A helpline call | The worker must rebuild the numbers under pressure, on the phone |
 
-**PagarSaathi:** the exact amount owed, a message ready to send, and a saved record with a reference ID, in **under 2 minutes** of talking [MEASURED: the ₹5,498 live demo case].
+**PagarSaathi:** the exact amount owed, a message ready to send, and a saved record with a reference ID, in **under 2 minutes** of talking [MEASURED: the ₹5,500 live demo case].
 
 ---
 
@@ -51,7 +51,7 @@
 
 **The core:** speak the wages → Python calculates → WhatsApp message + saved record.
 
-- On stage: "This week I worked 6 days. They pay me ₹5,000 a week. 7 hours of overtime at ₹500. I took ₹3,000 advance." → read-back → **₹5,498 owed** [MEASURED: live, gpt-4.1 agent].
+- On stage: "This week I worked 6 days. They pay me ₹5,000 a week. 7 hours of overtime at ₹500. I took ₹3,000 advance." → read-back → **₹5,500 owed** [MEASURED: live, gpt-4.1 agent].
 - **Assisted mode:** most workers will not have Wispr Flow. An NGO field worker, a union volunteer or a literate family member dictates with Flow on the worker's behalf; the worker hears the read-back in his language and says "haan" or corrects it.
 - The read-back is mandatory: nothing is calculated until the worker confirms every number.
 

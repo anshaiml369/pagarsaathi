@@ -103,7 +103,10 @@ def test_fix3_overpaid_month_owes_nothing():
 def test_a_weekly_wage_for_a_week_is_not_turned_into_a_monthly_wage():
     obs = observe.extract("This week I worked 6 days.") + observe.extract("They pay me ₹5,000 a week.")
     out = derive.derive(obs)["canonical"]
-    assert not out.get("wage_plan") and (out["days"], out["rate"]) == (6, 833)
+    assert (out.get("wage_plan") or {}).get("unit") != "month"            # never a monthly wage
+    # with the days a week said, 6 days of a 6-day week is one full week: the weekly wage, never 6 × ₹833
+    out = derive.derive(obs + observe.extract("6 days a week normally"))["canonical"]
+    assert out["wage_plan"]["unit"] == "week" and (out["days"], out["rate"]) == (1, 5000)
 
 
 def test_the_exact_bug_transcript_reaches_8000_on_the_rules_path(cl):

@@ -340,11 +340,11 @@ def i11(tr, final, session):
 
 
 def i12(tr, final, session):
-    """The compound case reaches ₹5,498 in any valid order of its facts."""
+    """The compound case reaches ₹5,500 in any valid order of its facts."""
     if tr[0].get("scenario") != "compound_order":
         return None
     out = (final.get("case_data") or {}).get("outstanding")
-    return None if out == 5498 else f"order {tr[0].get('order')}: outstanding {out}, want 5498"
+    return None if out == 5500 else f"order {tr[0].get('order')}: outstanding {out}, want 5500"
 
 
 def i13(tr, final, session):
@@ -410,11 +410,11 @@ def i16(tr, final, session):
 
 
 def i17(tr, final, session):
-    """/?mode=scripted reaches ₹5,498 with the compound script, every run."""
+    """/?mode=scripted reaches ₹5,500 with the compound script, every run."""
     if tr[0].get("scenario") != "scripted_repeat":
         return None
     out = (final.get("case_data") or {}).get("outstanding")
-    return None if out == 5498 else f"run {tr[0].get('run')}: outstanding {out}, want 5498"
+    return None if out == 5500 else f"run {tr[0].get('run')}: outstanding {out}, want 5500"
 
 
 INVARIANTS = {f"I{n}": f for n, f in enumerate((i1, i2, i3, i4, i5, i6, i7, i8, i9, i10, i11, i12, i13, i14, i15,

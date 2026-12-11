@@ -94,9 +94,9 @@ def test_a1_still_700():
     assert s["case"]["outstanding"] == 700
 
 
-def test_compound_overtime_case_still_5498(cl):
+def test_compound_overtime_case_still_5500(cl):
     r, _ = finish(cl, COMPOUND)
-    assert r["case_data"]["outstanding"] == 5498 and r["case_data"]["expected"] == 8498
+    assert r["case_data"]["outstanding"] == 5500 and r["case_data"]["expected"] == 8500
 
 
 def test_agent_that_stores_only_advance_and_payment_keeps_the_weekly_read_back():

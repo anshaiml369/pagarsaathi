@@ -126,6 +126,32 @@ def weekly_split(lang, weekly, per_week, daily):
                        "gu": f"અઠવાડિયાના {w} ને {n} કામના દિવસમાં વહેંચ્યા: રોજના {d}. "})
 
 
+def full_week(lang, weekly, per_week, weeks, assumed=False):
+    """ "You worked all 6 days of the week: the full weekly wage, ₹5,000." — whole weeks are never split into days.
+    assumed: the worker did not say their days a week, so the usual 6-day week is said out loud first."""
+    if not supported(lang):
+        return None
+    w, n = f"{round(weekly):,}", derive._fmt(per_week)
+    if assumed:
+        lead = full_week(lang, weekly, per_week, weeks)
+        pre = {"hi": (f"Aam {n} din ka hafta maana. ", f"आम {n} दिन का हफ़्ता माना। "),
+               "en-mix": f"Taking a normal {n}-day week. ", "mr": f"नेहमीचा {n} दिवसांचा आठवडा धरला. ",
+               "gu": f"સામાન્ય {n} દિવસનું અઠવાડિયું ગણ્યું. "}
+        first = _out(lang, pre)
+        return tuple(a + b for a, b in zip(first, lead)) if isinstance(lead, tuple) else first + lead
+    if weeks == 1:
+        return _out(lang, {"hi": (f"Hafte ke poore {n} din kaam kiya: poori hafte ki mazdoori, {w}. ",
+                                  f"हफ़्ते के पूरे {n} दिन काम किया: पूरे हफ़्ते की मज़दूरी, {w}। "),
+                           "en-mix": f"You worked all {n} days of the week: the full weekly wage, ₹{w}. ",
+                           "mr": f"आठवड्याचे पूर्ण {n} दिवस काम केलं: पूर्ण आठवड्याची मजुरी, {w}. ",
+                           "gu": f"અઠવાડિયાના પૂરા {n} દિવસ કામ કર્યું: પૂરા અઠવાડિયાની મજૂરી, {w}. "})
+    k = derive._fmt(weeks)
+    return _out(lang, {"hi": (f"{k} poore hafte kaam kiya: {k} × {w}. ", f"{k} पूरे हफ़्ते काम किया: {k} × {w}। "),
+                       "en-mix": f"You worked {k} full weeks: {k} × ₹{w}. ",
+                       "mr": f"{k} पूर्ण आठवडे काम केलं: {k} × {w}. ",
+                       "gu": f"{k} પૂરા અઠવાડિયા કામ કર્યું: {k} × {w}. "})
+
+
 def extra_day(lang, worked, per_week, daily):
     """The days beyond a normal week: asked, never assumed to be paid at the same rate."""
     if not supported(lang):

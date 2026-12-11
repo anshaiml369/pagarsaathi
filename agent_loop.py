@@ -31,7 +31,10 @@ SYSTEM = ("You are PagarSaathi, a wage assistant for Indian daily-wage workers. 
           "The facts already in the dict are known; do not ask about them again. "
           "One worker message can carry several facts, in any order and not only the one you asked about (for "
           "example 'I took ₹3,000 advance, I got nothing else' is advance 3000 and payments 0): save every one with "
-          "save_fact before you ask anything. Do not apologise for asking a missing fact; apologise only when the "
+          "save_fact before you ask anything. Every rupee amount you say comes from a tool result: say earned, received "
+          "and outstanding exactly as calculate returned them (never your own sum, never rounded, never a number from "
+          "an earlier turn); if the worker corrects a fact, save it and call calculate again before giving a number. "
+          "When you read the facts back, read them from FACTS SO FAR. Do not apologise for asking a missing fact; apologise only when the "
           "worker is upset.")
 
 # days, dates and the month are one thing to the worker: the work period (asking about one asks about all three)
@@ -65,7 +68,8 @@ TOOLS = [
                                       else {"type": "number"} if k in NUMBERS else {"type": "string"})
                                   for k in FACT_KEYS}}}, ["facts"]),
     _fn("calculate", "Work out earned, received and outstanding from the stored facts (Python does the sum). "
-        "Refuses, and says which facts are missing, if it cannot."),
+        "Refuses, and says which facts are missing, if it cannot. Call it again after any correction. Its numbers are "
+        "the only amounts you may tell the worker. A week worked in full is paid the full weekly wage."),
     _fn("search_law", "For a question about the law: up to 3 labour law sections. For someone to contact (government, "
         "labour office, helpline, NGO, union, where to complain): a labour office, India Labourline and an NGO, with "
         "phone numbers, the worker's own district office first. Each result has its source URL. Tell the worker the names and "
@@ -123,8 +127,11 @@ def save_fact(session, key, value):
             value = f"{int(y):04d}-{int(m):02d}"
         except ValueError:
             return {"ok": False, "error": "work_month as YYYY-MM"}
-    loop(session)["facts"][key] = value
-    return {"ok": True, "facts": loop(session)["facts"]}
+    L = loop(session)
+    if L.get("calculated") and key != "note" and L["facts"].get(key) != value:
+        L["calculated"] = False                      # a corrected fact: the old total is stale until calculate runs again
+    L["facts"][key] = value
+    return {"ok": True, "facts": L["facts"]}
 
 
 def _missing(f):
@@ -176,8 +183,11 @@ def calculate(session):
         if f.get("days") is None and f.get("work_month") and not dates:
             session.setdefault("dates", {})["full_month"] = True
     elif unit == "weekly":
-        if f.get("days") is not None and f.get("days_per_week"):
-            rate, unit = round(f["rate"] / f["days_per_week"]), "daily"      # the rules' rule: weekly ÷ days a week
+        d, n = f.get("days"), f.get("days_per_week")
+        if d is not None and n and float(d).is_integer() and float(n).is_integer() and d >= n and d % n == 0:
+            plan = derive.weekly_plan(rate, int(d // n), n)  # whole weeks: the weekly wage, never ₹5,000 / 6 × 6 = ₹4,998
+        elif d is not None and n:
+            rate, unit = round(f["rate"] / n), "daily"       # part of a week: weekly ÷ days a week × days worked
         else:
             plan = derive.weekly_plan(rate, int(f.get("weeks") or 1), f.get("days_per_week"))
     session["wage_plan"] = plan
@@ -194,7 +204,8 @@ def calculate(session):
             "arithmetic": " · ".join(" ".join(str(b.get(k) or "") for k in ("label", "math", "amount")).strip()
                                      if isinstance(b, dict) else str(b) for b in case.get("breakdown") or [])[:400],
             "bill": (case.get("bill_dates") or [])[:4],
-            "next": "The calculation is complete. Tell the worker the outstanding amount now, in one line, with the "
+            "next": "The calculation is complete. Tell the worker the outstanding amount now, in one line, using exactly "
+                    "the earned, received and outstanding numbers above (do not add, round or change them), with the "
                     "arithmetic in plain words (say any assumption it names; do not ask about it). If the worker asked "
                     "for a WhatsApp message, a complaint or a saved case, do it now with its tool. Otherwise offer them."}
 

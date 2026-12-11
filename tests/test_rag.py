@@ -146,7 +146,7 @@ def test_a_model_that_invents_a_section_is_corrected_before_the_worker_sees_it(c
 
 
 def test_ordinary_lines_are_untouched():
-    for line in ("Let me confirm: 6 days, 700 rupees a day. Is that correct?", "कुल कमाई 8498 रुपये। बाकी 5498 रुपये।",
+    for line in ("Let me confirm: 6 days, 700 rupees a day. Is that correct?", "कुल कमाई 8500 रुपये। बाकी 5500 रुपये।",
                  "Act fast and keep the message.", worker_help.plain_answer("en-mix", "other")[0]):
         assert rag.check(line, []) == (line, set(), [])
 

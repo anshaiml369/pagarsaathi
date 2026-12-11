@@ -16,7 +16,7 @@
 
   // The demo conversation: what the worker says (via Wispr Flow) at each turn.
   // Keep in sync with scripts/make_demo_audio.py. The compound case: a weekly wage split by the worker's own
-  // days a week (Python asks), overtime, an advance, a yes: 6 × 833 + 7 × 500 − 3,000 = ₹5,498.
+  // days a week (Python asks), overtime, an advance, a yes: one full week ₹5,000 + 7 × 500 − 3,000 = ₹5,500.
   const SCRIPT = [
     'This week I worked 6 days',
     'They pay me ₹5,000 a week',

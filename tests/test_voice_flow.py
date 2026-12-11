@@ -94,7 +94,7 @@ def test_e_the_compound_case_entirely_by_voice(cl, lang):
     for i in range(1, 6):
         r = say(cl, f"compound_{lang}_{i}.webm", sid, lang).get_json()
         sid = r["session_id"]
-    assert r["case"]["expected"] == 8498 and r["case"]["outstanding"] == 5498
+    assert r["case"]["expected"] == 8500 and r["case"]["outstanding"] == 5500
     case_hash = cl.post("/actions", json={"session_id": sid, "actions": ["save"]}).get_json()["case_hash"]
     sealed = json.loads(database.get_case(sid)["case_json"])
     assert case_hash and [bool(t.get("audio_sha256")) for t in sealed["transcript"] if t["worker"]] == [True] * 5

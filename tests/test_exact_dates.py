@@ -162,4 +162,4 @@ def test_compound_case_is_untouched():
                    "I took ₹3,000 advance. I got nothing else.", "I also did 7 hours of overtime at ₹500 per hour.",
                    "Yes."], "en-mix")
     assert not any(r["qtype"].startswith("ask_dates") for r in out)
-    assert s["case"]["outstanding"] == 5498
+    assert s["case"]["outstanding"] == 5500
