@@ -12,7 +12,9 @@ from datetime import date, datetime, timedelta
 import calendar_utils as cu
 from wage_math import format_inr
 
-WORK_KEYS = ("work_start", "work_end", "work_month", "period_breakdown", "work_weekdays")
+WORK_KEYS = ("work_start", "work_end", "work_month", "period_breakdown", "work_weekdays", "full_month")
+FULL_MONTH = {"en": " (full month)", "roman": " (poora mahina)", "hi": " (पूरा महीना)", "mr": " (पूर्ण महिना)",
+              "gu": " (આખો મહિનો)"}
 FOLLOW_DAYS = 7
 
 # the language of each output: "en" for English, "roman" for Roman Hindi, "hi"/"mr"/"gu" for the session script
@@ -177,6 +179,8 @@ def work_period(session, case):
     (a corrected count, "12 din" said before the dates): only the per-month day split needs the counts to agree.
     Unknown dates stay None; period_breakdown is [] when no month is known."""
     out = _work_period(session, case)
+    if case and out["work_month"] and not out["work_start"] and (session.get("dates") or {}).get("full_month"):
+        out["full_month"] = True                   # "poora mahina": the bill says "October 2026 (full month)"
     if not case or case.get("intent") == "advance_request" or out["work_start"]:
         return out
     rng = _said(session, "date_range")
@@ -263,7 +267,7 @@ def period_line(case, key):
     if case.get("work_start") and case.get("work_end"):
         return _say("range", key, s=_d(case["work_start"], key), e=_d(case["work_end"], key))
     if _ym(case):
-        return _say("month", key, m=_m(*_ym(case), key))
+        return _say("month", key, m=_m(*_ym(case), key)) + (FULL_MONTH[key] if case.get("full_month") else "")
     return _say("none", key)
 
 

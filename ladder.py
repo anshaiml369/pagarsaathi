@@ -249,7 +249,7 @@ def stage_two_open(session, lang, district=None):
            "payments": facts.get("payments"), "expected": case.get("expected") or case.get("total_earned"),
            "outstanding": case.get("outstanding"), "reference_id": "not saved yet", "case_hash": "not sealed yet",
            **{k: case.get(k) for k in ("received", "wage_unit", "dispute_scope", "work_start", "work_end", "work_month",
-                                       "period_breakdown", "work_weekdays") if k in case}}
+                                       "period_breakdown", "work_weekdays", "full_month") if k in case}}
     pack = stage_two(row, lang, district)
     done = row["outstanding"] is not None
     if not done:

@@ -42,7 +42,7 @@ def case_record(session, policy_source):
         "policy_source": policy_source,
         "node_path": list(session.get("node_path", [])),
         # the work period the worker gave and one line per month (bill_dates.py); None / [] when no date was given
-        **{k: case.get(k) for k in ("work_start", "work_end", "work_month", "period_breakdown", "work_weekdays") if k in case},
+        **{k: case.get(k) for k in ("work_start", "work_end", "work_month", "period_breakdown", "work_weekdays", "full_month") if k in case},
         # the sections of law the reply or the result pointed to (none: no key, record unchanged)
         **({"citations": [dict(c) for c in session["case_citations"]]} if session.get("case_citations") else {}),
         # an emergency advance request: what was asked for and why (wage cases: no key, record unchanged)
@@ -137,7 +137,8 @@ def escalation_draft(case, case_hash, followup_log=(), sent_at=None):
 def case_from_row(row):
     """A database row with the sealed slots merged in (overtime and deductions live only in the JSON)."""
     record = json.loads(row["case_json"]) if row.get("case_json") else {}
-    work = {k: record[k] for k in ("work_start", "work_end", "work_month", "period_breakdown", "work_weekdays") if k in record}
+    work = {k: record[k] for k in ("work_start", "work_end", "work_month", "period_breakdown", "work_weekdays", "full_month")
+            if k in record}
     return {**row, **record.get("slots", {}), **work}
 
 

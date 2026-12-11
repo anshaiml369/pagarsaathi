@@ -1159,6 +1159,182 @@ def _date_question(session, d):
     return reply
 
 
+# ---------- Fix 0: the dates, then the month, then the days worked, before the advance (agent path) ----------
+# Once the wage and its type are known and no dates are in play, Python asks "Kis tareekh se kis tareekh tak kaam
+# kiya?". Dates -> "Is avadhi mein kitne din kaam kiya?"; "pata nahi" -> the month -> "Is mahine mein kitne din?";
+# "pata nahi" again -> "Kul kitne din?"; a third "pata nahi" -> the assumption, said aloud at the read-back.
+# "poora mahina" / "full month" -> the whole month, no day count. An answer that carries other wage facts (an
+# advance, a rate, overtime, days a week) is the agent's turn: the date questions stop there.
+_FULL_MONTH = re.compile(r"\b(?:poo?ra|pure|poore)\s+mahin[ae]\b|\bfull\s+month\b|\bwhole\s+month\b|\bentire\s+month\b|"
+                         r"पूरा\s+महीना|पूरे\s+महीने|पूर्ण\s+महिना|संपूर्ण\s+महिना|આખો\s+મહિનો|પૂરો\s+મહિનો", re.I)
+_THIS_MONTH = re.compile(r"\b(?:this|current)\s+month\b|\bis\s+mahine\b|\biss\s+mahine\b|इस\s+महीने|ह्या\s+महिन्यात|"
+                         r"या\s+महिन्यात|આ\s+મહિને", re.I)
+_LAST_MONTH = re.compile(r"\blast\s+month\b|\bpich?hle\s+mahine\b|पिछले\s+महीने|गेल्या\s+महिन्यात|ગયા\s+મહિને", re.I)
+_WAGE_KINDS = ("monthly_rate", "weekly_rate", "daily_rate")
+_THIS_WEEK = re.compile(r"\b(?:this|current|last)\s+week\b|\b(?:is|iss|pich?hle)\s+hafte\b|इस\s+हफ़्ते|इस\s+हफ्ते|"
+                        r"पिछले\s+हफ़्ते|पिछले\s+हफ्ते|ह्या\s+आठवड्यात|या\s+आठवड्यात|આ\s+અઠવાડિયે", re.I)
+
+
+def _dates_in_play(session):
+    d = session.get("dates") or {}
+    return bool(d.get("obs")) or bool(_active(session, "dispute_month")) or \
+        bool(((_active(session, "regular_days") or {}).get("calendar") or {}).get("start"))
+
+
+def _dates_first_ask(session):
+    """The first date question, once the wage and its type are known and no dates are in play; None otherwise."""
+    lang = session.get("language")
+    if session.get("dq") or session.get("dq_done") or not c.dates_talk.supported(lang) or \
+            session["state"] not in COLLECT or not any(_active(session, k) for k in _WAGE_KINDS) or \
+            _dates_in_play(session) or \
+            any(_active(session, k) for k in ("regular_days", "period_months", "period_weeks")) or \
+            any(_THIS_WEEK.search(t.get("worker") or "") or
+                any(o["type"] in ("period", "explicit_days") for o in observe.extract(t.get("worker") or ""))
+                for t in session.get("turns") or []):
+        # a day count or a period the worker already gave ("3 din", "is hafte", "5-6 mahine") has its own path
+        # (the dates are asked there before any assumed day count); this asks when neither was said
+        return None
+    session["dq"] = "dates"
+    session.setdefault("pyq_done", []).append("work_month")     # the month question is part of these questions
+    session["state"] = c.ASK_DAYS
+    return c._reply(session, c.dates_talk.question(lang, "dates"), action="ask_dates", qtype="ask_dates:dates",
+                    facts=dict(session["facts"]))
+
+
+def _month_said(text, obs):
+    m = next((o for o in obs if o["type"] == "month_name"), None)
+    if m:
+        return m["month"], m.get("year")
+    import reminders
+    now = reminders.today()
+    if _THIS_MONTH.search(text or ""):
+        return now.month, now.year
+    if _LAST_MONTH.search(text or ""):
+        return (12, now.year - 1) if now.month == 1 else (now.month - 1, now.year)
+    return None
+
+
+def _days_said(text, obs):
+    n = next((o["value"] for o in obs if o["type"] == "explicit_days"), None)
+    if n is None:
+        groups = [v for v, *_ in c.amount_groups(text)]
+        n = groups[0] if len(groups) == 1 and not obs else None
+    return int(n) if n is not None and 1 <= n <= 31 and float(n).is_integer() else None
+
+
+def _set_month(session, month, text):
+    old = _active(session, "dispute_month")
+    if old and old["value"] != month:
+        old["status"] = "superseded"
+    if not old or old["value"] != month:
+        _store(session, "dispute_month", month, text, PRIMARY, "high")["source"] = "python"
+
+
+def _set_days(session, n, text):
+    """The days worked, with the worker's dates kept on the entry (the monthly wage is ÷ the calendar days in them)."""
+    old = _active(session, "regular_days")
+    cal = None
+    rng = next((o for o in reversed((session.get("dates") or {}).get("obs") or []) if o["type"] == "date_range"), None)
+    if rng and _active(session, "monthly_rate"):    # a monthly wage is ÷ the calendar days in the dates; a weekly
+        cal = {"start": rng["start"], "end": rng["end"]}   # or daily wage needs only the count (the bill keeps the dates)
+    if old:
+        old["status"] = "superseded"
+    e = _store(session, "regular_days", n, text, PRIMARY, "high")
+    e["source"] = "python_dates_first"
+    if cal:
+        e["calendar"] = cal
+
+
+def _month_words(session, month, year=None):
+    """("October 2026.", "अक्टूबर 2026।") — the month Python took, said back before the next question."""
+    import bill_dates
+    y, m = calendar_utils.most_recent(year, month)
+    lang = session.get("language", "hi")
+    if lang == "hi":
+        return (f"Theek hai, {bill_dates._m(y, m, 'roman')}. ", f"ठीक है, {bill_dates._m(y, m, 'hi')}। ")
+    key = {"en-mix": "en", "mr": "mr", "gu": "gu"}.get(lang, "en")
+    word = {"en": "All right", "mr": "ठीक आहे", "gu": "ઠીક છે"}[key]
+    s = f"{word}, {bill_dates._m(y, m, key)}. "
+    return (s, s)
+
+
+def _dates_first_next(session, prefix=None):
+    """The date questions are done: the next missing fact (the rules' question), or the read-back."""
+    session.pop("dq", None)
+    session["dq_done"] = True
+    d = sync(session)
+    st = next((st for f, st in c.ORDER if f not in session["facts"]), None)
+    lang = session.get("language", "hi")
+    if st is not None and not d.get("complete"):
+        line, ll = c.localise(session, c._ask(session, st))
+        return c._reply(session, c._with(prefix, line), line_lang=ll, action="agent_dates", facts=dict(session["facts"]))
+    asked = _pre_readback(session, d)
+    if asked is not None:
+        return asked
+    c._advance_to(session, c.CONFIRM)
+    rb, rb_lang = c.localise(session, c.readback(session["facts"], lang, extras=session["extras"],
+                                                 plan=c.current_plan(session)))
+    return c._reply(session, c._with(prefix, rb), line_lang=rb_lang, action="agent_readback", facts=dict(session["facts"]))
+
+
+def _dates_first_answer(session, text):
+    """The answer to one of the date questions, read by Python (no model turn); None when it is the agent's."""
+    stage = session.get("dq")
+    if not stage:
+        return None
+    lang = session.get("language")
+    obs = observe.extract(text)
+    seen = observe.read_dates(text)[0]
+    if any(o["type"] in ("rate", "advance", "payment", "overtime", "overtime_hours", "frequency", "deduction", "bonus")
+           for o in obs):
+        session.pop("dq", None)                    # other wage facts: the agent's turn; no more date questions
+        session["dq_done"] = True
+        return None
+    q = lambda kind, prefix=None: c._reply(session, c._with(prefix, c.dates_talk.question(lang, kind)),  # noqa: E731
+                                           action="ask_dates", qtype=f"ask_dates:{kind}", facts=dict(session["facts"]))
+    full = bool(_FULL_MONTH.search(text or ""))
+    rng = next((o for o in seen if o["type"] == "date_range"), None)
+    month = _month_said(text, obs + seen)
+    days = _days_said(text, obs) if not rng and not month else next(
+        (o["value"] for o in obs if o["type"] == "explicit_days"), None)
+    if rng:                                        # exact dates (_python_calendar keeps them): the days worked in them
+        if days:
+            _set_days(session, int(days), text)
+            return _dates_first_next(session)
+        session["dq"] = "range_days"
+        session["state"] = c.ASK_DAYS
+        return q("range_days")
+    if month:
+        _set_month(session, month[0], text)
+        if full:
+            session.setdefault("dates", {"asked": 0, "unknown": 0})["full_month"] = True
+            return _dates_first_next(session, _month_words(session, *month))
+        if days:
+            _set_days(session, int(days), text)
+            return _dates_first_next(session, _month_words(session, *month))
+        session["dq"] = "month_days"
+        return q("month_days_worked", _month_words(session, *month))
+    if full:                                       # "poora mahina" with no month yet: which month
+        session.setdefault("dates", {"asked": 0, "unknown": 0})["full_month"] = True
+        session["dq"] = "month"
+        return q("month")
+    if stage in ("range_days", "month_days", "days") and days:
+        _set_days(session, int(days), text)
+        return _dates_first_next(session)
+    if days and stage in ("dates", "month"):
+        _set_days(session, int(days), text)
+        return _dates_first_next(session)
+    # "pata nahi" (or nothing usable): the next question in the chain, then the assumption at the read-back
+    nxt = {"dates": "month", "month": "days"}.get(stage)
+    if nxt == "month":
+        session["dq"] = "month"
+        return q("month")
+    if nxt == "days":
+        session["dq"] = "days"
+        return q("range_days_simple")
+    return _dates_first_next(session)
+
+
 def _asks_total_days(line):
     low = (line or "").lower()
     return bool(re.search(r"how many days|kitne din|कितने दिन|किती दिवस|કેટલા દિવસ|total days|days in total", low))
@@ -1187,6 +1363,10 @@ def turn(session, text, chat=None, log=None):
     answered = _python_pyq(session, text)
     if answered is not None:
         session["turns"][-1]["guarded"] = "month or weeks asked before an assumed divisor"
+        return answered
+    answered = _dates_first_answer(session, text)
+    if answered is not None:
+        session["turns"][-1]["guarded"] = "the dates, the month or the days worked, read by Python"
         return answered
     final, trace = think(session, text, chat, log)
     session["turns"][-1]["agent_tools"] = [{"tool": t["tool"], "ok": t["result"].get("ok", True),
@@ -1224,6 +1404,10 @@ def turn(session, text, chat=None, log=None):
         asked = _rate_kind_question(session, text)
         if asked is not None:
             session["turns"][-1]["guarded"] = "a wage with no type: its type asked, not assumed"
+            return asked
+        asked = _dates_first_ask(session)
+        if asked is not None:
+            session["turns"][-1]["guarded"] = "the dates asked before the advance"
             return asked
     lang = session.get("language", "hi")
     reply = str(final["reply"]).strip()
