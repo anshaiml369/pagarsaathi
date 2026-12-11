@@ -26,8 +26,13 @@ SYSTEM = ("You are PagarSaathi, a wage assistant for Indian daily-wage workers. 
           "thing again — ask a different thing or move to calculate with what you have and say what is missing. Never "
           "ask a question whose answer is already in the facts. Never repeat the last two things you said. When you have "
           "enough to answer, call calculate() and give the number. When the worker says they are done, or you have done "
-          "what they asked, call done(). Reply in the worker's language.")
+          "what they asked, call done(). Reply in the worker's language. "
+          "The facts already in the dict are known; do not ask about them again.")
 
+# days, dates and the month are one thing to the worker: the work period (asking about one asks about all three)
+_TOPIC = {"days": "work period (days or dates)", "dates": "work period (days or dates)",
+          "work_month": "work period (days or dates)", "work_start": "work period (days or dates)",
+          "work_end": "work period (days or dates)", "rate": "wage amount", "rate_unit": "wage type (day, week or month)"}
 FACT_KEYS = ("days", "rate", "rate_unit", "advance", "payments", "work_start", "work_end", "work_month",
              "overtime_hours", "overtime_rate", "days_per_week", "weeks", "note")
 NUMBERS = ("days", "rate", "advance", "payments", "overtime_hours", "overtime_rate", "days_per_week", "weeks")
@@ -266,39 +271,48 @@ def _user_message(session, text):
     calc = (f"CALCULATION: complete, outstanding ₹{session['case']['outstanding']:,}"
             if L.get("calculated") and session.get("case") else "CALCULATION: not done yet")
     made = ", ".join(k for k in ("whatsapp_url", "complaint", "reference_id") if L.get(k)) or "nothing yet"
-    need = "none" if L.get("calculated") else (", ".join(_missing(L["facts"])) or "none: call calculate")
+    miss = [] if L.get("calculated") else _missing(L["facts"])
+    need = "none" if L.get("calculated") else (", ".join(miss) or "none: call calculate")
+    asked = {_TOPIC.get(a, a) for a in L.get("asked", [])} - {"other", "action"}
+    fresh = [m for m in miss if _TOPIC.get(m, m) not in asked]
+    nxt = (fresh or miss or ["none"])[0]
     last = (f"YOUR LAST QUESTION: {json.dumps(L['said'][-1], ensure_ascii=False)}. Do not ask it again in any words "
             "this turn: if the worker did not answer it, save what they did say and ask about a different missing "
             "fact, one fact per question.\n") if L["said"] and not L.get("calculated") else ""
     return (f"GOAL: {GOAL}\nFACTS SO FAR: {json.dumps(L['facts'], ensure_ascii=False)}\n{calc}\n"
             f"STILL MISSING FOR calculate: {need}\n"
-            f"ALREADY ASKED ABOUT: {', '.join(sorted(set(L.get('asked', [])) - {'other', 'action'})) or 'nothing'}\n"
+            f"ALREADY ASKED ABOUT: {', '.join(sorted(asked)) or 'nothing'}\n"
+            f"ASK NEXT ABOUT: {_TOPIC.get(nxt, nxt)}{'' if fresh or not miss else ' (asked before: say sorry in one line, then ask it once more)'}\n"
             f"MADE SO FAR: {made}\n"
             f"YOUR LAST LINES: {json.dumps(L['said'][-4:], ensure_ascii=False)}\n{last}"
             f"SESSION LANGUAGE: {words}\nTODAY: {date.today().isoformat()}\nWORKER: {text}")
 
 
 def _post(messages, deadline):
+    """The model's next tool call. Providers in order; a 429 (rate limit) is retried twice on the same provider."""
     import agent
     import agent_llm
     for url, key, model in agent_llm.providers():
         if url == agent_llm.ANTHROPIC_URL:
             continue
-        left = deadline - time.monotonic()
-        if left <= 1:
-            break
-        try:
-            resp = httpx.post(url, headers={"Authorization": f"Bearer {key}"}, timeout=min(left, 20),
-                              json={"model": agent.agent_model(url, model), "temperature": 0.2, "max_tokens": 600,
-                                    "messages": messages, "tools": TOOLS, "tool_choice": "required",
-                                    "parallel_tool_calls": False})
-            resp.raise_for_status()
-            body = resp.json()
-            return body["choices"][0]["message"], body.get("usage") or {}
-        except (httpx.HTTPError, KeyError, ValueError) as e:
-            status = getattr(getattr(e, "response", None), "status_code", None)
-            _post.last_error = f"{type(e).__name__}{f' {status}' if status else ''} @ {url.split('/')[2]}"
-            continue
+        for wait in (0, 2, 5):
+            left = deadline - time.monotonic()
+            if left <= 1:
+                break
+            time.sleep(min(wait, max(0, left - 2)))
+            try:
+                resp = httpx.post(url, headers={"Authorization": f"Bearer {key}"}, timeout=min(left, 20),
+                                  json={"model": agent.agent_model(url, model), "temperature": 0.2, "max_tokens": 600,
+                                        "messages": messages, "tools": TOOLS, "tool_choice": "required",
+                                        "parallel_tool_calls": False})
+                resp.raise_for_status()
+                body = resp.json()
+                return body["choices"][0]["message"], body.get("usage") or {}
+            except (httpx.HTTPError, KeyError, ValueError) as e:
+                status = getattr(getattr(e, "response", None), "status_code", None)
+                _post.last_error = f"{type(e).__name__}{f' {status}' if status else ''} @ {url.split('/')[2]}"
+                if status != 429:
+                    break
     raise RuntimeError(f"no provider ({getattr(_post, 'last_error', 'none configured')})")
 
 
