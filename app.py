@@ -1062,13 +1062,14 @@ def actions_route():
             elif action == "message":
                 text = data.get("message")
                 if text is None:
-                    text = drafts.whatsapp_message(session["case"], lang, case_hash)
+                    text = drafts.whatsapp_message(session["case"], lang, case_hash, ref=out.get("reference_id"))
                 out["whatsapp_url"] = whatsapp_link(text)
                 out["message"] = session["case"]["payment_request"] = str(text).strip()
                 line = words["message"]
             else:
                 out["escalation_draft"] = drafts.complaint(session["case"], lang, case_hash, saved=bool(
-                    database.get_case(session["id"])), employer=(session.get("extras") or {}).get("employer"))
+                    database.get_case(session["id"])), employer=(session.get("extras") or {}).get("employer"),
+                    ref=out.get("reference_id"))
                 line = words["complaint"]
             results.append({"action": action, "ok": True, "status": line})
         except Exception as e:  # noqa: BLE001 - one action's failure never blocks the others
@@ -1348,8 +1349,8 @@ def case_page(reference_id):
     record = json.loads(row["case_json"]) if row.get("case_json") else {}
     lang = row.get("language") or "hi"
     case = audit.case_from_row(row)
-    msg = row.get("payment_request") or drafts.whatsapp_message(case, lang, row.get("case_hash"))
-    draft = row.get("escalation_draft") or drafts.complaint(case, lang, row.get("case_hash"), saved=True)
+    msg = row.get("payment_request") or drafts.whatsapp_message(case, lang, row.get("case_hash"), ref=row["reference_id"])
+    draft = row.get("escalation_draft") or drafts.complaint(case, lang, row.get("case_hash"), saved=True, ref=row["reference_id"])
     basis_line, calc_line = drafts.case_lines(case, lang)
     import bill_dates             # the work period, a line per month, payments, the sum; §17 due and §45 deadline
     date_lines = bill_dates.bill_lines(case, lang) + [x for x in (bill_dates.due_line(case, lang),

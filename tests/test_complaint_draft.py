@@ -64,6 +64,8 @@ def test_iii_the_draft_matches_the_template_line_by_line(cl, lang, key):
     lines = d["escalation_draft"].split("\n")
     # 8 December 2026: the work period (bill_dates.py) follows the Period line; here no date was given, so one line
     assert lines.pop(4) == bill_dates.period_line({}, bill_dates.key_for(lang))
+    # saved first: the case number sits under the case hash
+    assert lines.pop(6) == drafts.REF_LINE[lang].format(x=d["reference_id"])
     assert len(template) == 7 and len(lines) == 7
     for want, got in zip(template, lines):
         pattern = re.escape(want)
@@ -85,5 +87,6 @@ def test_english_draft_text(cl):
         "Work period: the worker did not give exact dates",
         "Amount outstanding: ₹700 (earned ₹91,000, received ₹90,300)",
         f"Case hash: {h[:16]}",
+        f"Case number: {d['reference_id']}",
         "Prepared with PagarSaathi. Labour helpline: India Labourline 1800-833-9020.",
     ]

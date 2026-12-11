@@ -75,7 +75,7 @@ def _n(x):
     return format_inr(x or 0)[1:]          # "₹5,498" -> "5,498"; the template writes the ₹
 
 
-def complaint(case, lang, case_hash, saved, employer=None, period=None, dates=True):
+def complaint(case, lang, case_hash, saved, employer=None, period=None, dates=True, ref=None):
     """The 7-line draft (plus the unsaved line when the case is not saved). With the work period after the Period line
     ("Kaam ki tareekh", one line per month) and "Yeh raashi … ke kaam ki hai." when the dates are known."""
     if case.get("intent") == "advance_request":   # the formal record of an advance request
@@ -93,6 +93,8 @@ def complaint(case, lang, case_hash, saved, employer=None, period=None, dates=Tr
     fields["employer"] = employer or t["not_stated"]
     fields["period"] = period or t["this_period"]
     lines = [line.format(**fields) for line in t["lines"]]
+    if ref and saved and _lang(lang) in REF_LINE:      # the saved reference, right under the case hash
+        lines.insert(6, REF_LINE[_lang(lang)].format(x=ref))
     if dates:
         import bill_dates
         extra = bill_dates.date_lines(case, lang)
@@ -163,7 +165,7 @@ def claim(case, lang):
     return {"label": label, "before": before, "amount": amount, "after": after, "line": before + amount + after}
 
 
-def whatsapp_message(case, lang, case_hash=None):
+def whatsapp_message(case, lang, case_hash=None, ref=None):
     if case.get("intent") == "advance_request":   # a request for money now, not a wage account
         import emergency
         return emergency.whatsapp(case, lang, case_hash)
@@ -213,8 +215,14 @@ def whatsapp_message(case, lang, case_hash=None):
         lines += ["", *extra_lines,     # the one bold line: WhatsApp shows *…* in bold
                   w["ask"].format(x=f(case["outstanding"])), w["by"]]
     if case_hash:
-        lines.append(w["id"].format(x=case_hash[:12]))
+        lines.append(w["id"].format(x=case_hash[:12]) + (f" · {ref}" if ref and _lang(lang) not in REF_LINE else ""))
+    if ref and _lang(lang) in REF_LINE:
+        lines.append(REF_LINE[_lang(lang)].format(x=ref))
     return "\n".join(lines)
+
+
+# the saved case's reference ("PS-2026-0047"), on the WhatsApp message and the complaint once the case is saved
+REF_LINE = {"en-mix": "Case number: {x}", "hi": "केस नंबर: {x}", "mr": "केस क्रमांक: {x}", "gu": "કેસ નંબર: {x}"}
 
 
 # one status line per action ({ref}, {name}, {why}); the helpline is written in the session script

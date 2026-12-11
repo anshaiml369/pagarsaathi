@@ -137,3 +137,18 @@ def test_spoken_choice_ticks_boxes_without_a_menu(cl, monkeypatch, said, ticked,
     assert r["agent_text"] == line and r["actions_checked"] == ticked
     if ticked is not None:
         assert "Which" not in r["agent_text"] and "?" not in r["agent_text"]
+
+
+
+def test_save_first_puts_the_case_number_on_the_complaint_and_the_message(cl):
+    sid, _ = result_card(cl)
+    d = act(cl, sid, ["message", "complaint", "save"])
+    ref = d["reference_id"]
+    assert f"केस नंबर: {ref}" in d["message"] and f"केस नंबर: {ref}" in d["escalation_draft"]
+    assert d["case_hash_used"][:12] in d["message"] and "सेव कीजिए" not in d["escalation_draft"]
+
+
+def test_an_unsaved_draft_has_no_case_number(cl):
+    sid, _ = result_card(cl)
+    d = act(cl, sid, ["complaint", "message"])
+    assert "PS-" not in d["escalation_draft"] and "PS-" not in d["message"] and "सेव कीजिए" in d["escalation_draft"]
