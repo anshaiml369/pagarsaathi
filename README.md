@@ -89,7 +89,7 @@ Setup steps are in [`docs/WISPR_FLOW_SETUP.md`](docs/WISPR_FLOW_SETUP.md).
 
 **Every line shows its source.** A small grey badge under each agent line reads, for example, `Text: LLM · Voice: Sarvam` or `Text: Rules · Voice: Recorded`. Worker lines read `Wispr Flow / typed`. The full pipeline, with the exact model and voice names, is in [`docs/PIPELINE.md`](docs/PIPELINE.md).
 
-**The LLM decides the conversation, never the money.** Each turn it returns an action, the line to say, the numbers it heard and any new context, as JSON. Python stores a number only if the worker actually said it, adds multiple amounts, blocks any line that states an amount the worker did not say, never lets the same line repeat, moves on after one ask and two rephrases of a number, stops at 12 turns, and always runs the "Sahi hai?" read-back before the maths. If the LLM fails or takes over 8 seconds, that turn uses the built-in rules. The full contract and guards are in [`docs/PIPELINE.md`](docs/PIPELINE.md#the-dialogue-policy-llm-path).
+**The LLM decides the conversation, never the money.** Each turn it returns an action, the line to say, the numbers it heard and any new context, as JSON. Python stores a number only if the worker actually said it, adds multiple amounts, blocks any line that states an amount the worker did not say, never lets the same line repeat, moves on after one ask and two rephrases of a number, stops at 12 turns, and always runs the "Sahi hai?" read-back before the maths. If the LLM fails or takes over 8 seconds, that turn uses the built-in rules (this 8-second limit is the agent path's; the tool loop has its own, described above). The full contract and guards are in [`docs/PIPELINE.md`](docs/PIPELINE.md#the-dialogue-policy-llm-path).
 
 ### A real conversation (LLM path)
 
@@ -103,6 +103,10 @@ Agent:  Achha, aapne Monday se Saturday tak 6 din kaam kiya. Roz ki mazdoori kit
 Worker: Nahi, rate 800 tha
 Agent:  Theek hai, aapka roz ka rate 800 rupaye hai. Confirm karta hoon: chhe din, aath sau roz, ... Sahi hai?
 ```
+
+### The tool loop (`AGENT_LOOP=1`)
+
+With `AGENT_LOOP=1` set, typed and spoken turns go to a tool-using loop ([`agent_loop.py`](agent_loop.py)) instead of the agent path above. The model chooses one tool at a time: `ask`, `save_fact` (every fact in the message in one call), `calculate`, `search_law` (law sections, or contacts with the worker's district first), `send_whatsapp`, `draft_complaint`, `save_case` and `done`. Python still does every sum and writes every draft. It has at most 20 tool calls and 30 seconds per worker turn; a real-model run on 11 December 2026 averaged 5.4 s a turn (12.8 s at most). If no model answers (no key, no credit, network down), that session moves to the agent path and the rules, and is never sent a server error. `/?mode=scripted` and someone in danger never go through the loop. Unset `AGENT_LOOP` (or set it to `0`) to switch it off.
 
 ## How the agent decides what to ask
 

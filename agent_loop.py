@@ -14,6 +14,7 @@ from datetime import date
 import httpx
 
 MAX_STEPS = 20
+TURN_DEADLINE_S = 30   # with the fallback (8 s) and the voice (12 s) a turn stays under gunicorn's 60 s timeout
 GOAL = ("resolve this worker's wage query and, if they want, produce a message, a complaint, or a case record")
 
 SYSTEM = ("You are PagarSaathi, a wage assistant for Indian daily-wage workers. The worker speaks in Hindi, Hinglish, "
@@ -27,7 +28,11 @@ SYSTEM = ("You are PagarSaathi, a wage assistant for Indian daily-wage workers. 
           "ask a question whose answer is already in the facts. Never repeat the last two things you said. When you have "
           "enough to answer, call calculate() and give the number. When the worker says they are done, or you have done "
           "what they asked, call done(). Reply in the worker's language. "
-          "The facts already in the dict are known; do not ask about them again.")
+          "The facts already in the dict are known; do not ask about them again. "
+          "One worker message can carry several facts, in any order and not only the one you asked about (for "
+          "example 'I took ₹3,000 advance, I got nothing else' is advance 3000 and payments 0): save every one with "
+          "save_fact before you ask anything. Do not apologise for asking a missing fact; apologise only when the "
+          "worker is upset.")
 
 # days, dates and the month are one thing to the worker: the work period (asking about one asks about all three)
 _TOPIC = {"days": "work period (days or dates)", "dates": "work period (days or dates)",
@@ -52,15 +57,23 @@ TOOLS = [
         {"question": {"type": "string"},
          "about": {"type": "string", "enum": ["days", "rate", "rate_unit", "advance", "payments", "work_month",
                                                "dates", "days_per_week", "action", "other"]}}, ["question", "about"]),
-    _fn("save_fact", "Store one fact the worker gave. Numbers as plain numbers (rupees, days). rate_unit is daily, "
-        "weekly or monthly. Dates as YYYY-MM-DD; work_month as YYYY-MM. advance / payments 0 when the worker says none.",
-        {"key": {"type": "string", "enum": list(FACT_KEYS)}, "value": {"type": ["string", "number"]}}, ["key", "value"]),
+    _fn("save_fact", "Store EVERY fact the worker gave in this message, all in one call (one key per fact). Numbers as "
+        "plain numbers (rupees, days). rate_unit is daily, weekly or monthly. Dates as YYYY-MM-DD; work_month as "
+        "YYYY-MM. advance / payments 0 when the worker says none.",
+        {"facts": {"type": "object", "additionalProperties": False,
+                   "properties": {k: ({"type": "string", "enum": ["daily", "weekly", "monthly"]} if k == "rate_unit"
+                                      else {"type": "number"} if k in NUMBERS else {"type": "string"})
+                                  for k in FACT_KEYS}}}, ["facts"]),
     _fn("calculate", "Work out earned, received and outstanding from the stored facts (Python does the sum). "
         "Refuses, and says which facts are missing, if it cannot."),
     _fn("search_law", "For a question about the law: up to 3 labour law sections. For someone to contact (government, "
         "labour office, helpline, NGO, union, where to complain): a labour office, India Labourline and an NGO, with "
-        "phone numbers. Each result has its source URL. Tell the worker the names and numbers you got.",
-        {"query": {"type": "string"}, "want": {"type": "string", "enum": ["law", "contacts"]}}, ["query", "want"]),
+        "phone numbers, the worker's own district office first. Each result has its source URL. Tell the worker the names and "
+        "numbers you got. The offices listed cover Mumbai, Thane, Kalyan, Bhiwandi and Raigad: for anywhere else say "
+        "this is the nearest office listed and give India Labourline.",
+        {"query": {"type": "string"}, "want": {"type": "string", "enum": ["law", "contacts"]},
+         "district": {"type": "string", "description": "the worker's town or district if they said it (e.g. Dadar, "
+                      "Kalyan, Karjat), else empty"}}, ["query", "want", "district"]),
     _fn("send_whatsapp", "Build the WhatsApp message to the contractor from the calculation; returns the wa.me link. "
         "Needs calculate first."),
     _fn("draft_complaint", "Write the complaint draft from the calculation. Needs calculate first."),
@@ -186,20 +199,25 @@ def calculate(session):
                     "for a WhatsApp message, a complaint or a saved case, do it now with its tool. Otherwise offer them."}
 
 
-def search_law(session, query, want="law"):
+def search_law(session, query, want="law", district=""):
     """want="law": up to 3 sections (rag.retrieve). want="contacts": a labour office, India Labourline and an NGO
     (rag.resources, the worker's district first when one was said). Every result carries its source URL."""
     import audit
     import rag
     keep = ("title", "act", "section", "name", "phone", "source_url")
     if want == "contacts":
-        res = rag.resources(query, district=loop(session)["facts"].get("district"))
+        res = rag.resources(query, district=(district or "").strip() or None)
         picks = [(kind, (res.get(kind) or [None])[0]) for kind in ("department", "helpline", "ngo")]
-        out = [{"kind": kind, **{k: r.get(k) for k in keep if r.get(k)}} for kind, r in picks if r]
+        deva = session.get("language") in ("hi", "mr")   # the page shows hi / mr in Devanagari only (lock.py)
+        out = [{"kind": kind, **{k: r.get(k) for k in keep if r.get(k)},
+                **({"name": r["name_deva"], "title": r["name_deva"]} if deva and r.get("name_deva") else {})}
+               for kind, r in picks if r]
         if not any(r["kind"] == "helpline" for r in out):
             out.insert(1, {"kind": "helpline", "name": "India Labourline (toll-free)", "phone": audit.LABOURLINE})
         loop(session)["contacts"] = out[:3]
-        return {"ok": True, "contacts": out[:3]}
+        return {"ok": True, "contacts": out[:3],
+                "next": "Tell the worker these names and phone numbers now, in their language (ask with about='other' "
+                        "or done), before any wage question; then you may offer to work out the money owed."}
     found = rag.retrieve(query, k=3)
     return {"ok": True, "law": [{k: r.get(k) for k in keep if r.get(k)} for r in found]}
 
@@ -219,7 +237,9 @@ def send_whatsapp(session):
     session["case"]["payment_request"] = text
     url = app.whatsapp_link(text)
     loop(session)["whatsapp_url"] = url
-    return {"ok": True, "url": url}
+    return {"ok": True, "whatsapp": "ready: the page shows a Send on WhatsApp button with the message",
+            "next": "Tell the worker in one short line that the message is ready and to tap the WhatsApp button. "
+                    "Do not write the link or the message."}
 
 
 def draft_complaint(session):
@@ -248,9 +268,13 @@ def save_case(session):
 
 def run_tool(session, name, args):
     if name == "save_fact":
-        return save_fact(session, args.get("key"), args.get("value"))
+        given = args.get("facts") if isinstance(args.get("facts"), dict) else {args.get("key"): args.get("value")}
+        results = {k: save_fact(session, k, v) for k, v in given.items() if k is not None and v is not None}
+        errors = {k: r["error"] for k, r in results.items() if not r["ok"]}
+        return {"ok": bool(results) and not errors, **({"errors": errors} if errors else {}),
+                **({} if results else {"error": "no facts given"}), "facts": loop(session)["facts"]}
     if name == "search_law":
-        return search_law(session, str(args.get("query") or ""), args.get("want") or "law")
+        return search_law(session, str(args.get("query") or ""), args.get("want") or "law", str(args.get("district") or ""))
     fn = {"calculate": calculate, "send_whatsapp": send_whatsapp, "draft_complaint": draft_complaint,
           "save_case": save_case}.get(name)
     return fn(session) if fn else {"ok": False, "error": f"unknown tool {name}"}
@@ -282,7 +306,7 @@ def _user_message(session, text):
     return (f"GOAL: {GOAL}\nFACTS SO FAR: {json.dumps(L['facts'], ensure_ascii=False)}\n{calc}\n"
             f"STILL MISSING FOR calculate: {need}\n"
             f"ALREADY ASKED ABOUT: {', '.join(sorted(asked)) or 'nothing'}\n"
-            f"ASK NEXT ABOUT: {_TOPIC.get(nxt, nxt)}{'' if fresh or not miss else ' (asked before: say sorry in one line, then ask it once more)'}\n"
+            f"ASK NEXT ABOUT: {_TOPIC.get(nxt, nxt)}{'' if fresh or not miss else ' (asked before and still not answered: first check WORKER below, it may answer it; if not, ask it once more as a short plain follow-up, no apology)'}\n"
             f"MADE SO FAR: {made}\n"
             f"YOUR LAST LINES: {json.dumps(L['said'][-4:], ensure_ascii=False)}\n{last}"
             f"SESSION LANGUAGE: {words}\nTODAY: {date.today().isoformat()}\nWORKER: {text}")
@@ -321,7 +345,8 @@ def turn(session, text, chat=None):
     Returns {agent_text, action, facts, done, ...} for the page."""
     import conversation as c
     L = loop(session)
-    chat = chat or (lambda m: _post(m, time.monotonic() + 45))
+    deadline = time.monotonic() + TURN_DEADLINE_S        # one deadline for the whole turn, not per model call
+    chat = chat or (lambda m: _post(m, deadline))
     if not L["messages"]:
         L["messages"].append({"role": "system", "content": SYSTEM})
         if session.get("last_agent_text"):
@@ -343,8 +368,12 @@ def turn(session, text, chat=None):
         except ValueError:
             args = {}
         tools_used.append(name)
+        line = str(args.get("question") or args.get("message") or "").strip()
+        if name in ENDS_TURN and not line:              # cut off or empty: never show the worker a blank line
+            L["messages"].append({"role": "tool", "tool_call_id": call["id"], "content": json.dumps(
+                {"ok": False, "error": "your line was empty or cut off; say it again in one short sentence, no links"})})
+            continue
         if name in ENDS_TURN:
-            line = str(args.get("question") or args.get("message") or "").strip()
             if name == "ask":
                 L.setdefault("asked", []).append(str(args.get("about") or "other"))
             L["messages"].append({"role": "tool", "tool_call_id": call["id"], "content": json.dumps({"ok": True})})

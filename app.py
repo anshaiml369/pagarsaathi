@@ -766,9 +766,17 @@ def run_turn(data):
     conversation.attach_citations(session, text)
     import agent_loop
     import danger as _danger
-    if agent_loop.enabled() and not scripted and not _danger.detect(text):
+    if agent_loop.enabled() and not scripted and not session.get("loop_down") and not _danger.detect(text):
         # AGENT_LOOP=1: the tool-using loop decides every step (agent_loop.py); someone in danger still gets 112 / 108
-        return respond(session, agent_loop.turn(session, text), scripted, heard=text, text_source="loop")
+        n_turns, n_msgs = len(session["turns"]), len(agent_loop.loop(session)["messages"])
+        try:
+            return respond(session, agent_loop.turn(session, text), scripted, heard=text, text_source="loop")
+        except Exception as e:  # noqa: BLE001 - no model (key, quota, network): this session goes on the existing path
+            app.logger.warning("agent loop unavailable, session %s on the existing path: %s", session["id"],
+                               getattr(agent_loop._post, "last_error", type(e).__name__))
+            del session["turns"][n_turns:]
+            del agent_loop.loop(session)["messages"][n_msgs:]
+            session["loop_down"] = True
 
     saved = database.get_case(session["id"])
     import danger

@@ -107,3 +107,48 @@ def test_danger_still_goes_to_python(run, monkeypatch):
     sid = cl.post("/turn", json={"language": "en-mix"}).get_json()["session_id"]
     r = cl.post("/turn", json={"session_id": sid, "text": "the contractor beat me, I am bleeding"}).get_json()
     assert r["text_source"] != "loop"
+
+
+def test_no_model_falls_back_to_the_existing_path(run, monkeypatch):
+    """A bad key, no credit or no network must never be a 500: the session moves to the existing path."""
+    def boom(m, d):
+        raise RuntimeError("no provider")
+    monkeypatch.setenv("AGENT_LOOP", "1")
+    monkeypatch.setattr(app, "is_eval_request", lambda: True)
+    monkeypatch.setattr(agent_loop, "_post", boom)
+    cl = app.app.test_client()
+    sid = cl.post("/turn", json={"language": "en-mix"}).get_json()["session_id"]
+    r = cl.post("/turn", json={"session_id": sid, "text": "I worked 6 days at ₹700 a day"})
+    assert r.status_code == 200
+    assert r.get_json().get("text_source") != "loop"
+    assert app.SESSIONS[sid]["loop_down"] is True
+
+
+def test_the_reask_hint_never_asks_for_an_apology():
+    s = {"language": "en-mix", "loop": {"facts": {"days": 6, "rate": 700, "rate_unit": "daily"}, "messages": [],
+                                        "said": ["Did you take any advance?"], "asked": ["advance", "payments"]}}
+    msg = agent_loop._user_message(s, "nothing")
+    assert "say sorry" not in msg and "no apology" in msg
+    assert "Do not apologise for asking a missing fact" in agent_loop.SYSTEM
+
+
+def test_one_save_fact_call_stores_every_fact(run):
+    _, out = run(["6 din, roz 700, advance nahi, kuch nahi mila"],
+                 [T("save_fact", facts={"days": 6, "rate": 700, "rate_unit": "daily", "advance": 0, "payments": 0}),
+                  T("calculate"), T("ask", question="₹4,200 is due. Shall I write the WhatsApp message?", about="other")])
+    assert out[-1]["facts"] == {"days": 6, "rate": 700, "rate_unit": "daily", "advance": 0, "payments": 0}
+    assert out[-1]["case_data"]["outstanding"] == 4200
+
+
+def test_an_empty_or_cut_line_is_never_shown(run):
+    _, out = run(["6 din, roz 700, advance nahi, kuch nahi mila"],
+                 [T("done", message=""), T("ask", question="How many days did you work?", about="days")])
+    assert out[-1]["agent_text"] == "How many days did you work?"
+
+
+def test_the_whatsapp_tool_does_not_hand_the_model_the_link(run):
+    sid, out = run(["6 din, roz 700, advance nahi, kuch nahi mila"],
+                   DAILY + [T("send_whatsapp"), T("done", message="The message is ready: tap the WhatsApp button.")])
+    msgs = app.SESSIONS[sid]["loop"]["messages"]
+    assert out[-1]["whatsapp_url"].startswith("https://wa.me/")
+    assert not any("wa.me" in str(m.get("content")) for m in msgs if m["role"] == "tool")
