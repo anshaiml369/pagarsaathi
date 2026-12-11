@@ -1325,7 +1325,19 @@
     });
     (after && after.parentNode ? after.parentNode : $('ladder-pack')).insertBefore(row, after ? after.nextSibling : null);
   }
+  // the case's stage (1, 2 or 3) above the ladder question: "Yeh case Stage 1 par hai…"; it only moves up
+  function renderStage(info) {
+    if (!info || !info.stage_line) return;
+    const n = Math.min(3, Math.max(1, info.case_stage || info.stage || 1));
+    const b = $('stage-badge');
+    b.textContent = info.stage_badge || ('Stage ' + n);
+    b.className = 'stage-badge stage-' + n;
+    b.dataset.stage = String(n);
+    $('stage-line').textContent = info.stage_line;
+    show($('stage-row'), true);
+  }
   function renderLadder(info) {
+    renderStage(info);
     const w = info.words;
     $('ladder-q').textContent = w.q;
     $('ladder-next').textContent = w.next;
@@ -1341,6 +1353,7 @@
   }
   function renderPack(p) {
     outsideResult('ladder');
+    renderStage(p);
     const w = p.words, box = $('ladder-pack');
     box.textContent = '';
     show($('ladder'), true);

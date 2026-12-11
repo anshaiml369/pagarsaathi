@@ -502,3 +502,34 @@ body.voice .bolo-caption { font-size: 14px; font-weight: 500; }
 .help-name { margin: 0 0 6px; font-weight: 700; }
 .help-item .link-btn-solid { margin: 6px 0; }
 @media (prefers-reduced-motion: reduce) { .link-btn-solid, .link-btn-solid:active { transition: none; } }
+
+/* ---------- the three stages of a saved case: badge, explainer, filter, result-card line ---------- */
+.stage-badge { display: inline-flex; align-items: center; min-height: 28px; padding: 2px 12px; border-radius: 999px;
+  font-size: 13px; font-weight: 700; text-decoration: none; border: 1px solid transparent; white-space: nowrap; }
+.stage-badge.stage-1 { background: #e7e7e4; color: #33332f; border-color: #b9b9b3; }      /* grey */
+.stage-badge.stage-2 { background: #fdecc8; color: #6b4500; border-color: #e0a63a; }      /* amber */
+.stage-badge.stage-3 { background: #fbd9d5; color: #8a1c12; border-color: #d9665a; }      /* red */
+a.stage-badge:focus-visible { outline: 3px solid var(--ink, #1a1a1a); outline-offset: 2px; }
+.case-has-stage { position: relative; }
+.case-has-stage h2 { padding-right: 96px; }
+.stage-corner { position: absolute; top: 12px; right: 12px; }
+.stage-explain { margin: 12px 0 4px; }
+.stage-explain-title { font-size: 18px; margin: 0 0 8px; }
+.stage-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.stage-col { border: var(--line, 1px solid #1a1a1a); border-radius: 16px; padding: 12px; background: #fff; scroll-margin-top: 16px; }
+.stage-col:target { box-shadow: 0 0 0 3px #e0a63a; }
+.stage-col h3 { font-size: 15px; margin: 8px 0 4px; }
+.stage-col p { margin: 0; font-size: 14px; line-height: 1.45; }
+.stage-col-head { display: flex; align-items: center; gap: 8px; }
+.stage-icon { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%;
+  font-weight: 700; font-size: 15px; }
+.stage-icon-1 { background: #e7e7e4; color: #33332f; } .stage-icon-2 { background: #fdecc8; color: #6b4500; }
+.stage-icon-3 { background: #fbd9d5; color: #8a1c12; }
+.stage-note { margin-top: 8px; }
+.stage-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0; }
+.stage-chip { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 999px;
+  border: 1px solid var(--muted, #666); color: var(--ink, #1a1a1a); text-decoration: none; font-weight: 600; font-size: 14px; }
+.stage-chip.on { background: var(--ink, #1a1a1a); color: #fff; border-color: var(--ink, #1a1a1a); }
+.case-stage { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0 8px; }
+.stage-line-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px; }
+@media (max-width: 640px) { .stage-cols { grid-template-columns: 1fr; } }

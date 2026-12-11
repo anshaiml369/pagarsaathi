@@ -1089,7 +1089,8 @@ def actions_route():
         if session["state"] not in ladder.STATES:
             session["_before_ladder"] = session["state"]
         session["state"] = conversation.STAGE_ONE_OFFERED
-        out["ladder"] = {"stage": max(1, int(row.get("escalation_stage") or 0)), "words": ladder.words(lang)}
+        now = drafts.case_stage(row)
+        out["ladder"] = {"stage": now, "words": ladder.words(lang), **drafts.stage_session(now, lang)}
         row = database.get_case(session["id"])
     out["closing"] = i18n.closing_line(done, asked, lang)       # BUG 2: in the session language, never Hinglish
     out["case_ref"] = session.get("reference_id") or (out["case_hash_used"] or "")[:12]
@@ -1118,7 +1119,9 @@ def ladder_pack(session_id, row, stage, district, lang):
         event.update(authority=pack["authority"])
     database.set_stage(session_id, stage, event)
     ref = row.get("reference_id")
-    pack.update(reference_id=ref, pdf=f"/ladder/{ref}/{stage}.pdf", txt=f"/ladder/{ref}/{stage}.txt", ics=f"/ladder/{ref}/{stage}.ics")
+    now = max(stage, drafts.case_stage(row))                   # the stage only moves up
+    pack.update(reference_id=ref, pdf=f"/ladder/{ref}/{stage}.pdf", txt=f"/ladder/{ref}/{stage}.txt", ics=f"/ladder/{ref}/{stage}.ics",
+                **drafts.stage_session(now, lang))
     return pack
 
 
@@ -1323,7 +1326,18 @@ def cases_page():
     language of the newest case (or ?lang=)."""
     cases = _owned_cases()
     lang = request.args.get("lang") or (cases[0].get("language") if cases else None) or "hi"
-    return render_template("cases.html", cases=cases, w=drafts.page_words(lang), lang=lang, unfinished=database.list_drafts(g.owner))
+    for c in cases:
+        c["stage"] = drafts.case_stage(c)
+    # ?stage=N: the cases at that stage or above (Stage 1 is every case); a plain link, so no JavaScript is needed
+    try:
+        want = int(request.args.get("stage") or 0)
+    except ValueError:
+        want = 0
+    want = want if want in (1, 2, 3) else 0
+    counts = {n: sum(1 for c in cases if c["stage"] >= n) for n in (1, 2, 3)}
+    shown = [c for c in cases if c["stage"] >= want] if want else cases
+    return render_template("cases.html", cases=shown, w=drafts.page_words(lang), lang=lang, unfinished=database.list_drafts(g.owner),
+                           sw=drafts.stage_words(lang), want=want, counts=counts, total=len(cases))
 
 
 @app.route("/case/<reference_id>")
@@ -1345,7 +1359,8 @@ def case_page(reference_id):
                            followup_line=bill_dates.followup_line(row, _log(row), lang),
                            whatsapp=whatsapp_link(msg), message=msg, draft=draft, labourline=audit.LABOURLINE,
                            w=drafts.page_words(lang), helpline=drafts.HELPLINE.get(lang, drafts.HELPLINE["hi"]),
-                           lang=lang, draft_ready=not drafts.draft_gate(row), claim=drafts.claim(case, lang))
+                           lang=lang, draft_ready=not drafts.draft_gate(row), claim=drafts.claim(case, lang),
+                           stage=drafts.case_stage(row), sw=drafts.stage_words(lang))
 
 
 # ---------- documents a worker can take along ----------

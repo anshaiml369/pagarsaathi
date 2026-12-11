@@ -299,6 +299,84 @@ def page_words(lang):
     return PAGE[_lang(lang)]
 
 
+# The three stages of a saved case (escalation_stage in wage_cases; it only moves up): the badge, the explainer
+# above /cases, the filter and the line on the result card. hi, en-mix, mr, gu; the beta five fall back to Hindi
+# (not reviewed by a native speaker, as LIMITATIONS.md says).
+STAGE_WORDS = {
+    "en-mix": {"badge": "Stage {n}", "title": "The three stages of a case", "all": "All",
+               "s1": ("Stage 1 — Calculation and message", "The worker gets the calculation, the WhatsApp message, the "
+                      "complaint draft and a saved record. Most cases end here."),
+               "s2": ("Stage 2 — Complaint", "If the contractor refuses, the worker gets the labour office for their "
+                      "district, India Labourline, one NGO, a formal complaint and a follow-up date."),
+               "s3": ("Stage 3 — Court", "If the complaint does not work, the worker gets a court-ready draft, the filing "
+                      "deadline and a 30-day reminder."),
+               "note": "A case moves up a stage when the worker asks for help beyond the calculation. It never moves down.",
+               "filter": "Show", "what": "What does this stage mean?",
+               "line": {1: "This case is at Stage 1. If the contractor does not pay, you can open Stage 2.",
+                        2: "This case is at Stage 2. If the complaint does not work, you can open Stage 3.",
+                        3: "This case is at Stage 3: the court draft."}},
+    "hi": {"badge": "स्टेज {n}", "title": "केस के तीन स्टेज", "all": "सभी",
+           "s1": ("स्टेज 1 — हिसाब और मैसेज", "मज़दूर को हिसाब, व्हाट्सऐप मैसेज, शिकायत का मसौदा और सेव किया हुआ "
+                  "रिकॉर्ड मिलता है। ज़्यादातर केस यहीं ख़त्म हो जाते हैं।"),
+           "s2": ("स्टेज 2 — शिकायत", "ठेकेदार मना करे तो मज़दूर को अपने ज़िले का लेबर ऑफ़िस, इंडिया लेबरलाइन, एक NGO, "
+                  "पक्की शिकायत और दोबारा पूछने की तारीख़ मिलती है।"),
+           "s3": ("स्टेज 3 — कोर्ट", "शिकायत से बात न बने तो मज़दूर को कोर्ट के लिए तैयार मसौदा, फ़ाइल करने की आख़िरी "
+                  "तारीख़ और 30 दिन का रिमाइंडर मिलता है।"),
+           "note": "मज़दूर हिसाब से आगे मदद माँगे तो केस अगले स्टेज पर जाता है। केस कभी पीछे नहीं जाता।",
+           "filter": "दिखाइए", "what": "इस स्टेज का मतलब?",
+           "line": {1: "यह केस स्टेज 1 पर है। ठेकेदार न माने तो स्टेज 2 खोल सकते हैं।",
+                    2: "यह केस स्टेज 2 पर है। शिकायत से बात न बने तो स्टेज 3 खोल सकते हैं।",
+                    3: "यह केस स्टेज 3 पर है: कोर्ट का मसौदा।"}},
+    "mr": {"badge": "टप्पा {n}", "title": "केसचे तीन टप्पे", "all": "सर्व",
+           "s1": ("टप्पा 1 — हिशोब आणि मेसेज", "कामगाराला हिशोब, व्हॉट्सॲप मेसेज, तक्रारीचा मसुदा आणि सेव्ह केलेली नोंद "
+                  "मिळते. बहुतेक केस इथेच संपतात."),
+           "s2": ("टप्पा 2 — तक्रार", "ठेकेदाराने नकार दिला तर कामगाराला त्याच्या जिल्ह्याचे कामगार कार्यालय, इंडिया "
+                  "लेबरलाइन, एक संस्था, औपचारिक तक्रार आणि पुन्हा विचारण्याची तारीख मिळते."),
+           "s3": ("टप्पा 3 — कोर्ट", "तक्रारीने काम झाले नाही तर कामगाराला कोर्टासाठी तयार मसुदा, दाखल करण्याची शेवटची "
+                  "तारीख आणि 30 दिवसांची आठवण मिळते."),
+           "note": "कामगाराने हिशोबापलीकडे मदत मागितली की केस पुढच्या टप्प्यावर जाते. केस कधीही मागे जात नाही.",
+           "filter": "दाखवा", "what": "या टप्प्याचा अर्थ?",
+           "line": {1: "ही केस टप्पा 1 वर आहे. ठेकेदाराने पैसे दिले नाहीत तर टप्पा 2 उघडू शकता.",
+                    2: "ही केस टप्पा 2 वर आहे. तक्रारीने काम झाले नाही तर टप्पा 3 उघडू शकता.",
+                    3: "ही केस टप्पा 3 वर आहे: कोर्टाचा मसुदा."}},
+    "gu": {"badge": "તબક્કો {n}", "title": "કેસના ત્રણ તબક્કા", "all": "બધા",
+           "s1": ("તબક્કો 1 — હિસાબ અને મેસેજ", "મજૂરને હિસાબ, વોટ્સએપ મેસેજ, ફરિયાદનો મુસદ્દો અને સેવ કરેલો રેકોર્ડ "
+                  "મળે છે. મોટા ભાગના કેસ અહીં જ પૂરા થાય છે."),
+           "s2": ("તબક્કો 2 — ફરિયાદ", "ઠેકેદાર ના પાડે તો મજૂરને પોતાના જિલ્લાની શ્રમ કચેરી, ઇન્ડિયા લેબરલાઇન, એક "
+                  "સંસ્થા, ઔપચારિક ફરિયાદ અને ફરી પૂછવાની તારીખ મળે છે."),
+           "s3": ("તબક્કો 3 — કોર્ટ", "ફરિયાદથી કામ ન થાય તો મજૂરને કોર્ટ માટે તૈયાર મુસદ્દો, દાખલ કરવાની છેલ્લી "
+                  "તારીખ અને 30 દિવસનું રિમાઇન્ડર મળે છે."),
+           "note": "મજૂર હિસાબથી આગળ મદદ માગે ત્યારે કેસ આગળના તબક્કે જાય છે. કેસ ક્યારેય પાછો જતો નથી.",
+           "filter": "બતાવો", "what": "આ તબક્કાનો અર્થ?",
+           "line": {1: "આ કેસ તબક્કા 1 પર છે. ઠેકેદાર પૈસા ન આપે તો તબક્કો 2 ખોલી શકો છો.",
+                    2: "આ કેસ તબક્કા 2 પર છે. ફરિયાદથી કામ ન થાય તો તબક્કો 3 ખોલી શકો છો.",
+                    3: "આ કેસ તબક્કા 3 પર છે: કોર્ટનો મુસદ્દો."}},
+}
+
+
+def stage_words(lang):
+    """The stage words in a session language; the beta five get Hindi (not reviewed by a native speaker)."""
+    return STAGE_WORDS.get(lang if lang in STAGE_WORDS else _lang(lang)) or STAGE_WORDS["hi"]
+
+
+def case_stage(row):
+    """1, 2 or 3 for a saved case: escalation_stage, with a saved row never below Stage 1."""
+    return min(3, max(1, int((row or {}).get("escalation_stage") or 0)))
+
+
+def stage_line(stage, lang):
+    return stage_words(lang)["line"][min(3, max(1, int(stage or 1)))]
+
+
+def stage_session(stage, lang):
+    """{"case_stage", "stage_line", "stage_badge"} for the result card, in the session language. The beta five get
+    nothing: their session is locked to their own script, and these lines exist only in hi, en-mix, mr and gu."""
+    if lang not in STAGE_WORDS:
+        return {"case_stage": stage}
+    return {"case_stage": stage, "stage_line": stage_line(stage, lang),
+            "stage_badge": stage_words(lang)["badge"].format(n=stage)}
+
+
 # /case/<ref>: the wage as the worker stated it (day, week or month), then the sum in the same terms.
 # A monthly wage for a whole month never shows a day count or a per-day figure.
 CASE_LINES = {

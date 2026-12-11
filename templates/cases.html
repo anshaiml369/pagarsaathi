@@ -9,11 +9,35 @@
   <nav class="crumbs"><a href="/">← PagarSaathi</a></nav>
   <h1>{{ w.my_cases }}</h1>
   <p class="meta">{{ w.intro }}</p>
+  <section class="stage-explain" id="stage-explain" aria-label="{{ sw.title }}">
+    <h2 class="stage-explain-title">{{ sw.title }}</h2>
+    <div class="stage-cols">
+      {% for n in (1, 2, 3) %}{% set col = sw["s" ~ n] %}
+      <div class="stage-col" id="stage-explain-{{ n }}">
+        <p class="stage-col-head"><span class="stage-icon stage-icon-{{ n }}" aria-hidden="true">{{ ("₹", "⚖", "§")[n - 1] }}</span>
+          <span class="stage-badge stage-{{ n }}">{{ sw.badge.format(n=n) }}</span></p>
+        <h3>{{ col[0] }}</h3>
+        <p>{{ col[1] }}</p>
+      </div>
+      {% endfor %}
+    </div>
+    <p class="meta stage-note">{{ sw.note }}</p>
+  </section>
+  {% if total %}
+  <nav class="stage-filter" aria-label="{{ sw.filter }}">
+    <span class="meta">{{ sw.filter }}:</span>
+    <a href="/cases{{ '?lang=' ~ lang if request.args.get('lang') else '' }}" class="stage-chip{{ ' on' if not want else '' }}"{% if not want %} aria-current="page"{% endif %}>{{ sw.all }} ({{ total }})</a>
+    {% for n in (1, 2, 3) %}
+    <a href="/cases?stage={{ n }}{{ '&lang=' ~ lang if request.args.get('lang') else '' }}" class="stage-chip stage-chip-{{ n }}{{ ' on' if want == n else '' }}"{% if want == n %} aria-current="page"{% endif %} data-stage-filter="{{ n }}">{{ sw.badge.format(n=n) }} ({{ counts[n] }})</a>
+    {% endfor %}
+  </nav>
+  {% endif %}
   {% if not cases %}
   <p class="case-row" id="no-cases">{{ w.none }}</p>
   {% endif %}
   {% for c in cases %}
-  <article class="case-row" data-ref="{{ c.reference_id }}">
+  <article class="case-row case-has-stage" data-ref="{{ c.reference_id }}" data-stage="{{ c.stage }}">
+    <a class="stage-badge stage-{{ c.stage }} stage-corner" href="#stage-explain-{{ c.stage }}" title="{{ sw.what }}" aria-label="{{ sw.badge.format(n=c.stage) }} · {{ sw.what }}">{{ sw.badge.format(n=c.stage) }}</a>
     <h2><a href="/case/{{ c.reference_id }}">{{ c.reference_id }}</a></h2>
     <p class="meta">{{ c.created_at[:10] }} · {{ c.created_at[11:16] }}</p>
     <dl class="nums">

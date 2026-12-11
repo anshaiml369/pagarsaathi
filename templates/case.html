@@ -9,6 +9,8 @@
   <nav class="crumbs"><a href="/">← PagarSaathi</a><a href="/cases">{{ w.my_cases }}</a></nav>
   <h1>{{ row.reference_id }}</h1>
   <p class="meta">{{ w.saved }} {{ row.created_at[:10] }} · {{ w.case_hash }} <span id="case-hash">{{ (row.case_hash or '-')[:16] }}</span></p>
+  <p class="case-stage"><a class="stage-badge stage-{{ stage }}" id="case-stage" data-stage="{{ stage }}" href="/cases#stage-explain-{{ stage }}" title="{{ sw.what }}" aria-label="{{ sw.badge.format(n=stage) }} · {{ sw.what }}">{{ sw.badge.format(n=stage) }}</a>
+    <span class="meta" id="case-stage-line">{{ sw.line[stage] }}</span></p>
   <section class="case-row">
     <h2>{{ w.calc }}</h2>
     <p class="basis" id="case-basis">{{ basis_line }}</p>

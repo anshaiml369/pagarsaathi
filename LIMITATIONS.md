@@ -33,6 +33,7 @@ PagarSaathi works out a number and helps the worker act on it. This page lists w
 - **Full:** Hindi / Hinglish and Marathi.
 - **Beta languages:** the five named in the dates line above.
 - The Bengali, Kannada, Punjabi, Tamil and Telugu UI lines are unreviewed by native speakers.
+- The case stages (the badge, the explainer above My cases, the filter and the stage line on the result card) are written in Hindi, English, Marathi and Gujarati. On My cases and the case page, Bengali, Kannada, Punjabi, Tamil and Telugu show the Hindi text, which has not been reviewed for those languages; their result card shows no stage line, because a session in those languages is held to its own script.
 - Language detection reads text only (the script and a few common words). It can be wrong on short or mixed messages; it falls back to Hindi, and the toggle overrides it.
 
 ## Voice
