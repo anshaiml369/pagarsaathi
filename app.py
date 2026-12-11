@@ -340,9 +340,10 @@ def lock_readback(session, reply, lang):
 def respond(session, reply, scripted, heard=None, text_source="rules"):
     """text_source: "llm" when the LLM read the message and wrote the reply, "rules" for the
     built-in state machine. Shown in the UI as a provenance badge."""
-    policy_source = "llm" if text_source in ("llm", "agent", "agentic") else "fallback"
-    reply = conversation.guard_repeat(session, reply, text_source)   # one repeat guard for every path
-    reply = offer_contacts(session, reply, heard)
+    policy_source = "llm" if text_source in ("llm", "agent", "agentic", "loop") else "fallback"
+    if text_source != "loop":          # the loop has no repeat guard and no added contacts: what it says is its own
+        reply = conversation.guard_repeat(session, reply, text_source)   # one repeat guard for every path
+        reply = offer_contacts(session, reply, heard)
     spoke = getattr(g, "voice_in", None)           # {"sha256", "bytes"} when this turn came in as audio
     if spoke and session["turns"] and session["turns"][-1].get("worker") == heard:
         session["turns"][-1]["audio_sha256"] = spoke["sha256"]      # before the seal, so the sealed record has it
@@ -473,6 +474,11 @@ def respond(session, reply, scripted, heard=None, text_source="rules"):
         **_case_view(row),
         "prior_case": ({"session_id": prior["session_id"], "outstanding": prior["outstanding"], **_case_view(prior)}
                        if prior else None),
+        # the tool loop (AGENT_LOOP=1): its own facts dict, the tools it used this turn, and what they made
+        **({"facts": reply["facts"], "loop": {k: reply.get(k) for k in ("tools", "whatsapp_url", "contacts", "complaint")},
+            "whatsapp_url": reply.get("whatsapp_url"), "escalation_draft": reply.get("escalation_draft"),
+            "reference_id": reply.get("reference_id") or session.get("reference_id")}
+           if text_source == "loop" else {}),
     })
 
 
@@ -758,6 +764,11 @@ def run_turn(data):
 
     hold_language(session, text)
     conversation.attach_citations(session, text)
+    import agent_loop
+    import danger as _danger
+    if agent_loop.enabled() and not scripted and not _danger.detect(text):
+        # AGENT_LOOP=1: the tool-using loop decides every step (agent_loop.py); someone in danger still gets 112 / 108
+        return respond(session, agent_loop.turn(session, text), scripted, heard=text, text_source="loop")
 
     saved = database.get_case(session["id"])
     import danger
