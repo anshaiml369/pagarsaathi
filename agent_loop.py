@@ -36,8 +36,17 @@ _fn = lambda name, desc, props=None, req=None: {"type": "function", "function": 
     "name": name, "description": desc,
     "parameters": {"type": "object", "properties": props or {}, "required": req or [], "additionalProperties": False}}}
 TOOLS = [
-    _fn("ask", "Ask the worker one question, in your own words and in the worker's language. Ends your turn.",
-        {"question": {"type": "string"}}, ["question"]),
+    _fn("ask", "Say something to the worker and end your turn: one question about one missing fact, or the answer "
+        "and an offer. One fact per question (never advance and payments together). Never a question you already asked "
+        "(YOUR LAST LINES), even reworded, and never a fact already in FACTS SO FAR. If the worker answered something "
+        "other than your question, save what they said and ask about a different missing fact; come back to the "
+        "unanswered one later. Set `about` to the fact you ask for (or 'other' for an answer or an offer); do not ask "
+        "about a fact listed in ALREADY ASKED ABOUT while another fact is still missing. "
+        "Once calculate has succeeded the calculation is complete: do not ask for more wage facts (dates, the month, "
+        "the days in a full month) unless the worker corrects one.",
+        {"question": {"type": "string"},
+         "about": {"type": "string", "enum": ["days", "rate", "rate_unit", "advance", "payments", "work_month",
+                                               "dates", "days_per_week", "action", "other"]}}, ["question", "about"]),
     _fn("save_fact", "Store one fact the worker gave. Numbers as plain numbers (rupees, days). rate_unit is daily, "
         "weekly or monthly. Dates as YYYY-MM-DD; work_month as YYYY-MM. advance / payments 0 when the worker says none.",
         {"key": {"type": "string", "enum": list(FACT_KEYS)}, "value": {"type": ["string", "number"]}}, ["key", "value"]),
@@ -164,7 +173,12 @@ def calculate(session):
     session["state"] = c.ASK_SEND                        # the page shows the result card and the three actions
     loop(session)["calculated"] = True
     return {"ok": True, "earned": case["expected"], "received": case["received"], "outstanding": case["outstanding"],
-            "arithmetic": " · ".join(case.get("breakdown") or [])[:400]}
+            "arithmetic": " · ".join(" ".join(str(b.get(k) or "") for k in ("label", "math", "amount")).strip()
+                                     if isinstance(b, dict) else str(b) for b in case.get("breakdown") or [])[:400],
+            "bill": (case.get("bill_dates") or [])[:4],
+            "next": "The calculation is complete. Tell the worker the outstanding amount now, in one line, with the "
+                    "arithmetic in plain words (say any assumption it names; do not ask about it). If the worker asked "
+                    "for a WhatsApp message, a complaint or a saved case, do it now with its tool. Otherwise offer them."}
 
 
 def search_law(session, query, want="law"):
@@ -248,7 +262,19 @@ def _user_message(session, text):
     words = {"hi": "Hindi, written in Devanagari script (the page shows Hindi in Devanagari)",
              "en-mix": "English only (no Hindi words in Latin letters)",
              "mr": "Marathi, in Devanagari", "gu": "Gujarati, in Gujarati script"}.get(lang, lang)
-    return (f"GOAL: {GOAL}\nFACTS SO FAR: {json.dumps(loop(session)['facts'], ensure_ascii=False)}\n"
+    L = loop(session)
+    calc = (f"CALCULATION: complete, outstanding ₹{session['case']['outstanding']:,}"
+            if L.get("calculated") and session.get("case") else "CALCULATION: not done yet")
+    made = ", ".join(k for k in ("whatsapp_url", "complaint", "reference_id") if L.get(k)) or "nothing yet"
+    need = "none" if L.get("calculated") else (", ".join(_missing(L["facts"])) or "none: call calculate")
+    last = (f"YOUR LAST QUESTION: {json.dumps(L['said'][-1], ensure_ascii=False)}. Do not ask it again in any words "
+            "this turn: if the worker did not answer it, save what they did say and ask about a different missing "
+            "fact, one fact per question.\n") if L["said"] and not L.get("calculated") else ""
+    return (f"GOAL: {GOAL}\nFACTS SO FAR: {json.dumps(L['facts'], ensure_ascii=False)}\n{calc}\n"
+            f"STILL MISSING FOR calculate: {need}\n"
+            f"ALREADY ASKED ABOUT: {', '.join(sorted(set(L.get('asked', [])) - {'other', 'action'})) or 'nothing'}\n"
+            f"MADE SO FAR: {made}\n"
+            f"YOUR LAST LINES: {json.dumps(L['said'][-4:], ensure_ascii=False)}\n{last}"
             f"SESSION LANGUAGE: {words}\nTODAY: {date.today().isoformat()}\nWORKER: {text}")
 
 
@@ -305,6 +331,8 @@ def turn(session, text, chat=None):
         tools_used.append(name)
         if name in ENDS_TURN:
             line = str(args.get("question") or args.get("message") or "").strip()
+            if name == "ask":
+                L.setdefault("asked", []).append(str(args.get("about") or "other"))
             L["messages"].append({"role": "tool", "tool_call_id": call["id"], "content": json.dumps({"ok": True})})
             if name == "done":
                 session["state"] = c.DONE
@@ -313,6 +341,8 @@ def turn(session, text, chat=None):
             result = run_tool(session, name, args)
         except Exception as e:  # noqa: BLE001 - a tool's failure goes back to the model, never a crash
             result = {"ok": False, "error": type(e).__name__}
+            if name == "calculate":
+                L["calculated"] = False
         L["messages"].append({"role": "tool", "tool_call_id": call["id"],
                               "content": json.dumps(result, ensure_ascii=False)[:3000]})
     L["cap_hit"] = L.get("cap_hit", 0) + 1

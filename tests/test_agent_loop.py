@@ -53,6 +53,12 @@ def test_monthly_case_with_a_month_and_days(run):
     assert r["action"] == "ask" and r["text_source"] == "loop" and r["loop"]["tools"][-2:] == ["calculate", "ask"]
     assert r["case_data"]["expected"] == 9091 and r["case_data"]["outstanding"] == 7091   # 10,000 ÷ 22 × 20
     assert r["facts"]["work_month"] == "2026-10"
+    import agent_loop as al, conversation as c
+    sess = c.new_session()
+    sess["language"] = "en-mix"
+    sess["loop"] = {"facts": {"days": 6, "rate": 700, "rate_unit": "daily", "advance": 0, "payments": 0}, "said": []}
+    out = al.calculate(sess)                                   # what the model reads back: the numbers and the sum
+    assert out["ok"] and out["outstanding"] == 4200 and "₹4,200" in out["arithmetic"] and "complete" in out["next"]
 
 
 def test_calculate_refuses_and_names_what_is_missing():
