@@ -32,14 +32,14 @@ def test_no_inline_rupee_amounts_outside_i18n():
         assert not re.search(r"₹\{", src), name
 
 
-F = {"days": 1, "rate": 5000, "advance": 3000, "payments": 0}
+F = {"days": 6, "rate": 833, "advance": 3000, "payments": 0}
 X = {"overtime_hours": 7, "overtime_rate": 500}
-CASE = {"expected": 8500, "advance": 3000, "payments": 0, "received": 3000, "outstanding": 5500}
+CASE = {"expected": 8498, "advance": 3000, "payments": 0, "received": 3000, "outstanding": 5498}
 
 
 def test_english_number_lines_are_english_only():
     for line in (i18n.readback_en(F, extras=X)[0], i18n.result_en(CASE)[0]):
-        assert not has(line, DEV) and not has(line, GU) and "5500 rupees" in line or "5000 rupees" in line, line
+        assert not has(line, DEV) and not has(line, GU) and "5498 rupees" in line or "833 rupees" in line, line
         assert "रुपये" not in line and "rupaye" not in line
 
 
@@ -52,7 +52,7 @@ def test_marathi_and_gujarati_number_lines_use_their_own_words(lang, fn, word):
 
 def test_hindi_number_lines_are_devanagari():
     spoken = conversation.result_line(CASE, "hi")[1]
-    assert "बाकी ₹5,500" in spoken and "rupees" not in spoken
+    assert "बाकी ₹5,498" in spoken and "rupees" not in spoken
 
 
 def test_english_is_spoken_by_the_english_voice():

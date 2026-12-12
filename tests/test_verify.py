@@ -27,7 +27,7 @@ def saved(monkeypatch):
 def test_untouched_record_is_authentic_with_both_hashes(saved):
     cl, ref, row = saved
     page = cl.get(f"/verify/{ref}?k={row['case_hash'][:12]}").get_data(as_text=True)
-    assert "Record authentic and untampered" in page and "₹5,500" in page
+    assert "Record authentic and untampered" in page and "₹5,498" in page
     assert f"Stored hash: {row['case_hash']}" in page and f"Recomputed: {row['case_hash']}" in page
 
 
@@ -35,13 +35,13 @@ def test_without_the_key_no_amounts_or_hashes(saved):
     cl, ref, row = saved
     page = cl.get(f"/verify/{ref}").get_data(as_text=True)
     assert "Record authentic and untampered" in page and ref in page
-    assert "₹5,500" not in page and row["case_hash"] not in page
-    assert "₹5,500" not in cl.get(f"/verify/{ref}?k=000000000000").get_data(as_text=True)
+    assert "₹5,498" not in page and row["case_hash"] not in page
+    assert "₹5,498" not in cl.get(f"/verify/{ref}?k=000000000000").get_data(as_text=True)
 
 
 def test_a_changed_amount_is_a_mismatch(saved):
     cl, ref, row = saved
-    tampered = row["case_json"].replace("5500", "3500")
+    tampered = row["case_json"].replace("5498", "3498")
     assert tampered != row["case_json"]
     with database.connect() as conn:           # the test's own temporary database
         conn.execute("UPDATE wage_cases SET case_json = ? WHERE reference_id = ?", (tampered, ref))

@@ -139,15 +139,6 @@ def _clauses(text):
     return [c for c in re.split(r"[,.;!?।]|\s(?:par|lekin|but|magar)\s", t) if c.strip()]
 
 
-_FREQ_DIRECT = re.compile(r"(\d)\s*(?:days?|din|दिन)\s+(?:a|per|every|each|in\s+a)\s+week\b|"
-                          r"(\d)\s*(?:din|दिन)\s+(?:hafte|हफ्ते|हफ़्ते)\s*(?:mein|me|में)(?!\w)|"
-                          r"(?:hafte|हफ्ते|हफ़्ते)\s*(?:mein|me|में)\s*(\d)\s*(?:din|दिन)", re.I)
-# "is hafte mein 4 din", "ek hafte mein 6 din", "this week": one named week, so a day count, never days a week
-_NAMED_WEEK_BEFORE = re.compile(r"(?:\b(?:is|iss|isi|pichhle|pichle|agle|ek|this|last|one)|इस|इसी|पिछले|अगले|एक)\s*$", re.I)
-_PER_WEEK_WORDS = re.compile(r"\b(?:har|every|per)\s+(?:hafte|week)|हर\s+(?:हफ्ते|हफ़्ते)|\bdays?\s+a\s+week\b|"
-                             r"(?:hafte|हफ्ते|हफ़्ते)\S*\s+(?:mein|me|में)(?!\w)", re.I)
-
-
 def extract(text, frame=None):
     """Observations in one utterance. `frame` (optional): {"asking": slot, "days_per_week": n} for
     reading a bare "5 din" as a restated frequency rather than a day count."""
@@ -194,14 +185,6 @@ def extract(text, frame=None):
                 if per_week:
                     freq = lo
                 break
-    if freq is None:
-        # an explicit "6 days a week" / "hafte mein 6 din" is the days a week even beside "this week I worked 6 days"
-        # (named_week above only stops "this week … 6 days" itself from being read as a frequency)
-        fm = next((m for m in _FREQ_DIRECT.finditer(t) if not _NAMED_WEEK_BEFORE.search(t[:m.start()])), None)
-        if fm:
-            n = int(next(g for g in fm.groups() if g))
-            if 0 < n <= 7:
-                freq = n
     if freq is None and words & OFF:
         off = [WEEKDAYS[w] for w in words if w in WEEKDAYS]
         if off or "sirf" in words or "ek" in words:
@@ -261,9 +244,8 @@ def extract(text, frame=None):
             rng = [lo, hi] if lo != hi else None
             val = f"{lo}-{hi}" if rng else lo
             nxt, prv = set(after[:2]), set(before[-2:])
-            if freq is not None and lo == hi == freq and (nxt & DAY) and \
-                    (_FREQ_DIRECT.search(clause) or _PER_WEEK_WORDS.search(clause) or not _FREQ_DIRECT.search(t)):
-                continue                                 # the frequency itself ("5 din" a week), not "I worked 6 days"
+            if freq is not None and lo == hi == freq and (nxt & DAY):
+                continue                                 # the frequency itself ("5 din" a week)
             if lo == hi and freq is not None and lo == 7 and nxt & DAY and "se" in clause:
                 continue                                 # "7 din mein se 5"
             if nxt & YEAR or prv & YEAR:

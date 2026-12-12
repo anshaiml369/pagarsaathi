@@ -40,7 +40,7 @@ def test_a_named_month_gives_one_line():
 def test_no_dates_says_so_and_adds_no_deadline_or_due_date():
     s, case = run("en-mix", ["This week I worked 6 days", "They pay me ₹5,000 a week", "6 days a week normally",
                              "I also did 7 hours of overtime at ₹500 per hour", "I took ₹3,000 advance, I got nothing else", "Yes"])
-    assert case["outstanding"] == 5500 and case["period_breakdown"] == [] and case["work_start"] is None
+    assert case["outstanding"] == 5498 and case["period_breakdown"] == [] and case["work_start"] is None
     assert b.period_line(case, "roman") == "Kaam ki tareekh: worker ne exact tareekh nahi batayi"
     assert b.deadline_line(case, "en-mix") is None and b.due_line(case, "en-mix") is None
     assert b.complaint_sentence(case, "en-mix") is None
@@ -85,5 +85,5 @@ def test_stage_two_says_a_monthly_wage_as_a_monthly_wage():
     part = {"wage_unit": "month", "dispute_scope": "month", "days": 20, "rate": 15000, "wage_amount": 15000, "agreed_days": 26,
             "days_worked": 20, "monthly_wage": 15000, "expected": 11538, "advance": 0, "payments": 0, "outstanding": 11538}
     assert "Days worked: 20 of 26 agreed: ₹15,000 ÷ 26 × 20 = ₹11,538." in ladder._facts(part)[1]
-    daily = {"days": 6, "rate": 833, "expected": 8500, "advance": 3000, "payments": 0, "outstanding": 5500}
+    daily = {"days": 6, "rate": 833, "expected": 8498, "advance": 3000, "payments": 0, "outstanding": 5498}
     assert ladder._facts(daily)[1].startswith("Days worked: 6. Daily rate: ₹833.")

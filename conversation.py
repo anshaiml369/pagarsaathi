@@ -1016,36 +1016,11 @@ def _undo_turn(session):
     return session
 
 
-def _whole_weeks_reconcile(session):
-    """Days and a daily rate that are exactly a weekly wage split over whole weeks (6 days × round(₹5,000 / 6) =
-    ₹833, for a 6-day week said or assumed out loud) become the weekly wage itself before any sum: whole weeks are
-    paid the full weekly wage, never ₹4,998. Any other day count keeps the daily path."""
-    f = session.get("facts") or {}
-    if session.get("wage_plan") or not isinstance(f.get("days"), int) or not isinstance(f.get("rate"), int):
-        return
-    obs = session.get("observations") or []
-    weekly = _latest([o for o in obs if o.get("per") == "week" and not o.get("range")
-                      and isinstance(o.get("value"), (int, float))], "rate")
-    if not weekly:
-        return
-    freq = _latest(obs, "frequency")
-    n = derive._num(freq["days_per_week"]) if freq else derive.DEFAULT_DAYS_PER_WEEK
-    w = derive._num(weekly["value"])
-    if not n or not float(n).is_integer():
-        return
-    n = int(n)
-    if f["days"] >= n and f["days"] % n == 0 and f["rate"] == round(w / n):
-        plan = derive.weekly_plan(w, f["days"] // n, n)
-        session["wage_plan"] = plan
-        f["days"], f["rate"] = plan["count"], plan["amount"]
-
-
 def calculate(session):
     """CALCULATE → READ_RESULT inside one turn: Python does the maths, the agent reads every line."""
     _advance_to(session, CALCULATE)
     session["intent"] = "wage_dispute"             # a calculation is always a wage account
     f, x = session["facts"], session.get("extras", {})
-    _whole_weeks_reconcile(session)
     plan = current_plan(session) or session.get("wage_plan")
     if plan and (f["days"], f["rate"]) != (plan["count"], plan["amount"]):
         # FIX A3: a monthly (or full-week weekly) wage must never be split into days; refuse to compute
@@ -2143,19 +2118,6 @@ def _week_days_answer(session, text, facts_new, prefix):
     rest = [o for o in facts_new if o["type"] not in ("frequency", "explicit_days") and
             not (o["type"] == "rate" and o.get("value") == n)]
     out = _refresh(session)
-    plan = out["canonical"].get("wage_plan")
-    if plan and plan.get("unit") == "week" and plan.get("days_per_week") == n:
-        # all the days of whole weeks: the weekly wage itself (derive.derive), never ₹5,000 / 6 × 6 = ₹4,998
-        session["wage_plan"] = plan
-        session["facts"]["days"], session["facts"]["rate"] = plan["count"], plan["amount"]
-        for k in ("advance", "payments"):              # said in the same breath: kept, never asked again
-            if k in out["canonical"] and k not in session["facts"]:
-                session["facts"][k] = out["canonical"][k]
-        said = dates_talk.full_week(session.get("language"), plan["weekly"], n, plan["count"])
-        if rest:
-            return None
-        return _reply(session, _ask_next(session, prefix=_with(prefix, said)), action="python_derived",
-                      facts=dict(session["facts"]), qtype=f"ask_number:{SLOT_OF.get(session['state'], '')}")
     entry = out["derivation"].get("rate")
     if not entry or entry.get("assumption_used"):
         return None
@@ -2312,30 +2274,6 @@ def _present(session, slot, entry, prefix=None):
         session.setdefault("week_days", {})["asked"] = True
         return _ask_python(session, "week_days", ASK_RATE, prefix)
     rate = _latest([o for o in session["observations"] if o.get("per") != "hour"], "rate")
-    days_o = _latest(session["observations"], "explicit_days")
-    if slot == "rate" and rate and rate.get("per") == "week" and not _latest(session["observations"], "frequency") \
-            and days_o and isinstance(days_o.get("value"), (int, float)) and not days_o.get("range") \
-            and float(days_o["value"]).is_integer() and days_o["value"] >= derive.DEFAULT_DAYS_PER_WEEK \
-            and days_o["value"] % derive.DEFAULT_DAYS_PER_WEEK == 0:
-        # a weekly wage and 6 (or 12…) days, days a week not said: the usual 6-day week, said out loud, so whole
-        # weeks get the weekly wage itself, never ₹5,000 / 6 × 6 = ₹4,998
-        session["observations"].append({"type": "frequency", "days_per_week": derive.DEFAULT_DAYS_PER_WEEK,
-                                        "explicit_off": None, "confirmed": False, "source": "assumed"})
-        out = _refresh(session)
-        plan = out["canonical"].get("wage_plan")
-        if plan and plan.get("unit") == "week":
-            session["wage_plan"], session["pending_derived"] = plan, None
-            session["facts"]["days"], session["facts"]["rate"] = plan["count"], plan["amount"]
-            for k in ("advance", "payments"):          # said in the same breath: kept, never asked again
-                if k in out["canonical"] and k not in session["facts"]:
-                    session["facts"][k] = out["canonical"][k]
-            said = dates_talk.full_week(session.get("language"), plan["weekly"], derive.DEFAULT_DAYS_PER_WEEK,
-                                        plan["count"], assumed=True)
-            return _reply(session, _ask_next(session, prefix=_with(prefix, said) if said else prefix),
-                          action="python_derived", facts=dict(session["facts"]),
-                          qtype=f"ask_number:{SLOT_OF.get(session['state'], '')}")
-        session["observations"].pop()
-        _refresh(session)
     if slot == "rate" and rate and rate.get("per") == "month" and _latest(session["observations"], "date_range") \
             and "days" not in session["facts"] and dates_talk.supported(session.get("language")):
         # a monthly wage over the worker's own dates stays monthly: say it as it was said and ask how many

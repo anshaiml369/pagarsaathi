@@ -48,7 +48,7 @@ def test_a_case_entirely_through_the_wispr_flow_board(cl):
     for text in FLOW:
         r = board(cl, sid, text)
         assert r["input_source"] == "wispr_flow"
-    assert r["case_data"]["outstanding"] == 5500
+    assert r["case_data"]["outstanding"] == 5498
     assert r["input_sources"] == {"wispr_flow": 6, "microphone": 0}
     assert cl.get("/health").get_json()["last_input_source"] == "wispr_flow"
     done = cl.post("/actions", json={"session_id": sid, "actions": ["save"]}).get_json()
@@ -67,7 +67,7 @@ def test_a_mixed_case_counts_both(cl):
     r = mic(cl, sid, "compound_hi_2.webm")
     for text in ("हाँ", "7 घंटे ओवरटाइम किया, ₹500 घंटा।", "3000 एडवांस लिया था और कुछ नहीं मिला।", "हाँ"):
         r = board(cl, sid, text)
-    assert r["case_data"]["outstanding"] == 5500
+    assert r["case_data"]["outstanding"] == 5498
     assert r["input_sources"] == {"wispr_flow": 4, "microphone": 2}
     assert cl.get("/health").get_json()["last_input_source"] == "wispr_flow"
     done = cl.post("/actions", json={"session_id": sid, "actions": ["save"]}).get_json()

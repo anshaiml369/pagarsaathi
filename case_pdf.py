@@ -18,7 +18,7 @@ _SCRIPT_FONTS = (("MuktaVaani", "\u0A80", "\u0AFF"), ("Mukta", "\u0900", "\u097F
                  ("NotoSansGurmukhi", "\u0A00", "\u0A7F"), ("NotoSansTamil", "\u0B80", "\u0BFF"), ("NotoSansTelugu", "\u0C00", "\u0C7F"),
                  ("NotoSansKannada", "\u0C80", "\u0CFF"))
 # Noto Sans Bengali, Gurmukhi, Tamil, Telugu and Kannada hold only their own script (no Latin letters; Bengali no digits):
-# a line in one of them is set in runs, the script's letters in its font and the rest ("PagarSaathi", "₹5,500") in Noto Sans.
+# a line in one of them is set in runs, the script's letters in its font and the rest ("PagarSaathi", "₹5,498") in Noto Sans.
 _RUN_FONTS = ("NotoSansBengali", "NotoSansGurmukhi", "NotoSansTamil", "NotoSansTelugu", "NotoSansKannada")
 _SWAP = {"−": "-", "→": "->", "✓": "", "…": "...", "ﬀ": "ff", "\u00a0": " "}       # for a sign a font does not have
 _ready = {}

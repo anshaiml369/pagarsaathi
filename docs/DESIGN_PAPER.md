@@ -51,7 +51,7 @@ The aim was one small, inspectable state machine rather than a framework.
 - **Deployment:**
   - Railway builds the Dockerfile and auto-deploys `main`.
   - Optional variables: `OPENAI_API_KEY`, `OPENROUTER_API_KEY` and `SARVAM_API_KEY`.
-  - With no keys, it falls back to built-in rules, pre-recorded clips and the browser's own voice, and the scripted demo (`?mode=scripted`) still ends at ₹5,500.
+  - With no keys, it falls back to built-in rules, pre-recorded clips and the browser's own voice, and the scripted demo (`?mode=scripted`) still ends at ₹5,498.
 
 ## 5. What we cut, and why
 

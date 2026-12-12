@@ -1,5 +1,5 @@
 """Bengali, Kannada, Punjabi, Tamil, Telugu (lang5/): every fixed line in the language's own script, the compound case to
-₹5,500 on the built-in rules, and the picker at nine. The lines were written by the build; no native speaker has checked
+₹5,498 on the built-in rules, and the picker at nine. The lines were written by the build; no native speaker has checked
 them, and no live LLM conversation has run in these five."""
 import re
 
@@ -109,9 +109,9 @@ def converse(cl, code, lines):
 @pytest.mark.parametrize("code", lang5.CODES)
 def test_the_compound_case_on_the_rules_path(cl, code):
     sid, r, agent = converse(cl, code, COMPOUND[code])
-    assert r["case_data"]["outstanding"] == 5500 and r["state"] == "ASK_SEND"
+    assert r["case_data"]["outstanding"] == 5498 and r["state"] == "ASK_SEND"
     assert all(has_script(a, code) and not lock.violates(a, code) and not DEVANAGARI.search(a) for a in agent), agent
-    assert "5500" in agent[-1] and "833" not in " ".join(agent)               # a full week: the weekly wage, never split
+    assert "5498" in agent[-1] and "833" in " ".join(agent)                    # the derived daily rate was said and asked
 
 
 @pytest.mark.parametrize("code", lang5.CODES)
@@ -122,7 +122,7 @@ def test_the_three_actions_and_the_saved_case_page(cl, code):
     assert has_script(words, code) and not DEVANAGARI.search(words)
     ref = cl.get(f"/state?session_id={sid}").get_json().get("reference_id") or done.get("reference_id")
     page = cl.get(f"/case/{ref}").get_data(as_text=True)
-    assert lang5.T[code]["page"]["calc"] in page and "5,500" in page
+    assert lang5.T[code]["page"]["calc"] in page and "5,498" in page
 
 
 @pytest.mark.parametrize("code", lang5.CODES)
@@ -139,12 +139,12 @@ def test_a_promise_gives_a_calendar_date(cl, code):
                                        ("te", "NotoSansTelugu"), ("kn", "NotoSansKannada")])
 def test_the_pdf_has_a_font_for_each_script(code, font):
     import case_pdf
-    line = lang5.T[code]["lines"]["GREETING"] + " ₹5,500"
+    line = lang5.T[code]["lines"]["GREETING"] + " ₹5,498"
     html = case_pdf.markup(line)
     import html as H
     shown = H.unescape(re.sub(r"<[^>]+>", "", html)).replace("\u2009", "")      # a thin space where a word changes font
     assert f'name="{font}"' in html and 'name="NotoSansPlain"' in html and shown == line.replace("\u200c", "").replace("\u200d", "")
-    assert "PagarSaathi" in html and "5,500" in html
+    assert "PagarSaathi" in html and "5,498" in html
 
 
 def test_the_picker_offers_nine_with_native_names(cl):

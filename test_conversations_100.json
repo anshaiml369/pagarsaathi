@@ -1603,7 +1603,7 @@
    ],
    "expected": {
     "slots": null,
-    "outstanding": 5500,
+    "outstanding": 5498,
     "should_ask_back": false,
     "external": null,
     "external_turn": null,

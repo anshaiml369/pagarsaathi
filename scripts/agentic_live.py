@@ -1,6 +1,6 @@
 """Run against a deployed PagarSaathi (default: the live site).
 
-    python3 scripts/agentic_live.py --scripted        # the on-camera ₹5,500 case, ?mode=scripted: rules only, no LLM
+    python3 scripts/agentic_live.py --scripted        # the on-camera ₹5,498 case, ?mode=scripted: rules only, no LLM
     python3 scripts/agentic_live.py                   # the ten external cases, one turn each, through the real model
 
 The second form spends LLM credit (about ten short calls, plus the agent for the three wage lines)."""

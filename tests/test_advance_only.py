@@ -1,5 +1,5 @@
-"""The on-camera case (docs/RECORD.md): "I took ₹3,000 advance. I got nothing else." is one amount, an advance. Live 766fb11 stored it as advance AND payment and ended at ₹2,498; it must end at ₹5,500
-(₹5,000 for the full week + 7 × ₹500 − ₹3,000). The model is scripted (tests/agent_script.py); the guard is real code."""
+"""The on-camera case (docs/RECORD.md): "I took ₹3,000 advance. I got nothing else." is one amount, an advance. Live 766fb11 stored it as advance AND payment and ended at ₹2,498; it must end at ₹5,498
+(6 × ₹833 + 7 × ₹500 − ₹3,000). The model is scripted (tests/agent_script.py); the guard is real code."""
 import agent
 import agent_llm
 import conversation as c
@@ -28,7 +28,7 @@ def test_one_amount_in_one_sentence_is_not_both_advance_and_payment():
     assert [e["value"] for e in s["ledger"] if e["kind"] == "payment"] == [0]
     assert r["state"] == c.CONFIRM
     c.step(s, "Yes.", c.local_extract)
-    assert s["case"]["expected"] == 8500 and s["case"]["received"] == 3000 and s["case"]["outstanding"] == 5500
+    assert s["case"]["expected"] == 8498 and s["case"]["received"] == 3000 and s["case"]["outstanding"] == 5498
 
 
 def test_a_separate_payment_of_the_same_amount_is_still_recorded():
