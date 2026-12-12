@@ -1394,7 +1394,41 @@ def case_page(reference_id):
                            whatsapp=whatsapp_link(msg), message=msg, draft=draft, labourline=audit.LABOURLINE,
                            w=drafts.page_words(lang), helpline=drafts.HELPLINE.get(lang, drafts.HELPLINE["hi"]),
                            lang=lang, draft_ready=not drafts.draft_gate(row), claim=drafts.claim(case, lang),
-                           stage=drafts.case_stage(row), sw=drafts.stage_words(lang))
+                           stage=drafts.case_stage(row), sw=drafts.stage_words(lang),
+                           verify_url=_verify_url(row), verify_qr=_verify_qr(row),
+                           verify_label=__import__("verify").button(lang))
+
+
+def _verify_url(row):
+    import verify
+    return verify.url(row) if row.get("case_hash") else None
+
+
+def _verify_qr(row):
+    import verify
+    return verify.qr_data_uri(verify.url(row)) if row.get("case_hash") else None
+
+
+@app.route("/verify/<reference_id>")
+def verify_page(reference_id):
+    """Public and read-only: recompute the case's SHA-256 from its stored sealed JSON and compare (verify.py)."""
+    import verify
+    row = database.get_by_reference_public(reference_id[:20])
+    if not row or not row.get("case_hash"):
+        return render_template("verify.html", found=False, ref=reference_id[:20]), 404
+    ok, stored, recomputed = verify.check(row)
+    full = verify.key_ok(row, request.args.get("k"))
+    case = audit.case_from_row(row)
+    import bill_dates
+    v = case_pdf.view(row)
+    resp = app.make_response(render_template(
+        "verify.html", found=True, ok=ok, full=full, row=row, ref=row["reference_id"], stored=stored,
+        recomputed=recomputed, stage=drafts.case_stage(row), saved=(row.get("created_at") or "")[:16].replace("T", " "),
+        date_lines=bill_dates.bill_lines(case, "en-mix") if full else [],
+        actions=[case_pdf.ACTION_WORDS.get(a, a) for a in v["actions"]] if full else []))
+    resp.headers["Cache-Control"] = "no-store"
+    resp.headers["X-Robots-Tag"] = "noindex"
+    return resp
 
 
 # ---------- documents a worker can take along ----------

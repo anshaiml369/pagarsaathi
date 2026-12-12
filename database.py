@@ -299,3 +299,10 @@ def get_case(session_id):
     if not row:
         return None
     return _row(row)
+
+
+def get_by_reference_public(reference_id):
+    """Read-only, for /verify: the case with this reference, whoever saved it. The page decides what to show."""
+    with connect() as conn:
+        row = conn.execute("SELECT * FROM wage_cases WHERE reference_id = ?", (reference_id,)).fetchone()
+    return _row(row) if row else None

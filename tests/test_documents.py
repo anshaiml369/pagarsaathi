@@ -141,7 +141,8 @@ def test_portfolio_is_a_pdf_for_the_browser_that_saved_the_case(cl, monkeypatch)
     assert r.status_code == 200 and r.data.startswith(b"%PDF-") and ref in r.headers["Content-Disposition"]
     title, parts, _ = seen[0]
     text = json.dumps(parts, ensure_ascii=False)
-    assert title == "PagarSaathi case record" and parts[0][1] == f"Case ID: {ref}" and parts[1][1] == f"Case hash (SHA-256): {row['case_hash']}"
+    assert title == "PagarSaathi case record" and parts[0] == ("qr", f"https://pagarsaathi.up.railway.app/verify/{ref}?k={row['case_hash'][:12]}") \
+        and parts[1][1] == f"Case ID: {ref}" and parts[2][1] == f"Case hash (SHA-256): {row['case_hash']}"
     for want in ("₹1,200", "roz 700", "Code on Wages 2019, Section 17", "Case saved", "WhatsApp message prepared", "1800-833-9020"):
         assert want in text, want
     assert "1800 1800 999" not in text                                         # that number is Aajeevika Bureau's, not India Labourline's

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Verify {{ ref }} · PagarSaathi</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: #1c2430; background: #f6f7f9; }
+  main { max-width: 640px; margin: 0 auto; padding: 24px 16px 48px; }
+  .banner { border-radius: 10px; padding: 18px 16px; font-size: 1.25rem; font-weight: 700; color: #fff; margin: 0 0 18px; }
+  .ok { background: #1f7a4d; }
+  .bad { background: #b42318; }
+  .none { background: #4a5565; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0 0 16px; }
+  dt { color: #4a5565; }
+  dd { margin: 0; font-weight: 600; }
+  .hash { color: #6b7685; font-size: .78rem; overflow-wrap: anywhere; font-family: ui-monospace, Menlo, monospace; margin: 2px 0; }
+  .note { color: #4a5565; font-size: .9rem; }
+  ul { margin: 0 0 12px; padding-left: 20px; }
+  a { color: #1f5fa8; }
+</style>
+</head>
+<body>
+<main>
+{% if not found %}
+  <p class="banner none" id="verify-banner">No saved case with reference {{ ref }}</p>
+  <p class="note">Check the reference on the case record or scan its QR code again.</p>
+{% else %}
+  {% if ok %}
+  <p class="banner ok" id="verify-banner">✅ Record authentic and untampered</p>
+  {% else %}
+  <p class="banner bad" id="verify-banner">🚨 Hash mismatch — record has been altered</p>
+  {% endif %}
+  <dl>
+    <dt>Reference</dt><dd id="verify-ref">{{ ref }}</dd>
+    <dt>Saved (UTC)</dt><dd>{{ saved }}</dd>
+    <dt>Stage</dt><dd id="verify-stage">Stage {{ stage }}</dd>
+    {% if full %}
+    <dt>Total earned</dt><dd>₹{{ "{:,}".format(row.expected) }}</dd>
+    <dt>Advance</dt><dd>₹{{ "{:,}".format(row.advance) }}</dd>
+    <dt>Received</dt><dd>₹{{ "{:,}".format(row.payments) }}</dd>
+    <dt>Outstanding</dt><dd id="verify-outstanding">₹{{ "{:,}".format(row.outstanding) }}</dd>
+    <dt>Actions</dt><dd>{{ actions | join(", ") if actions else "None recorded" }}</dd>
+    {% endif %}
+  </dl>
+  {% if full %}
+    {% if date_lines %}<ul>{% for x in date_lines %}<li>{{ x }}</li>{% endfor %}</ul>{% endif %}
+    <p class="hash" id="verify-stored">Stored hash: {{ stored }}</p>
+    <p class="hash" id="verify-recomputed">Recomputed: {{ recomputed }}</p>
+  {% else %}
+    <p class="note">The amounts and hashes are shown only through the link or QR code on the case record itself.</p>
+  {% endif %}
+  <p class="note">The hash is SHA-256 over the sealed record, recomputed now. It shows whether the record was changed after it was sealed; it does not prove the facts the worker gave.</p>
+{% endif %}
+  <p><a href="/">PagarSaathi</a></p>
+</main>
+</body>
+</html>

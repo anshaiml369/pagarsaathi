@@ -160,6 +160,11 @@ def _build(title, parts, footer):
                                    ("BOX", (0, 0), (-1, -1), 2, teal), ("LEFTPADDING", (0, 0), (-1, -1), 8),
                                    ("TOPPADDING", (0, 0), (-1, -1), 6), ("BOTTOMPADDING", (0, 0), (-1, -1), 8)]))
             flow += [Spacer(1, 4), t, Spacer(1, 4)]
+        elif p[0] == "qr":          # the QR to /verify, above the case ID
+            import verify
+            from reportlab.platypus import Image
+            flow += [Image(io.BytesIO(verify.qr_png(p[1])), width=32 * mm, height=32 * mm, hAlign="LEFT"),
+                     para("Scan to verify: " + p[1], body)]
         elif p[0] == "link":
             flow.append(para(p[1], body, html=f'{markup(p[1])}<br/><link href="{escape(p[2])}" color="#034f46">{markup(p[2])}</link>'))
         else:
@@ -182,7 +187,8 @@ def case_record(row, audit_copy=False):
     """The portfolio (audit_copy=False) or the audit copy: the same facts, plus how to check the hash."""
     v, inr = view(row), drafts.format_inr
     ref = row["reference_id"]
-    parts = [("p", f"Case ID: {ref}"), ("p", f"Case hash (SHA-256): {v['hash'] or 'none'}"),
+    import verify
+    parts = ([("qr", verify.url(row))] if row.get("case_hash") else []) + [("p", f"Case ID: {ref}"), ("p", f"Case hash (SHA-256): {v['hash'] or 'none'}"),
              ("p", "This is what the worker said and confirmed. It is not a decision by any authority, and the hash shows "
                    "changes to the record, not that the facts are true."),
              ("h", "Calculation"), ("p", v["basis"])]
