@@ -2351,12 +2351,53 @@ def _yes_no_again(session, pend, prefix=None):
                   action="confirm_derived", qtype="yes_no:" + pend["slot"], reasked=True)
 
 
+# A rate said over two lines (live, 12 Dec): "I haven't received the monthly wage" -> "₹10,000" -> "per month".
+# Neither line alone carries a number and its unit, so each was dropped and the days question came back. The unit
+# heard earlier (or later) and the bare amount are read together as one rate, the same as "10,000 per month".
+_UNIT_WORDS = (
+    ("month", re.compile(r"\b(monthly|per\s+month|a\s+month|every\s+month|month(ly)?\s+(wage|salary|pay)|mahin[ae]\s*(ka|ki|ke)?|"
+                         r"mahine\s+(ki|ka)\s+(pagar|tankhwah|salary|mazdoori)|pagar|salary|tankhwah)\b|महीन|मासिक|पगार|तनख्वाह", re.I)),
+    ("week", re.compile(r"\b(weekly|per\s+week|a\s+week|every\s+week|week(ly)?\s+(wage|pay)|hafte\s*(ka|ki|ke)|hafta)\b|हफ्त|हफ़्त|साप्ताहिक", re.I)),
+    ("day", re.compile(r"\b(daily|per\s+day|a\s+day|every\s+day|roz|rozana|dihadi|din\s*ka)\b|रोज़|रोज|दिहाड़ी", re.I)),
+)
+_BARE_AMOUNT = re.compile(r"^\s*(?:rs\.?|inr|₹)?\s*(\d{1,3}(?:,\d{2,3})+|\d{3,6})\s*(?:rs\.?|rupees?|rupaye|/-)?\s*\.?\s*$", re.I)
+
+
+def _unit_in(text):
+    return next((u for u, rx in _UNIT_WORDS if rx.search(text or "")), None)
+
+
+def _split_rate(session, text, asking, rules_obs):
+    """rules_obs, plus a rate when this line completes one said over two lines. Never when a rate is already known."""
+    if asking == "rate" or any(o.get("type") == "rate" and o.get("per") != "hour"
+                               for o in session.get("observations") or []):
+        return rules_obs              # the rate question itself: the usual reader takes a bare amount and its unit
+    amount = _BARE_AMOUNT.match(text or "")
+    unit = _unit_in(text)
+    if amount and asking not in ("advance", "payments"):
+        value = int(amount.group(1).replace(",", ""))
+        hint = session.get("_rate_unit_hint")
+        if hint:
+            return rules_obs + observe.extract(f"{value} per {hint}", {"asking": "rate"})
+        session["_rate_amount_pending"] = value
+        return rules_obs
+    if unit and not re.search(r"\d|[०-९]", text or ""):
+        pending = session.pop("_rate_amount_pending", None)
+        if pending:
+            return rules_obs + observe.extract(f"{pending} per {unit}", {"asking": "rate"})
+        if unit in ("month", "week"):
+            session["_rate_unit_hint"] = unit          # "I haven't received the monthly wage": the amount comes next
+    return rules_obs
+
+
 def derive_turn(session, text, llm_observations=None):
     """The DERIVE node. Returns a reply when derivation has something to say this turn (a number to
     confirm, one clarification, a contradiction), else None and the core handles the turn as before."""
     state = session["state"]
     asking = SLOT_OF.get(state)
     rules_obs = observe.extract(text, {"asking": asking})
+    if not llm_observations and not any(o["type"] == "rate" for o in rules_obs):
+        rules_obs = _split_rate(session, text, asking, rules_obs)
     new = _valid_llm_observations(llm_observations, text, rules_obs) if llm_observations else []
     have = {o["type"] for o in new}
     new += [o for o in rules_obs if o["type"] not in have]          # rules fill what the LLM did not tag
@@ -3494,9 +3535,12 @@ def guard_repeat(session, reply, source):
     if not prev or not (same_question(reply.get("agent_text"), prev) or same_question(reply.get("speak_text"), prev)):
         # fuzz I1: nor the reply before that, word for word ("How was the wage fixed…?", then an answer that only
         # stored a detail, then the same line again)
-        before = turns[-2].get("agent") if len(turns) > 1 else None
-        if not before or _norm(reply.get("agent_text") or "") not in (_norm(before), _norm(prev or "")) and \
-                _norm(reply.get("speak_text") or "") not in (_norm(before), _norm(prev or "")):
+        # and, word for word, any earlier line of this conversation (live, 12 Dec: "Did you get any advance before?"
+        # came back four turns later, after the worker had answered other things in between)
+        earlier = [t.get("agent") for t in turns[:-1] if t.get("agent")]
+        mine = {_norm(reply.get("agent_text") or ""), _norm(reply.get("speak_text") or "")}
+        before = next((e for e in reversed(earlier) if _norm(e) in mine), None)
+        if not before:
             return reply
         prev = before
     state = reply.get("state") or session.get("state")
@@ -3505,8 +3549,11 @@ def guard_repeat(session, reply, source):
     if state == ASK_EXTRAS:
         options = [EXTRAS_SIMPLER] + options
     options.append(_join(REPEAT_SORRY, REPEAT_EXAMPLE))
+    used = {_norm(t.get("agent") or "") for t in turns}
     alt = next((o for o in options if not same_question(o[0], prev) and not same_question(o[1], prev)
-                and _norm(o[0]) != _norm(reply["agent_text"])), None)
+                and _norm(o[0]) != _norm(reply["agent_text"]) and _norm(o[0]) not in used and _norm(o[1]) not in used),
+               None) or next((o for o in options if not same_question(o[0], prev) and not same_question(o[1], prev)
+                              and _norm(o[0]) != _norm(reply["agent_text"])), None)
     line, lang = localise(session, alt)
     reply["agent_text"], reply["speak_text"] = line
     reply["line_lang"] = lang
