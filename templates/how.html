@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How PagarSaathi works</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: #1c2430; background: #f6f7f9; }
+  main { max-width: 720px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  .lede { margin: 0 0 20px; color: #4a5565; }
+  .flow { list-style: none; margin: 0; padding: 0; }
+  .flow li { background: #fff; border: 1px solid #d9dee5; border-left: 4px solid #1f7a4d; border-radius: 8px; padding: 12px 14px; }
+  .flow li + li { margin-top: 30px; position: relative; }
+  .flow li + li::before { content: "↓"; position: absolute; top: -28px; left: 50%; transform: translateX(-50%); color: #6b7685; font-size: 1.2rem; }
+  .flow b { display: block; font-size: 1.05rem; margin-bottom: 2px; }
+  .flow p, .panel p { margin: 0; overflow-wrap: anywhere; }
+  .panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 28px; }
+  .panel { background: #fff; border: 1px solid #d9dee5; border-radius: 8px; padding: 12px 14px; }
+  .panel h2 { font-size: 1rem; margin: 0 0 4px; }
+  .back { display: inline-block; margin-top: 24px; color: #1f5fa8; }
+  code { font-size: .9em; }
+</style>
+</head>
+<body>
+<main>
+  <h1>How PagarSaathi works</h1>
+  <p class="lede">From a worker's voice to a sealed wage case. The model listens; Python does the numbers.</p>
+  <ol class="flow">
+    <li><b>Voice in</b><p>The worker speaks in Hindi, Hinglish, Marathi, Gujarati or English. Wispr Flow on the device, or push-to-talk on the phone. The app receives text.</p></li>
+    <li><b>Observations</b><p>The model tags what was said: days, rate, advance, payments, dates. It does not calculate.</p></li>
+    <li><b>Python derivation</b><p>The calendar module computes exact days between dates or exact weekdays in a month. <code>wage_math.py</code> computes the amount. The model never does arithmetic.</p></li>
+    <li><b>Law, retrieved not generated</b><p>{{ sections }} sections of five labour laws, including the Code on Wages 2019 and the OSH Code 2020, indexed locally. Section 17: when wages are due. Section 45: how a claim is filed. Each citation carries the official India Code URL.</p></li>
+    <li><b>Four outputs</b><p>A WhatsApp message, a complaint draft for the labour commissioner, district contacts, and a case sealed with SHA-256.</p></li>
+    <li><b>Three stages</b><p>Calculation, complaint, court. Each case carries a stage.</p></li>
+  </ol>
+  <div class="panels">
+    <section class="panel"><h2>What is deterministic</h2><p>The rules path completes 100 of 100 test conversations with no model, no key and no network. It is the guarantee. The compound case reaches ₹5,500 on it.</p></section>
+    <section class="panel"><h2>What is not built yet</h2><p>No fine-tuned model; the training plan is in the repo. Twenty-two languages via Bhashini is the next step; nine are verified today.</p></section>
+    <section class="panel"><h2>Field test</h2><p>Eight testers at three sites: Kabutar Khana, Dadar West; Shivaji Park, Kalyan; near Universal University, Karjat. Contract workers and domestic staff. Recorded on video with consent. The log is at <code>docs/FIELD_TEST_LOG.md</code>.</p></section>
+  </div>
+  <a class="back" href="/">← Back to PagarSaathi</a>
+</main>
+</body>
+</html>

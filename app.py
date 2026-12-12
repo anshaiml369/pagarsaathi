@@ -609,6 +609,18 @@ HELP_WORDS = {"hi": ("यूनियन / कानूनी मदद", "क�
               "gu": ("યુનિયન / કાનૂની મદદ", "કૉલ કરો", "સ્રોત", "નંબર ચકાસાયો નથી — વેબસાઇટ જુઓ", "← પાછા")}
 
 
+@app.route("/how")
+def how_page():
+    """One page for a mentor: the six steps from voice to a sealed case, what is deterministic, what is not built yet."""
+    return render_template("how.html", sections=_law_sections())
+
+
+def _law_sections():
+    import json as _j
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "legal_corpus.json"), encoding="utf-8") as f:
+        return len(_j.load(f))
+
+
 @app.route("/help")
 def help_page():
     """Union / kanooni madad: the helpline, legal aid and the worker organisations from resources_corpus.json, the same
@@ -770,7 +782,9 @@ def run_turn(data):
         # AGENT_LOOP=1: the tool-using loop decides every step (agent_loop.py); someone in danger still gets 112 / 108
         n_turns, n_msgs = len(session["turns"]), len(agent_loop.loop(session)["messages"])
         try:
-            return respond(session, agent_loop.turn(session, text), scripted, heard=text, text_source="loop")
+            import loop_guard
+            out = loop_guard.check(session, text, agent_loop.turn(session, text))   # a repeated line is never shown
+            return respond(session, out, scripted, heard=text, text_source="loop")
         except Exception as e:  # noqa: BLE001 - no model (key, quota, network): this session goes on the existing path
             app.logger.warning("agent loop unavailable, session %s on the existing path: %s", session["id"],
                                getattr(agent_loop._post, "last_error", type(e).__name__))

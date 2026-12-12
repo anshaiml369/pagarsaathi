@@ -533,3 +533,8 @@ a.stage-badge:focus-visible { outline: 3px solid var(--ink, #1a1a1a); outline-of
 .case-stage { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0 8px; }
 .stage-line-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px; }
 @media (max-width: 640px) { .stage-cols { grid-template-columns: 1fr; } }
+/* "What this does": a small collapsed card above the Wispr Flow board */
+.what-card { margin: 0 0 10px; padding: 6px 12px; border: 1px solid #d9dee5; border-radius: 8px; background: #fff; font-size: .95rem; }
+.what-card summary { cursor: pointer; font-weight: 600; }
+.what-card p { margin: 4px 0; }
+#spoken-note { margin: 2px 0 0; font-size: .85rem; }

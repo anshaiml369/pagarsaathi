@@ -788,7 +788,15 @@
     else if (!finished && !preview && voiceMode) el.answer.focus({ preventScroll: true });   // the Wispr Flow board takes the Fn dictation
     else if (!finished && !preview && !scripted) el.answer.focus({ preventScroll: true });   // Wispr Flow types into the focused field
 
+    const spokenNote = $('spoken-note');
+    if (spokenNote) spokenNote.classList.add('hidden');
     const spoken = speak(data).then((voice) => {
+      // a mentor watching, not listening, sees that the reply was said aloud (and by which voice)
+      if (spokenNote && voice !== 'none') {
+        spokenNote.textContent = (['hi', 'mr'].includes(lang) ? 'यह जवाब सुनाया गया' : 'This reply was spoken') +
+          ' · ' + (voice === 'sarvam' ? 'Sarvam' : voice === 'browser' ? 'browser voice' : 'recorded');
+        spokenNote.classList.remove('hidden');
+      }
       askAgainIfQuiet(data);
       // never silent without a reason: a voice-off turn says why, in the badge and the debug log
       const why = voice === 'none' ? ((data.voice && data.voice.note) || 'no voice in this browser') : '';

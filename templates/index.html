@@ -55,6 +55,7 @@
       </span>
     </p>
     <h1 id="agent-text" data-i18n="idle">Namaste. Shuru karne ke liye neeche ke box mein Wispr Flow se boliye.</h1>
+    <p id="spoken-note" class="hint hidden" aria-live="polite">This reply was spoken</p>
     <p id="q-cites" class="cites hidden" aria-label="Kanoon ka srot / Source of law"></p>
     <!-- one status at a time, under the question, in the session language, and spoken (status_lines.py) -->
     <p id="error" class="err q-status hidden" role="alert"></p>
@@ -66,6 +67,13 @@
     </button>
   </section>
 
+  <!-- for a mentor who lands here unexplained: collapsed by default, never over the input -->
+  <details id="what-card" class="what-card">
+    <summary>What this does</summary>
+    <p>Speak in your language.</p>
+    <p>The app computes what the contractor owes, cites the law, and writes a message you can send.</p>
+    <p>The worker never pays.</p>
+  </details>
   <!-- The Wispr Flow board: the first input on the main page. Wispr Flow runs on the device (Mac: double-tap Fn; iPhone:
        the Wispr Flow keyboard) and types here; Continue sends the text. The microphone button below is the fallback. -->
   <form id="answer-form" class="answer-form hidden" autocomplete="off">
@@ -240,7 +248,7 @@
 
   <footer class="foot">
     <p class="safety" data-i18n="safety">Yeh app paise nahi bhejti. Sirf hisaab aur message banati hai.</p>
-    <span data-i18n="built">Built with Wispr Flow</span> · <a href="/?mode=scripted" data-i18n="demo">Demo</a> · <span id="version">{{ version }}</span> · <a href="{{ whats_new }}" target="_blank" rel="noopener" data-i18n="whats_new">Naya kya hai</a>
+    <span data-i18n="built">Built with Wispr Flow</span> · <a href="/?mode=scripted" data-i18n="demo">Demo</a> · <a href="/how">How it works</a> · <span id="version">{{ version }}</span> · <a href="{{ whats_new }}" target="_blank" rel="noopener" data-i18n="whats_new">Naya kya hai</a>
   </footer>
 </main>
 
