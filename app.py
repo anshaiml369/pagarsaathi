@@ -138,6 +138,19 @@ def agent_audio(agent_text, speak_text, scripted, lang="hi", session=None):
     return (f"/static/tts/{name}", "sarvam") if name else (None, None)
 
 
+def rules_only():
+    """RULES_ONLY (on unless set to 0): every /turn runs on the built-in rules. No agent.py, no agent_loop.py, no LLM
+    policy, no agentic frame read. The model paths stay in the code for RULES_ONLY=0."""
+    return os.getenv("RULES_ONLY", "1").strip().lower() not in ("0", "off", "false", "no")
+
+
+def turn_path():
+    import agent_loop
+    if rules_only():
+        return "rules"
+    return "loop" if agent_loop.enabled() else "agent" if agent_llm.enabled() else "rules"
+
+
 def agent_enabled():
     """The tool-using agent runs whenever an LLM key is set (PAGARSAATHI_AGENT=off turns it off)."""
     return agent_llm.enabled() and os.getenv("PAGARSAATHI_AGENT", "on").lower() != "off"
@@ -596,7 +609,7 @@ def health():
                     "languages": [code for code, _ in OFFERED],
                     "last_input_source": LAST_INPUT_SOURCE,     # the latest worker turn: wispr_flow or microphone
                     # router.py: law questions and off-topic first lines answered from fixed text, no LLM
-                    "router": "on", "agentic": "on" if agentic.enabled() else "off", "legal_qa_entries": router.entries(), "offtopic_rules": len(router.RULES),
+                    "router": "on", "turn_path": turn_path(), "agentic": "on" if agentic.enabled() and not rules_only() else "off", "legal_qa_entries": router.entries(), "offtopic_rules": len(router.RULES),
                     "missing": [k for k, ok in (("OPENAI_API_KEY or OPENROUTER_API_KEY", llm),
                                                 ("SARVAM_API_KEY", voice)) if not ok]})
 
@@ -778,7 +791,7 @@ def run_turn(data):
     conversation.attach_citations(session, text)
     import agent_loop
     import danger as _danger
-    if agent_loop.enabled() and not scripted and not session.get("loop_down") and not _danger.detect(text):
+    if agent_loop.enabled() and not scripted and not rules_only() and not session.get("loop_down") and not _danger.detect(text):
         # AGENT_LOOP=1: the tool-using loop decides every step (agent_loop.py); someone in danger still gets 112 / 108
         n_turns, n_msgs = len(session["turns"]), len(agent_loop.loop(session)["messages"])
         try:
@@ -839,7 +852,7 @@ def run_turn(data):
     if worker_help.fixed_answer(text) or conversation.routed(session, text) == "offtopic":
         python_only = True     # Fixes 4/5: "who built you", "minimum wage", "2+2": one checked answer, never improvised
     import emergency
-    if not scripted and not python_only and session.get("intent") != emergency.INTENT:
+    if not scripted and not rules_only() and not python_only and session.get("intent") != emergency.INTENT:
         # agentic.py reads the frame first: legal, off-topic and escalation turns get a grounded reply; a wage turn
         # goes on below (the agent, the policy, or the rules), so the numbers are still read by Python
         kind, out = conversation.dispatch(session, text, llm=True)
@@ -854,11 +867,11 @@ def run_turn(data):
     if session.get("intent") == emergency.INTENT or (not session["facts"] and emergency.detect(text)):
         python_only = True     # an emergency advance: amount and reason only, answered by Python
     session.pop("llm_error", None)
-    if not scripted and agent_enabled() and not python_only and agent.handles(session, text):
+    if not scripted and not rules_only() and agent_enabled() and not python_only and agent.handles(session, text):
         reply = agent.turn(session, text, log=app.logger)      # the tool-using agent (agent.py)
         if reply is not None:
             source = "agent"
-    if reply is None and not scripted and agent_llm.enabled() and not python_only:
+    if reply is None and not scripted and not rules_only() and agent_llm.enabled() and not python_only:
         agent_llm.LAST_USAGE.clear()
         decision = conversation.decide_mirrored(
             session, text, lambda s_, t_, nudge=None: agent_llm.decide(s_, t_, app.logger, nudge=nudge))

@@ -41,3 +41,11 @@ def _agentic_off_by_default(monkeypatch):
     (tests/test_agentic.py)."""
     monkeypatch.setenv("PAGARSAATHI_AGENTIC", "off")
     yield
+
+
+@pytest.fixture(autouse=True)
+def _model_paths_reachable(monkeypatch):
+    """Live runs RULES_ONLY by default; the suite sets it to 0 so the agent and loop tests can still reach their
+    (scripted) models. tests/test_rules_only.py checks the default."""
+    monkeypatch.setenv("RULES_ONLY", "0")
+    yield

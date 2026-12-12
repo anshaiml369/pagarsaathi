@@ -313,13 +313,21 @@
   const voiceFor = (code) => voices.find((v) => v.lang.replace('_', '-').toLowerCase().startsWith(code.toLowerCase()));
   const hindiVoice = () => voiceFor('hi');
 
+  // One voice at a time. Every new utterance (a reply, a status line, a replay) takes the next number; anything
+  // older is cancelled and, if it has not started yet, never starts. So Sarvam and the browser voice never overlap.
+  let speechGen = 0;
   function stopSpeaking() {
+    speechGen += 1;
+    clearTimeout(statusSayTimer);
     if (window.speechSynthesis) speechSynthesis.cancel();
     player.pause();
+    return speechGen;
   }
 
-  function utter(text, voice, bcp) {
+  function utter(text, voice, bcp, gen = speechGen) {
     return new Promise((resolve) => {
+      if (gen !== speechGen) { resolve(); return; }            // a newer utterance has started: stay quiet
+      speechSynthesis.cancel();
       dlog('browser voice', bcp, voice ? voice.name : '(default)', JSON.stringify(text));
       const u = new SpeechSynthesisUtterance(text);
       if (voice) u.voice = voice;
@@ -334,8 +342,9 @@
 
   // Resolves true when the clip played to the end (or was cut off on purpose), false if it could
   // not play at all, so the caller can fall back to the browser voice instead of staying silent.
-  function playClip(url) {
+  function playClip(url, gen = speechGen) {
     return new Promise((resolve) => {
+      if (gen !== speechGen) { resolve(true); return; }
       let begun = false;
       const finish = (ok) => { player.onended = player.onerror = player.onpause = player.onplaying = null; resolve(ok); };
       player.onplaying = () => { begun = true; };
@@ -349,7 +358,7 @@
 
   // Returns which voice actually spoke: "recorded", "sarvam", "browser" or "none".
   async function speak(reply, { force = false } = {}) {
-    stopSpeaking();
+    const gen = stopSpeaking();
     // one play per server turn: a line repeated in a NEW turn is spoken again (it was silent before)
     const key = (reply.turn_no ?? reply.state) + '|' + (reply.agent_audio_url || reply.agent_text);
     if (!force && played.has(key)) { dlog('skip repeat', key); return 'none'; }
@@ -359,15 +368,16 @@
     const clean = (s) => s.replace(/\s*[?？]+/g, '।').replace(/।\s*।/g, '।');
     try {
       const clip = reply.agent_audio_b64 ? 'data:audio/mpeg;base64,' + reply.agent_audio_b64 : reply.agent_audio_url;
-      if (clip && await playClip(clip)) return reply.audio_source || 'recorded';
+      if (clip && await playClip(clip, gen)) { dlog('voice', reply.audio_source || 'recorded'); return reply.audio_source || 'recorded'; }
+      if (gen !== speechGen) return 'none';                    // replaced while the clip was failing: no second voice
       const bcp = VOICE_BCP[reply.voice_lang] || 'hi-IN';
       // the line's own language voice; Marathi (Devanagari) can fall back to a Hindi voice
       const own = window.speechSynthesis && (voiceFor(bcp.slice(0, 2)) || (['hi-IN', 'mr-IN'].includes(bcp) && hindiVoice()));
-      if (own) { await utter(clean(reply.speak_text), own, own.lang || bcp); return 'browser'; }
+      if (own) { dlog('voice', 'browser'); await utter(clean(reply.speak_text), own, own.lang || bcp, gen); return 'browser'; }
       // No voice for this language: an English voice may read only a Latin-script line. Hindi, Marathi or
       // Gujarati read by an English voice comes out as noise, so the line stays on screen, silent.
       const latin = !/[^\u0000-ɏ -⁯₹]/.test(reply.speak_text || reply.agent_text);
-      if (window.speechSynthesis && voices.length && latin) { await utter(clean(reply.speak_text || reply.agent_text), null, 'en-IN'); return 'browser'; }
+      if (window.speechSynthesis && voices.length && latin) { dlog('voice', 'browser'); await utter(clean(reply.speak_text || reply.agent_text), null, 'en-IN', gen); return 'browser'; }
       dlog('no voice for', bcp, '- line shown, not spoken');
       await sleep(Math.min(3500, 600 + reply.agent_text.length * 30));       // no voice at all: reading time
       return 'none';
@@ -395,11 +405,13 @@
     if (!text || !started) return;
     if (!el.speaking.classList.contains('hidden') || (window.speechSynthesis && speechSynthesis.speaking)) return;
     window.__statusSaid = { kind, text };                    // read by the browser check
+    const gen = ++speechGen;                                 // a reply that arrives now cancels this line
     const clip = kind && (statusVoice.lines[kind] || {}).url;
-    if (clip && await playClip(clip)) return;
+    if (clip && await playClip(clip, gen)) return;
+    if (gen !== speechGen) return;
     const bcp = VOICE_BCP[lang] || 'hi-IN';
     const own = window.speechSynthesis && (voiceFor(bcp.slice(0, 2)) || (['hi-IN', 'mr-IN'].includes(bcp) && hindiVoice()));
-    if (own) await utter(text, own, own.lang || bcp);
+    if (own) await utter(text, own, own.lang || bcp, gen);
   }
   function setStatus(text, kind) {
     clearTimeout(statusSayTimer);
